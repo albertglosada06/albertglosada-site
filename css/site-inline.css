@@ -1880,6 +1880,7 @@ html:has(.super-navbar__menu a[href^="mailto:"]) .super-navbar::before{content:"
 .super-navbar__menu .super-navigation-menu__item:nth-child(3){animation-delay:220ms}
 .super-navbar__menu .super-navigation-menu__item:nth-child(n+4){animation-delay:250ms}
 html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-footer,.super-footer){transition:opacity 0s linear 800ms,visibility 0s linear 800ms}
+html:has(.super-navbar__menu-wrapper) .super-navbar{z-index:2147482000!important}
 .pf-mcta{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 220ms both}
 }
 @keyframes ag-menu-open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
