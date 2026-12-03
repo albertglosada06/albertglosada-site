@@ -159,9 +159,18 @@ try{
   if (window.__portfolioProjectTabTitle) return;
   window.__portfolioProjectTabTitle = true;
 
+  // Wait until React has hydrated the page (article.notion-root carries a __reactFiber key):
+  // changing the title earlier makes React throw error #418 and render the page again.
+  var t0 = Date.now();
+  function hydrated() {
+    var a = document.querySelector("article.notion-root");
+    return !!a && Object.keys(a).some(function (k) { return k.indexOf("__reactFiber") === 0; });
+  }
+
   function updateTitle() {
     var project = location.pathname.match(/^\/work\/([^/]+)\/?$/);
     if (!project) return;
+    if (!hydrated() && Date.now() - t0 < 4000) { setTimeout(scheduleUpdate, 60); return; }
     var gate = document.querySelector(".super-password-protection");
     if (gate && gate.getClientRects().length) return;
 
