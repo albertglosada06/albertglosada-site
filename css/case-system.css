@@ -221,7 +221,7 @@ h1,h2{margin-bottom:0rem!important}
 :root:not(.cs-base) .super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content .notion-root .notion-column-list:has(>.notion-column>h1 .bg-green)>.notion-column>h1.notion-heading,:root:not(.cs-base) .super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>h1.notion-heading:has(.bg-green){font-weight:450!important}
 /* A4 · no orphans: titles fill the first line and never leave one word alone (pretty, not balance: balance cut long titles in half);
    captions and card labels too. Running text keeps the default wrap (pretty made ragged edges in Safari). */
-:root:not(.cs-base) .parent-page__work .notion-root :is(h1,h2,h3).notion-heading,:root:not(.cs-base) .parent-page__work .notion-root :is(h1,h2,h3).notion-heading *{text-wrap:pretty!important}
+:root:not(.cs-base) .parent-page__work .notion-root :is(h1,h2,h3,h4).notion-heading,:root:not(.cs-base) .parent-page__work .notion-root :is(h1,h2,h3,h4).notion-heading *{text-wrap:pretty!important}
 :root:not(.cs-base) .parent-page__work .notion-root figcaption,:root:not(.cs-base) .parent-page__work .notion-root .notion-column-list:has(>.notion-column>h1 .bg-green) h3.notion-heading{text-wrap:pretty!important}
 /* A7 · metric cards: two cards get two columns, not a hole in a grid of three */
 @media(min-width:769px){:root:not(.cs-base) .super-content.super-content .notion-root .notion-column-list:has(>.notion-column>h1 .bg-green):not(:has(>.notion-column:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
