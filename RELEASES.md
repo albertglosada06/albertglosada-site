@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-03 | dist/site-head.min.js | 66196ee2c3d12854f9b34e39cb6c7d36c8be2088 | First release. Super site head slot loads this (plain script, no defer) instead of 8 inline scripts (62k → 36.8k). Scripts that touch the page wait for React hydration, which removed React error #418 on the case pages. Same day, briefly: 9596e917, 8ba6193b. |
 | 2026-12-03 | dist/site-components.min.css | 93bef226a9daee33f83269988d0ef4050b24632f | First release, linked from the site HEAD. 56 site style rules for our own classes (password links, footer, dark lead-in, carousel buttons) left the Super site style slot (62.5k → 54.9k). Email selectors there no longer hold the full address. |
 | 2026-12-03 | dist/site-body.min.js | 1ba8c80645520f79d224eee4efb9b975de5e8c84 | The email address is assembled at run time, so it never appears whole in the public file. |
 | 2026-12-03 | dist/icons.min.css, css/icons-overrides.css, dist/icons.js, js/icons-swap.js | 39b9baec9e83a3d82a674fc30baad8beadbe9809 | Icons on Material Symbols Rounded, site-wide from the site HEAD (outline 600, filled 400). Same day: cd6b0b1e54948fdc04ec4129e032f551330a71e3 was the first site-wide release. |
