@@ -20,18 +20,18 @@ try {
     const title = document.querySelector(".super-password-protection__title");
     if (!wrapper || !title) return false;
 
-    // evitar duplicados
+    // avoid duplicates
     if (wrapper.querySelector(".pw-links")) return true;
 
     const container = document.createElement("div");
     container.innerHTML = LINKS_HTML;
 
-    // insertarlo debajo del título
+    // insert it below the title
     title.insertAdjacentElement("afterend", container.firstElementChild);
     return true;
   }
 
-  // 2) Reintentos (por si el DOM llega tarde)
+  // 2) Retries (in case the DOM arrives late)
   let tries = 0;
   const maxTries = 80; // 80 * 250ms = 20s
   const timer = setInterval(() => {
@@ -39,7 +39,7 @@ try {
     if (inject() || tries >= maxTries) clearInterval(timer);
   }, 250);
 
-  // 3) Observer (por si Super re-renderiza la vista)
+  // 3) Observer (in case Super re-renders the view)
   const obs = new MutationObserver(() => inject());
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
@@ -48,11 +48,11 @@ try {
 /* ===== SHARP IMAGES · ask Super for 3840px-wide assets on every image ===== */
 try {
 (function () {
-  // Ajustes
-  var TARGET_W = 3840;                 // Ancho objetivo en spr.so
-  var MIN_W = 600;                     // No tocar imágenes pequeñas
+  // Settings
+  var TARGET_W = 3840;                 // Target width on spr.so
+  var MIN_W = 600;                     // Leave small images alone
   var MIN_H = 300;
-  var DEBOUNCE_MS = 120;               // Para no escanear 200 veces seguidas
+  var DEBOUNCE_MS = 120;               // Avoid scanning 200 times in a row
   var EXCLUDE_SELECTOR = [
     ".super-navbar img",
     ".super-footer img",
@@ -68,7 +68,7 @@ try {
 
   function bumpUrl(url) {
     if (!url) return url;
-    // Sustituye todos los w=xxxx que existan por w=TARGET_W
+    // Replace every w=xxxx with w=TARGET_W
     if (url.includes("w=")) return url.replace(/w=\d+/g, "w=" + TARGET_W);
     return url;
   }
@@ -76,20 +76,20 @@ try {
   function shouldSkip(img) {
     if (!img) return true;
 
-    // Exclusiones por zona (navbar/footer/sidebar/iconos)
+    // Excluded areas (navbar/footer/sidebar/icons)
     try {
       if (EXCLUDE_SELECTOR && img.matches(EXCLUDE_SELECTOR)) return true;
     } catch (e) {}
 
-    // Si está marcado como no tocar
+    // If it is marked as do-not-touch
     if (img.closest("[data-no-hq]")) return true;
 
-    // Si es muy pequeña por atributos
+    // If its attributes say it is very small
     var wAttr = parseInt(img.getAttribute("width") || "0", 10);
     var hAttr = parseInt(img.getAttribute("height") || "0", 10);
     if ((wAttr && wAttr < MIN_W) || (hAttr && hAttr < MIN_H)) return true;
 
-    // Si es muy pequeña por tamaño real en pantalla
+    // If it is very small on screen
     var rect = img.getBoundingClientRect();
     if ((rect.width && rect.width < MIN_W) || (rect.height && rect.height < MIN_H)) return true;
 
@@ -97,9 +97,9 @@ try {
   }
 
   function applyAntiFlicker(img) {
-    // Pequeña transición para que no se note el cambio de fuente
+    // Small transition so the source swap is not noticed
     img.style.transition = "opacity 120ms ease";
-    img.style.opacity = "0.999"; // fuerza repaint sin “parpadeo”
+    img.style.opacity = "0.999"; // forces a repaint without a flicker
     requestAnimationFrame(function () {
       img.style.opacity = "1";
     });
@@ -154,24 +154,24 @@ try {
     }
     if (img.dataset.hqApplied === "1") return;
 
-    // Evitar tocar imágenes fuera de spr.so imagedelivery
+    // Skip images outside spr.so imagedelivery
     var src = img.getAttribute("src") || "";
     if (!isSprSoImage(src)) return;
 
-    // Esperar a que tenga layout real antes de decidir
+    // Wait for a real layout before deciding
     if (img.offsetWidth === 0 && img.offsetHeight === 0) return;
 
     if (shouldSkip(img)) return;
 
-    // Señal para CSS/depuración
+    // Marker for CSS/debugging
     img.dataset.hqApplied = "1";
     img.setAttribute("data-hq-applied", "1");
 
-    // Quitar srcset roto y sizes si viene raro
+    // Drop a broken srcset and odd sizes
     img.removeAttribute("srcset");
     img.removeAttribute("sizes");
 
-    // Subir la URL a máxima calidad
+    // Raise the URL to full quality
     var newSrc = bumpUrl(src);
     if (newSrc !== src) {
       applyAntiFlicker(img);
@@ -184,7 +184,7 @@ try {
     scope.querySelectorAll("img").forEach(upgrade);
   }
 
-  // Debounce para MutationObserver
+  // Debounce for the MutationObserver
   var t = null;
   function scheduleScan(root) {
     if (t) clearTimeout(t);
@@ -193,12 +193,12 @@ try {
     }, DEBOUNCE_MS);
   }
 
-  // Primera pasada
+  // First pass
   scan(document);
 
-  // Re-scan cuando cargan imágenes tarde o cambia el DOM
+  // Re-scan when images load late or the DOM changes
   var mo = new MutationObserver(function (mutations) {
-    // Escanea solo nodos añadidos cuando sea posible
+    // Scan only added nodes when possible
     mutations.forEach(function (m) {
       if (m.addedNodes && m.addedNodes.length) {
         m.addedNodes.forEach(function (node) {
@@ -212,12 +212,12 @@ try {
 
   mo.observe(document.body, { childList: true, subtree: true });
 
-  // Segunda pasada al cargar todo
+  // Second pass once everything has loaded
   window.addEventListener("load", function () {
     scan(document);
   });
 
-  // Por si hay lazy-load al hacer scroll
+  // In case of lazy loading on scroll
   window.addEventListener("scroll", function () {
     scheduleScan(document);
   }, { passive: true });
@@ -228,7 +228,7 @@ try {
 try {
 (function () {
 
-  /* No restaurar posiciones de scroll */
+  /* Do not restore scroll positions */
   if ("scrollRestoration" in history) {
     history.scrollRestoration = "manual";
   }
@@ -245,7 +245,7 @@ try {
     }
     if (!link) return;
 
-    /* Cmd/Ctrl click, nueva pestaña, etc. */
+    /* Cmd/Ctrl click, new tab, etc. */
     if (
       event.metaKey ||
       event.ctrlKey ||
@@ -264,7 +264,7 @@ try {
       return;
     }
 
-    /* Solo enlaces de nuestra web */
+    /* Only links to this site */
     if (url.origin !== location.origin) return;
 
     /* =====================================
@@ -276,7 +276,7 @@ try {
     }
 
     /* =====================================
-       MISMA PÁGINA
+       SAME PAGE
        ===================================== */
 
     if (
@@ -287,8 +287,8 @@ try {
     }
 
     /*
-     * Cancelamos completamente el click
-     * antes de que Super pueda manejarlo.
+     * Cancel the click completely
+     * before Super can handle it.
      */
     event.preventDefault();
     event.stopPropagation();
@@ -525,7 +525,7 @@ try {
   function start() {
     if (window.__agLegoObserver) window.__agLegoObserver.disconnect();
     init();
-    // Super puede montar About después de navegar desde otra página.
+    // Super can mount About after navigating from another page.
     const observer = new MutationObserver(init);
     observer.observe(document.body, { childList: true, subtree: true });
     window.__agLegoObserver = observer;
