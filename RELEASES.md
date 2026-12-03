@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-03 | dist/case-system.min.css | a1d29b16b74cabca3e91393f016835e113e31b8c | Title wrap also on H4 eyebrows. Three case test pages. |
 | 2026-12-03 | dist/case-system.min.css | 6005053b205ae0ddc7c87359a5951fa4163d359b | Drop the last-H2 override (the site rule it fought was removed). Three case test pages. |
 | 2026-12-03 | dist/case-system.min.css | 25385a690065812af37b85d468dd85c1da4f49f2 | Titles fill the line (pretty, not balance); a last H2 that opens a section stays left-aligned. Three case test pages. |
 | 2026-12-03 | dist/case-system.min.css | 329e60e4a46746698d67e19e65b45fed74b05387 | No outline on the case hero image. Loaded by the three case test pages. |
