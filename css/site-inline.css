@@ -1867,4 +1867,4 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 @media (min-width:541px) and (max-width:768px){.super-navbar .super-navbar__menu{padding-left:4px!important;padding-right:4px!important}}
 
 /* Note: the phone menu "Email me" button (.pf-mcta) styles live in the Super site BODY slot;
-   3 Dec 2026 added a hover colour there: @media (hover:hover){.pf-mcta .pf-b:hover{background:#2e2e2e}} */
+   3 Dec 2026: same colours as the About "View resume" button, rest #000 and hover #2e2e2e (hover:hover only) */
