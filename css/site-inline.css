@@ -22,7 +22,7 @@
   padding-bottom: 10vh;
 }
 
-
+/* Password page links (.pw-links): moved to GitHub, css/site-components.css */
 
 
 
@@ -501,7 +501,7 @@ img[data-hq-applied="1"] {
 
 
 
-
+/* Footer layout and heart: moved to GitHub, css/site-components.css (the footer keyframes stay here) */
 
 
 
@@ -994,7 +994,7 @@ img[data-hq-applied="1"] {
 
 
 
-
+/* Legacy footer and dark backdrop: moved to GitHub, css/site-components.css */
 .super-content .portfolio-dark-copy {
   position: relative !important;
   z-index: 1 !important;
@@ -1026,7 +1026,7 @@ img[data-hq-applied="1"] {
 .super-content .portfolio-dark-copy.portfolio-closing-empty {
   display: none !important;
 }
-
+/* Dark lead-in on the footer and its spacing: moved to GitHub, css/site-components.css */
 
 
 
@@ -1205,7 +1205,7 @@ img[data-hq-applied="1"] {
 
 
 
-
+/* Dark lead-in backdrop position: moved to GitHub, css/site-components.css */
 
 
 .super-content:is(.page__work-barca-culers,.page__work-cabify-design-ops,.page__work-cabify-hubs,.page__work-cabify-offer,.page__work-cabify-super-app,.page__work-digital-health,.page__work-noa-evidence-case,.page__work-noa-notes-case,.page__work-noa-evidence-draft) {
@@ -1346,7 +1346,7 @@ font-size:18px!important;font-weight:400!important;line-height:28px!important;
 }
 
 
-
+/* Carousel buttons: moved to GitHub, css/site-components.css */
 @media (max-width:640px){
   .super-content .notion-callout.bg-brown-light > .notion-callout__content > .notion-image{
     flex-basis:88% !important; max-width:88% !important; width:88% !important;
@@ -1427,7 +1427,7 @@ font-size:18px!important;font-weight:400!important;line-height:28px!important;
 }
 
 
-
+/* Footer heart icons: moved to GitHub, css/site-components.css */
 
 .super-navbar__logo-text{display:inline-flex!important;align-items:center!important;position:relative!important;gap:15px!important;}
 .super-navbar__logo-text::before{content:"";display:block;flex:0 0 16px;width:16px;height:16px;background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" fill="%230D0D0D"%3E%3Cpath d="M6 2h14v7H6zM6 9h7v21H6zM20 9h7v21h-7zM13 16h7v7h-7z"/%3E%3C/svg%3E') center/contain no-repeat;}
