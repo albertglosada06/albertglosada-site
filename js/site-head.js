@@ -2,6 +2,17 @@
    Moved out of the Super site head slot on 3 Dec 2026. Loaded by one <script src> (no defer, no async) in the site head,
    so each one still runs at the same moment as when it was inline. The font preload stays inline in Super. */
 
+/* Shared by the scripts below: true once React has hydrated the page (article.notion-root carries a __reactFiber key),
+   or when there is no article, or after 4s. Touching the page content earlier makes React throw error #418 and render it again.
+   When it returns false it calls retry again 60ms later. */
+var agT0 = Date.now();
+function agReady(retry) {
+  var a = document.querySelector("article.notion-root");
+  if (!a || Date.now() - agT0 > 4000 || Object.keys(a).some(function (k) { return k.indexOf("__reactFiber") === 0; })) return true;
+  setTimeout(retry, 60);
+  return false;
+}
+
 /* ===== READ-ONLY TEAM TABLES ===== */
 try{
 /* Read-only team tables; preserve horizontal scrolling and text selection. */
@@ -23,6 +34,7 @@ try{
     window.addEventListener(type,blockActivation,true);
   });
   function mark(){
+    if(!agReady(schedule))return;
     document.querySelectorAll(selector).forEach(function(table){
       table.setAttribute("data-portfolio-static-team","true");
       table.querySelectorAll("a,button,[role=link],[role=button],[tabindex]").forEach(function(el){
@@ -330,6 +342,7 @@ try{
 (function(){
 if(window.__agCompare)return;window.__agCompare=true;
 function mount(){
+if(!agReady(schedule))return;
 document.querySelectorAll('.parent-page__work .notion-callout:not(.portfolio-compare-ready)').forEach(function(c){
 var content=c.querySelector(':scope > .notion-callout__content');if(!content)return;
 /* the first text of the callout names the two sides: "Before / After", "Interface / Prompt"... (27 Nov 2026) */
@@ -407,6 +420,7 @@ function off(){if(!S)return;S.nodes.forEach(function(n){n.remove()});S.ev.forEac
 function list(items){var ol=document.createElement("ol");items.forEach(function(it,i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+it.id;
  a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
 function mount(){
+if(!agReady(schedule))return;
  if(!ok()){off();return}
  var root=document.querySelector("article.notion-root, .notion-root");if(!root||(S&&S.root===root))return;off();
  var hs=[].filter.call(root.querySelectorAll(":scope > h4.notion-heading"),function(h){return /gray/.test(h.className)||!!h.querySelector(".color-gray")});
