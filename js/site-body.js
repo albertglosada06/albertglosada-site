@@ -7,9 +7,11 @@
 try {
 (function () {
 
+  /* The address is assembled at run time so it never appears whole in this public file. */
+  const MAIL = ["albert.glosada", "gmail.com"].join(String.fromCharCode(64));
   const LINKS_HTML = `
     <div class="pw-links">
-      <a href="mailto:">Email me</a>
+      <a href="mailto:${MAIL}">Email me</a>
       <span style="opacity:.6"> · </span>
       <a href="https://www.linkedin.com/in/albertglosada" target="_blank" rel="noopener">LinkedIn</a>
     </div>
