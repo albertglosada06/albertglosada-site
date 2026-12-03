@@ -1,0 +1,471 @@
+/* Site head scripts · albertglosada.com.
+   Moved out of the Super site head slot on 3 Dec 2026. Loaded by one <script src> (no defer, no async) in the site head,
+   so each one still runs at the same moment as when it was inline. The font preload stays inline in Super. */
+
+/* ===== READ-ONLY TEAM TABLES ===== */
+try{
+/* Read-only team tables; preserve horizontal scrolling and text selection. */
+(function(){
+  if(window.__portfolioReadOnlyTeamTables)return;
+  window.__portfolioReadOnlyTeamTables=true;
+  var selector=".parent-page__work:not(.page__work-content-database,.page__work-content-database-1) .notion-root > .notion-collection .notion-collection-table";
+  function tableOf(target){
+    return target && target.closest ? target.closest(selector) : null;
+  }
+  function blockActivation(event){
+    if(!tableOf(event.target))return;
+    if(event.type==="keydown" && event.key!=="Enter" && event.key!==" ")return;
+    if(event.type==="contextmenu" && !event.target.closest("a,[role=link]"))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  ["click","auxclick","dblclick","keydown","contextmenu"].forEach(function(type){
+    window.addEventListener(type,blockActivation,true);
+  });
+  function mark(){
+    document.querySelectorAll(selector).forEach(function(table){
+      table.setAttribute("data-portfolio-static-team","true");
+      table.querySelectorAll("a,button,[role=link],[role=button],[tabindex]").forEach(function(el){
+        if(el.getAttribute("tabindex")!=="-1")el.setAttribute("tabindex","-1");
+        if(el.getAttribute("aria-disabled")!=="true")el.setAttribute("aria-disabled","true");
+      });
+    });
+  }
+  var pending=false;
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(function(){pending=false;mark();});
+  }
+  function start(){
+    schedule();
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("routeChangeComplete",schedule);
+    window.addEventListener("popstate",schedule);
+  }
+  if(document.body && document.readyState!=="loading")start();
+  else document.addEventListener("DOMContentLoaded",start,{once:true});
+})();
+}catch(e){console.error("[site-head] READ-ONLY TEAM TABLES",e)}
+
+/* ===== PROJECT INITIAL SCROLL GUARD ===== */
+try{
+/* PROJECT INITIAL SCROLL GUARD | START */
+(function () {
+  if (window.__portfolioProjectInitialScroll) return;
+  window.__portfolioProjectInitialScroll = true;
+
+  var active = false, frame = 0, timer = 0, settle = 0, observer = null;
+  var lastPath = location.pathname;
+  var paths = new Set([
+    "/work/barca-culers",
+    "/work/cabify-super-app",
+    "/work/digital-health",
+    "/work/cabify-hubs",
+    "/work/cabify-offer",
+    "/work/cabify-design-ops",
+    "/work/noa-evidence",
+    "/work/noa-evidence-case",
+    "/work/noa-notes",
+    "/work/noa-notes-case"
+  ]);
+
+  function path() { return location.pathname.replace(/\/+$/, ""); }
+  function eligible() { return paths.has(path()) && !location.hash; }
+
+  function stop() {
+    active = false;
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    clearTimeout(settle);
+    frame = timer = settle = 0;
+    if (observer) { observer.disconnect(); observer = null; }
+  }
+
+  function correct() {
+    frame = 0;
+    if (!active || !eligible()) return;
+    // Wait for actual project content; do not reposition password screens.
+    if (!document.querySelector(".super-content.parent-page__work .notion-root")) return;
+    if (window.scrollY > 1) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function schedule() {
+    if (active && !frame) frame = requestAnimationFrame(correct);
+  }
+
+  function loaded() {
+    if (!active) return;
+    schedule();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(schedule);
+    }
+    // Allow late image/font/layout changes, within a bounded initial window.
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      correct();
+      stop();
+    }, 1800);
+  }
+
+  function start() {
+    stop();
+    if (!eligible()) return;
+    active = true;
+    document.documentElement.setAttribute("data-portfolio-project-scroll-guard", "ready");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    timer = setTimeout(function () { correct(); stop(); }, 6500);
+    observer = new MutationObserver(schedule);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    schedule();
+    if (document.readyState === "complete") loaded();
+  }
+
+  // Never fight a person's own scrolling or interaction.
+  ["wheel", "touchstart", "pointerdown"].forEach(function (type) {
+    window.addEventListener(type, stop, { capture: true, passive: true });
+  });
+  window.addEventListener("keydown", function (event) {
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"].includes(event.key)) stop();
+  }, true);
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  document.addEventListener("load", schedule, true);
+  window.addEventListener("load", loaded, { once: true });
+  window.addEventListener("hashchange", stop);
+  window.addEventListener("popstate", function () {
+    stop();
+    lastPath = location.pathname;
+  });
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("routeChangeComplete", function () {
+    if (location.pathname === lastPath) return;
+    lastPath = location.pathname;
+    start();
+  });
+
+  // Preserve native history traversal and intentional deep links.
+  var navigation = performance.getEntriesByType("navigation")[0];
+  if (!navigation || navigation.type === "navigate") start();
+})();
+/* PROJECT INITIAL SCROLL GUARD | END */
+}catch(e){console.error("[site-head] PROJECT INITIAL SCROLL GUARD",e)}
+
+/* ===== PROJECT TAB TITLES ===== */
+try{
+/* Project tab titles, including content revealed after a password unlock. */
+(function () {
+  if (window.__portfolioProjectTabTitle) return;
+  window.__portfolioProjectTabTitle = true;
+
+  function updateTitle() {
+    var project = location.pathname.match(/^\/work\/([^/]+)\/?$/);
+    if (!project) return;
+    var gate = document.querySelector(".super-password-protection");
+    if (gate && gate.getClientRects().length) return;
+
+    var page = document.querySelector("main.super-content.page__work-" + CSS.escape(project[1]));
+    var root = page && page.querySelector(".notion-root");
+    if (!root) return;
+
+    var hero = root.querySelector(":scope > .notion-callout.bg-green-light .notion-heading");
+    var header = page.querySelector(".notion-header__title");
+    var heading = root.querySelector(".notion-heading");
+    var title = [hero, header, heading]
+      .map(function (element) { return element ? element.textContent.trim() : ""; })
+      .find(Boolean);
+    if (title && document.title !== title) document.title = title;
+  }
+
+  var frame = 0;
+  function scheduleUpdate() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () {
+      frame = 0;
+      updateTitle();
+    });
+  }
+
+  new MutationObserver(scheduleUpdate).observe(document.documentElement, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+  document.addEventListener("routeChangeComplete", scheduleUpdate);
+  window.addEventListener("popstate", scheduleUpdate);
+  window.addEventListener("pageshow", scheduleUpdate);
+  scheduleUpdate();
+})();
+}catch(e){console.error("[site-head] PROJECT TAB TITLES",e)}
+
+/* ===== SCROLL DIRECTION ===== */
+try{
+(function () {
+  const root = document.documentElement;
+  let last = window.scrollY;
+  let scroller = document;
+  let frame = 0;
+
+  function update() {
+    frame = 0;
+    const y = Math.max(0, scroller === document ? window.scrollY : scroller.scrollTop);
+    const delta = y - last;
+    if (y <= 16 || delta <= -8) {
+      delete root.dataset.scrollBrand;
+    } else if (delta >= 8) {
+      root.dataset.scrollBrand = "mark";
+    } else {
+      return;
+    }
+    last = y;
+  }
+
+  document.addEventListener("scroll", function (event) {
+    const target = event.target;
+    if (target !== document && !(target instanceof Element && target.querySelector(".notion-root"))) return;
+    if (target !== scroller) {
+      scroller = target;
+      last = 0;
+    }
+    if (!frame) frame = requestAnimationFrame(update);
+  }, { capture: true, passive: true });
+
+  function reset() {
+    delete root.dataset.scrollBrand;
+    last = scroller === document ? window.scrollY : scroller.scrollTop;
+  }
+  window.addEventListener("pageshow", reset);
+})();
+}catch(e){console.error("[site-head] SCROLL DIRECTION",e)}
+
+/* ===== PHONE MENU ===== */
+try{
+(function () {
+  const phone = matchMedia("(max-width: 768px)");
+  const menuLink = '.super-navbar__menu a[href^="mailto:"]';
+
+  function blockBackgroundScroll(event) {
+    if (phone.matches && document.querySelector(menuLink) && event.cancelable) {
+      event.preventDefault();
+    }
+  }
+
+  for (const type of ["touchmove", "wheel"]) {
+    document.addEventListener(type, blockBackgroundScroll, { capture: true, passive: false });
+  }
+
+  // The Projects menu URL is already shared; land on the current heading.
+  const projectsHash = "#block-37b0ae07b1dc8028b102efe9886798de";
+  const projectsHeading = ".page__index #block-18b4d7c81f4947f89b58ae2380662954";
+  let projectsFrame;
+
+  function scheduleProjectsScroll(fromMenu = false) {
+    if (!fromMenu && location.hash !== projectsHash) return;
+
+    cancelAnimationFrame(projectsFrame);
+    const deadline = performance.now() + 4000;
+    function scrollWhenReady() {
+      const heading = location.pathname === "/" && location.hash === projectsHash
+        ? document.querySelector(projectsHeading)
+        : null;
+      const mobileMenuOpen = phone.matches && document.querySelector(menuLink);
+      if (!heading || mobileMenuOpen) {
+        if (performance.now() < deadline) projectsFrame = requestAnimationFrame(scrollWhenReady);
+        return;
+      }
+
+      const navbar = document.querySelector(".super-navbar");
+      // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
+      const band = document.querySelector(".page__index .ht-caseband");
+      const navH = navbar ? navbar.getBoundingClientRect().height : 0;
+      const top = band ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
+      window.scrollBy({ top: top, behavior: "instant" });
+    }
+    projectsFrame = requestAnimationFrame(function () {
+      projectsFrame = requestAnimationFrame(scrollWhenReady);
+    });
+  }
+
+  window.addEventListener("click", function (event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const link = event.target instanceof Element && event.target.closest(
+      ':is(.super-navbar, .super-navbar__menu) a[href$="' + projectsHash + '"]'
+    );
+    if (!link) return;
+
+    const destination = new URL(link.href);
+    if (destination.origin === location.origin && destination.pathname === "/" && location.pathname !== "/") {
+      // A fresh document prevents Super's route scroll restoration from carrying over the case study position.
+      event.preventDefault();
+      event.stopPropagation();
+      location.assign(destination.href);
+      return;
+    }
+    setTimeout(function () { scheduleProjectsScroll(true); }, 150);
+  }, true);
+
+  window.addEventListener("hashchange", function () { scheduleProjectsScroll(); });
+  document.addEventListener("routeChangeComplete", function () { scheduleProjectsScroll(); });
+  if (document.readyState === "complete") scheduleProjectsScroll();
+  else window.addEventListener("load", function () { scheduleProjectsScroll(); }, { once: true });
+})();
+}catch(e){console.error("[site-head] PHONE MENU",e)}
+
+/* ===== BEFORE / AFTER COMPARE ===== */
+try{
+/* BEFORE / AFTER COMPARE (global since 26 Nov 2026, was copied into the Noa Notes and Noa Evidence page code).
+   In any case under /work, a callout whose first text is "Before / After" and holds exactly two images becomes a slider.
+   Its styles still live in each case's page style. Image compare adapted from Bencho (MIT, bencho.dev/licence). */
+(function(){
+if(window.__agCompare)return;window.__agCompare=true;
+function mount(){
+document.querySelectorAll('.parent-page__work .notion-callout:not(.portfolio-compare-ready)').forEach(function(c){
+var content=c.querySelector(':scope > .notion-callout__content');if(!content)return;
+/* the first text of the callout names the two sides: "Before / After", "Interface / Prompt"... (27 Nov 2026) */
+var labels=null,marker=Array.from(content.children).find(function(n){if(!n.matches('p,.notion-text'))return false;var m=n.textContent.trim().match(/^([^/]{1,24}) \/ ([^/]{1,24})$/);if(m)labels=[m[1].trim(),m[2].trim()];return !!m;});
+if(!marker)return;
+var blocks=Array.from(content.children).filter(function(n){return n.classList.contains('notion-image');});
+if(blocks.length!==2)return;
+var imgs=blocks.map(function(b){return b.querySelector('img');});if(imgs.some(function(i){return !i||!i.src;}))return;
+var box=document.createElement('div');box.className='portfolio-compare';
+box.innerHTML='<div class="compare-after"></div><div class="compare-before"></div><span class="compare-chip compare-chip-before"></span><span class="compare-chip compare-chip-after"></span><svg class="compare-curve" aria-hidden="true"><path/></svg><span class="compare-grip"><span class="compare-knob"><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1 1 5l4 4M11 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
+box.querySelector('.compare-chip-before').textContent=labels[0];box.querySelector('.compare-chip-after').textContent=labels[1];
+box.tabIndex=0;box.setAttribute('role','slider');box.setAttribute('aria-label','Compare '+labels[0]+' and '+labels[1]);box.setAttribute('aria-valuemin','0');box.setAttribute('aria-valuemax','100');
+['.compare-before','.compare-after'].forEach(function(sel,i){var img=imgs[i].cloneNode(true),own=(imgs[i].alt||'').trim();img.removeAttribute('style');img.loading='eager';img.alt=labels[i]+(own?': '+own:'');img.draggable=false;box.querySelector(sel).appendChild(img);});
+var cur=.5,target=null,ends={x:.5,v:0},raf=0,drag=null;
+var reduced=matchMedia('(prefers-reduced-motion: reduce)');
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+function draw(){
+var w=box.clientWidth,h=box.clientHeight,x=cur*w;
+var bend=reduced.matches?0:clamp((cur-ends.x)*w*.5,-9,9),top=x-bend;
+box.querySelector('.compare-before').style.clipPath='path("M 0 0 L '+top+' 0 Q '+(x+bend)+' '+h/2+' '+top+' '+h+' L 0 '+h+' Z")';
+var svg=box.querySelector('.compare-curve');svg.setAttribute('viewBox','0 0 '+w+' '+h);
+svg.querySelector('path').setAttribute('d','M '+top+' 0 Q '+(x+bend)+' '+h/2+' '+top+' '+h);
+box.querySelector('.compare-grip').style.left=x+'px';
+box.setAttribute('aria-valuenow',Math.round(cur*100));
+box.querySelector('.compare-chip-before').style.opacity=clamp((cur-.14)*4,0,1);
+box.querySelector('.compare-chip-after').style.opacity=clamp((.86-cur)*4,0,1);
+}
+function loop(){
+if(raf)return;var prev=performance.now();
+function step(t){
+if(!box.isConnected){raf=0;return;}
+var dt=Math.min(.033,(t-prev)/1000);prev=t;
+if(target!==null){cur+=(target-cur)*(1-Math.pow(.0004,dt));if(Math.abs(target-cur)<.0005){cur=target;target=null;}}
+ends.v+=((cur-ends.x)*620-ends.v*44)*dt;ends.x+=ends.v*dt;
+draw();
+if(target===null&&Math.abs(cur-ends.x)<.0006&&Math.abs(ends.v)<.002){ends.x=cur;ends.v=0;draw();raf=0;return;}
+raf=requestAnimationFrame(step);
+}raf=requestAnimationFrame(step);
+}
+function glide(v){if(reduced.matches){cur=ends.x=v;target=null;draw();return;}target=v;loop();}
+function at(e){var r=box.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1);}
+box.addEventListener('keydown',function(){box.classList.add('kb');});box.addEventListener('pointerdown',function(e){box.classList.remove('kb');if(e.pointerType==='mouse'&&e.button!==0)return;box.focus({preventScroll:true});box.setPointerCapture(e.pointerId);drag={v:0,t:performance.now(),last:at(e)};box.dataset.held='true';glide(at(e));});
+box.addEventListener('pointermove',function(e){if(!drag)return;var v=at(e),now=performance.now();drag.v=(v-drag.last)/Math.max(1,now-drag.t);drag.t=now;drag.last=v;target=null;cur=v;draw();loop();});
+box.addEventListener('pointerup',function(e){var d=drag;drag=null;delete box.dataset.held;
+if(d&&performance.now()-d.t<100&&Math.abs(d.v)>.0025)glide(d.v>0?1:0);
+});
+['pointercancel','lostpointercapture'].forEach(function(type){box.addEventListener(type,function(){drag=null;delete box.dataset.held;});});
+box.addEventListener('keydown',function(e){var v=target===null?cur:target;
+if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();glide(clamp(v+(e.key==='ArrowRight'?.1:-.1),0,1));}
+if(e.key==='Home'||e.key==='End'){e.preventDefault();glide(e.key==='Home'?0:1);}
+});
+new ResizeObserver(draw).observe(box);draw();
+blocks.forEach(function(b){b.classList.add('compare-original');});marker.classList.add('compare-original');content.appendChild(box);c.classList.add('portfolio-compare-ready');
+});
+}
+var pending=false;function schedule(){if(pending||document.readyState!=='complete')return;pending=true;requestAnimationFrame(function(){pending=false;mount();});}
+if(document.readyState==='complete')schedule();else window.addEventListener('load',schedule,{once:true});
+document.addEventListener('routeChangeComplete',schedule);window.addEventListener('popstate',schedule);new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+})();
+}catch(e){console.error("[site-head] BEFORE / AFTER COMPARE",e)}
+
+/* ===== CASE INDEX ===== */
+try{
+(function(){
+var PAGES=["page__work-noa-notes","page__work-noa-evidence","page__work-smart-personalization-preview"],S=null;
+function ok(){var sc=document.querySelector(".super-content");return !!sc&&PAGES.some(function(c){return sc.classList.contains(c)})}
+function label(t){t=t.replace(/\s+/g," ").trim().toLowerCase().replace(/(^|·\s*)([a-z])/g,function(m,a,b){return a+b.toUpperCase()});return t.replace(/\bai\b/gi,"AI")}
+function navH(){var n=document.querySelector(".super-navbar");return n?Math.round(n.getBoundingClientRect().height):64}
+function syncType(root){var de=document.documentElement.style,p=root.querySelector(":scope > p.notion-text .notion-text__content, :scope > p.notion-text");
+ if(p){var cs=getComputedStyle(p);de.setProperty("--ag-toc-body-fs",cs.fontSize);de.setProperty("--ag-toc-body-lh",cs.lineHeight)}
+ var L=document.querySelectorAll(".super-navbar .super-navigation-menu__item-title, .super-navbar .super-navigation-menu__item");
+ for(var i=0;i<L.length;i++){if(L[i].closest(".super-navbar__menu")||!L[i].getBoundingClientRect().width)continue;var ns=getComputedStyle(L[i]);
+  de.setProperty("--ag-toc-nav-fs",ns.fontSize);de.setProperty("--ag-toc-nav-fw",ns.fontWeight);de.setProperty("--ag-toc-nav-lh",ns.lineHeight==="normal"?"1.4":ns.lineHeight);return}}
+function off(){if(!S)return;S.nodes.forEach(function(n){n.remove()});S.ev.forEach(function(e){e[0].removeEventListener(e[1],e[2],e[3])});S=null}
+function list(items){var ol=document.createElement("ol");items.forEach(function(it,i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+it.id;
+ a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
+function mount(){
+ if(!ok()){off();return}
+ var root=document.querySelector("article.notion-root, .notion-root");if(!root||(S&&S.root===root))return;off();
+ var hs=[].filter.call(root.querySelectorAll(":scope > h4.notion-heading"),function(h){return /gray/.test(h.className)||!!h.querySelector(".color-gray")});
+ if(hs.length<3)hs=[].slice.call(root.querySelectorAll(":scope > h4.notion-heading"));if(hs.length<3)return;
+ var items=hs.map(function(h,i){if(!h.id)h.id="s-"+(i+1);return{el:h,id:h.id,text:label(h.textContent)}});
+ syncType(root);
+ var pill=document.createElement("button");pill.type="button";pill.className="ag-toc ag-toc-pill";pill.setAttribute("aria-expanded","false");pill.setAttribute("aria-controls","ag-toc-sheet");
+ pill.innerHTML='<span class="n">01</span><span class="t"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
+ document.body.appendChild(sheet);document.body.appendChild(pill);
+ var links=[].slice.call(sheet.querySelectorAll("a")),footer=document.querySelector(".super-footer, footer"),active=-2,openY=0,target=null,timer=null,tries=0,ticking=false,ev=[];
+ function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
+ // On open, centre the current section in the list so the ones before and after it are in view too.
+ function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sheet.scrollTop=Math.max(0,li.offsetTop-(sheet.clientHeight-li.offsetHeight)/2)}
+ function setOpen(v){var was=sheet.classList.contains("is-open");if(v&&!was)centreActive();sheet.classList.toggle("is-open",v);pill.setAttribute("aria-expanded",v?"true":"false");if(v&&!was)openY=window.pageYOffset}
+ function ty(it){return it.el.getBoundingClientRect().top+window.pageYOffset-navH()-24}
+ function arm(){clearTimeout(timer);timer=setTimeout(settle,160)}
+ function settle(){if(!target)return;var d=target.el.getBoundingClientRect().top-(navH()+24);if(Math.abs(d)>3&&tries<8){tries++;window.scrollTo({top:ty(target),behavior:"auto"});arm()}else{target=null;update()}}
+ function cancel(){target=null;clearTimeout(timer)}
+ function jump(it){[].forEach.call(root.querySelectorAll('img[loading="lazy"]'),function(im){im.loading="eager"});target=it;tries=0;
+  window.scrollTo({top:ty(it),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});arm();update()}
+ function update(){ticking=false;var vh=window.innerHeight,line=vh*.66,idx=-1;
+  for(var i=0;i<items.length;i++)if(items[i].el.getBoundingClientRect().top<=line)idx=i;
+  if(target)idx=items.indexOf(target);
+  var started=items[0].el.getBoundingClientRect().top<vh*.9,fTop=footer?footer.getBoundingClientRect().top:Infinity,show=started&&fTop>vh-24;
+  pill.classList.toggle("is-on",show);if(!show)setOpen(false);
+  if(sheet.classList.contains("is-open")&&Math.abs(window.pageYOffset-openY)>24)setOpen(false);
+  if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
+   pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
+ function scroll(){if(target)arm();if(!ticking){ticking=true;requestAnimationFrame(update)}}
+ sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
+ // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
+ // (a short delay covers the gap between them). Touch keeps tap to open.
+ var fine=matchMedia("(hover: hover) and (pointer: fine)"),hoverT=null;
+ function hIn(e){if(e.pointerType==="touch"||!fine.matches)return;clearTimeout(hoverT);setOpen(true)}
+ function hOut(e){if(e.pointerType==="touch"||!fine.matches)return;clearTimeout(hoverT);hoverT=setTimeout(function(){setOpen(false)},280)}
+ [pill,sheet].forEach(function(el){el.addEventListener("pointerenter",hIn);el.addEventListener("pointerleave",hOut)});
+ pill.addEventListener("click",function(){if(fine.matches){clearTimeout(hoverT);setOpen(true);return}setOpen(!sheet.classList.contains("is-open"))});
+ on(window,"scroll",scroll,{passive:true});
+ on(window,"resize",function(){syncType(root);scroll()});
+ on(document,"click",function(e){if(sheet.classList.contains("is-open")&&!sheet.contains(e.target)&&!pill.contains(e.target))setOpen(false)},true);
+ on(document,"keydown",function(e){if(e.key==="Escape")setOpen(false)});
+ on(document,"touchmove",function(e){if(sheet.classList.contains("is-open")&&!sheet.contains(e.target))setOpen(false)},{passive:true});
+ on(document,"touchstart",function(e){if(!e.target.closest||!e.target.closest(".ag-toc"))cancel()},{passive:true});
+ on(document,"wheel",function(e){cancel();if(sheet.classList.contains("is-open")&&!sheet.contains(e.target))setOpen(false)},{passive:true});
+ S={root:root,nodes:[sheet,pill],ev:ev};update()}
+// Same bootstrap as the compare script: protected cases render their content after the unlock, so watch the DOM.
+var pending=false;function schedule(){if(pending||document.readyState!=="complete")return;pending=true;requestAnimationFrame(function(){pending=false;mount()})}
+if(document.readyState==="complete")schedule();else window.addEventListener("load",schedule,{once:true});
+document.addEventListener("routeChangeComplete",schedule);window.addEventListener("popstate",schedule);
+new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+})();
+}catch(e){console.error("[site-head] CASE INDEX",e)}
+
+/* ===== CARDS NEW TAB ===== */
+try{
+(function(){
+if(window.__agCardNewTab)return;window.__agCardNewTab=true;
+function cardUrl(card){var a=card.matches("a[href]")?card:(card.querySelector('a[href^="/work/"]')||card.querySelector("a[href]"));if(!a)return null;try{return new URL(a.getAttribute("href"),location.href).href}catch(e){return null}}
+function handle(e){
+ var mod=e.metaKey||e.ctrlKey,middle=e.type==="auxclick"&&e.button===1;
+ if(!(mod&&e.button===0)&&!middle)return;
+ var card=e.target instanceof Element&&e.target.closest(".notion-collection-card");if(!card)return;
+ var url=cardUrl(card);if(!url)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ window.open(url,"_blank","noopener");
+}
+window.addEventListener("click",handle,true);
+window.addEventListener("auxclick",handle,true);
+})();
+}catch(e){console.error("[site-head] CARDS NEW TAB",e)}
