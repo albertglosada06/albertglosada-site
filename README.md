@@ -8,12 +8,14 @@ Content lives in Notion. This repository only holds the code that changes how th
 | Folder | Contents |
 |---|---|
 | `css/` | Readable, commented stylesheets. Edit here. |
+| `js/` | Readable scripts. Edit here. |
 | `dist/` | The same files, minified. This is what the site loads. |
 | `vendor/` | Third-party code copied as is, one folder per provider and version (e.g. `vendor/material-symbols/0.49.0/`). Never edited. |
 
 ## Files
 
 - `css/case-system.css` → `dist/case-system.min.css`: shared style for every case study page (`/work/...`).
+- `js/site-body.js` → `dist/site-body.min.js`: the scripts that used to live in Super's site body slot (footer, video player, carousel, odometer, favicon...). Build with `npx terser js/site-body.js -c -m --comments false` and keep the one-line header.
 
 ## How the site loads it
 
