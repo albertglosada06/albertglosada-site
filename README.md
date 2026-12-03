@@ -17,14 +17,15 @@ Content lives in Notion. This repository only holds the code that changes how th
 
 ## How the site loads it
 
-Super links the files in `dist/` from the site head through jsDelivr, pinned to a version:
+Super links the files in `dist/` through jsDelivr, pinned to one commit:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@v1.0.0/dist/case-system.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@<commit>/dist/case-system.min.css">
 ```
 
-Every change ships as a new version tag (`v1.0.1`, `v1.1.0`…) and the number is updated in Super.
-A change never reaches the site by accident, and rolling back means changing the number.
+`<commit>` is the full commit hash. A pinned link never changes, so a new commit never reaches the site by accident.
+To ship a change: commit it, then update the hash in Super. Rolling back means putting the previous hash back.
+The live hash for each file is listed in `RELEASES.md`.
 
 ## Conventions
 
