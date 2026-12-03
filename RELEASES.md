@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-03 | dist/icons.min.css, css/icons-overrides.css, dist/icons.js, js/icons-swap.js | 39b9baec9e83a3d82a674fc30baad8beadbe9809 | Icons on Material Symbols Rounded, site-wide from the site HEAD (outline 600, filled 400). Same day: cd6b0b1e54948fdc04ec4129e032f551330a71e3 was the first site-wide release. |
 | 2026-12-03 | dist/site-body.min.js | de80d56af1866f9cbbb649532021d8f556bc7276 | First release. Super site body slot now loads this instead of its 15 inline scripts (63k → 3k). |
 | 2026-12-03 | dist/case-system.min.css | 64d3bb6491c02ea499b762e3935225c0ac08ebce | Concept cards + carousel peek styles moved in. LIVE on /work/noa-notes, /work/noa-evidence and /work/smart-personalization-preview (page heads); page styles emptied. |
 | 2026-12-03 | dist/case-system.min.css | 565cae4005ac90699f451224b41567ff9891c2eb | Reveals the case article once loaded (page style hides it, 3s fallback), so the unstyled content never flashes. Three case test pages. |

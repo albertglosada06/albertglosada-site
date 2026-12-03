@@ -1,0 +1,123 @@
+{
+  "_doc": "Site icons. All are Material Symbols Rounded (npm @material-symbols/svg-400 and svg-600, 0.49.0). Key = name used by the site; symbol = official name on fonts.google.com/icons; weight = 600 for outline icons (tested 3 Dec 2026: 400 looked too thin next to the filled play and in the navbar, carousel and index pill; 600 matches the old 1.5-2 px strokes), 400 for filled icons; fill = true for data icons. After editing: python3 scripts/build-icons.py",
+  "chevron-left": {
+    "symbol": "chevron_left",
+    "weight": 600,
+    "fill": false,
+    "use": "Carousels: previous"
+  },
+  "chevron-right": {
+    "symbol": "chevron_right",
+    "weight": 600,
+    "fill": false,
+    "use": "Carousels: next"
+  },
+  "arrow-back": {
+    "symbol": "arrow_back",
+    "weight": 600,
+    "fill": false,
+    "use": "Home snippets: previous"
+  },
+  "arrow-forward": {
+    "symbol": "arrow_forward",
+    "weight": 600,
+    "fill": false,
+    "use": "Home snippets: next"
+  },
+  "arrow-downward": {
+    "symbol": "arrow_downward",
+    "weight": 600,
+    "fill": false,
+    "use": "Decision rows"
+  },
+  "arrow-outward": {
+    "symbol": "arrow_outward",
+    "weight": 600,
+    "fill": false,
+    "use": "Links that leave the site: navbar E-mail me, View pill"
+  },
+  "expand-less": {
+    "symbol": "keyboard_arrow_up",
+    "weight": 600,
+    "fill": false,
+    "use": "Case index pill"
+  },
+  "compare": {
+    "symbol": "code",
+    "weight": 600,
+    "fill": false,
+    "use": "Before / After handle"
+  },
+  "copy": {
+    "symbol": "content_copy",
+    "weight": 600,
+    "fill": false,
+    "use": "Copy email"
+  },
+  "check": {
+    "symbol": "check",
+    "weight": 600,
+    "fill": false,
+    "use": "Email copied"
+  },
+  "menu": {
+    "symbol": "menu",
+    "weight": 600,
+    "fill": false,
+    "use": "Mobile menu (if Super's is replaced)"
+  },
+  "replay": {
+    "symbol": "replay",
+    "weight": 600,
+    "fill": false,
+    "use": "Restart video"
+  },
+  "play": {
+    "symbol": "play_arrow",
+    "weight": 400,
+    "fill": true,
+    "use": "Video: play"
+  },
+  "pause": {
+    "symbol": "pause",
+    "weight": 400,
+    "fill": true,
+    "use": "Video: pause"
+  },
+  "favorite": {
+    "symbol": "favorite",
+    "weight": 400,
+    "fill": true,
+    "use": "Footer heart"
+  },
+  "bar-chart": {
+    "symbol": "bar_chart",
+    "weight": 400,
+    "fill": true,
+    "use": "Home cards: metric"
+  },
+  "face": {
+    "symbol": "face",
+    "weight": 400,
+    "fill": true,
+    "use": "Home cards: role"
+  },
+  "face-outline": {
+    "symbol": "face",
+    "weight": 600,
+    "fill": false,
+    "use": "Home cards: role (outline alternative, for comparison)"
+  },
+  "layers": {
+    "symbol": "layers",
+    "weight": 400,
+    "fill": true,
+    "use": "Home cards: scope"
+  },
+  "download": {
+    "symbol": "download",
+    "weight": 400,
+    "fill": true,
+    "use": "Resume: download PDF"
+  }
+}
