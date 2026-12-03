@@ -1868,3 +1868,17 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 
 /* Note: the phone menu "Email me" button (.pf-mcta) styles live in the Super site BODY slot;
    3 Dec 2026: same colours as the About "View resume" button, rest #000 and hover #2e2e2e (hover:hover only) */
+
+/* MENU · UNFOLD (3 Dec 2026): the phone menu unfolds from the top (white panel wipes down over the page),
+   links drop in with a small stagger, the "Email me" bar comes last. The page is hidden only once the panel covers it. */
+@media (max-width:768px) and (prefers-reduced-motion:no-preference){
+.super-navbar__menu{animation:ag-menu-open 380ms cubic-bezier(.32,.72,0,1) both}
+.super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 90ms both}
+.super-navbar__menu .super-navigation-menu__item:nth-child(2){animation-delay:130ms}
+.super-navbar__menu .super-navigation-menu__item:nth-child(3){animation-delay:170ms}
+.super-navbar__menu .super-navigation-menu__item:nth-child(n+4){animation-delay:210ms}
+html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-footer,.super-footer){transition:opacity 0s linear 380ms,visibility 0s linear 380ms}
+.pf-mcta{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 220ms both}
+}
+@keyframes ag-menu-open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ag-menu-item{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
