@@ -1888,7 +1888,8 @@ html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-fo
 
 /* MENU · X REACHABLE (3 Dec 2026): from ~541px Super's transparent .super-navbar__menu-wrapper covers the navbar and swallows the X's hover */
 @media (max-width:768px){
-.super-navbar .super-navbar__menu-wrapper{pointer-events:none!important}
+.super-navbar .super-navbar__menu-wrapper{pointer-events:none!important;transition:none!important;transform:none!important;opacity:1!important}
+.super-navbar .super-navbar__menu-wrapper:is(.exit,.exit-active,.exit-done){visibility:hidden!important}
 .super-navbar .super-navbar__menu-wrapper .super-navbar__menu{pointer-events:auto!important}
 }
 /* NAVBAR · MENU BUTTON HOVER (3 Dec 2026): the hamburger and close buttons get the same grey hover square as the logo and links */
