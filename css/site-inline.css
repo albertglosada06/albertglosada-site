@@ -1855,3 +1855,16 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 @media (min-width:769px) and (hover:none){
 .super-navbar .super-navbar__item-list .notion-link.super-navbar__item{box-sizing:border-box;height:var(--portfolio-nav-hover-height)!important;padding:6px 14px!important}
 }
+
+/* MENU · SMALL TABLETS (3 Dec 2026): above phone width Super draws the open menu as a floating card on the right,
+   while our "Email me" bar fills the screen. Up to 768px the open menu fills the width like on phones. */
+@media (max-width:768px){
+.super-navbar .super-navbar__menu{left:0!important;right:0!important;width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-left:0!important;margin-right:0!important}
+.super-navbar .super-navbar__menu .super-navigation-menu__item svg{display:none!important}
+}
+
+/* MENU · card range only (Super's card starts between 541 and 550px): phones keep Super's own padding (text at 16px) */
+@media (min-width:541px) and (max-width:768px){.super-navbar .super-navbar__menu{padding-left:4px!important;padding-right:4px!important}}
+
+/* Note: the phone menu "Email me" button (.pf-mcta) styles live in the Super site BODY slot;
+   3 Dec 2026 added a hover colour there: @media (hover:hover){.pf-mcta .pf-b:hover{background:#2e2e2e}} */
