@@ -1899,3 +1899,6 @@ html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-fo
 .super-navbar .super-navbar__actions :is(button,[role=button],.super-navbar__menu-open,.super-navbar__menu-close):is(:hover,:focus-visible)::before{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){.super-navbar .super-navbar__actions :is(button,[role=button])::before{transition:none}}
+
+/* MENU · NO EMAIL (3 Dec 2026, Albert): no email button in the phone/tablet menu (neither our "Email me" bar nor Super's E-mail link) */
+@media (max-width:768px){.pf-mcta,.super-navbar__menu a[href^="mailto:"]{display:none!important}}
