@@ -1881,7 +1881,6 @@ html:has(.super-navbar__menu a[href^="mailto:"]) .super-navbar::before{content:"
 .super-navbar__menu .super-navigation-menu__item:nth-child(n+4){animation-delay:210ms}
 html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-footer,.super-footer){transition:opacity 0s linear 380ms,visibility 0s linear 380ms}
 .pf-mcta{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 220ms both}
-.super-navbar__menu a[href^="mailto:"]{animation:ag-menu-item 200ms ease-out 800ms both}
 }
 @keyframes ag-menu-open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ag-menu-item{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -1900,8 +1899,15 @@ html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-fo
 }
 @media (prefers-reduced-motion:reduce){.super-navbar .super-navbar__actions :is(button,[role=button])::before{transition:none}}
 
-/* MENU · NO EMAIL (3 Dec 2026, Albert): no email button in the phone/tablet menu (neither our "Email me" bar nor Super's E-mail link) */
-@media (max-width:768px){.pf-mcta,.super-navbar__menu a[href^="mailto:"]{display:none!important}}
+/* MENU · EMAIL AS A LINK (3 Dec 2026, Albert): the phone/tablet menu lists the same sections as desktop: Projects, About, Resume, E-mail ↗.
+   No black "Email me" bar; Super's E-mail link goes back to a plain menu row with its arrow (undoes the older CTA-button rules). */
+@media (max-width:768px){
+.pf-mcta{display:none!important}
+html body .super-navbar__menu a.super-navigation-menu__item[href^="mailto:"]{position:static!important;inset:auto!important;top:auto!important;bottom:auto!important;right:auto!important;width:auto!important;height:auto!important;min-height:52px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;padding:11px 8px 11px 0!important;border-radius:0!important;background:transparent!important;color:inherit!important;visibility:visible!important;pointer-events:auto!important}
+html body .super-navbar__menu a[href^="mailto:"] :is(.super-navigation-menu__item-content,.super-navigation-menu__item-title){width:auto!important;justify-content:flex-start!important;text-align:left!important}
+html body .super-navbar__menu a[href^="mailto:"] .super-navigation-menu__item-title{font-size:18px!important;font-weight:400!important;color:inherit!important}
+html body .super-navbar__menu a[href^="mailto:"] .super-navigation-menu__item-title::after{content:"";display:inline-block;width:18px;height:18px;margin-left:4px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ag-i-arrow-outward) center/contain no-repeat;mask:var(--ag-i-arrow-outward) center/contain no-repeat}
+}
 
 /* MENU · FOLD BACK (3 Dec 2026): closing plays the opening in reverse (links lift and fade, then the white sheet wipes up),
    inside the 250ms Super keeps the menu mounted (.exit/.exit-active). The page shows again under the sheet as it leaves. */
