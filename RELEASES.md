@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-03 | dist/site-menu.min.css | c513d3e33704a37b9d660b8147e4e1f7a40f7992 | First release, linked from the site HEAD. The phone and tablet menu styles left the Super site style slot (62.9k → 55.9k). |
 | 2026-12-03 | dist/site-head.min.js | 66196ee2c3d12854f9b34e39cb6c7d36c8be2088 | First release. Super site head slot loads this (plain script, no defer) instead of 8 inline scripts (62k → 36.8k). Scripts that touch the page wait for React hydration, which removed React error #418 on the case pages. Same day, briefly: 9596e917, 8ba6193b. |
 | 2026-12-03 | dist/site-components.min.css | 93bef226a9daee33f83269988d0ef4050b24632f | First release, linked from the site HEAD. 56 site style rules for our own classes (password links, footer, dark lead-in, carousel buttons) left the Super site style slot (62.5k → 54.9k). Email selectors there no longer hold the full address. |
 | 2026-12-03 | dist/site-body.min.js | 1ba8c80645520f79d224eee4efb9b975de5e8c84 | The email address is assembled at run time, so it never appears whole in the public file. |
