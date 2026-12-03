@@ -1841,3 +1841,11 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
    Listed cases stay hidden until their own style reveals them (visibility:visible on .notion-root); shown anyway after 3s. */
 :is(.page__work-noa-notes,.page__work-noa-evidence,.page__work-barca-culers,.page__work-cabify-design-ops,.page__work-cabify-hubs,.page__work-cabify-offer,.page__work-cabify-super-app,.page__work-digital-health,.page__work-smart-personalization-preview) .notion-root{visibility:hidden;animation:ag-case-hold 0s 3s forwards}
 @keyframes ag-case-hold{to{visibility:visible}}
+
+
+/* NAVBAR · TABLET (3 Dec 2026): Super switches to its phone navbar up to 860px, but from 769px our desktop rules hide the menu button.
+   Between 769 and 860px (iPad portrait) show the desktop links instead, as Albert asked. */
+@media (min-width:769px) and (max-width:860px){
+.super-navbar .super-navbar__content .super-navbar__list,
+.super-navbar .super-navbar__content .super-navbar__item-list{display:flex!important;visibility:visible!important;opacity:1!important}
+}
