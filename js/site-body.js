@@ -1662,7 +1662,7 @@ function build(a){
  return d;
 }
 function sync(){
- var a=matchMedia("(max-width:860px)").matches&&document.querySelector(SEL);
+ var a=matchMedia("(max-width:768px)").matches&&document.querySelector(SEL);
  if(a&&!el){el=build(a);el.style.opacity="0";el.style.transition="opacity 150ms ease-out";document.body.appendChild(el);document.documentElement.classList.add("pf-mcta-on");track(el)}
  else if(!a&&el){el.remove();el=null;document.documentElement.classList.remove("pf-mcta-on")}
 }
