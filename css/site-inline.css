@@ -1849,3 +1849,9 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 .super-navbar .super-navbar__content .super-navbar__list,
 .super-navbar .super-navbar__content .super-navbar__item-list{display:flex!important;visibility:visible!important;opacity:1!important}
 }
+
+/* NAVBAR · TOUCH (3 Dec 2026): the link padding lives in a hover-only rule (for the grey hover pill), so on tablets the links sat closer.
+   Same spacing on touch screens, without the hover pill. */
+@media (min-width:769px) and (hover:none){
+.super-navbar .super-navbar__item-list .notion-link.super-navbar__item{box-sizing:border-box;height:var(--portfolio-nav-hover-height)!important;padding:6px 14px!important}
+}
