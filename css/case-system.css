@@ -240,7 +240,6 @@ h1,h2{margin-bottom:0rem!important}
 :root:not(.cs-base) main.parent-page__work>article.notion-root{animation:cs-fade .5s ease-out both}
 }
 @keyframes cs-fade{from{opacity:0}to{opacity:1}}
-/* A12 · each case page's style slot hides the article until this file arrives, so the unstyled Notion content (green hero callout) never flashes.
-   This reveals it. Page style slot: main.parent-page__work>article.notion-root{visibility:hidden;animation:cs-hold 0s 3s forwards}@keyframes cs-hold{to{visibility:visible}}
-   (the 3s animation is the fallback if this file never loads). */
+/* A12 · the site style hides each listed case's article until this file arrives (page code on password pages loads after the content is drawn),
+   so the unstyled Notion content (green hero callout) never flashes. This reveals it. The site rule shows it anyway after 3s. */
 :root main.parent-page__work>article.notion-root{visibility:visible;animation-name:none}
