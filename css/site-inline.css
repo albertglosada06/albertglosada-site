@@ -1872,8 +1872,9 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 /* MENU · UNFOLD (3 Dec 2026): the phone menu unfolds from the top (white panel wipes down over the page),
    links drop in with a small stagger, the "Email me" bar comes last. The page is hidden only once the panel covers it. */
 @media (max-width:768px) and (prefers-reduced-motion:no-preference){
-html:has(.super-navbar__menu a[href^="mailto:"]) .super-navbar::before{content:"";position:absolute;left:0;right:0;top:0;height:100lvh;background:#fff;z-index:-1;pointer-events:none;animation:ag-menu-open 380ms cubic-bezier(.32,.72,0,1) both}
-.super-navbar__menu{background:transparent!important;box-shadow:none!important}
+html:has(.super-navbar__menu a[href^="mailto:"]) .super-navbar::before{content:"";position:absolute;left:0;right:0;top:100%;height:100lvh;background:#fff;z-index:-1;pointer-events:none;animation:ag-menu-open 380ms cubic-bezier(.32,.72,0,1) both}
+.super-navbar__menu{background:transparent!important;box-shadow:none!important;animation:none!important;transform:none!important;transition:none!important}
+.super-navbar__menu :is(.super-navigation-menu__item,.super-navigation-menu__item-content,.super-navigation-menu__item-title){transition-property:color,background-color!important}
 .super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 90ms both}
 .super-navbar__menu .super-navigation-menu__item:nth-child(2){animation-delay:130ms}
 .super-navbar__menu .super-navigation-menu__item:nth-child(3){animation-delay:170ms}
@@ -1885,6 +1886,11 @@ html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-fo
 @keyframes ag-menu-open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ag-menu-item{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 
+/* MENU · X REACHABLE (3 Dec 2026): from ~541px Super's transparent .super-navbar__menu-wrapper covers the navbar and swallows the X's hover */
+@media (max-width:768px){
+.super-navbar .super-navbar__menu-wrapper{pointer-events:none!important}
+.super-navbar .super-navbar__menu-wrapper .super-navbar__menu{pointer-events:auto!important}
+}
 /* NAVBAR · MENU BUTTON HOVER (3 Dec 2026): the hamburger and close buttons get the same grey hover square as the logo and links */
 @media (hover:hover) and (pointer:fine){
 .super-navbar .super-navbar__actions :is(button,[role=button],.super-navbar__menu-open,.super-navbar__menu-close){position:relative;isolation:isolate}
