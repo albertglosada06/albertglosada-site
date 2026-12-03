@@ -1,6 +1,6 @@
 /* Mirror of the Super site style slot (Dashboard > Code > Style) after 3 Dec 2026.
    This file is not loaded by the site: it is a readable backup of what stays inline in Super.
-   These rules stay inline because they must win over the Super theme in the cascade. */
+   These rules stay inline because they touch Super or Notion classes and must win over the Super theme in the cascade. */
 
 
 
@@ -263,7 +263,23 @@ h4.notion-heading,
   gap: 32px;
 }
 
+.super-content .notion-collection-gallery.large .notion-collection-card {
+  min-height: 540px;
+}
 
+.super-content .notion-collection-gallery.medium {
+  grid-template-columns: 1fr !important;
+}
+
+.super-content .notion-collection-gallery.medium .notion-collection-card {
+  min-height: 400px;
+}
+
+.notion-collection-gallery.large
+.notion-property.notion-property__title {
+  font-size: 1.5rem;
+  padding-bottom: 8px;
+}
 
 .notion-collection-card__property {
   min-height: 24px;
@@ -336,7 +352,9 @@ img[data-hq-applied="1"] {
   margin-right: auto !important;
 }
 
-
+.notion-image.page-width > figcaption {
+  padding: 10px 2px;
+}
 
 
 
@@ -364,7 +382,27 @@ img[data-hq-applied="1"] {
 
 
 
+.notion-quote.large,
+.notion-quote.large .notion-text__content,
+.notion-quote.large .notion-semantic-string {
+  font-family: var(--quote-serif) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
 
+  font-size: 32px !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.1px !important;
+
+  color: rgb(30 28 28 / 75%) !important;
+  text-align: center !important;
+
+  text-rendering: optimizeLegibility;
+}
+
+.notion-quote.large strong,
+.notion-quote.large b {
+  font-weight: 650 !important;
+}
 
 .notion-quote {
   font-family: "Geist Sans", "Geist", Inter, system-ui,
@@ -381,7 +419,43 @@ img[data-hq-applied="1"] {
 
 
 
+@media (min-width: 1024px) {
 
+  .notion-quote.large {
+    width: min(600px, calc(100vw - 48px)) !important;
+    position: relative !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-left: 0 !important;
+    margin: 32px 0 !important;
+  }
+
+}
+
+
+
+
+
+
+@media (max-width: 1023px) {
+
+  .notion-quote.large {
+    width: calc(100vw - 32px) !important;
+    position: relative !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-left: 0 !important;
+  }
+
+  .notion-quote.large,
+  .notion-quote.large .notion-text__content,
+  .notion-quote.large .notion-semantic-string {
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.1px !important;
+  }
+
+}
 
 
 
@@ -408,7 +482,15 @@ img[data-hq-applied="1"] {
 
 
 
+@media (max-width: 768px) {
 
+  .super-content
+  .notion-collection-gallery.large
+  .notion-collection-card {
+    min-height: 650px !important;
+  }
+
+}
 .super-navbar__logo-text {
   font-family: var(--font-reading) !important;
 }

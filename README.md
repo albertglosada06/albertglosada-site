@@ -19,8 +19,8 @@ Content lives in Notion. This repository only holds the code that changes how th
 - `css/icons-overrides.css`: moves the icons the site draws with CSS to Material (decision rows, navbar "E-mail me ↗", video play/pause, footer heart, home card metadata in one 20px box, home "View" pill, "Copied" check).
 - `js/icons-swap.js`: replaces the old inline SVGs (carousels, copy email, Before / After handle, case index pill, heart, restart video) with the Material ones, and turns the home snippet arrows and the LinkedIn button arrow (text characters) into icons.
 - `js/site-body.js` → `dist/site-body.min.js`: the scripts that used to live in Super's site body slot (footer, video player, carousel, odometer, favicon...). Build with `npx terser js/site-body.js -c -m --comments false` and keep the one-line header.
-- `css/site-components.css` → `dist/site-components.min.css`: site style rules that target only classes our own scripts add (password links, footer, video player, carousel buttons...). Loaded by a `<link>` in the Super site head.
-- `css/site-inline.css`: a readable mirror of what stays in Super's site style slot. Not loaded by the site. Those rules override the Super theme, so they must stay inline to keep their place in the cascade.
+- `css/site-components.css` → `dist/site-components.min.css`: site style rules that target only classes our own scripts add (password links, footer, dark lead-in, carousel buttons). Loaded by a `<link>` in the Super site head.
+- `css/site-inline.css`: a readable mirror of what stays in Super's site style slot. Not loaded by the site. Those rules touch Super or Notion classes, so they must stay inline to keep their place in the cascade.
 
 ## How the site loads it
 
