@@ -263,7 +263,7 @@ try{
 /* ===== PHONE MENU ===== */
 try{
 (function () {
-  const phone = matchMedia("(max-width: 768px)");
+  const phone = matchMedia("(max-width: 860px)"); // Super switches to the phone navbar up to 860px
   const menuLink = '.super-navbar__menu a[href^="mailto:"]';
 
   function blockBackgroundScroll(event) {
