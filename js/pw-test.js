@@ -95,12 +95,14 @@
 
     /* a · Editorial */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:48px;max-width:480px;height:56px;padding:0 6px 0 18px!important;border-radius:12px!important;background:#f5f5f5!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:48px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:56px;padding:0 6px 0 20px!important;border-radius:12px!important;background:#f5f5f5!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:8px!important;background:#111!important;color:#fff!important}" +
     "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#2e2e2e!important}}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:16px!important;color:#111!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:18px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:18px!important;color:#8c8c8c!important;opacity:1}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){font-size:22px!important;letter-spacing:.08em!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}" +
 
     /* b · Cover */
@@ -213,6 +215,17 @@
       head.appendChild(fade(el("h1", "agpw-h", LEAD + " <span class=\"agpw-rest\">" + REST + "</span>")));
     }
     title.parentNode.insertBefore(head, title);
+    /* the field is as wide as the headline's longest line */
+    var hh = head.querySelector(".agpw-h");
+    var fit = function () {
+      var r = document.createRange(); r.selectNodeContents(hh);
+      var hb = hh.getBoundingClientRect(), mx = 0;
+      [].forEach.call(r.getClientRects(), function (c) { mx = Math.max(mx, c.right - hb.left); });
+      if (mx) w.style.setProperty("--agpw-w", Math.ceil(mx) + "px");
+    };
+    fit(); addEventListener("resize", fit);
+    document.fonts && document.fonts.ready.then(fit);
+    setTimeout(fit, 500);
 
     /* the field: the closest box that holds the input and the submit button */
     var btn = w.querySelector(".super-password-protection__input-arrow") || w.querySelector("button");
