@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/site-head.min.js | (this commit, see git log) | Case index pill also on the four Cabify review pages (/work/cabify-super-app-preview, -hubs-preview, -offer-preview, -design-ops-preview). |
 | 2026-12-04 | dist/home-head.min.js, img/logos/*-stack.webp | (this commit, see git log) | Snippets logo stack uses 168px images with a transparent margin drawn in, shown at 42px, so the edge of each rotated image is transparent (iOS Safari does not smooth it). Same layout as before. |
 | 2026-12-04 | dist/home-head.min.js | (this commit, see git log) | Snippets logo stack: 1px transparent padding (CSS). REVERTED: the padding rule outranked the overlap margins and spread the stack. |
 | 2026-12-04 | dist/home-head.min.js, dist/about-body.min.js, img/logos/grupo-bimbo.webp | (this commit, see git log) | No shadows on logos. Only white logos get a 1px hairline that follows the icon shape: home Grupo Bimbo (drawn into the image), About UB and Grupo Bimbo (CSS mask ring). |
