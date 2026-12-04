@@ -41,6 +41,8 @@
     "html.agpw-on .super-password-protection .pw-links:not(.agpw-links){display:none!important}" +
     P + "{position:relative;isolation:isolate}" +
     P + " .super-password-protection__wrapper{max-width:none!important;width:min(700px,100%);margin:0 auto;padding-bottom:0!important;text-align:left}" +
+    /* desktop: the column shrinks to the headline's longest line, so the whole block sits centred on the page */
+    "@media (min-width:769px){" + P + " .super-password-protection__wrapper{box-sizing:content-box!important;width:min(var(--agpw-w,700px),700px)}}" +
     P + " .agpw-in{animation:agpwIn 400ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}" +
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-in{animation:none}}" +
     P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:#737373}" +
@@ -154,6 +156,7 @@
     /* the field is as wide as the headline's longest line */
     var hh = head.querySelector(".agpw-h");
     var fit = function () {
+      w.style.removeProperty("--agpw-w"); void w.offsetWidth;
       var hb = hh.getBoundingClientRect(), mx = 0, tw = document.createTreeWalker(hh, 4), t;
       while ((t = tw.nextNode())) { var r = document.createRange(); r.selectNodeContents(t); [].forEach.call(r.getClientRects(), function (c) { mx = Math.max(mx, c.right - hb.left); }); }
       if (mx) w.style.setProperty("--agpw-w", Math.ceil(mx) + "px");

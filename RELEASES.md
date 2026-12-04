@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Desktop: the column shrinks to the headline width so the whole block is centred. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Shorter headline: "Almost there." / "This case is private, ask me for the password." |
 | 2026-12-04 | dist/password-page.min.js | 4d8903073e259f7f8dbb21aac131db0578f3c205 | First release: new case password page for every visitor (was the ?pw=a test). The test file pw-test.js is removed. |
 | 2026-12-04 | dist/site-body.min.js, dist/site-components.min.css | 4d8903073e259f7f8dbb21aac131db0578f3c205 | Old password page links script and its .pw-links rules removed (password-page.js draws its own links). |
