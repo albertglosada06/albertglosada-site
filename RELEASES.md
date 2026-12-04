@@ -4,6 +4,11 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/about-body.min.js | a47740f01ef2babdf23e2e1a3716740d60fd5a5a | First release. Loaded by the About page body slot (was inline). |
+| 2026-12-04 | dist/case-body.min.js | a47740f01ef2babdf23e2e1a3716740d60fd5a5a | First release. Loaded by the body slot of noa-notes, noa-evidence and smart-personalization-preview (was pasted inline in each). |
+| 2026-12-04 | dist/home-head.min.js | 34c346e7f2d92cb95700415d2b1b4a2de91b47c7 | Home company icons and Snippets logos use the 160px images, no CSS clipping, drop-shadow. |
+| 2026-12-04 | img/logos/*.webp (5 logos) | fbf3216f77aa09db3b72cf84c4438dc01bcb170f | 160px lossless; adds cabify.webp and docplanner.webp; Grupo Bimbo hairline drawn into the image. |
+| 2026-12-04 | dist/home-body.min.js | da0d06bd4522e28691f3bb318d2e114d7a8fe027 | First release. Loaded by the home page body slot (was inline). |
 | 2026-12-04 | img/logos/failfast.webp, img/logos/grupo-bimbo.webp, img/logos/cba-design.webp | 9b97aa6371b5a7636f7d8aa23618a1c1be39b9e8 | First release. The home page head loads them for the overlapped logo stack before the Snippets header. |
 | 2026-12-04 | dist/site-head.min.js | 81e03a2a0e38eebda44f5972c1097a8b449fdaf5 | Home: the address bar shows #projects instead of the block id (old links still work), and the logo clears the section hash when it scrolls to the top. |
 | 2026-12-04 | every file the site loads | 5f6c9e163b911a5ec68130fb59c6f726f3588d89 | The repository was recreated with a cleaned history, so every commit hash changed. All links in Super (site head and body, the three case page heads) now point here. The older hashes below no longer exist and are kept only as a log. |
