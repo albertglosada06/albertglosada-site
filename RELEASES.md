@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/home-head.min.js, dist/about-body.min.js, img/logos/grupo-bimbo.webp | 7b1a7f72b2f3eacd849160d9df518cd6373a20b1 | Logo hairline is a CSS drop-shadow that follows the logo shape (home Bimbo, About Experience icons); About icons no longer clipped by a CSS radius. |
 | 2026-12-04 | dist/about-body.min.js | a47740f01ef2babdf23e2e1a3716740d60fd5a5a | First release. Loaded by the About page body slot (was inline). |
 | 2026-12-04 | dist/case-body.min.js | a47740f01ef2babdf23e2e1a3716740d60fd5a5a | First release. Loaded by the body slot of noa-notes, noa-evidence and smart-personalization-preview (was pasted inline in each). |
 | 2026-12-04 | dist/home-head.min.js | 34c346e7f2d92cb95700415d2b1b4a2de91b47c7 | Home company icons and Snippets logos use the 160px images, no CSS clipping, drop-shadow. |
