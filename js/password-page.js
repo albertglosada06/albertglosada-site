@@ -45,8 +45,8 @@
     "@media (min-width:769px){" + P + " .super-password-protection__wrapper{box-sizing:content-box!important;width:min(var(--agpw-w,700px),700px)}}" +
     P + " .agpw-in{animation:agpwIn 400ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}" +
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-in{animation:none}}" +
-    P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:#737373}" +
-    P + " .agpw-eye svg{width:16px;height:16px;flex:none}" +
+    P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:16px;line-height:26px;font-weight:450;color:#737373}" +
+    P + " .agpw-eye svg{width:20px;height:20px;flex:none}" +
     P + " .agpw-h .agpw-rest{display:block}" +
     P + " .agpw-h{margin:0!important;padding:0!important;font-size:44px!important;line-height:50px!important;letter-spacing:-.03em!important;font-weight:450!important;color:#111!important;text-wrap:balance}" +
     P + " .agpw-h .agpw-rest{color:#8c8c8c!important}" +
@@ -70,7 +70,9 @@
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-field.is-error{animation:none}}" +
     P + " .agpw-field:not(.is-error)~.super-password-protection__error,form:has(.agpw-field:not(.is-error)) .super-password-protection__error{display:none!important}" +
     P + " .agpw-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}" +
-    P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373}" +
+    P + " .agpw-note{margin:0;font-size:16px;line-height:26px;color:#737373}" +
+    /* small texts on the site prose scale: 16/26 desktop, 17/28 phones */
+    "@media (max-width:768px){" + P + " .agpw-eye," + P + " .agpw-note{font-size:17px;line-height:28px}}" +
     P + " .agpw-note a{color:#111!important;text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px;transition:text-decoration-color 150ms ease-out}" +
     "@media (hover:hover){" + P + " .agpw-note a:hover{text-decoration-color:rgba(0,0,0,.6)}}" +
     "@media (max-width:768px){" + P + " .agpw-h{font-size:32px!important;line-height:38px!important}}" +
