@@ -3,50 +3,6 @@
    Each script is wrapped in try/catch so one failure does not stop the others.
    Build: npx terser js/site-body.js -c -m --comments false -o dist/site-body.min.js */
 
-/* ===== PASSWORD PAGE · Email and LinkedIn links under the password form ===== */
-try {
-(function () {
-
-  /* The address is assembled at run time so it never appears whole in this public file. */
-  const MAIL = ["albert.glosada", "gmail.com"].join(String.fromCharCode(64));
-  const LINKS_HTML = `
-    <div class="pw-links">
-      <a href="mailto:${MAIL}">Email me</a>
-      <span style="opacity:.6"> · </span>
-      <a href="https://www.linkedin.com/in/albertglosada" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  `;
-
-  function inject() {
-    const wrapper = document.querySelector(".super-password-protection__wrapper");
-    const title = document.querySelector(".super-password-protection__title");
-    if (!wrapper || !title) return false;
-
-    // avoid duplicates
-    if (wrapper.querySelector(".pw-links")) return true;
-
-    const container = document.createElement("div");
-    container.innerHTML = LINKS_HTML;
-
-    // insert it below the title
-    title.insertAdjacentElement("afterend", container.firstElementChild);
-    return true;
-  }
-
-  // 2) Retries (in case the DOM arrives late)
-  let tries = 0;
-  const maxTries = 80; // 80 * 250ms = 20s
-  const timer = setInterval(() => {
-    tries += 1;
-    if (inject() || tries >= maxTries) clearInterval(timer);
-  }, 250);
-
-  // 3) Observer (in case Super re-renders the view)
-  const obs = new MutationObserver(() => inject());
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
-} catch (e) { console.error("[site-body] PASSWORD PAGE", e); }
-
 /* ===== SHARP IMAGES · ask Super for 3840px-wide assets on every image ===== */
 try {
 (function () {

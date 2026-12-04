@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | First release: new case password page for every visitor (was the ?pw=a test). The test file pw-test.js is removed. |
+| 2026-12-04 | dist/site-body.min.js, dist/site-components.min.css | (this commit, see git log) | Old password page links script and its .pw-links rules removed (password-page.js draws its own links). |
 | 2026-12-04 | dist/site-head.min.js | (this commit, see git log) | Hubs case live at /work/cabify-hubs: its class replaces the -preview one in the case index list. |
 | 2026-12-04 | dist/site-head.min.js | (this commit, see git log) | Super App case live at /work/cabify-super-app: its class replaces the -preview one in the case index list. |
 | 2026-12-04 | dist/site-body.min.js | (this commit, see git log) | Dark footer band also on the Cabify cases: the closing CTA heading is found by its text on the four review pages and the four final /work/cabify-* paths. |

@@ -1,40 +1,6 @@
-/* Site components · rules that target only classes our own scripts add (password links, footer, dark lead-in, carousel buttons).
+/* Site components · rules that target only classes our own scripts add (footer, dark lead-in, carousel buttons).
    Moved out of the Super site style slot on 3 Dec 2026. Loaded by a <link> in the Super site head.
    Rules that touch Super or Notion classes stay inline in Super (see css/site-inline.css). */
-.pw-links {
-  margin-top: 0;
-  font-size: 14px;
-  opacity: 0.75;
-  text-align: center;
-}
-
-.pw-links a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.pw-links a:hover {
-  opacity: 1;
-}
-
-.super-password-protection .pw-links {
-  margin-bottom: 28px;
-}
-
-.super-password-protection .pw-links a {
-  color: var(--color-text-default) !important;
-  opacity: 0.7;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color 150ms ease, opacity 150ms ease;
-}
-
-.super-password-protection .pw-links a:hover {
-  color: var(--heading-color) !important;
-  opacity: 1;
-}
-
 .site-footer {
   position: relative !important;
 

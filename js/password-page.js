@@ -1,29 +1,11 @@
-/* PASSWORD PAGE TEST (4 Dec 2026) · three editorial directions for the case password page, to compare before one ships.
-   Inert unless the URL has ?pw=a, ?pw=b or ?pw=c (kept for the tab session, so the choice survives a wrong password).
-   a · Editorial: left-aligned, eyebrow with the case name, two-tone headline like the home hero, underlined field.
-   b · Cover: ivory band, the case name as the headline, Albert's line under it, pill field and the About buttons.
-   c · Dark note: the dark closing band of the home, white lead and grey rest, dark field, white buttons.
-   Loaded by its own <script src> in the Super site body; remove that tag when the test ends. */
+/* PASSWORD PAGE (4 Dec 2026) · editorial design for the case password gate.
+   Eyebrow with the case name, two-tone headline (lead in ink, rest in grey on its own line), a rounded field as wide as the
+   headline's longest line, our own square submit button with a spinner while Super validates, and a red field + message on error.
+   Super's own title, lock icon and arrow stay in the DOM but hidden; the arrow is clicked for us so Super keeps doing the check.
+   Loaded by its own <script src> in the Super site body. The site style keeps the gate hidden until this script marks the wrapper
+   (data-agpw), shown anyway after 3s, so the stock page does not flash. */
 (function () {
-  var m = /[?&]pw=([abc0])\b/.exec(location.search), V = null;
-  try {
-    if (m) sessionStorage.setItem("agpw", m[1]);
-    V = (m && m[1]) || sessionStorage.getItem("agpw");
-  } catch (e) { V = m && m[1]; }
-  if (/[?&]pwfill\b/.test(location.search)) {
-    /* test hook: types a wrong password and submits it, so preview tools can capture the loading and error states */
-    var fillT = setInterval(function () {
-      var inp = document.querySelector(".super-password-protection__input input"), arr = document.querySelector(".super-password-protection__input-arrow");
-      if (!inp || !arr || !Object.keys(inp).some(function (k) { return k.indexOf("__react") === 0; })) return;
-      clearInterval(fillT);
-      setTimeout(function () {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, "not-the-password");
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-        setTimeout(function () { (document.querySelector("button.agpw-btn") || arr).click(); }, 200);
-      }, 600);
-    }, 100);
-  }
-  if (!V || V === "0") return;
+  var V = "a";
 
   var MAIL = ["albert.glosada", "gmail.com"].join(String.fromCharCode(64));
   var LINKEDIN = "https://www.linkedin.com/in/albertglosada";
@@ -89,11 +71,9 @@
     P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373}" +
     P + " .agpw-note a{color:#111!important;text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px;transition:text-decoration-color 150ms ease-out}" +
     "@media (hover:hover){" + P + " .agpw-note a:hover{text-decoration-color:rgba(0,0,0,.6)}}" +
-    P + " .agpw-b2{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;font-size:16px;font-weight:500;line-height:1;text-decoration:none!important;transition:background-color 150ms ease-out,border-color 150ms ease-out,scale 150ms ease-out}" +
-    P + " .agpw-b2:active{scale:.96}" +
     "@media (max-width:768px){" + P + " .agpw-h{font-size:32px!important;line-height:38px!important}}" +
 
-    /* a · Editorial */
+    /* layout */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:32px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:56px;padding:0 6px 0 20px!important;border-radius:12px!important;background:#f5f5f5!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
     "@media (max-width:768px){html.agpw-a.agpw-on .super-password-protection .agpw-field{width:100%}}" +
@@ -104,43 +84,9 @@
     "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:18px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:18px!important;color:#8c8c8c!important;opacity:1}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){font-size:22px!important;letter-spacing:.08em!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}";
 
-    /* b · Cover */
-    "html.agpw-b .super-password-protection{min-height:calc(100svh - 52px);display:flex;align-items:center;padding:64px 0}" +
-    "html.agpw-b .super-password-protection::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#f7f5ee}" +
-    "html.agpw-b.agpw-on .super-password-protection .super-password-protection__wrapper{text-align:center;width:min(640px,100%)}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-eye{justify-content:center;margin:0 auto 24px;width:max-content;padding:6px 12px 6px 10px;border-radius:999px;background:#fff;color:#4f4d4d;box-shadow:0 0 0 1px rgba(0,0,0,.06)}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-h{font-size:64px!important;line-height:67px!important;letter-spacing:-.04em!important}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-sub{margin:20px auto 0;max-width:460px;font-size:18px;line-height:28px;color:#4f4d4d;text-wrap:balance}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-field{margin:40px auto 0;max-width:440px;height:56px;padding:0 6px 0 20px!important;border-radius:999px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04)!important;transition:box-shadow 150ms ease-out}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:0 0 0 1px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.04)!important}" +
-    "html.agpw-b.agpw-on .super-password-protection input.agpw-input{font-size:16px!important}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-btn{background:#111!important;color:#fff!important}" +
-    "@media (hover:hover){html.agpw-b.agpw-on .super-password-protection .agpw-btn:hover{background:#2e2e2e!important}}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-links{justify-content:center;margin-top:32px}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-links .agpw-note{width:100%;margin-bottom:4px}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-mail{background:#111;color:#fff!important}" +
-    "html.agpw-b.agpw-on .super-password-protection .agpw-ghost{color:#111!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}" +
-    "@media (hover:hover){html.agpw-b.agpw-on .super-password-protection .agpw-mail:hover{background:#2e2e2e}html.agpw-b.agpw-on .super-password-protection .agpw-ghost:hover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}}" +
-    "@media (max-width:768px){html.agpw-b.agpw-on .super-password-protection .agpw-h{font-size:44px!important;line-height:48px!important}}" +
 
-    /* c · Dark note */
-    "html.agpw-c .super-password-protection{min-height:calc(100svh - 52px);display:flex;align-items:center;padding:64px 0;color:#fff}" +
-    "html.agpw-c .super-password-protection::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#111}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-eye{color:#8c8c8c}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-h{color:#fff!important}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-h .agpw-rest{color:#737373!important}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-field{margin-top:48px;height:56px;padding:0 6px 0 20px!important;border-radius:12px!important;background:#1c1c1c!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;transition:box-shadow 150ms ease-out}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)!important}" +
-    "html.agpw-c.agpw-on .super-password-protection input.agpw-input{color:#fff!important;font-size:16px!important}" +
-    "html.agpw-c.agpw-on .super-password-protection input.agpw-input::placeholder{color:#737373!important}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-btn{background:#fff!important;color:#111!important}" +
-    "@media (hover:hover){html.agpw-c.agpw-on .super-password-protection .agpw-btn:hover{background:#ededed!important}}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-links .agpw-note{width:100%;color:#8c8c8c;margin-bottom:4px}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-mail{background:#fff;color:#111!important}" +
-    "html.agpw-c.agpw-on .super-password-protection .agpw-ghost{color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}" +
-    "@media (hover:hover){html.agpw-c.agpw-on .super-password-protection .agpw-mail:hover{background:#ededed}html.agpw-c.agpw-on .super-password-protection .agpw-ghost:hover{box-shadow:inset 0 0 0 1px #fff}}";
 
   function hydrated(g) {
     return Object.keys(g).some(function (k) { return k.indexOf("__reactFiber") === 0; }) ||
@@ -189,13 +135,6 @@
     if (!w || !input || !title) return false;
     if (!hydrated(g) && Date.now() - t0 < 3000) return false;
     if (w.dataset.agpw) return true;
-    if (/[?&]pwdbg\b/.test(location.search)) {
-      /* debug: the tab title carries the wrapper's tag tree and the input's computed box, read by preview tools */
-      var desc = function (n, dpt) { if (n.nodeType !== 1 || dpt > 6) return ""; var s = n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).join(".") : "");
-        var cs = getComputedStyle(n); if (/^(input|form|button|div|label)$/.test(n.tagName.toLowerCase())) s += "{" + cs.position + "," + cs.borderTopWidth + " " + cs.borderTopStyle + "," + cs.backgroundColor + "}";
-        var kids = [].map.call(n.children, function (c) { return desc(c, dpt + 1); }).filter(Boolean); return s + (kids.length ? "[" + kids.join(" ") + "]" : ""); };
-      setInterval(function () { var old = document.querySelector(".agpw-dbg"); old && old.remove(); var er = w.querySelector(".super-password-protection__error"); var pre = el("pre", "agpw-dbg"); pre.textContent = "ERR=" + (er ? JSON.stringify(er.textContent) + " " + getComputedStyle(er).display : "none") + " FIELD=" + (w.querySelector(".super-password-protection__input") || {}).className + " BORDER=" + getComputedStyle(w.querySelector(".super-password-protection__input")).borderTopColor + " ARROW=" + String((w.querySelector(".super-password-protection__input-arrow") || {}).innerHTML).slice(0, 300) + " STATE=" + (w.querySelector(".agpw-field") || {}).className + "\n" + desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 400);
-    }
     w.dataset.agpw = V;
 
     if (!document.getElementById("agpw-style")) {
@@ -207,15 +146,11 @@
     function fade(n) { n.classList.add("agpw-in"); n.style.setProperty("--d", d + "ms"); d += 100; return n; }
 
     var head = el("div", "agpw-head");
-    var eye = el("p", "agpw-eye", LOCK + "<span>" + (V === "b" ? "Private case study" : name ? "Private case study · " + name : "Private case study") + "</span>");
+    var eye = el("p", "agpw-eye", LOCK + "<span>" + (name ? "Private case study · " + name : "Private case study") + "</span>");
     head.appendChild(fade(eye));
-    if (V === "b") {
-      head.appendChild(fade(el("h1", "agpw-h", name || "Selected work")));
-      head.appendChild(fade(el("p", "agpw-sub", LEAD + " " + REST)));
-    } else {
-      head.appendChild(fade(el("h1", "agpw-h", LEAD + " <span class=\"agpw-rest\">" + REST + "</span>")));
-    }
+    head.appendChild(fade(el("h1", "agpw-h", LEAD + " <span class=\"agpw-rest\">" + REST + "</span>")));
     title.parentNode.insertBefore(head, title);
+
     /* the field is as wide as the headline's longest line */
     var hh = head.querySelector(".agpw-h");
     var fit = function () {
@@ -227,8 +162,7 @@
     document.fonts && document.fonts.ready.then(fit);
     setTimeout(fit, 500);
 
-    /* the field: the closest box that holds the input and the submit button */
-    var btn = w.querySelector(".super-password-protection__input-arrow") || w.querySelector("button");
+    /* the field: the box that holds the input and Super's arrow */
     var field = w.querySelector(".super-password-protection__input") || input.parentElement;
     field.classList.add("agpw-field");
     fade(field);
@@ -241,14 +175,7 @@
     wire(field, input, mine);
 
     var links = el("div", "agpw-links");
-    if (V === "a") {
-      links.appendChild(el("p", "agpw-note", "Don't have it? <a href=\"mailto:" + MAIL + "\">Email me</a> or write on <a href=\"" + LINKEDIN + "\" target=\"_blank\" rel=\"noopener\">LinkedIn</a>."));
-    } else {
-      links.appendChild(el("p", "agpw-note", "Don't have it yet?"));
-      links.appendChild(el("a", "agpw-b2 agpw-mail", "Email me")).href = "mailto:" + MAIL;
-      var li = links.appendChild(el("a", "agpw-b2 agpw-ghost", "LinkedIn ↗"));
-      li.href = LINKEDIN; li.target = "_blank"; li.rel = "noopener";
-    }
+    links.appendChild(el("p", "agpw-note", "Don't have it? <a href=\"mailto:" + MAIL + "\">Email me</a> or write on <a href=\"" + LINKEDIN + "\" target=\"_blank\" rel=\"noopener\">LinkedIn</a>."));
     (field.closest("form") && w.contains(field.closest("form")) ? field.closest("form") : field).insertAdjacentElement("afterend", fade(links));
     return true;
   }
@@ -263,6 +190,6 @@
     if (w && !w.dataset.agpw) build();
     var f = w && w.querySelector(".agpw-field");
     if (f && !f.querySelector(".agpw-btn")) { var b = w.querySelector("button.agpw-btn"); b && f.appendChild(b); }
-    if (!document.querySelector(".super-password-protection")) document.documentElement.classList.remove("agpw-on", "agpw-a", "agpw-b", "agpw-c");
+    if (!document.querySelector(".super-password-protection")) document.documentElement.classList.remove("agpw-on", "agpw-a");
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
