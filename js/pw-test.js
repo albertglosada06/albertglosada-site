@@ -126,6 +126,13 @@
     if (!w || !input || !title) return false;
     if (!hydrated(g) && Date.now() - t0 < 3000) return false;
     if (w.dataset.agpw) return true;
+    if (/[?&]pwdbg\b/.test(location.search)) {
+      /* debug: the tab title carries the wrapper's tag tree and the input's computed box, read by preview tools */
+      var desc = function (n, dpt) { if (n.nodeType !== 1 || dpt > 6) return ""; var s = n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).join(".") : "");
+        var cs = getComputedStyle(n); if (/^(input|form|button|div|label)$/.test(n.tagName.toLowerCase())) s += "{" + cs.position + "," + cs.borderTopWidth + " " + cs.borderTopStyle + "," + cs.backgroundColor + "}";
+        var kids = [].map.call(n.children, function (c) { return desc(c, dpt + 1); }).filter(Boolean); return s + (kids.length ? "[" + kids.join(" ") + "]" : ""); };
+      setTimeout(function () { document.title = desc(w, 0).slice(0, 1500); }, 1500);
+    }
     w.dataset.agpw = V;
 
     if (!document.getElementById("agpw-style")) {
