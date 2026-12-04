@@ -278,16 +278,24 @@ try{
 
   // The Projects menu URL is already shared; land on the current heading.
   const projectsHash = "#block-37b0ae07b1dc8028b102efe9886798de";
+  // 4 Dec 2026: the address bar shows a readable #projects instead of Super's block id (both keep working).
+  const projectsPretty = "#projects";
+  const isProjectsHash = function (h) { return h === projectsHash || h === projectsPretty; };
+  function tidyProjectsHash() {
+    if (location.pathname === "/" && location.hash === projectsHash) {
+      history.replaceState(history.state, "", location.pathname + location.search + projectsPretty);
+    }
+  }
   const projectsHeading = ".page__index #block-18b4d7c81f4947f89b58ae2380662954";
   let projectsFrame;
 
   function scheduleProjectsScroll(fromMenu = false) {
-    if (!fromMenu && location.hash !== projectsHash) return;
+    if (!fromMenu && !isProjectsHash(location.hash)) return;
 
     cancelAnimationFrame(projectsFrame);
     const deadline = performance.now() + 4000;
     function scrollWhenReady() {
-      const heading = location.pathname === "/" && location.hash === projectsHash
+      const heading = location.pathname === "/" && isProjectsHash(location.hash)
         ? document.querySelector(projectsHeading)
         : null;
       const mobileMenuOpen = phone.matches && document.querySelector(menuLink);
@@ -302,6 +310,7 @@ try{
       const navH = navbar ? navbar.getBoundingClientRect().height : 0;
       const top = band ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
       window.scrollBy({ top: top, behavior: "instant" });
+      tidyProjectsHash();
     }
     projectsFrame = requestAnimationFrame(function () {
       projectsFrame = requestAnimationFrame(scrollWhenReady);
@@ -310,6 +319,18 @@ try{
 
   window.addEventListener("click", function (event) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    // 4 Dec 2026: the logo (or any navbar link to the bare home) on the home scrolls to the top; clear the #section from the address too.
+    const home = event.target instanceof Element && event.target.closest(".super-navbar a[href]");
+    if (home && location.pathname === "/" && location.hash) {
+      const to = new URL(home.href);
+      if (to.origin === location.origin && to.pathname === "/" && !to.hash) {
+        setTimeout(function () {
+          if (location.pathname === "/" && location.hash) history.replaceState(history.state, "", "/" + location.search);
+        }, 0);
+        return;
+      }
+    }
 
     const link = event.target instanceof Element && event.target.closest(
       ':is(.super-navbar, .super-navbar__menu) a[href$="' + projectsHash + '"]'
