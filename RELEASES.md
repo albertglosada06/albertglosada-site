@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/site-head.min.js | (this commit, see git log) | Super App case live at /work/cabify-super-app: its class replaces the -preview one in the case index list. |
 | 2026-12-04 | dist/site-body.min.js | (this commit, see git log) | Dark footer band also on the Cabify cases: the closing CTA heading is found by its text on the four review pages and the four final /work/cabify-* paths. |
 | 2026-12-04 | dist/site-body.min.js | (this commit, see git log) | Shared case footer also on the four Cabify review pages (*-preview). |
 | 2026-12-04 | dist/site-head.min.js | (this commit, see git log) | Case index pill also on the four Cabify review pages (/work/cabify-super-app-preview, -hubs-preview, -offer-preview, -design-ops-preview). |

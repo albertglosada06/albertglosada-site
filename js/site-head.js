@@ -428,7 +428,7 @@ document.addEventListener('routeChangeComplete',schedule);window.addEventListene
 /* ===== CASE INDEX ===== */
 try{
 (function(){
-var PAGES=["page__work-noa-notes","page__work-noa-evidence","page__work-smart-personalization-preview","page__work-cabify-super-app-preview","page__work-cabify-hubs-preview","page__work-cabify-offer-preview","page__work-cabify-design-ops-preview"],S=null;
+var PAGES=["page__work-noa-notes","page__work-noa-evidence","page__work-smart-personalization-preview","page__work-cabify-super-app","page__work-cabify-hubs-preview","page__work-cabify-offer-preview","page__work-cabify-design-ops-preview"],S=null;
 function ok(){var sc=document.querySelector(".super-content");return !!sc&&PAGES.some(function(c){return sc.classList.contains(c)})}
 function label(t){t=t.replace(/\s+/g," ").trim().toLowerCase().replace(/(^|·\s*)([a-z])/g,function(m,a,b){return a+b.toUpperCase()});return t.replace(/\bai\b/gi,"AI")}
 function navH(){var n=document.querySelector(".super-navbar");return n?Math.round(n.getBoundingClientRect().height):64}
