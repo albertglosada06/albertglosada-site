@@ -1842,6 +1842,13 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
 :is(.page__work-noa-notes,.page__work-noa-evidence,.page__work-barca-culers,.page__work-cabify-design-ops,.page__work-cabify-hubs,.page__work-cabify-offer,.page__work-cabify-super-app,.page__work-digital-health,.page__work-smart-personalization-preview) .notion-root{visibility:hidden;animation:ag-case-hold 0s 3s forwards}
 @keyframes ag-case-hold{to{visibility:visible}}
 
+/* PAGE LOAD HOLD (4 Dec 2026): the home and About are rebuilt by page scripts. The page code arrives after the first paint,
+   so its own pre-hide came too late and the raw Notion page showed for a moment. The site style is there from the first paint:
+   the content stays hidden until the page script marks it ready (home: html.ht-in, About: main.at-ready), shown anyway after 7s,
+   and the loader mark (--agl-wave, site head) shows in the centre after 400ms meanwhile. */
+html:not(.ht-in) main.page__index article.notion-root,main.page__about:not(.at-ready)>*{visibility:hidden;animation:ag-case-hold 0s 7s forwards}
+:is(html:not(.ht-in):has(main.page__index),html:has(main.page__about:not(.at-ready)))::after{content:"";--agl-size:clamp(32px,3vw,44px);position:fixed;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;opacity:0;animation:agl-in .2s ease .4s forwards,agl-out .2s ease 7s forwards;pointer-events:none;z-index:50}
+
 
 /* NAVBAR · TABLET (3 Dec 2026): Super switches to its phone navbar up to 860px, but from 769px our desktop rules hide the menu button.
    Between 769 and 860px (iPad portrait) show the desktop links instead, as Albert asked. */
