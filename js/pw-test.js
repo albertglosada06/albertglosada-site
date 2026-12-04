@@ -131,7 +131,7 @@
       var desc = function (n, dpt) { if (n.nodeType !== 1 || dpt > 6) return ""; var s = n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).join(".") : "");
         var cs = getComputedStyle(n); if (/^(input|form|button|div|label)$/.test(n.tagName.toLowerCase())) s += "{" + cs.position + "," + cs.borderTopWidth + " " + cs.borderTopStyle + "," + cs.backgroundColor + "}";
         var kids = [].map.call(n.children, function (c) { return desc(c, dpt + 1); }).filter(Boolean); return s + (kids.length ? "[" + kids.join(" ") + "]" : ""); };
-      setTimeout(function () { document.title = desc(w, 0).slice(0, 1500); }, 1500);
+      setTimeout(function () { var pre = el("pre", "agpw-dbg"); pre.textContent = desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 300);
     }
     w.dataset.agpw = V;
 
