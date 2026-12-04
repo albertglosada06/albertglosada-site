@@ -10,6 +10,19 @@
     if (m) sessionStorage.setItem("agpw", m[1]);
     V = (m && m[1]) || sessionStorage.getItem("agpw");
   } catch (e) { V = m && m[1]; }
+  if (/[?&]pwfill\b/.test(location.search)) {
+    /* test hook: types a wrong password and submits it, so preview tools can capture the loading and error states */
+    var fillT = setInterval(function () {
+      var inp = document.querySelector(".super-password-protection__input input"), arr = document.querySelector(".super-password-protection__input-arrow");
+      if (!inp || !arr || !Object.keys(inp).some(function (k) { return k.indexOf("__react") === 0; })) return;
+      clearInterval(fillT);
+      setTimeout(function () {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, "not-the-password");
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        setTimeout(function () { arr.click(); }, 200);
+      }, 1200);
+    }, 100);
+  }
   if (!V || V === "0") return;
 
   var MAIL = ["albert.glosada", "gmail.com"].join(String.fromCharCode(64));
@@ -131,7 +144,7 @@
       var desc = function (n, dpt) { if (n.nodeType !== 1 || dpt > 6) return ""; var s = n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).join(".") : "");
         var cs = getComputedStyle(n); if (/^(input|form|button|div|label)$/.test(n.tagName.toLowerCase())) s += "{" + cs.position + "," + cs.borderTopWidth + " " + cs.borderTopStyle + "," + cs.backgroundColor + "}";
         var kids = [].map.call(n.children, function (c) { return desc(c, dpt + 1); }).filter(Boolean); return s + (kids.length ? "[" + kids.join(" ") + "]" : ""); };
-      setInterval(function () { var old = document.querySelector(".agpw-dbg"); old && old.remove(); var er = w.querySelector(".super-password-protection__error"); var pre = el("pre", "agpw-dbg"); pre.textContent = "ERR=" + (er ? JSON.stringify(er.textContent) + " " + getComputedStyle(er).display : "none") + " FIELD=" + (w.querySelector(".super-password-protection__input") || {}).className + " BORDER=" + getComputedStyle(w.querySelector(".super-password-protection__input")).borderTopColor + "\n" + desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 400);
+      setInterval(function () { var old = document.querySelector(".agpw-dbg"); old && old.remove(); var er = w.querySelector(".super-password-protection__error"); var pre = el("pre", "agpw-dbg"); pre.textContent = "ERR=" + (er ? JSON.stringify(er.textContent) + " " + getComputedStyle(er).display : "none") + " FIELD=" + (w.querySelector(".super-password-protection__input") || {}).className + " BORDER=" + getComputedStyle(w.querySelector(".super-password-protection__input")).borderTopColor + " ARROW=" + (w.querySelector(".super-password-protection__input-arrow") || {}).innerHTML.slice(0, 300) + "\n" + desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 400);
     }
     w.dataset.agpw = V;
 
