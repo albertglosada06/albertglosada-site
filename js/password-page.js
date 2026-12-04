@@ -9,8 +9,8 @@
 
   var MAIL = ["albert.glosada", "gmail.com"].join(String.fromCharCode(64));
   var LINKEDIN = "https://www.linkedin.com/in/albertglosada";
-  var LEAD = "Thanks for getting this far.";
-  var REST = "This case is private. Ask me for the password and I'll send it right over.";
+  var LEAD = "Almost there.";
+  var REST = "This case is private, ask me for the password.";
   var NAMES = {
     "noa-notes": "Noa Notes", "noa-evidence": "Noa Evidence", "smart-personalization-preview": "Smart Personalization",
     "cabify-super-app": "Cabify Super App", "cabify-hubs": "Cabify Hubs", "cabify-offer": "Make your Offer",
