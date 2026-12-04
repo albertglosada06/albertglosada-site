@@ -1847,6 +1847,8 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
    the content stays hidden until the page script marks it ready (home: html.ht-in, About: main.at-ready), shown anyway after 7s,
    and the loader mark (--agl-wave, site head) shows in the centre after 400ms meanwhile. */
 html:not(.ht-in) main.page__index article.notion-root,main.page__about:not(.at-ready)>*{visibility:hidden;animation:ag-case-hold 0s 7s forwards}
+/* About: .at-ready comes ~50ms before the block reveal hides the blocks to fade them in, so the page flashed in between; wait for the reveal (data-at-reveal) too */
+@media (prefers-reduced-motion:no-preference){main.page__about.at-ready:not([data-at-reveal])>*{visibility:hidden;animation:ag-case-hold 0s 7s forwards}}
 :is(html:not(.ht-in):has(main.page__index),html:has(main.page__about:not(.at-ready)))::after{content:"";--agl-size:clamp(32px,3vw,44px);position:fixed;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;opacity:0;animation:agl-in .2s ease .4s forwards,agl-out .2s ease 7s forwards;pointer-events:none;z-index:50}
 
 
