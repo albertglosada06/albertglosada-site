@@ -1860,3 +1860,8 @@ html:not(.ht-in) main.page__index article.notion-root,main.page__about:not(.at-r
 }
 
 /* MENU · the phone and tablet menu styles live in css/site-menu.css (loaded from the site HEAD via jsDelivr). */
+
+/* SINGLE-SLIDE CAROUSEL (2026-12-04): a brown callout with one image or video has nothing to peek at, so on tablets and phones it takes the text column width. */
+@media (max-width:1100px){
+  .super-content .notion-callout.bg-brown-light:not(:has(> .notion-callout__content > :is(.notion-image,.notion-video) ~ :is(.notion-image,.notion-video))){--pc-gap:0px;--pc-peek:var(--pc-start);}
+}
