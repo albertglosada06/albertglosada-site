@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | dist/password-page.min.js | 110dd14c809dd191be18d0ecca14a9f6c29315e8 | Reverted to 14/20 eyebrow and contact line (16px looked too big). Live link points back to 110dd14. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Eyebrow and contact line on the prose scale (16/26 desktop, 17/28 phones), lock 20px. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Desktop: the column shrinks to the headline width so the whole block is centred. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Shorter headline: "Almost there." / "This case is private, ask me for the password." |
