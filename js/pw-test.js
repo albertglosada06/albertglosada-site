@@ -63,16 +63,28 @@
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-in{animation:none}}" +
     P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:#737373}" +
     P + " .agpw-eye svg{width:16px;height:16px;flex:none}" +
+    P + " .agpw-h .agpw-rest{display:block}" +
     P + " .agpw-h{margin:0!important;padding:0!important;font-size:44px!important;line-height:50px!important;letter-spacing:-.03em!important;font-weight:450!important;color:#111!important;text-wrap:balance}" +
     P + " .agpw-h .agpw-rest{color:#8c8c8c!important}" +
     P + " .agpw-reset{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;outline:0!important}" +
     P + " .agpw-field{display:flex!important;align-items:center;gap:12px;box-sizing:border-box;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;height:auto;padding:0!important}" + P + " .super-password-protection__input-lock{display:none!important}" + P + " .super-password-protection__error{margin-top:12px!important;font-size:14px!important;line-height:20px!important;color:#d92d20!important;text-align:inherit!important}" +
     P + " .agpw-field>svg:not(.agpw-keep){display:none!important}" +
     P + " input.agpw-input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;padding:0!important;margin:0!important;font:inherit!important;font-size:18px!important;line-height:28px!important;color:inherit!important;height:auto!important}" +
-    P + " .agpw-btn{flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:999px!important;cursor:pointer;transition:background-color 150ms ease-out,scale 150ms ease-out}" +
+    P + " .agpw-field>*:not(input):not(.agpw-btn){display:none!important}" +
+    P + " .agpw-btn{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:999px!important;cursor:pointer;font:inherit;transition:background-color 150ms ease-out,scale 150ms ease-out}" +
     P + " .agpw-btn:active{scale:.96}" +
-    P + " .agpw-btn>*:not(.agpw-arrow){display:none!important}" +
+    P + " .agpw-btn:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    P + " .agpw-btn .agpw-arrow,.agpw-btn .agpw-spin{transition:opacity 150ms ease-out,scale 150ms ease-out,filter 150ms ease-out}" +
     P + " .agpw-btn .agpw-arrow{width:20px;height:20px}" +
+    P + " .agpw-btn .agpw-spin{position:absolute;inset:0;margin:auto;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:0;scale:.25;filter:blur(4px);animation:agpwSpin 700ms linear infinite}" +
+    P + " .agpw-field.is-loading .agpw-arrow{opacity:0;scale:.25;filter:blur(4px)}" +
+    P + " .agpw-field.is-loading .agpw-spin{opacity:1;scale:1;filter:none}" +
+    P + " .agpw-field.is-loading .agpw-btn{cursor:default;pointer-events:none}" +
+    "@keyframes agpwSpin{to{rotate:360deg}}" +
+    "@keyframes agpwShake{0%,100%{translate:0}20%,60%{translate:-4px}40%,80%{translate:4px}}" +
+    P + " .agpw-field.is-error{animation:agpwShake 300ms ease-out}" +
+    "@media (prefers-reduced-motion:reduce){" + P + " .agpw-field.is-error{animation:none}}" +
+    P + " .agpw-field:not(.is-error)~.super-password-protection__error,form:has(.agpw-field:not(.is-error)) .super-password-protection__error{display:none!important}" +
     P + " .agpw-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}" +
     P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373}" +
     P + " .agpw-note a{color:#111!important;text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px;transition:text-decoration-color 150ms ease-out}" +
@@ -83,10 +95,12 @@
 
     /* a · Editorial */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:48px;padding-bottom:12px!important;border-bottom:1px solid #d9d9d9!important;transition:border-color 150ms ease-out}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{border-bottom-color:#111!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{background:#111!important;color:#fff!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:48px;max-width:480px;height:56px;padding:0 6px 0 18px!important;border-radius:12px!important;background:#f5f5f5!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:8px!important;background:#111!important;color:#fff!important}" +
     "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#2e2e2e!important}}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:16px!important;color:#111!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}" +
 
     /* b · Cover */
@@ -130,6 +144,39 @@
       Object.keys(g.parentElement || {}).some(function (k) { return k.indexOf("__reactFiber") === 0; });
   }
 
+  function errText(f) {
+    var w = f.closest(".super-password-protection__wrapper"), e = w && w.querySelector(".super-password-protection__error");
+    return e ? e.textContent.trim() : "";
+  }
+  function wire(field, input, mine) {
+    var busy = 0, poll;
+    function finish() {
+      clearInterval(poll); busy = 0;
+      field.classList.remove("is-loading");
+      field.setAttribute("aria-busy", "false");
+      if (!document.contains(field)) return;
+      if (errText(field)) { field.classList.remove("is-error"); void field.offsetWidth; field.classList.add("is-error"); input.focus(); }
+    }
+    function start(viaSuper) {
+      if (busy) return;
+      if (!input.value) { input.focus(); return; }
+      busy = Date.now();
+      field.classList.remove("is-error");
+      field.classList.add("is-loading");
+      field.setAttribute("aria-busy", "true");
+      if (!viaSuper) { var a = field.querySelector(".super-password-protection__input-arrow"); a && a.click(); }
+      var seen = false;
+      poll = setInterval(function () {
+        var t = Date.now() - busy, a = field.querySelector(".super-password-protection__input-arrow");
+        if (!a) seen = true;
+        if (!document.contains(field) || (seen && a && t > 400) || (!seen && t > 1500 && errText(field)) || t > 12000) finish();
+      }, 80);
+    }
+    mine.addEventListener("click", function () { start(false); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { if (!input.value) e.preventDefault(); start(true); } }, true);
+    input.addEventListener("input", function () { field.classList.remove("is-error"); });
+  }
+
   var t0 = Date.now();
   function build() {
     var g = document.querySelector(".super-password-protection");
@@ -144,7 +191,7 @@
       var desc = function (n, dpt) { if (n.nodeType !== 1 || dpt > 6) return ""; var s = n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).join(".") : "");
         var cs = getComputedStyle(n); if (/^(input|form|button|div|label)$/.test(n.tagName.toLowerCase())) s += "{" + cs.position + "," + cs.borderTopWidth + " " + cs.borderTopStyle + "," + cs.backgroundColor + "}";
         var kids = [].map.call(n.children, function (c) { return desc(c, dpt + 1); }).filter(Boolean); return s + (kids.length ? "[" + kids.join(" ") + "]" : ""); };
-      setInterval(function () { var old = document.querySelector(".agpw-dbg"); old && old.remove(); var er = w.querySelector(".super-password-protection__error"); var pre = el("pre", "agpw-dbg"); pre.textContent = "ERR=" + (er ? JSON.stringify(er.textContent) + " " + getComputedStyle(er).display : "none") + " FIELD=" + (w.querySelector(".super-password-protection__input") || {}).className + " BORDER=" + getComputedStyle(w.querySelector(".super-password-protection__input")).borderTopColor + " ARROW=" + (w.querySelector(".super-password-protection__input-arrow") || {}).innerHTML.slice(0, 300) + "\n" + desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 400);
+      setInterval(function () { var old = document.querySelector(".agpw-dbg"); old && old.remove(); var er = w.querySelector(".super-password-protection__error"); var pre = el("pre", "agpw-dbg"); pre.textContent = "ERR=" + (er ? JSON.stringify(er.textContent) + " " + getComputedStyle(er).display : "none") + " FIELD=" + (w.querySelector(".super-password-protection__input") || {}).className + " BORDER=" + getComputedStyle(w.querySelector(".super-password-protection__input")).borderTopColor + " ARROW=" + String((w.querySelector(".super-password-protection__input-arrow") || {}).innerHTML).slice(0, 300) + " STATE=" + (w.querySelector(".agpw-field") || {}).className + "\n" + desc(w, 0).replace(/ /g, "\n").slice(0, 3000); pre.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;max-width:100vw;max-height:100vh;overflow:hidden;background:#ff0;color:#000;font:11px/14px monospace;white-space:pre-wrap;margin:0;padding:6px"; document.body.appendChild(pre); }, 400);
     }
     w.dataset.agpw = V;
 
@@ -173,10 +220,12 @@
     field.classList.add("agpw-field");
     fade(field);
     input.classList.add("agpw-input");
-    if (btn) {
-      btn.classList.add("agpw-btn");
-      if (!btn.querySelector(".agpw-arrow")) { var ar = el("span", "agpw-arrow", ARROW); ar.firstChild.style.cssText = "width:20px;height:20px;display:block"; btn.appendChild(ar); }
-    }
+    /* our own submit button: Super swaps its arrow div for a spinner and back on every try, so it is hidden and clicked for us */
+    var mine = el("button", "agpw-btn", '<span class="agpw-arrow">' + ARROW + '</span><span class="agpw-spin"></span>');
+    mine.type = "button"; mine.setAttribute("aria-label", "Unlock case study");
+    mine.querySelector("svg").style.cssText = "width:20px;height:20px;display:block";
+    field.appendChild(mine);
+    wire(field, input, mine);
 
     var links = el("div", "agpw-links");
     if (V === "a") {
@@ -199,6 +248,8 @@
   new MutationObserver(function () {
     var w = document.querySelector(".super-password-protection__wrapper");
     if (w && !w.dataset.agpw) build();
+    var f = w && w.querySelector(".agpw-field");
+    if (f && !f.querySelector(".agpw-btn")) { var b = w.querySelector("button.agpw-btn"); b && f.appendChild(b); }
     if (!document.querySelector(".super-password-protection")) document.documentElement.classList.remove("agpw-on", "agpw-a", "agpw-b", "agpw-c");
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
