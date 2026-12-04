@@ -5,15 +5,9 @@
 
 
 
-.super-password-protection__title:before {
-  content: "Thank you for getting here. To learn more about my projects, ask me for the password :)";
-  visibility: visible !important;
-  margin-bottom: 6px;
-}
-
-.super-password-protection__title {
-  visibility: hidden !important;
-}
+/* PASSWORD PAGE (4 Dec 2026): the gate is redrawn by password-page.js (repo albertglosada-site). The site style is there from the first paint,
+   so the stock gate stays hidden until the script marks the wrapper (data-agpw); shown anyway after 3s. Super's loading mark stays visible. */
+.super-password-protection__wrapper:not([data-agpw])>:not(.super-loader__spinner){visibility:hidden;animation:ag-case-hold 0s 3s forwards}
 
 .super-password-protection__wrapper {
   max-width: 700px;
