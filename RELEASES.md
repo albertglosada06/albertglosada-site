@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-04 | img/logos/failfast.webp, img/logos/grupo-bimbo.webp, img/logos/cba-design.webp | 9b97aa6371b5a7636f7d8aa23618a1c1be39b9e8 | First release. The home page head loads them for the overlapped logo stack before the Snippets header. |
 | 2026-12-04 | dist/site-head.min.js | 81e03a2a0e38eebda44f5972c1097a8b449fdaf5 | Home: the address bar shows #projects instead of the block id (old links still work), and the logo clears the section hash when it scrolls to the top. |
 | 2026-12-04 | every file the site loads | 5f6c9e163b911a5ec68130fb59c6f726f3588d89 | The repository was recreated with a cleaned history, so every commit hash changed. All links in Super (site head and body, the three case page heads) now point here. The older hashes below no longer exist and are kept only as a log. |
 | 2026-12-03 | dist/site-menu.min.css | c513d3e33704a37b9d660b8147e4e1f7a40f7992 | First release, linked from the site HEAD. The phone and tablet menu styles left the Super site style slot (62.9k → 55.9k). |
