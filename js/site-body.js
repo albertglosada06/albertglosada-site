@@ -1244,7 +1244,7 @@ try {
     if(!content||document.querySelector(".super-password-protection"))return;
     /* Pages without a fixed block id (e.g. the Noa Notes draft, whose blocks
        change when it is rewritten) find the closing CTA heading by its text. */
-    const byText=["/work/noa-notes","/work/noa-notes-draft","/work/noa-evidence","/work/noa-evidence-draft"];
+    const byText=["/work/noa-notes","/work/noa-notes-draft","/work/noa-evidence","/work/noa-evidence-draft","/work/cabify-super-app","/work/cabify-hubs","/work/cabify-offer","/work/cabify-design-ops","/work/cabify-super-app-preview","/work/cabify-hubs-preview","/work/cabify-offer-preview","/work/cabify-design-ops-preview"];
     let heading=document.getElementById(cta[path()]);
     if(!heading&&byText.indexOf(path())!==-1){
       heading=Array.from(content.querySelectorAll(".notion-root > .notion-heading, .notion-root h1.notion-heading")).find(function(h){
