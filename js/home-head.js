@@ -913,8 +913,8 @@ try {
 /* SNIPPETS LOGO STACK (4 Dec 2026): FailFast, Grupo Bimbo and CBA logos overlapped before the Snippets header; they spread on hover (desktop) or tap (touch, closes on scroll). */
 try {
   !function() {
-    var B = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@c1351c111775558d84961b26ba1b086078f0681f/img/logos/", L = [ "failfast", "grupo-bimbo", "cba-design" ], st = document.createElement("style");
-    st.textContent = "main.page__index .ht-rh.ht-rh-s{display:flex!important;align-items:center!important;gap:14px!important}main.page__index .ht-sni-st{display:flex;flex:none;padding:0 2px}main.page__index .ht-rh .ht-sni-st img{position:relative;width:40px;height:40px;box-sizing:content-box;padding:1px;margin:-1px;border-radius:0;transition:transform 300ms cubic-bezier(.22,1,.36,1),margin 300ms cubic-bezier(.22,1,.36,1),filter 300ms cubic-bezier(.22,1,.36,1)}main.page__index .ht-rh .ht-sni-st img:nth-child(2){filter:none}main.page__index .ht-sni-st{cursor:pointer;-webkit-tap-highlight-color:transparent}main.page__index .ht-sni-st img+img{margin-left:-16px}main.page__index .ht-sni-st img:nth-child(1){transform:rotate(-5deg);z-index:1}main.page__index .ht-sni-st img:nth-child(2){transform:rotate(3deg) translateY(-1px);z-index:2}main.page__index .ht-sni-st img:nth-child(3){transform:rotate(-2deg);z-index:3}@media (hover:hover){main.page__index .ht-rh-s:hover .ht-sni-st img{transform:none;filter:none}main.page__index .ht-rh-s:hover .ht-sni-st img+img{margin-left:6px}}@media (prefers-reduced-motion:reduce){main.page__index .ht-sni-st img{transition:none}}main.page__index .ht-sni-st img+img{margin-left:-20px}main.page__index .ht-sni-st.is-open img{transform:none;filter:none}main.page__index .ht-sni-st.is-open img+img{margin-left:6px}@media (max-width:768px){main.page__index .ht-rh.ht-rh-s{flex-direction:column!important;align-items:flex-start!important;gap:12px!important}}";
+    var B = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@308b1232cc63a8dddd0ccee5c328ca02edac232a/img/logos/", L = [ "failfast", "grupo-bimbo", "cba-design" ], st = document.createElement("style");
+    st.textContent = "main.page__index .ht-rh.ht-rh-s{display:flex!important;align-items:center!important;gap:14px!important}main.page__index .ht-sni-st{display:flex;flex:none;padding:0 2px}main.page__index .ht-rh .ht-sni-st img{position:relative;width:42px;height:42px;border-radius:0;transition:transform 300ms cubic-bezier(.22,1,.36,1),margin 300ms cubic-bezier(.22,1,.36,1),filter 300ms cubic-bezier(.22,1,.36,1)}main.page__index .ht-rh .ht-sni-st img:nth-child(2){filter:none}main.page__index .ht-sni-st{cursor:pointer;-webkit-tap-highlight-color:transparent}main.page__index .ht-sni-st img+img{margin-left:-16px}main.page__index .ht-sni-st img:nth-child(1){transform:rotate(-5deg);z-index:1}main.page__index .ht-sni-st img:nth-child(2){transform:rotate(3deg) translateY(-1px);z-index:2}main.page__index .ht-sni-st img:nth-child(3){transform:rotate(-2deg);z-index:3}@media (hover:hover){main.page__index .ht-rh-s:hover .ht-sni-st img{transform:none;filter:none}main.page__index .ht-rh-s:hover .ht-sni-st img+img{margin-left:6px}}@media (prefers-reduced-motion:reduce){main.page__index .ht-sni-st img{transition:none}}main.page__index .ht-sni-st img+img{margin-left:-20px}main.page__index .ht-sni-st.is-open img{transform:none;filter:none}main.page__index .ht-sni-st.is-open img+img{margin-left:6px}@media (max-width:768px){main.page__index .ht-rh.ht-rh-s{flex-direction:column!important;align-items:flex-start!important;gap:12px!important}}";
     document.head.appendChild(st);
     var n = 0;
     !function t() {
@@ -927,7 +927,7 @@ try {
       L.forEach(function(s) {
         var i = new Image;
         i.alt = "";
-        i.src = B + s + ".webp";
+        i.src = B + s + "-stack.webp";
         w.appendChild(i);
       });
       h.insertBefore(w, h.firstChild);
