@@ -316,7 +316,11 @@ try {
     "/work/noa-evidence",
     "/work/noa-notes",
     "/work/noa-notes-case",
-    "/work/smart-personalization-preview"
+    "/work/smart-personalization-preview",
+    "/work/cabify-super-app-preview",
+    "/work/cabify-hubs-preview",
+    "/work/cabify-offer-preview",
+    "/work/cabify-design-ops-preview"
   ]);
 
   function currentPath() {
