@@ -218,9 +218,8 @@
     /* the field is as wide as the headline's longest line */
     var hh = head.querySelector(".agpw-h");
     var fit = function () {
-      var r = document.createRange(); r.selectNodeContents(hh);
-      var hb = hh.getBoundingClientRect(), mx = 0;
-      [].forEach.call(r.getClientRects(), function (c) { mx = Math.max(mx, c.right - hb.left); });
+      var hb = hh.getBoundingClientRect(), mx = 0, tw = document.createTreeWalker(hh, 4), t;
+      while ((t = tw.nextNode())) { var r = document.createRange(); r.selectNodeContents(t); [].forEach.call(r.getClientRects(), function (c) { mx = Math.max(mx, c.right - hb.left); }); }
       if (mx) w.style.setProperty("--agpw-w", Math.ceil(mx) + "px");
     };
     fit(); addEventListener("resize", fit);
