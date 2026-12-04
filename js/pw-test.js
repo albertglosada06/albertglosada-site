@@ -19,8 +19,8 @@
       setTimeout(function () {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, "not-the-password");
         inp.dispatchEvent(new Event("input", { bubbles: true }));
-        setTimeout(function () { arr.click(); }, 200);
-      }, 1200);
+        setTimeout(function () { (document.querySelector("button.agpw-btn") || arr).click(); }, 200);
+      }, 600);
     }, 100);
   }
   if (!V || V === "0") return;
