@@ -1049,7 +1049,7 @@ try {
     var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@e793291ac6181ce5e851704d711d66c8c2492115/media/home/noa-notes-card";
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
-    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important;border-radius:0!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
+    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
     document.head.appendChild(st);
     function hydrated() {
       var a = document.querySelector("article.notion-root");
@@ -1093,7 +1093,23 @@ try {
       }
       function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
       function stop() { v.pause(); }
-      v.addEventListener("playing", function() { v.classList.add("is-on"); });
+      // The cover can measure 0x0 in the home layout, so the video is laid over the image itself.
+      function place() {
+        var im = host.querySelector("img");
+        if (!im || !im.offsetWidth) return;
+        var par = im.parentElement;
+        v.parentElement !== par && par.appendChild(v);
+        "static" === getComputedStyle(par).position && (par.style.position = "relative");
+        v.style.setProperty("inset", "auto", "important");
+        v.style.setProperty("left", im.offsetLeft + "px", "important");
+        v.style.setProperty("top", im.offsetTop + "px", "important");
+        v.style.setProperty("width", im.offsetWidth + "px", "important");
+        v.style.setProperty("height", im.offsetHeight + "px", "important");
+        v.style.borderRadius = getComputedStyle(im).borderRadius;
+      }
+      window.ResizeObserver && new ResizeObserver(place).observe(host);
+      addEventListener("resize", place);
+      v.addEventListener("playing", function() { place(); v.classList.add("is-on"); });
       // ?cvcheck shows a small log of the loop (files served, load and play events).
       D && ["webm", "mp4"].forEach(function(x) {
         fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { log(x + " " + r.status + " " + r.headers.get("content-type")); }, function(e) { log(x + " fetch fail " + e); });
