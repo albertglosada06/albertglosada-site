@@ -5,6 +5,7 @@ What the live site loads. Newest first.
 | Date | File | Commit | Notes |
 |---|---|---|---|
 | 2026-12-05 | dist/about-body.min.js | e365ba7e2135cdca6b6819d58a6279e63ed71c44 | About "View resume" button: the CV screenshot is replaced by a two-column skeleton sheet (SVG); the sheet is placed from the label, so it stays beside it at any button width. |
+| 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Polish review: concentric button radius (6px), lock weight 400, site link line + 44px touch area on links, no size jump when typing, 300ms icon swap, darker placeholder. Test ?pwv=b: plainer white field with a ghost arrow. |
 | 2026-12-05 | dist/home-head.min.js | 87f16be7468eb3eea2f7b0642cb0508b60a980bf | Home card scope lines come from the Scope property of each case in the Content Database (class property-6557753d), not from the hidden Home texts callout, which now keeps only the two company headers. |
 | 2026-12-04 | dist/password-page.min.js | 110dd14c809dd191be18d0ecca14a9f6c29315e8 | Reverted to 14/20 eyebrow and contact line (16px looked too big). Live link points back to 110dd14. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Eyebrow and contact line on the prose scale (16/26 desktop, 17/28 phones), lock 20px. |
