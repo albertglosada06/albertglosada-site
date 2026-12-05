@@ -1087,8 +1087,8 @@ try {
       function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
       function stop() { v.pause(); }
       v.addEventListener("playing", function() { v.classList.add("is-on"); });
-      // State on <html data-cv> (found, loaded, playing, error) to check the loop from outside.
-      var R = document.documentElement;
+      // State on the video's data-cv (found, loaded, playing, error) to check the loop from outside.
+      var R = v;
       R.setAttribute("data-cv", "found");
       /cvcheck/.test(location.search) && ["webm", "mp4"].forEach(function(x) {
         fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { R.setAttribute("data-cv-" + x, r.status + " " + (r.headers.get("content-type") || "")); }, function() { R.setAttribute("data-cv-" + x, "fail"); });
