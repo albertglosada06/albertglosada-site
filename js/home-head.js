@@ -1046,7 +1046,7 @@ try {
 try {
   !function() {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@e793291ac6181ce5e851704d711d66c8c2492115/media/home/noa-notes-card";
+    var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card";
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
     st.textContent = "main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
@@ -1079,6 +1079,8 @@ try {
       v.preload = "none";
       // Narrow layouts crop the cover's height; keep the recorder (bottom of the frame) in view.
       img && img.style.setProperty("object-position", "50% 92%", "important");
+      // The still is the loop's first frame (2x, recorder block centred), so play starts without a jump.
+      img && (img.removeAttribute("srcset"), img.removeAttribute("sizes"), img.src = BASE + "-poster.webp");
       v.style.setProperty("object-position", "50% 92%", "important");
       host.classList.add("ht-cv-host");
       (img ? img.parentElement : host).appendChild(v);
@@ -1086,7 +1088,7 @@ try {
       function load() {
         if (loaded) return;
         loaded = !0;
-        // WebM (0.75 MB) where it plays, H.264 MP4 for the rest (older Safari).
+        // WebM (1.3 MB) where it plays, H.264 MP4 for the rest (older Safari).
         [["webm", 'video/webm; codecs="vp9"'], ["mp4", "video/mp4"]].forEach(function(f) {
           var s = document.createElement("source");
           s.src = BASE + "." + f[0]; s.type = f[1]; v.appendChild(s);
