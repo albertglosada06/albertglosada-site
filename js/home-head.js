@@ -1058,8 +1058,8 @@ try {
     var n = 0;
     !function t() {
       // Several links point to the case (the card, its View pill); take the one inside a card.
-      var card = [].map.call(document.querySelectorAll("main.page__index .notion-collection-gallery a[href]"), function(a) {
-        return /\/noa-notes\/?$/.test(a.getAttribute("href")) && a.closest(".notion-collection-card");
+      var card = [].map.call(document.querySelectorAll("main.page__index .notion-collection-card a[href], main.page__index a.notion-collection-card[href]"), function(a) {
+        return /\/noa-notes\/?$/.test(a.getAttribute("href")) && !a.closest(".notion-callout") && a.closest(".notion-collection-card");
       }).filter(Boolean)[0];
       var host = card && card.querySelector(".notion-collection-card__cover");
       if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
