@@ -1055,6 +1055,12 @@ try {
       var a = document.querySelector("article.notion-root");
       return a && Object.keys(a).some(function(x) { return 0 === x.indexOf("__reactFiber"); });
     }
+    var D = /cvcheck/.test(location.search) && document.createElement("div"), T0 = Date.now();
+    function log(m) {
+      if (!D) return;
+      D.parentNode || (D.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#fff;font:12px/1.4 monospace;padding:6px 8px;max-width:90vw;white-space:pre-wrap", document.body.appendChild(D));
+      D.textContent += (D.textContent ? "\n" : "") + ((Date.now() - T0) / 1e3).toFixed(1) + "s " + m;
+    }
     var n = 0;
     !function t() {
       // Several links point to the case (the card, its View pill); take the one inside a card.
@@ -1064,6 +1070,7 @@ try {
       var host = card && card.querySelector(".notion-collection-card__cover");
       if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
       if (card.querySelector("video.ht-cv")) return;
+      log("found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
       // The cover image loads lazily, so the video sits in the cover itself (same object-fit:cover, centred).
       var img = host.querySelector("img"), v = document.createElement("video");
       v.className = "ht-cv";
@@ -1087,14 +1094,12 @@ try {
       function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
       function stop() { v.pause(); }
       v.addEventListener("playing", function() { v.classList.add("is-on"); });
-      // State on the video's data-cv (found, loaded, playing, error) to check the loop from outside.
-      var R = v;
-      R.setAttribute("data-cv", "found");
-      /cvcheck/.test(location.search) && ["webm", "mp4"].forEach(function(x) {
-        fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { R.setAttribute("data-cv-" + x, r.status + " " + (r.headers.get("content-type") || "")); }, function() { R.setAttribute("data-cv-" + x, "fail"); });
+      // ?cvcheck shows a small log of the loop (files served, load and play events).
+      D && ["webm", "mp4"].forEach(function(x) {
+        fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { log(x + " " + r.status + " " + r.headers.get("content-type")); }, function(e) { log(x + " fetch fail " + e); });
       });
-      ["loadeddata", "playing", "pause"].forEach(function(e) { v.addEventListener(e, function() { R.setAttribute("data-cv", e); }); });
-      v.addEventListener("error", function() { R.setAttribute("data-cv", "error"); }, !0);
+      ["loadstart", "loadeddata", "playing", "pause", "stalled"].forEach(function(e) { v.addEventListener(e, function() { log(e + " " + (v.currentSrc || "").split(".").pop()); }); });
+      v.addEventListener("error", function(e) { log("error " + (e.target.tagName) + " " + (v.error && v.error.code)); }, !0);
       // Fetch the video once the card is near the screen, so a hover starts at once.
       // Observe the cover: the home layout can turn the card itself into display:contents.
       new IntersectionObserver(function(es, o) {
