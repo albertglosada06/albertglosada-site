@@ -265,6 +265,18 @@ try {
                     T.className = "at-mini", T.setAttribute("aria-hidden", "true");
                     // Resume skeleton (two columns like the CV), drawn as SVG (was a JPEG screenshot of the CV)
                     T.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 88 124" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="13" width="30" height="8" rx="4.0" fill="#d4d4d4"/><rect x="11" y="36" width="16" height="6" rx="3.0" fill="#dcdcdc"/><rect x="39" y="36" width="38" height="6" rx="3.0" fill="#e6e6e6"/><rect x="39" y="48" width="28" height="6" rx="3.0" fill="#e6e6e6"/><rect x="11" y="64" width="16" height="6" rx="3.0" fill="#dcdcdc"/><rect x="39" y="64" width="38" height="6" rx="3.0" fill="#e6e6e6"/><rect x="39" y="76" width="32" height="6" rx="3.0" fill="#e6e6e6"/><rect x="11" y="92" width="16" height="6" rx="3.0" fill="#dcdcdc"/><rect x="39" y="92" width="34" height="6" rx="3.0" fill="#e6e6e6"/><rect x="39" y="104" width="24" height="6" rx="3.0" fill="#e6e6e6"/></svg>', I.insertBefore(T, I.firstChild);
+                    // The sheet sits 14px left of the label, wherever the label is (full-width centred button on phones)
+                    var place = function() {
+                      var r = document.createRange(), b = I.getBoundingClientRect(), x = 1 / 0;
+                      [].slice.call(I.childNodes).forEach(function(n) {
+                        if (n === T) return;
+                        r.selectNodeContents(n);
+                        var q = r.getBoundingClientRect();
+                        q.width && (x = Math.min(x, q.left));
+                      });
+                      isFinite(x) && b.width && (T.style.left = Math.max(8, Math.round(x - b.left - 58)) + "px");
+                    };
+                    place(), window.ResizeObserver && new ResizeObserver(place).observe(I), document.fonts && document.fonts.ready.then(place);
                     var L = I.closest('[id^="block-"]');
                     L && L.style.setProperty("padding-top", "20px", "important");
                     for (var q = I.parentElement; q && !q.classList.contains("notion-callout"); q = q.parentElement) q.style.setProperty("overflow", "visible", "important");
