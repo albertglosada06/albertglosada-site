@@ -16,7 +16,7 @@
     "cabify-super-app": "Cabify Super App", "cabify-hubs": "Cabify Hubs", "cabify-offer": "Make your Offer",
     "make-your-offer": "Make your Offer", "cabify-design-ops": "Cabify Design Ops"
   };
-  var LOCK = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M225.09-67q-32.68 0-55.95-23.27-23.27-23.27-23.27-55.95v-423.82q0-32.91 23.27-56.35 23.27-23.44 55.95-23.44h58.69v-83.56q0-82.44 57.17-140.18 57.16-57.73 139.02-57.73 81.86 0 139.05 57.73 57.2 57.74 57.2 140.18v83.56h58.69q32.91 0 56.35 23.44 23.44 23.44 23.44 56.35v423.82q0 32.68-23.44 55.95Q767.82-67 734.91-67H225.09Zm0-79.22h509.82v-423.82H225.09v423.82ZM534.5-303.16q22.5-22.03 22.5-52.97 0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM363-649.83h234v-83.43q0-49.96-33.79-84.11-33.8-34.15-82.96-34.15t-83.21 34.15Q363-783.22 363-733.26v83.43ZM225.09-146.22v-423.82 423.82Z"/></svg>';
+  var LOCK = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-434q0-24.75 17.63-42.38Q195.25-634 220-634h70v-96q0-78.85 55.61-134.42Q401.21-920 480.11-920q78.89 0 134.39 55.58Q670-808.85 670-730v96h70q24.75 0 42.38 17.62Q800-598.75 800-574v434q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm0-60h520v-434H220v434Zm314.5-162.03Q557-324.06 557-355q0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM350-634h260v-96q0-54.17-37.88-92.08-37.88-37.92-92-37.92T388-822.08q-38 37.91-38 92.08v96ZM220-140v-434 434Z"/></svg>';
   var ARROW = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M662.82-440.39H185.48q-16.96 0-28.28-11.33-11.33-11.32-11.33-28.28t11.33-28.28q11.32-11.33 28.28-11.33h477.34l-210.6-210.61q-11.83-11.82-12.11-28.06-.28-16.24 11.54-28.63 11.83-11.83 28.35-11.55 16.52.29 28.35 12.11l278 278q6.13 6.13 9.26 13.39 3.13 7.26 3.13 14.96 0 7.7-3.13 14.96-3.13 7.26-9.26 13.39l-278.57 278q-12.39 12.39-28.35 12.39-15.95 0-27.78-12.39-11.82-11.83-11.82-27.78 0-15.96 11.82-27.79l211.17-211.17Z"/></svg>';
 
   function caseName() {
@@ -58,7 +58,7 @@
     P + " .agpw-btn{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:999px!important;cursor:pointer;font:inherit;transition:background-color 150ms ease-out,scale 150ms ease-out}" +
     P + " .agpw-btn:active{scale:.96}" +
     P + " .agpw-btn:focus-visible{outline:2px solid #111;outline-offset:2px}" +
-    P + " .agpw-btn .agpw-arrow,.agpw-btn .agpw-spin{transition:opacity 150ms ease-out,scale 150ms ease-out,filter 150ms ease-out}" +
+    P + " .agpw-btn .agpw-arrow,.agpw-btn .agpw-spin{transition-property:opacity,scale,filter;transition-duration:300ms;transition-timing-function:cubic-bezier(.2,0,0,1)}" +
     P + " .agpw-btn .agpw-arrow{width:20px;height:20px}" +
     P + " .agpw-btn .agpw-spin{position:absolute;inset:0;margin:auto;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:0;scale:.25;filter:blur(4px);animation:agpwSpin 700ms linear infinite}" +
     P + " .agpw-field.is-loading .agpw-arrow{opacity:0;scale:.25;filter:blur(4px)}" +
@@ -70,9 +70,11 @@
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-field.is-error{animation:none}}" +
     P + " .agpw-field:not(.is-error)~.super-password-protection__error,form:has(.agpw-field:not(.is-error)) .super-password-protection__error{display:none!important}" +
     P + " .agpw-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}" +
-    P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373}" +
-    P + " .agpw-note a{color:#111!important;text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px;transition:text-decoration-color 150ms ease-out}" +
-    "@media (hover:hover){" + P + " .agpw-note a:hover{text-decoration-color:rgba(0,0,0,.6)}}" +
+    P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373;text-wrap:pretty}" +
+    /* links: the site's link line (1px, rgba .28 -> .6 on hover); touch area grows to 44px tall */
+    P + " .agpw-note a{position:relative;color:#111!important;text-decoration:none!important;background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28));background-size:100% 1px;background-position:left bottom;background-repeat:no-repeat;padding-bottom:.5px;transition-property:background-image;transition-duration:150ms;transition-timing-function:ease-out}" +
+    P + " .agpw-note a::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:44px;translate:0 -50%}" +
+    "@media (hover:hover){" + P + " .agpw-note a:hover{background-image:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6))}}" +
     "@media (max-width:768px){" + P + " .agpw-h{font-size:32px!important;line-height:38px!important}}" +
 
     /* layout */
@@ -81,12 +83,18 @@
     "@media (max-width:768px){html.agpw-a.agpw-on .super-password-protection .agpw-field{width:100%}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:8px!important;background:#111!important;color:#fff!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:6px!important;background:#111!important;color:#fff!important}" +
     "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#2e2e2e!important}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:18px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:18px!important;color:#8c8c8c!important;opacity:1}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){font-size:22px!important;letter-spacing:.08em!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}";
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:18px!important;color:#737373!important;opacity:1}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){letter-spacing:.12em!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}" +
+    /* test ?pwv=b: plainer field, kept until Albert picks */
+    "html.agpw-vb.agpw-on .super-password-protection .agpw-eye svg{display:none}" +
+    "html.agpw-vb.agpw-on .super-password-protection .agpw-field{height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important}" +
+    "html.agpw-vb.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)!important}" +
+    "html.agpw-vb.agpw-on .super-password-protection .agpw-btn{width:44px!important;height:44px!important;border-radius:6px!important;background:transparent!important;color:#111!important;transition-property:background-color,scale}" +
+    "@media (hover:hover){html.agpw-vb.agpw-on .super-password-protection .agpw-btn:hover{background:#f2f2f2!important}}";
 
 
 
@@ -143,6 +151,7 @@
       var st = el("style"); st.id = "agpw-style"; st.textContent = CSS; document.head.appendChild(st);
     }
     document.documentElement.classList.add("agpw-on", "agpw-" + V);
+    if (/[?&]pwv=b\b/.test(location.search)) document.documentElement.classList.add("agpw-vb");
 
     var name = caseName(), d = 0;
     function fade(n) { n.classList.add("agpw-in"); n.style.setProperty("--d", d + "ms"); d += 100; return n; }
