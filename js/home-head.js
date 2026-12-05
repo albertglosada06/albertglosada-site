@@ -1070,7 +1070,17 @@ try {
       var host = card && card.querySelector(".notion-collection-card__cover");
       if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
       if (card.querySelector("video.ht-cv")) return;
-      log("found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
+      log("v3 found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
+      D && setTimeout(function() {
+        function d(e) { if (!e) return "none"; var r = e.getBoundingClientRect(); return e.tagName + "." + String(e.className).slice(0, 30) + " " + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " " + getComputedStyle(e).display; }
+        var im = host.querySelector("img"), all = card.querySelectorAll("img"), cr = card.getBoundingClientRect();
+        log("host " + d(host));
+        log("img " + d(im) + " imgs=" + all.length);
+        log("card " + d(card));
+        var vis = [].filter.call(document.querySelectorAll("main.page__index img"), function(x) { var r = x.getBoundingClientRect(); return r.width > 300 && /noa|cover|amazon|notion/i.test(x.src) && r.top < innerHeight; })[0];
+        log("big img " + d(vis) + " in card=" + (vis ? card.contains(vis) : "-"));
+        vis && log("big parent " + d(vis.parentElement));
+      }, 1500);
       // The cover image loads lazily, so the video sits in the cover itself (same object-fit:cover, centred).
       var img = host.querySelector("img"), v = document.createElement("video");
       v.className = "ht-cv";
