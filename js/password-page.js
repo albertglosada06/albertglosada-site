@@ -150,7 +150,7 @@
     function fade(n) { n.classList.add("agpw-in"); n.style.setProperty("--d", d + "ms"); d += 100; return n; }
 
     var head = el("div", "agpw-head");
-    var eye = el("p", "agpw-eye", LOCK + "<span>" + (name ? "Private case study · " + name : "Private case study") + "</span>");
+    var eye = el("p", "agpw-eye", LOCK + "<span>" + (name || "Private case study") + "</span>");
     head.appendChild(fade(eye));
     head.appendChild(fade(el("h1", "agpw-h", LEAD + " <span class=\"agpw-rest\">" + REST + "</span>")));
     title.parentNode.insertBefore(head, title);

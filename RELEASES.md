@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Eyebrow shows only the case name (the headline already says it is private). |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Plainer field for everyone (Albert picked ?pwv=b, keeping the lock): white field with a thin line, ghost arrow button. Test class removed. |
 | 2026-12-05 | dist/case-system.min.css, dist/home-head.min.js | 694ee76752269cd3f2b039499121200652a66c58 | Corner radius 16px → 12px for cards, photos and videos (home project cards and Snippets, case images, videos, Before/After, wide callouts). Buttons unchanged. Linked from the home head and every case head that loads the case system. Same day in Super: site style sets --border-radii-layout to 12px, home style card halves, site head column images + case index sheet. |
 | 2026-12-05 | dist/about-body.min.js | e365ba7e2135cdca6b6819d58a6279e63ed71c44 | About "View resume" button: the CV screenshot is replaced by a two-column skeleton sheet (SVG); the sheet is placed from the label, so it stays beside it at any button width. |
