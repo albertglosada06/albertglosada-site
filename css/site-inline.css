@@ -1625,6 +1625,10 @@ html[data-scroll-brand="mark"] .super-navbar .super-navbar__logo-text::before {
   & .notion-callout.bg-gray-light:has(.notion-column-list) .notion-column>.notion-text:first-child.notion-text,& .notion-callout.bg-gray-light:has(.notion-column-list) .notion-column>.notion-text:first-child *{font-size:14px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important;text-transform:uppercase!important;color:rgb(120,118,115)!important}
 }
 
+/* DECISION SUMMARY COLUMNS (5 Dec 2026): the grey Decision / Cost / Outcome row shares the text width equally between however many columns it has, so a row without Cost (two columns) uses the full width instead of leaving a third empty. Notion's own column ratios are ignored. Phones stack them as before. */
+@media (min-width:769px){.super-content.super-content.super-content.super-content.super-content.super-content.parent-page__work .notion-root .notion-callout.bg-gray-light:has(.notion-column-list):not(:has(h3)) .notion-column-list{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
+.super-content.super-content.super-content.super-content.super-content.super-content.parent-page__work .notion-root .notion-callout.bg-gray-light:has(.notion-column-list):not(:has(h3)) .notion-column-list>.notion-column{width:auto!important;max-width:none!important;min-width:0!important}}
+
 /* Decisions index · numbered pink callout with matching Decision headings. */
 .super-content .notion-root .notion-callout.bg-pink-light.bg-pink-light.bg-pink-light.bg-pink-light[data-decision-index] {
   & {
