@@ -1046,7 +1046,7 @@ try {
 try {
   !function() {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    var SRC = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@0a177482a98bcba29b720067a5a87a3085201b96/media/home/noa-notes-card.mp4";
+    var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@e793291ac6181ce5e851704d711d66c8c2492115/media/home/noa-notes-card";
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
     st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:1}main.page__index video.ht-cv.is-on{opacity:1}";
@@ -1074,7 +1074,16 @@ try {
       host.classList.add("ht-cv-host");
       host.appendChild(v);
       var loaded = !1;
-      function load() { loaded || (loaded = !0, v.src = SRC, v.preload = "auto", v.load()); }
+      function load() {
+        if (loaded) return;
+        loaded = !0;
+        // WebM (0.75 MB) where it plays, H.264 MP4 for the rest (older Safari).
+        [["webm", 'video/webm; codecs="vp9"'], ["mp4", "video/mp4"]].forEach(function(f) {
+          var s = document.createElement("source");
+          s.src = BASE + "." + f[0]; s.type = f[1]; v.appendChild(s);
+        });
+        v.preload = "auto"; v.load();
+      }
       function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
       function stop() { v.pause(); }
       v.addEventListener("playing", function() { v.classList.add("is-on"); });
