@@ -2,9 +2,9 @@
 
 What the live site loads. Newest first.
 
-| 2026-12-05 | Password field text and placeholder 18px -> 16px (prose size). |
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Password field text and placeholder 18px -> 16px (prose size). |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Headline to field gap 32 -> 20px, same as field to contact line. |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Eyebrow shows only the case name (the headline already says it is private). |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Plainer field for everyone (Albert picked ?pwv=b, keeping the lock): white field with a thin line, ghost arrow button. Test class removed. |
