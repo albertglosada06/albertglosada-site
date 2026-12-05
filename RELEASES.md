@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-05 | dist/home-head.min.js | 87f16be7468eb3eea2f7b0642cb0508b60a980bf | Home card scope lines come from the Scope property of each case in the Content Database (class property-6557753d), not from the hidden Home texts callout, which now keeps only the two company headers. |
 | 2026-12-04 | dist/password-page.min.js | 110dd14c809dd191be18d0ecca14a9f6c29315e8 | Reverted to 14/20 eyebrow and contact line (16px looked too big). Live link points back to 110dd14. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Eyebrow and contact line on the prose scale (16/26 desktop, 17/28 phones), lock 20px. |
 | 2026-12-04 | dist/password-page.min.js | (this commit, see git log) | Desktop: the column shrinks to the headline width so the whole block is centred. |
