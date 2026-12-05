@@ -79,7 +79,7 @@
 
     /* layout */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:32px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:20px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
     "@media (max-width:768px){html.agpw-a.agpw-on .super-password-protection .agpw-field{width:100%}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +

@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Headline to field gap 32 -> 20px, same as field to contact line. |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Eyebrow shows only the case name (the headline already says it is private). |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Plainer field for everyone (Albert picked ?pwv=b, keeping the lock): white field with a thin line, ghost arrow button. Test class removed. |
 | 2026-12-05 | dist/case-system.min.css, dist/home-head.min.js | 694ee76752269cd3f2b039499121200652a66c58 | Corner radius 16px → 12px for cards, photos and videos (home project cards and Snippets, case images, videos, Before/After, wide callouts). Buttons unchanged. Linked from the home head and every case head that loads the case system. Same day in Super: site style sets --border-radii-layout to 12px, home style card halves, site head column images + case index sheet. |
