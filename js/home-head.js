@@ -1088,16 +1088,17 @@ try {
       function stop() { v.pause(); }
       v.addEventListener("playing", function() { v.classList.add("is-on"); });
       // Fetch the video once the card is near the screen, so a hover starts at once.
+      // Observe the cover: the home layout can turn the card itself into display:contents.
       new IntersectionObserver(function(es, o) {
         es[0].isIntersecting && (load(), o.disconnect());
-      }, { rootMargin: "600px 0px" }).observe(card);
+      }, { rootMargin: "600px 0px" }).observe(host);
       if (HOVER) {
         card.addEventListener("mouseenter", play);
         card.addEventListener("mouseleave", stop);
       } else {
         new IntersectionObserver(function(es) {
           es[0].isIntersecting ? play() : stop();
-        }, { threshold: .6 }).observe(card);
+        }, { threshold: .6 }).observe(host);
       }
     }();
   }();
