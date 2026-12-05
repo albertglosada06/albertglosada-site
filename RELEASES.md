@@ -2,6 +2,7 @@
 
 What the live site loads. Newest first.
 
+| 2026-12-05 | Password field text and placeholder 18px -> 16px (prose size). |
 | Date | File | Commit | Notes |
 |---|---|---|---|
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Headline to field gap 32 -> 20px, same as field to contact line. |
