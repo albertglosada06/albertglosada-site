@@ -1090,6 +1090,9 @@ try {
       // State on <html data-cv> (found, loaded, playing, error) to check the loop from outside.
       var R = document.documentElement;
       R.setAttribute("data-cv", "found");
+      /cvcheck/.test(location.search) && ["webm", "mp4"].forEach(function(x) {
+        fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { R.setAttribute("data-cv-" + x, r.status + " " + (r.headers.get("content-type") || "")); }, function() { R.setAttribute("data-cv-" + x, "fail"); });
+      });
       ["loadeddata", "playing", "pause"].forEach(function(e) { v.addEventListener(e, function() { R.setAttribute("data-cv", e); }); });
       v.addEventListener("error", function() { R.setAttribute("data-cv", "error"); }, !0);
       // Fetch the video once the card is near the screen, so a hover starts at once.
