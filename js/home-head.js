@@ -1077,7 +1077,9 @@ try {
       v.muted = !0; v.loop = !0; v.playsInline = !0;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.preload = "none";
-      img && (v.style.objectPosition = getComputedStyle(img).objectPosition);
+      // Narrow layouts crop the cover's height; keep the recorder (bottom of the frame) in view.
+      img && img.style.setProperty("object-position", "50% 92%", "important");
+      v.style.setProperty("object-position", "50% 92%", "important");
       host.classList.add("ht-cv-host");
       (img ? img.parentElement : host).appendChild(v);
       var loaded = !1;
