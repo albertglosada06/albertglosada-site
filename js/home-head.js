@@ -1049,7 +1049,7 @@ try {
     var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@e793291ac6181ce5e851704d711d66c8c2492115/media/home/noa-notes-card";
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
-    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:1}main.page__index video.ht-cv.is-on{opacity:1}";
+    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important;border-radius:0!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
     document.head.appendChild(st);
     function hydrated() {
       var a = document.querySelector("article.notion-root");
@@ -1099,6 +1099,13 @@ try {
         fetch(BASE + "." + x, { method: "HEAD" }).then(function(r) { log(x + " " + r.status + " " + r.headers.get("content-type")); }, function(e) { log(x + " fetch fail " + e); });
       });
       ["loadstart", "loadeddata", "playing", "pause", "stalled"].forEach(function(e) { v.addEventListener(e, function() { log(e + " " + (v.currentSrc || "").split(".").pop()); }); });
+      D && v.addEventListener("playing", function() {
+        setTimeout(function() {
+          var r = v.getBoundingClientRect(), cs = getComputedStyle(v), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          log("box " + Math.round(r.width) + "x" + Math.round(r.height) + " op " + cs.opacity + " vis " + cs.visibility + " disp " + cs.display + " t " + v.currentTime.toFixed(1));
+          log("on top: " + (top ? top.tagName + "." + String(top.className).slice(0, 40) : "none"));
+        }, 1200);
+      });
       v.addEventListener("error", function(e) { log("error " + (e.target.tagName) + " " + (v.error && v.error.code)); }, !0);
       // Fetch the video once the card is near the screen, so a hover starts at once.
       // Observe the cover: the home layout can turn the card itself into display:contents.
