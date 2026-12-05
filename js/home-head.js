@@ -1060,16 +1060,17 @@ try {
       var link = [].filter.call(document.querySelectorAll("main.page__index .notion-collection-gallery a[href]"), function(a) {
         return /\/noa-notes\/?$/.test(a.getAttribute("href"));
       })[0];
-      var card = link && (link.closest(".notion-collection-card") || link);
-      var img = card && card.querySelector(".notion-collection-card__cover img");
-      if (!img || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
+      var card = link && (link.closest(".notion-collection-card"));
+      var host = card && card.querySelector(".notion-collection-card__cover");
+      if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
       if (card.querySelector("video.ht-cv")) return;
-      var host = img.parentElement, v = document.createElement("video");
+      // The cover image loads lazily, so the video sits in the cover itself (same object-fit:cover, centred).
+      var img = host.querySelector("img"), v = document.createElement("video");
       v.className = "ht-cv";
       v.muted = !0; v.loop = !0; v.playsInline = !0;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.preload = "none";
-      v.style.objectPosition = getComputedStyle(img).objectPosition;
+      img && (v.style.objectPosition = getComputedStyle(img).objectPosition);
       host.classList.add("ht-cv-host");
       host.appendChild(v);
       var loaded = !1;
