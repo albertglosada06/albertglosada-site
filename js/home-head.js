@@ -1088,14 +1088,14 @@ try {
       function load() {
         if (loaded) return;
         loaded = !0;
-        // WebM (1.3 MB) where it plays, H.264 MP4 for the rest (older Safari).
-        [["webm", 'video/webm; codecs="vp9"'], ["mp4", "video/mp4"]].forEach(function(f) {
+        // H.264 MP4 first: iPhone Safari picks the VP9 WebM but stalls on it (5 Dec 2026). WebM stays as a fallback.
+        [["mp4", "video/mp4"], ["webm", 'video/webm; codecs="vp9"']].forEach(function(f) {
           var s = document.createElement("source");
           s.src = BASE + "." + f[0]; s.type = f[1]; v.appendChild(s);
         });
         v.preload = "auto"; v.load();
       }
-      function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
+      function play() { load(); var p = v.play(); p && p.catch && p.catch(function(e) { log("play blocked " + (e && e.name)); }); }
       function stop() { v.pause(); }
       // The cover can measure 0x0 in the home layout, so the video is laid over the image itself.
       function place() {
