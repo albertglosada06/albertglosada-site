@@ -1049,7 +1049,7 @@ try {
     var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@e793291ac6181ce5e851704d711d66c8c2492115/media/home/noa-notes-card";
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
-    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
+    st.textContent = "main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
     document.head.appendChild(st);
     function hydrated() {
       var a = document.querySelector("article.notion-root");
@@ -1070,26 +1070,16 @@ try {
       var host = card && card.querySelector(".notion-collection-card__cover");
       if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
       if (card.querySelector("video.ht-cv")) return;
-      log("v3 found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
-      D && setTimeout(function() {
-        function d(e) { if (!e) return "none"; var r = e.getBoundingClientRect(); return e.tagName + "." + String(e.className).slice(0, 30) + " " + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " " + getComputedStyle(e).display; }
-        var im = host.querySelector("img"), all = card.querySelectorAll("img"), cr = card.getBoundingClientRect();
-        log("host " + d(host));
-        log("img " + d(im) + " imgs=" + all.length);
-        log("card " + d(card));
-        var vis = [].filter.call(document.querySelectorAll("main.page__index img"), function(x) { var r = x.getBoundingClientRect(); return r.width > 300 && /noa|cover|amazon|notion/i.test(x.src) && r.top < innerHeight; })[0];
-        log("big img " + d(vis) + " in card=" + (vis ? card.contains(vis) : "-"));
-        vis && log("big parent " + d(vis.parentElement));
-      }, 1500);
-      // The cover image loads lazily, so the video sits in the cover itself (same object-fit:cover, centred).
-      var img = host.querySelector("img"), v = document.createElement("video");
+      log("found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
+      // The cover is often the <img> itself (an img cannot hold a video), so the video is laid over it, in its parent.
+      var img = "IMG" === host.tagName ? host : host.querySelector("img"), v = document.createElement("video");
       v.className = "ht-cv";
       v.muted = !0; v.loop = !0; v.playsInline = !0;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.preload = "none";
       img && (v.style.objectPosition = getComputedStyle(img).objectPosition);
       host.classList.add("ht-cv-host");
-      host.appendChild(v);
+      (img ? img.parentElement : host).appendChild(v);
       var loaded = !1;
       function load() {
         if (loaded) return;
@@ -1105,7 +1095,7 @@ try {
       function stop() { v.pause(); }
       // The cover can measure 0x0 in the home layout, so the video is laid over the image itself.
       function place() {
-        var im = host.querySelector("img");
+        var im = "IMG" === host.tagName ? host : host.querySelector("img");
         if (!im || !im.offsetWidth) return;
         var par = im.parentElement;
         v.parentElement !== par && par.appendChild(v);
