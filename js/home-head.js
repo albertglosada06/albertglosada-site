@@ -455,31 +455,29 @@ try {
             var e = innerWidth < 769 ? 20 : 16;
             s > e && t.style.setProperty("margin-bottom", e - s + "px", "important");
           });
-          var d = function(x) {
-            return Object.keys(x).length ? x : {
-              "Noa Evidence": "0\u21921 \xb7 Clinical AI, concept to launch",
-              "Noa Notes": "0\u21921 \xb7 Web app & Chrome extension",
-              "Super App": "Marketplace product architecture",
-              Hubs: "Discovery to delivery, with Ops & Data",
-              "Make your Offer": "0\u21921 marketplace pricing \xb7 LATAM"
-            };
-          }(__HTX().s), h = !0;
+          /* Card scope line: the "Scope" text property of each case in the Content Database. The home gallery view shows
+             it in the last slot; Super gives it the class property-6557753d (made from the Notion property id, so it stays
+             the same while the property exists). Fallback: the last text property. A card whose scope is empty hides it.
+             Legacy: a card still showing the old "Role" text takes its scope from "Card name: scope" lines of the hidden
+             Home texts callout, if any are left there. */
+          var d = __HTX().s, R = /^\s*(Staff|Senior|Lead|Principal)?\s*Product Designer\s*$/i;
           e.forEach(function(t) {
-            var e = r(t), n = null;
-            Object.keys(d).forEach(function(t) {
-              e.indexOf(t) >= 0 && (n = d[t]);
-            }), i(".notion-collection-card__property", t).forEach(function(e) {
-              if (/^\s*(Staff|Senior|Lead|Principal)?\s*Product Designer\s*$/i.test(e.textContent)) if (h && n) {
-                (i("*", e).filter(function(t) {
-                  return !t.children.length && t.textContent.trim();
-                })[0] || e).textContent = n, e.classList.add("ht-scope"), [ e ].concat(i("*", e)).forEach(function(t) {
+            var a = i(".notion-collection-card__property.notion-property__text", t), e = n(".property-6557753d", t) || a.length > 2 && a[a.length - 1], c = r(t), l = null;
+            if (e) {
+              if (!e.classList.contains("ht-scope") && R.test(e.textContent)) Object.keys(d).forEach(function(t) {
+                c.indexOf(t) >= 0 && (l = d[t]);
+              }), l && ((i("*", e).filter(function(t) {
+                return !t.children.length && t.textContent.trim();
+              })[0] || e).textContent = l); else l = e.textContent.trim();
+              if (l) {
+                e.classList.add("ht-scope"), [ e ].concat(i("*", e)).forEach(function(t) {
                   t.style.setProperty("font-size", "16px", "important"), t.style.setProperty("font-weight", "400", "important"), 
                   t.style.setProperty("color", "#6b6b6b", "important");
                 }), e.style.setProperty("order", "3", "important"), e.style.setProperty("margin-top", "auto", "important");
                 var o = i(".notion-collection-card__property", t)[3];
                 o && o !== e && (o.style.setProperty("order", "4", "important"), o.style.setProperty("margin-top", "2px", "important"));
               } else e.style.setProperty("display", "none", "important");
-            });
+            }
           });
           var m = n(".super-navbar") || n("header"), f = m ? Math.max(0, Math.floor(m.getBoundingClientRect().bottom)) : 0;
           i(".ht-rh").forEach(function(t) {
