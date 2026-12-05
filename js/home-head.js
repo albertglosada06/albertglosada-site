@@ -1038,3 +1038,57 @@ try {
     }();
   }();
 } catch (e) {}
+
+/* Noa Notes card: animated loop (5 Dec 2026). The card image stays as it is;
+   a muted video with the same first frame sits on top of it. Desktop plays it
+   while the pointer is over the card, touch screens while the card is in view,
+   and reduced motion keeps the still image. Source of the loop: Stageshow. */
+try {
+  !function() {
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var SRC = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@0a177482a98bcba29b720067a5a87a3085201b96/media/home/noa-notes-card.mp4";
+    var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
+    var st = document.createElement("style");
+    st.textContent = "main.page__index .ht-cv-host{position:relative!important}main.page__index video.ht-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:1}main.page__index video.ht-cv.is-on{opacity:1}";
+    document.head.appendChild(st);
+    function hydrated() {
+      var a = document.querySelector("article.notion-root");
+      return a && Object.keys(a).some(function(x) { return 0 === x.indexOf("__reactFiber"); });
+    }
+    var n = 0;
+    !function t() {
+      var link = [].filter.call(document.querySelectorAll("main.page__index .notion-collection-gallery a[href]"), function(a) {
+        return /\/noa-notes\/?$/.test(a.getAttribute("href"));
+      })[0];
+      var card = link && (link.closest(".notion-collection-card") || link);
+      var img = card && card.querySelector(".notion-collection-card__cover img");
+      if (!img || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
+      if (card.querySelector("video.ht-cv")) return;
+      var host = img.parentElement, v = document.createElement("video");
+      v.className = "ht-cv";
+      v.muted = !0; v.loop = !0; v.playsInline = !0;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.preload = "none";
+      v.style.objectPosition = getComputedStyle(img).objectPosition;
+      host.classList.add("ht-cv-host");
+      host.appendChild(v);
+      var loaded = !1;
+      function load() { loaded || (loaded = !0, v.src = SRC, v.preload = "auto", v.load()); }
+      function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
+      function stop() { v.pause(); }
+      v.addEventListener("playing", function() { v.classList.add("is-on"); });
+      // Fetch the video once the card is near the screen, so a hover starts at once.
+      new IntersectionObserver(function(es, o) {
+        es[0].isIntersecting && (load(), o.disconnect());
+      }, { rootMargin: "600px 0px" }).observe(card);
+      if (HOVER) {
+        card.addEventListener("mouseenter", play);
+        card.addEventListener("mouseleave", stop);
+      } else {
+        new IntersectionObserver(function(es) {
+          es[0].isIntersecting ? play() : stop();
+        }, { threshold: .6 }).observe(card);
+      }
+    }();
+  }();
+} catch (e) {}
