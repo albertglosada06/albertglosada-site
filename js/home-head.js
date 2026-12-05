@@ -1087,6 +1087,11 @@ try {
       function play() { load(); var p = v.play(); p && p.catch && p.catch(function() {}); }
       function stop() { v.pause(); }
       v.addEventListener("playing", function() { v.classList.add("is-on"); });
+      // State on <html data-cv> (found, loaded, playing, error) to check the loop from outside.
+      var R = document.documentElement;
+      R.setAttribute("data-cv", "found");
+      ["loadeddata", "playing", "pause"].forEach(function(e) { v.addEventListener(e, function() { R.setAttribute("data-cv", e); }); });
+      v.addEventListener("error", function() { R.setAttribute("data-cv", "error"); }, !0);
       // Fetch the video once the card is near the screen, so a hover starts at once.
       // Observe the cover: the home layout can turn the card itself into display:contents.
       new IntersectionObserver(function(es, o) {
