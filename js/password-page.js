@@ -79,22 +79,16 @@
 
     /* layout */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:32px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:56px;padding:0 6px 0 20px!important;border-radius:12px!important;background:#f5f5f5!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:32px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
     "@media (max-width:768px){html.agpw-a.agpw-on .super-password-protection .agpw-field{width:100%}}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:6px!important;background:#111!important;color:#fff!important}" +
-    "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#2e2e2e!important}}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:6px!important;background:transparent!important;color:#111!important}" +
+    "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#f2f2f2!important}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:18px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:18px!important;color:#737373!important;opacity:1}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){letter-spacing:.12em!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}" +
-    /* test ?pwv=b: plainer field, kept until Albert picks */
-    "html.agpw-vb.agpw-on .super-password-protection .agpw-eye svg{display:none}" +
-    "html.agpw-vb.agpw-on .super-password-protection .agpw-field{height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important}" +
-    "html.agpw-vb.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)!important}" +
-    "html.agpw-vb.agpw-on .super-password-protection .agpw-btn{width:44px!important;height:44px!important;border-radius:6px!important;background:transparent!important;color:#111!important;transition-property:background-color,scale}" +
-    "@media (hover:hover){html.agpw-vb.agpw-on .super-password-protection .agpw-btn:hover{background:#f2f2f2!important}}";
+    "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}";
 
 
 
@@ -151,7 +145,6 @@
       var st = el("style"); st.id = "agpw-style"; st.textContent = CSS; document.head.appendChild(st);
     }
     document.documentElement.classList.add("agpw-on", "agpw-" + V);
-    if (/[?&]pwv=b\b/.test(location.search)) document.documentElement.classList.add("agpw-vb");
 
     var name = caseName(), d = 0;
     function fade(n) { n.classList.add("agpw-in"); n.style.setProperty("--d", d + "ms"); d += 100; return n; }
