@@ -520,3 +520,36 @@ try {
     }));
   }();
 } catch (e) {}
+
+/* HELLO WAVE (7 Dec 2026, test: ?wave=1): the hand emoji in the About headline waves once when the page appears.
+   The emoji stays in Notion; the script only wraps it in a span. Nothing moves with reduced motion. */
+try {
+  !function() {
+    if (!/[?&]wave=1/.test(location.search) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var k = 0, RE = /(👋(?:\uD83C[\uDFFB-\uDFFF])?)/;
+    !function t() {
+      var m = document.querySelector("main.page__about.at-ready"), h = m && m.querySelector(".notion-callout.bg-blue-light h1, .notion-callout.bg-blue-light .notion-heading");
+      if (!h) return k++ < 150 && setTimeout(t, 100);
+      if (h.querySelector(".at-wave")) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while (n = w.nextNode()) {
+        var i = n.nodeValue.search(RE);
+        if (i < 0) continue;
+        var e = n.nodeValue.match(RE)[1], r = n.splitText(i);
+        r.nodeValue = r.nodeValue.slice(e.length);
+        var s = document.createElement("span");
+        s.className = "at-wave";
+        s.textContent = e;
+        r.parentNode.insertBefore(s, r);
+        break;
+      }
+      var st = document.createElement("style");
+      st.textContent = ".at-wave{display:inline-block;transform-origin:70% 80%}.at-wave.is-on{animation:at-wave 1.4s cubic-bezier(.45,0,.55,1) 1}@keyframes at-wave{0%{transform:rotate(0)}12%{transform:rotate(16deg)}24%{transform:rotate(-8deg)}36%{transform:rotate(14deg)}48%{transform:rotate(-4deg)}60%{transform:rotate(10deg)}72%,100%{transform:rotate(0)}}";
+      document.head.appendChild(st);
+      setTimeout(function() {
+        var s = h.querySelector(".at-wave");
+        s && s.classList.add("is-on");
+      }, 500);
+    }();
+  }();
+} catch (e) {}
