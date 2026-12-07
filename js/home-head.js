@@ -884,11 +884,11 @@ try {
   }();
 } catch (e) {}
 
-/* STUCK HEADER LINE (4 Dec 2026): 1px hairline under a company header while it is stuck below the navbar. */
+/* STUCK HEADER LINE (4 Dec 2026): 1px hairline under a company header while it is stuck below the navbar. 7 Dec 2026: 10% black in multiply, same as the card border. */
 try {
   !function() {
     var s = document.createElement("style");
-    s.textContent = "main.page__index .ht-rh:not(.ht-rh-s)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;border-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)) fill 0/0/0 100vmax;pointer-events:none;opacity:0;transition:opacity 150ms ease-out}main.page__index .ht-rh.is-stuck::after{opacity:1}";
+    s.textContent = "main.page__index .ht-rh:not(.ht-rh-s)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;border-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1)) fill 0/0/0 100vmax;mix-blend-mode:multiply;pointer-events:none;opacity:0;transition:opacity 150ms ease-out}main.page__index .ht-rh.is-stuck::after{opacity:1}";
     document.head.appendChild(s);
     var f = 0;
     function u() {
@@ -1154,7 +1154,7 @@ try {
   }();
 } catch (e) {}
 
-/* POINTER VIEW PILL (7 Dec 2026): on project cards, a "View" pill follows the native pointer (mouse only; the pointer itself is unchanged). Fades in and out, no movement of its own. Replaces the old pill fixed in the card corner. Label = "Card button: ..." line in the Notion "Home texts" callout. */
+/* POINTER VIEW PILL (7 Dec 2026; label weight 400 since 7 Dec evening, white on dark read heavy at 450): on project cards, a "View" pill follows the native pointer (mouse only; the pointer itself is unchanged). Fades in and out, no movement of its own. Replaces the old pill fixed in the card corner. Label = "Card button: ..." line in the Notion "Home texts" callout. */
 try {
   !function() {
     if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
@@ -1163,7 +1163,7 @@ try {
       var m = document.querySelector("main.page__index"), h = m && document.querySelector(S + " .notion-property__title");
       if (!h) return k++ < 150 && setTimeout(t, 100);
       var st = document.createElement("style");
-      st.textContent = ".ht-vp{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:16px;line-height:26px;font-weight:450;letter-spacing:0;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform}.ht-vp.is-on{opacity:1}@media (prefers-reduced-motion:reduce){.ht-vp{transition:none}}";
+      st.textContent = ".ht-vp{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:16px;line-height:26px;font-weight:400;letter-spacing:0;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform}.ht-vp.is-on{opacity:1}@media (prefers-reduced-motion:reduce){.ht-vp{transition:none}}";
       document.head.appendChild(st);
       v = document.createElement("div");
       v.className = "ht-vp";
