@@ -185,7 +185,7 @@ try {
               if (t && !t.dataset.atChanges) {
                 t.dataset.atChanges = 1;
                 var a = "main.super-content.page__about.at-on .notion-root", n = "#block-6c6edf0c336b428f92932121984f4aa4", o = "";
-                e("bg=green") || (o += a + " .notion-callout.bg-blue-light," + a + " > .notion-callout.bg-blue-light{background:#f7f5ee!important}"), 
+                e("bg=green") || (o += a + " .notion-callout.bg-blue-light," + a + " > .notion-callout.bg-blue-light{background:#f5f5f3!important}"), 
                 e("w=550") || (o += a + " " + n + "," + a + " " + n + " .notion-semantic-string," + a + " > h1.notion-heading," + a + " > h1.notion-heading *{font-weight:450!important}"), 
                 e("wrap=0") || (o += a + " :is(h1,h2,h3)," + a + " :is(h1,h2,h3) *{text-wrap:balance}" + a + " .notion-text," + a + " .notion-text *{text-wrap:pretty}"), 
                 e("f5=0") || (o += "main.super-content.page__about .notion-image:is(#block-3e90ae07b1dc80f39bece44e6a51677f,#block-3e90ae07b1dc80439596d56de91d4617)::after{border-color:rgba(0,0,0,.1)!important}"), 
@@ -518,5 +518,40 @@ try {
     }, {
       once: !0
     }));
+  }();
+} catch (e) {}
+
+/* HELLO WAVE (7 Dec 2026): the hand emoji in the About headline waves once, the first time About opens in a browser tab (sessionStorage agWave; ?wave=1 forces it, ?wave=0 turns it off).
+   The emoji stays in Notion; the script only wraps it in a span. Nothing moves with reduced motion. */
+try {
+  !function() {
+    var F = /[?&]wave=1/.test(location.search);
+    if (/[?&]wave=0/.test(location.search) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    try { if (!F && sessionStorage.getItem("agWave")) return; sessionStorage.setItem("agWave", "1"); } catch (e) {}
+    var k = 0, RE = /(👋(?:\uD83C[\uDFFB-\uDFFF])?)/;
+    !function t() {
+      var m = document.querySelector("main.page__about.at-ready"), h = m && m.querySelector(".notion-callout.bg-blue-light h1, .notion-callout.bg-blue-light .notion-heading");
+      if (!h) return k++ < 150 && setTimeout(t, 100);
+      if (h.querySelector(".at-wave")) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while (n = w.nextNode()) {
+        var i = n.nodeValue.search(RE);
+        if (i < 0) continue;
+        var e = n.nodeValue.match(RE)[1], r = n.splitText(i);
+        r.nodeValue = r.nodeValue.slice(e.length);
+        var s = document.createElement("span");
+        s.className = "at-wave";
+        s.textContent = e;
+        r.parentNode.insertBefore(s, r);
+        break;
+      }
+      var st = document.createElement("style");
+      st.textContent = ".at-wave{display:inline-block;transform-origin:70% 80%}.at-wave.is-on{animation:at-wave 1.4s cubic-bezier(.45,0,.55,1) 1}@keyframes at-wave{0%{transform:rotate(0)}12%{transform:rotate(16deg)}24%{transform:rotate(-8deg)}36%{transform:rotate(14deg)}48%{transform:rotate(-4deg)}60%{transform:rotate(10deg)}72%,100%{transform:rotate(0)}}";
+      document.head.appendChild(st);
+      setTimeout(function() {
+        var s = h.querySelector(".at-wave");
+        s && s.classList.add("is-on");
+      }, 500);
+    }();
   }();
 } catch (e) {}
