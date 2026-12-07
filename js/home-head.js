@@ -884,11 +884,11 @@ try {
   }();
 } catch (e) {}
 
-/* STUCK HEADER LINE (4 Dec 2026): 1px hairline under a company header while it is stuck below the navbar. 7 Dec 2026: 6% black in multiply (10% like the card border read too dark on the band). */
+/* STUCK HEADER LINE (4 Dec 2026): 1px hairline under a company header while it is stuck below the navbar. 7 Dec 2026: 8% black in multiply (10% read too dark on the band, 6% too faint). */
 try {
   !function() {
     var s = document.createElement("style");
-    s.textContent = "main.page__index .ht-rh:not(.ht-rh-s)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;border-image:linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06)) fill 0/0/0 100vmax;mix-blend-mode:multiply;pointer-events:none;opacity:0;transition:opacity 150ms ease-out}main.page__index .ht-rh.is-stuck::after{opacity:1}";
+    s.textContent = "main.page__index .ht-rh:not(.ht-rh-s)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;border-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)) fill 0/0/0 100vmax;mix-blend-mode:multiply;pointer-events:none;opacity:0;transition:opacity 150ms ease-out}main.page__index .ht-rh.is-stuck::after{opacity:1}";
     document.head.appendChild(s);
     var f = 0;
     function u() {
