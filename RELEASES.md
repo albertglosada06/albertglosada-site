@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-07 | dist/home-head.min.js | e178630a5d56ae60e7ece51e8b8c844a10af344e | Stuck company header line 6% -> 8% black, multiply kept. |
 | 2026-12-07 | dist/home-head.min.js | 1cd692969f73f6cb904367ad75b38e1e7b5bcc91 | Stuck company header line 10% -> 6% black, multiply kept (10% read too dark on the band). |
 | 2026-12-07 | dist/home-head.min.js | 34af911dceec6009f61332bb0d496b4ec59fbe2a | Pointer "View" pill label weight 450 -> 400. Stuck company header line 8% normal -> 10% black in multiply, same as the card border. About body stays on a229ff3b. |
 | 2026-12-07 | dist/home-head.min.js, dist/about-body.min.js | a229ff3b0f58c862646268107c42dda1d9310661 | Home hero optically centred on desktop: avatar, byline and headline shift right by half the space their longest line leaves in the 650px column (?ctr=0 off). About: the hand emoji in the headline waves once, the first time About opens in a tab (sessionStorage agWave; ?wave=1 forces, ?wave=0 off; none with reduced motion). Intermediate test pins: 05e33795, 2ed07d64, 3524ecb5. |
