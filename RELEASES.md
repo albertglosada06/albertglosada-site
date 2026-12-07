@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-07 | dist/site-buttons.min.css, dist/site-buttons.min.js | 7446ef6f3d1c90bb65dbaa62080ad8f41adf86b3 | Same light on the case closing "Let's chat!" (every /work page), the Resume "Download PDF" pill (background layers) and button links on dark bands. Was 97871088. |
 | 2026-12-07 | dist/site-buttons.min.css, dist/site-buttons.min.js | 978710884867e8dec3fe130df643ebb57df98d75 | First release, linked from the site HEAD. YouTube-style light on every site button: About "View resume" (#0f0f0f, hover #272727), Email me + copy (#f1f1f1) and LinkedIn (white 10%) on the About and home closings, plus the light under the pointer. Reusable classes .ag-btn-dark / .ag-btn-light / .ag-btn-tonal. |
 | 2026-12-07 | dist/site-head.min.js | a64caa63fa168872523eedb1ec4d5dc9358e42ad | Case index: own eased scroll that re-measures the section every frame and holds it while images above load, so it no longer overshoots and snaps back. Was 9647efde. |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Password field text and placeholder 18px -> 16px (prose size). |
