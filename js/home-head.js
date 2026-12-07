@@ -1190,12 +1190,12 @@ try {
   }();
 } catch (e) {}
 
-/* HERO OPTICAL CENTRE (7 Dec 2026, test: ?ctr=1): on desktop the hero (avatar, byline, headline) sits in a 650px column, but its longest
+/* HERO OPTICAL CENTRE (7 Dec 2026; ?ctr=0 turns it off): on desktop the hero (avatar, byline, headline) sits in a 650px column, but its longest
    line is narrower, so the block looked pushed left. This measures the longest rendered line and shifts the three blocks right by half
    the spare width (translate only, so the wrapping does not change). */
 try {
   !function() {
-    if (!/[?&]ctr=1/.test(location.search)) return;
+    if (/[?&]ctr=0/.test(location.search)) return;
     var H = "#block-3be53098a03d47b7bfe495605a39dfd5", A = "#block-078d72efc8224635bce3a9cdd47ac18a", k = 0;
     function run() {
       var h = document.querySelector("main.page__index " + H), a = document.querySelector("main.page__index " + A), b = a && a.nextElementSibling, root = h && h.closest(".notion-root");

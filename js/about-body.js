@@ -521,11 +521,13 @@ try {
   }();
 } catch (e) {}
 
-/* HELLO WAVE (7 Dec 2026, test: ?wave=1): the hand emoji in the About headline waves once when the page appears.
+/* HELLO WAVE (7 Dec 2026): the hand emoji in the About headline waves once, the first time About opens in a browser tab (sessionStorage agWave; ?wave=1 forces it, ?wave=0 turns it off).
    The emoji stays in Notion; the script only wraps it in a span. Nothing moves with reduced motion. */
 try {
   !function() {
-    if (!/[?&]wave=1/.test(location.search) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var F = /[?&]wave=1/.test(location.search);
+    if (/[?&]wave=0/.test(location.search) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    try { if (!F && sessionStorage.getItem("agWave")) return; sessionStorage.setItem("agWave", "1"); } catch (e) {}
     var k = 0, RE = /(👋(?:\uD83C[\uDFFB-\uDFFF])?)/;
     !function t() {
       var m = document.querySelector("main.page__about.at-ready"), h = m && m.querySelector(".notion-callout.bg-blue-light h1, .notion-callout.bg-blue-light .notion-heading");
