@@ -1039,14 +1039,21 @@ try {
   }();
 } catch (e) {}
 
-/* Noa Notes card: animated loop (5 Dec 2026). The card image stays as it is;
-   a muted video with the same first frame sits on top of it. Desktop plays it
+/* Animated card loops: Noa Notes (5 Dec 2026), Noa Evidence (7 Dec 2026).
+   A muted video sits on top of the card image, and the image is swapped for
+   the video's first frame (2x), so play starts without a jump. Desktop plays it
    while the pointer is over the card, touch screens while the card is in view,
    and reduced motion keeps the still image. Source of the loop: Stageshow. */
 try {
   !function() {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card";
+    var CDN = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@";
+    // [case link, media base, object-position]. Narrow layouts crop the cover's height:
+    // Noa Notes keeps the recorder (bottom of the frame) in view, Evidence stays centred.
+    var CARDS = [
+      [/\/noa-notes\/?$/, CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", POS],
+      [/\/noa-evidence\/?$/, CDN + "de6f8dc2327193090a4220a0492598059b43c042/media/home/noa-evidence-card", "50% 50%"]
+    ];
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
     var st = document.createElement("style");
     st.textContent = "main.page__index video.ht-cv{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:5!important}main.page__index video.ht-cv.is-on{opacity:1!important;visibility:visible!important}";
@@ -1061,27 +1068,28 @@ try {
       D.parentNode || (D.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#fff;font:12px/1.4 monospace;padding:6px 8px;max-width:90vw;white-space:pre-wrap", document.body.appendChild(D));
       D.textContent += (D.textContent ? "\n" : "") + ((Date.now() - T0) / 1e3).toFixed(1) + "s " + m;
     }
+    CARDS.forEach(function(c) { setup(c[0], c[1], c[2]); });
+    function setup(RE, BASE, POS) {
     var n = 0;
     !function t() {
       // Several links point to the case (the card, its View pill); take the one inside a card.
       var card = [].map.call(document.querySelectorAll("main.page__index .notion-collection-card a[href], main.page__index a.notion-collection-card[href]"), function(a) {
-        return /\/noa-notes\/?$/.test(a.getAttribute("href")) && !a.closest(".notion-callout") && a.closest(".notion-collection-card");
+        return RE.test(a.getAttribute("href")) && !a.closest(".notion-callout") && a.closest(".notion-collection-card");
       }).filter(Boolean)[0];
       var host = card && card.querySelector(".notion-collection-card__cover");
       if (!host || !(hydrated() || n > 80)) return n++ < 200 && setTimeout(t, 100);
       if (card.querySelector("video.ht-cv")) return;
-      log("found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
+      log(BASE.split("/").pop() + " found n=" + n + " hydrated=" + !!hydrated() + " hover=" + HOVER);
       // The cover is often the <img> itself (an img cannot hold a video), so the video is laid over it, in its parent.
       var img = "IMG" === host.tagName ? host : host.querySelector("img"), v = document.createElement("video");
       v.className = "ht-cv";
       v.muted = !0; v.loop = !0; v.playsInline = !0;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.preload = "none";
-      // Narrow layouts crop the cover's height; keep the recorder (bottom of the frame) in view.
-      img && img.style.setProperty("object-position", "50% 92%", "important");
-      // The still is the loop's first frame (2x, recorder block centred), so play starts without a jump.
+      img && img.style.setProperty("object-position", POS, "important");
+      // The still is the loop's first frame (2x), so play starts without a jump.
       img && (img.removeAttribute("srcset"), img.removeAttribute("sizes"), img.src = BASE + "-poster.webp");
-      v.style.setProperty("object-position", "50% 92%", "important");
+      v.style.setProperty("object-position", POS, "important");
       host.classList.add("ht-cv-host");
       (img ? img.parentElement : host).appendChild(v);
       var loaded = !1;
@@ -1141,5 +1149,6 @@ try {
         }, { threshold: .6 }).observe(host);
       }
     }();
+    }
   }();
 } catch (e) {}
