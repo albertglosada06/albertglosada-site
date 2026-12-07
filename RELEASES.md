@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-07 | dist/site-head.min.js | a64caa63fa168872523eedb1ec4d5dc9358e42ad | Case index: own eased scroll that re-measures the section every frame and holds it while images above load, so it no longer overshoots and snaps back. Was 9647efde. |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Password field text and placeholder 18px -> 16px (prose size). |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Headline to field gap 32 -> 20px, same as field to contact line. |
 | 2026-12-05 | dist/password-page.min.js | (this commit, see git log) | Eyebrow shows only the case name (the headline already says it is private). |
