@@ -437,7 +437,7 @@ function syncType(root){var de=document.documentElement.style,p=root.querySelect
  var L=document.querySelectorAll(".super-navbar .super-navigation-menu__item-title, .super-navbar .super-navigation-menu__item");
  for(var i=0;i<L.length;i++){if(L[i].closest(".super-navbar__menu")||!L[i].getBoundingClientRect().width)continue;var ns=getComputedStyle(L[i]);
   de.setProperty("--ag-toc-nav-fs",ns.fontSize);de.setProperty("--ag-toc-nav-fw",ns.fontWeight);de.setProperty("--ag-toc-nav-lh",ns.lineHeight==="normal"?"1.4":ns.lineHeight);return}}
-function off(){if(!S)return;S.nodes.forEach(function(n){n.remove()});S.ev.forEach(function(e){e[0].removeEventListener(e[1],e[2],e[3])});S=null}
+function off(){if(!S)return;if(S.stop)S.stop();S.nodes.forEach(function(n){n.remove()});S.ev.forEach(function(e){e[0].removeEventListener(e[1],e[2],e[3])});S=null}
 function list(items){var ol=document.createElement("ol");items.forEach(function(it,i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+it.id;
  a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
 function mount(){
@@ -452,17 +452,34 @@ if(!agReady(schedule))return;
  pill.innerHTML='<span class="n">01</span><span class="t"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
  document.body.appendChild(sheet);document.body.appendChild(pill);
- var links=[].slice.call(sheet.querySelectorAll("a")),footer=document.querySelector(".super-footer, footer"),active=-2,openY=0,target=null,timer=null,tries=0,ticking=false,ev=[];
+ var links=[].slice.call(sheet.querySelectorAll("a")),footer=document.querySelector(".super-footer, footer"),active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
  function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sheet.scrollTop=Math.max(0,li.offsetTop-(sheet.clientHeight-li.offsetHeight)/2)}
  function setOpen(v){var was=sheet.classList.contains("is-open");if(v&&!was)centreActive();sheet.classList.toggle("is-open",v);pill.setAttribute("aria-expanded",v?"true":"false");if(v&&!was)openY=window.pageYOffset}
  function ty(it){return it.el.getBoundingClientRect().top+window.pageYOffset-navH()-24}
- function arm(){clearTimeout(timer);timer=setTimeout(settle,160)}
- function settle(){if(!target)return;var d=target.el.getBoundingClientRect().top-(navH()+24);if(Math.abs(d)>3&&tries<8){tries++;window.scrollTo({top:ty(target),behavior:"auto"});arm()}else{target=null;update()}}
- function cancel(){target=null;clearTimeout(timer)}
- function jump(it){[].forEach.call(root.querySelectorAll('img[loading="lazy"]'),function(im){im.loading="eager"});target=it;tries=0;
-  window.scrollTo({top:ty(it),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});arm();update()}
+ // Jump (7 Dec 2026): our own eased scroll that re-measures the heading on every frame. The native smooth scroll aimed at a
+ // position measured on click; images loading on the way moved the heading, so it overshot and then snapped back.
+ // After landing it keeps the heading in place until the images above it have loaded (any scroll, tap or key by the person stops it).
+ var anim=0,de=document.documentElement;
+ function dest(it){return Math.max(0,Math.min(ty(it),de.scrollHeight-window.innerHeight))}
+ function to(y){window.scrollTo({top:y,left:0,behavior:"instant"})}
+ function cancel(){if(!target)return;target=null;cancelAnimationFrame(anim);de.style.scrollBehavior="";update()}
+ function jump(it){cancelAnimationFrame(anim);
+  // Only images above the target can move it: load those now, the rest stay lazy.
+  var lim=it.el.getBoundingClientRect().top+window.innerHeight,wait=[];
+  [].forEach.call(root.querySelectorAll("img"),function(im){if(im.getBoundingClientRect().top>=lim)return;if(im.loading==="lazy")im.loading="eager";if(!im.complete)wait.push(im)});
+  target=it;de.style.scrollBehavior="auto";
+  var y0=window.pageYOffset,t0=0,end=0,last=NaN,still=0,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,
+   dur=reduce?0:Math.min(900,Math.max(380,260+Math.sqrt(Math.abs(dest(it)-y0))*9));
+  function step(now){if(target!==it)return;if(!t0)t0=now;
+   var d=dest(it),p=dur?Math.min(1,(now-t0)/dur):1,e=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;
+   to(Math.round(y0+(d-y0)*e));
+   if(p<1){anim=requestAnimationFrame(step);return}
+   if(!end)end=now;if(Math.abs(d-last)>=1){last=d;still=now}
+   if((now-still<300||wait.some(function(im){return !im.complete}))&&now-end<10000){anim=requestAnimationFrame(step);return}
+   target=null;de.style.scrollBehavior="";update()}
+  anim=requestAnimationFrame(step);update()}
  function update(){ticking=false;var vh=window.innerHeight,line=vh*.66,idx=-1;
   for(var i=0;i<items.length;i++)if(items[i].el.getBoundingClientRect().top<=line)idx=i;
   if(target)idx=items.indexOf(target);
@@ -471,7 +488,7 @@ if(!agReady(schedule))return;
   if(sheet.classList.contains("is-open")&&Math.abs(window.pageYOffset-openY)>24)setOpen(false);
   if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
    pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
- function scroll(){if(target)arm();if(!ticking){ticking=true;requestAnimationFrame(update)}}
+ function scroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
  sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
  // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
  // (a short delay covers the gap between them). Touch keeps tap to open.
@@ -483,11 +500,11 @@ if(!agReady(schedule))return;
  on(window,"scroll",scroll,{passive:true});
  on(window,"resize",function(){syncType(root);scroll()});
  on(document,"click",function(e){if(sheet.classList.contains("is-open")&&!sheet.contains(e.target)&&!pill.contains(e.target))setOpen(false)},true);
- on(document,"keydown",function(e){if(e.key==="Escape")setOpen(false)});
+ on(document,"keydown",function(e){if(e.key==="Escape")setOpen(false);else if(/^(Arrow|Page|Home|End| )/.test(e.key))cancel()});
  on(document,"touchmove",function(e){if(sheet.classList.contains("is-open")&&!sheet.contains(e.target))setOpen(false)},{passive:true});
  on(document,"touchstart",function(e){if(!e.target.closest||!e.target.closest(".ag-toc"))cancel()},{passive:true});
  on(document,"wheel",function(e){cancel();if(sheet.classList.contains("is-open")&&!sheet.contains(e.target))setOpen(false)},{passive:true});
- S={root:root,nodes:[sheet,pill],ev:ev};update()}
+ S={root:root,nodes:[sheet,pill],ev:ev,stop:cancel};update()}
 // Same bootstrap as the compare script: protected cases render their content after the unlock, so watch the DOM.
 var pending=false;function schedule(){if(pending||document.readyState!=="complete")return;pending=true;requestAnimationFrame(function(){pending=false;mount()})}
 if(document.readyState==="complete")schedule();else window.addEventListener("load",schedule,{once:true});
