@@ -1205,9 +1205,12 @@ try {
       if (!matchMedia("(min-width:769px)").matches) return;
       var left = root.getBoundingClientRect().left, width = root.getBoundingClientRect().width, max = 0;
       els.forEach(function(e) {
-        var r = document.createRange();
-        r.selectNodeContents(e);
-        [].forEach.call(r.getClientRects(), function(c) { c.width && (max = Math.max(max, c.right - left)); });
+        var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, r = document.createRange();
+        while (n = w.nextNode()) {
+          if (!n.nodeValue.trim()) continue;
+          r.selectNodeContents(n);
+          [].forEach.call(r.getClientRects(), function(c) { c.width && (max = Math.max(max, c.right - left)); });
+        }
         [].forEach.call(e.querySelectorAll("img"), function(i) { max = Math.max(max, i.getBoundingClientRect().right - left); });
       });
       var s = Math.max(0, Math.round((width - max) / 2));
