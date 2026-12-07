@@ -185,7 +185,7 @@ try {
               if (t && !t.dataset.atChanges) {
                 t.dataset.atChanges = 1;
                 var a = "main.super-content.page__about.at-on .notion-root", n = "#block-6c6edf0c336b428f92932121984f4aa4", o = "";
-                e("bg=green") || (o += a + " .notion-callout.bg-blue-light," + a + " > .notion-callout.bg-blue-light{background:#f7f5ee!important}"), 
+                e("bg=green") || (o += a + " .notion-callout.bg-blue-light," + a + " > .notion-callout.bg-blue-light{background:#f5f5f3!important}"), 
                 e("w=550") || (o += a + " " + n + "," + a + " " + n + " .notion-semantic-string," + a + " > h1.notion-heading," + a + " > h1.notion-heading *{font-weight:450!important}"), 
                 e("wrap=0") || (o += a + " :is(h1,h2,h3)," + a + " :is(h1,h2,h3) *{text-wrap:balance}" + a + " .notion-text," + a + " .notion-text *{text-wrap:pretty}"), 
                 e("f5=0") || (o += "main.super-content.page__about .notion-image:is(#block-3e90ae07b1dc80f39bece44e6a51677f,#block-3e90ae07b1dc80439596d56de91d4617)::after{border-color:rgba(0,0,0,.1)!important}"), 
