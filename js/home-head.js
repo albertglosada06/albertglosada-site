@@ -1051,7 +1051,7 @@ try {
     // [case link, media base, object-position]. Narrow layouts crop the cover's height:
     // Noa Notes keeps the recorder (bottom of the frame) in view, Evidence stays centred.
     var CARDS = [
-      [/\/noa-notes\/?$/, CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", POS],
+      [/\/noa-notes\/?$/, CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
       [/\/noa-evidence\/?$/, CDN + "de6f8dc2327193090a4220a0492598059b43c042/media/home/noa-evidence-card", "50% 50%"]
     ];
     var HOVER = matchMedia("(hover:hover) and (pointer:fine)").matches;
