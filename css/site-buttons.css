@@ -3,37 +3,37 @@
    - a soft white wash from the top (a gradient pixel-matched to YouTube's blurred band, so no overflow:hidden is needed)
    - a 0.5px rim light that fades out by 35% of the height (YouTube fades at 75%; with square-ish corners that read as a frame)
    Three families. Existing buttons are listed by class; new buttons only need one of the reusable classes:
-   - dark   .ag-btn-dark   : #0f0f0f, text #f1f1f1, hover #272727              (About "View resume")
-   - light  .ag-btn-light  : #f1f1f1, text #0f0f0f, hover +5% black           (Email me + copy, home and About closings)
+   - dark   .ag-btn-dark   : #0f0f0f, text #f1f1f1, hover #272727              (About "View resume", case closing "Let's chat!", Resume "Download PDF")
+   - light  .ag-btn-light  : #f1f1f1, text #0f0f0f, hover +5% black           (Email me + copy, home and About closings; button links on dark bands)
    - tonal  .ag-btn-tonal  : white 10% on dark, text #f1f1f1, hover white 15% (LinkedIn, home and About closings)
    The pointer light on hover lives in js/site-buttons.js (dark and tonal only: white light does not show on white).
    Selectors start with "html body main" so they beat the page scripts' own rules, which are injected later. */
 
 /* ---------- shared layers ---------- */
-html body :is(main a.at-peek, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal){position:relative;isolation:isolate}
-html body :is(main a.at-peek, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::after,
-html body :is(main a.at-peek, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{content:""!important;display:block!important;position:absolute!important;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal){position:relative;isolation:isolate}
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::after,
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{content:""!important;display:block!important;position:absolute!important;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
 /* rim light: a 0.5px ring cut out with a mask */
-html body :is(main a.at-peek, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{padding:.5px;
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{padding:.5px;
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0)}
 /* the tonal buttons keep a 1px transparent border: stretch the layers over it, or the fill shows as a second line */
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost)::after,html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost)::before{inset:-1px}
 
 /* ---------- dark ---------- */
-html body :is(main a.at-peek.at-peek, .ag-btn-dark.ag-btn-dark){background:#0f0f0f!important;color:#f1f1f1!important}
-html body :is(main a.at-peek, .ag-btn-dark)::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main a.at-peek, .ag-btn-dark)::before{background:linear-gradient(rgba(255,255,255,.14),transparent 35%)}
-@media (hover:hover){html body :is(main a.at-peek.at-peek, .ag-btn-dark.ag-btn-dark):hover{background:#272727!important}}
+html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark){background:#0f0f0f!important;color:#f1f1f1!important}
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::before{background:linear-gradient(rgba(255,255,255,.14),transparent 35%)}
+@media (hover:hover){html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark):hover{background:#272727!important}}
 
 /* ---------- light (white) ---------- */
-html body :is(main .at-split.at-split, main .ht-split.ht-split, .ag-btn-light.ag-btn-light){background:#f1f1f1!important;color:#0f0f0f!important}
+html body :is(main .at-split.at-split, main .ht-split.ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light){background:#f1f1f1!important;color:#0f0f0f!important}
 html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn{background:transparent!important;color:#0f0f0f!important}
-html body :is(main .at-split, main .ht-split, .ag-btn-light)::after{background:linear-gradient(rgba(255,255,255,.29),rgba(255,255,255,.266) 18%,rgba(255,255,255,.212) 36%,rgba(255,255,255,.126) 55%,rgba(255,255,255,.048) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main .at-split, main .ht-split, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 75%)}
+html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::after{background:linear-gradient(rgba(255,255,255,.29),rgba(255,255,255,.266) 18%,rgba(255,255,255,.212) 36%,rgba(255,255,255,.126) 55%,rgba(255,255,255,.048) 73%,rgba(255,255,255,0) 100%)}
+html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 75%)}
 @media (hover:hover){
   html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn:hover,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn:hover{background:rgba(0,0,0,.05)!important}
-  html body .ag-btn-light.ag-btn-light:hover{background:#e5e5e5!important}
+  html body :is(main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light):hover{background:#e5e5e5!important}
 }
 
 /* ---------- tonal (grey on dark) ---------- */
@@ -49,3 +49,13 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost) .ag-lt{inset:-1px}
   background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}
 @media (prefers-reduced-motion:no-preference){.ag-lt i{transition:opacity .3s,width .15s cubic-bezier(.25,1,.5,1),height .15s cubic-bezier(.25,1,.5,1)}}
 @media (hover:hover){.ag-lt-on:hover>.ag-lt i{opacity:.2;width:100px;height:100px}.ag-lt-on:active>.ag-lt i{opacity:.35;transition-duration:40ms}}
+
+/* ---------- Resume "Download PDF" (floating pill) ----------
+   Its ::before (icon) and ::after (label) are taken, so the light is drawn with background layers instead:
+   wash + base inside, a 0.5px transparent border that shows the rim gradient over the base. */
+html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){color:#f1f1f1!important;border:.5px solid transparent!important;
+  background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%) padding-box,
+    linear-gradient(var(--ag-pdf,#0f0f0f),var(--ag-pdf,#0f0f0f)) padding-box,
+    linear-gradient(rgba(255,255,255,.14),transparent 35%) border-box,
+    linear-gradient(var(--ag-pdf,#0f0f0f),var(--ag-pdf,#0f0f0f)) border-box!important}
+@media (hover:hover){html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y):hover{--ag-pdf:#272727}}

@@ -2,7 +2,7 @@
    blurred 32px, 20% on hover and 35% while pressed. Styles in css/site-buttons.css.
    Event delegation, so it also works on buttons the page scripts build later and on new ones with .ag-btn-dark / .ag-btn-tonal. */
 (function () {
-  var SEL = 'main a.at-peek, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-tonal';
+  var SEL = 'main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .page__about-resume .notion-root > a.notion-file, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-tonal';
   if (!window.matchMedia || !matchMedia('(hover:hover)').matches) return;
   function place(b, e) {
     var l = b.querySelector(':scope > .ag-lt');
