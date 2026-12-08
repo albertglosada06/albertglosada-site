@@ -268,3 +268,7 @@ h1,h2{margin-bottom:0rem!important}
 /* B3 · CAROUSEL: video controls only on the slide in view. The page body script marks a slide that only peeks in (under 60% visible) with .cs-peek. */
 .notion-callout.bg-brown-light .notion-video :is(.video-playback-toggle,.video-autoplay-extras){transition:opacity 150ms ease-out}
 .notion-callout.bg-brown-light .notion-video.cs-peek :is(.video-playback-toggle,.video-autoplay-extras){opacity:0!important;pointer-events:none!important}
+
+/* Noa Evidence hero band: light mint (#EFF5F3) instead of the shared warm beige,
+   so the band matches the cool teal of the hero image (Albert, 8 Dec 2026). */
+.theme-light .page__work-noa-evidence .notion-callout.bg-green-light{background:#EFF5F3!important}
