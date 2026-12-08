@@ -1118,7 +1118,15 @@ try {
         v.style.setProperty("top", im.offsetTop + "px", "important");
         v.style.setProperty("width", im.offsetWidth + "px", "important");
         v.style.setProperty("height", im.offsetHeight + "px", "important");
-        v.style.borderRadius = getComputedStyle(im).borderRadius;
+        // Round only the video corners that sit on the card's own corners. Safari does not clip a playing
+        // video with the card's overflow:hidden + border-radius, so the video gets its own clip (8 Dec 2026).
+        var box = par, R = 12;
+        while (box && box !== document.body && !(parseFloat(getComputedStyle(box).borderTopLeftRadius) > 0 && box.offsetWidth)) box = box.parentElement;
+        box && box !== document.body && (R = parseFloat(getComputedStyle(box).borderTopLeftRadius)) || (box = card);
+        var a = v.getBoundingClientRect(), b = box.getBoundingClientRect(), L = a.left - b.left < 2, Rt = b.right - a.right < 2, Tp = a.top - b.top < 2, Bt = b.bottom - a.bottom < 2;
+        var rr = [Tp && L ? R : 0, Tp && Rt ? R : 0, Bt && Rt ? R : 0, Bt && L ? R : 0].map(function(x) { return x + "px"; }).join(" ");
+        v.style.setProperty("border-radius", rr, "important");
+        v.style.setProperty("clip-path", "inset(0 round " + rr + ")", "important");
       }
       window.ResizeObserver && new ResizeObserver(place).observe(host);
       addEventListener("resize", place);
