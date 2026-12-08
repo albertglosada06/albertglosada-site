@@ -70,3 +70,15 @@ html body .page__about-resume.page__about-resume .notion-root>a.notion-file.noti
 /* Touch screens: the home script forces a white :hover on Email me / copy (iOS keeps :hover after a tap), which left the
    tapped half white on the new #f1f1f1 button. Keep both halves transparent; three :not(#id) so this beats its id-based rule. */
 @media (hover:none){html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn){background:transparent!important}}
+
+/* ---------- Dark closing rhythm (home + About), 8 Dec 2026 ----------
+   Albert: the space between headline, description and buttons should be the same on desktop and phones.
+   Measured optically (headline baseline -> description letter tops, description baseline -> button top):
+   the button gap was already 32px everywhere; the headline gap was 41/37px on the home and 38/33px on the About
+   (desktop/phone), because the headline is 64px on desktop and 40px on phones. These values bring it to 32px too. */
+/* Home: the headline ends its H1 block (padding-bottom was 24px); the description block follows */
+@media (min-width:769px){html body main.page__index:not(#ag-a):not(#ag-b):not(#ag-c):not(#ag-d) #block-3e80ae07b1dc8051a52ecdd235ab61a9{padding-bottom:15px!important}}
+@media (max-width:768px){html body main.page__index:not(#ag-a):not(#ag-b):not(#ag-c):not(#ag-d) #block-3e80ae07b1dc8051a52ecdd235ab61a9{padding-bottom:19px!important}}
+/* About: the description block had padding-top 6px */
+@media (min-width:769px){html body main.page__about:not(#ag-a):not(#ag-b):not(#ag-c):not(#ag-d) #block-3e90ae07b1dc80a7914cd72daadf67d1{padding-top:0!important}}
+@media (max-width:768px){html body main.page__about:not(#ag-a):not(#ag-b):not(#ag-c):not(#ag-d) #block-3e90ae07b1dc80a7914cd72daadf67d1{padding-top:5px!important}}
