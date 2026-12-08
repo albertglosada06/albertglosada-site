@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-08 | dist/site-buttons.min.css | 409df57282ffcb0cf7cc6910f29737a815817b8c | Home + About dark closings: headline to description now 32px optically, same as description to buttons, on desktop and phones (was 41/37 home, 38/33 About). Was 7e4fc308. |
 | 2026-12-08 | dist/site-buttons.min.css | 7e4fc308d5a7e42953f5726165c48cb637f05ba1 | Touch screens: after tapping copy (or Email me) that half no longer stays white (the home script forced a white :hover on touch). Was c64f729c. |
 | 2026-12-07 | dist/home-head.min.js | e178630a5d56ae60e7ece51e8b8c844a10af344e | Stuck company header line 6% -> 8% black, multiply kept. |
 | 2026-12-07 | dist/home-head.min.js | 1cd692969f73f6cb904367ad75b38e1e7b5bcc91 | Stuck company header line 10% -> 6% black, multiply kept (10% read too dark on the band). |
