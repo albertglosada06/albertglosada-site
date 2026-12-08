@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-08 | dist/home-head.min.js | ea1ca6a1bc17bab64ad5b8b3b833db10d2d743c2 | Home card loops (Noa Notes, Noa Evidence): the video gets its own 12px border-radius + clip-path on the corners it shares with the card. Safari (iPad) did not clip the playing video with the card's rounding, so it showed square corners. Was e178630a. |
 | 2026-12-08 | dist/site-buttons.min.css | 409df57282ffcb0cf7cc6910f29737a815817b8c | Home + About dark closings: headline to description now 32px optically, same as description to buttons, on desktop and phones (was 41/37 home, 38/33 About). Was 7e4fc308. |
 | 2026-12-08 | dist/site-buttons.min.css | 7e4fc308d5a7e42953f5726165c48cb637f05ba1 | Touch screens: after tapping copy (or Email me) that half no longer stays white (the home script forced a white :hover on touch). Was c64f729c. |
 | 2026-12-07 | dist/home-head.min.js | e178630a5d56ae60e7ece51e8b8c844a10af344e | Stuck company header line 6% -> 8% black, multiply kept. |
