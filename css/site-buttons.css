@@ -67,3 +67,6 @@ html body .page__about-resume.page__about-resume .notion-root>a.notion-file.noti
 @media (max-width:768px){html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){height:44px!important;padding:0 22px!important}}
 /* the page hides every child of this link; keep the pointer light layer */
 html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)>.ag-lt{display:block!important;inset:-.5px}
+/* Touch screens: the home script forces a white :hover on Email me / copy (iOS keeps :hover after a tap), which left the
+   tapped half white on the new #f1f1f1 button. Keep both halves transparent; three :not(#id) so this beats its id-based rule. */
+@media (hover:none){html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn){background:transparent!important}}

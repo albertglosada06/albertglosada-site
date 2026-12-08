@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-08 | dist/site-buttons.min.css | 7e4fc308d5a7e42953f5726165c48cb637f05ba1 | Touch screens: after tapping copy (or Email me) that half no longer stays white (the home script forced a white :hover on touch). Was c64f729c. |
 | 2026-12-07 | dist/home-head.min.js | e178630a5d56ae60e7ece51e8b8c844a10af344e | Stuck company header line 6% -> 8% black, multiply kept. |
 | 2026-12-07 | dist/home-head.min.js | 1cd692969f73f6cb904367ad75b38e1e7b5bcc91 | Stuck company header line 10% -> 6% black, multiply kept (10% read too dark on the band). |
 | 2026-12-07 | dist/home-head.min.js | 34af911dceec6009f61332bb0d496b4ec59fbe2a | Pointer "View" pill label weight 450 -> 400. Stuck company header line 8% normal -> 10% black in multiply, same as the card border. About body stays on a229ff3b. |
