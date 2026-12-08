@@ -1162,7 +1162,7 @@ try {
   }();
 } catch (e) {}
 
-/* POINTER VIEW PILL (7 Dec 2026; label weight 400 since 7 Dec evening, white on dark read heavy at 450): on project cards, a "View" pill follows the native pointer (mouse only; the pointer itself is unchanged). Fades in and out, no movement of its own. Replaces the old pill fixed in the card corner. Label = "Card button: ..." line in the Notion "Home texts" callout. */
+/* POINTER VIEW PILL (7 Dec 2026; label weight 400 since 7 Dec evening, white on dark read heavy at 450; 8 Dec: 14px/20px, padding 6x12, 32px tall, was 16px/42px): on project cards, a "View" pill follows the native pointer (mouse only; the pointer itself is unchanged). Fades in and out, no movement of its own. Replaces the old pill fixed in the card corner. Label = "Card button: ..." line in the Notion "Home texts" callout. */
 try {
   !function() {
     if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
@@ -1171,7 +1171,7 @@ try {
       var m = document.querySelector("main.page__index"), h = m && document.querySelector(S + " .notion-property__title");
       if (!h) return k++ < 150 && setTimeout(t, 100);
       var st = document.createElement("style");
-      st.textContent = ".ht-vp{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:16px;line-height:26px;font-weight:400;letter-spacing:0;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform}.ht-vp.is-on{opacity:1}@media (prefers-reduced-motion:reduce){.ht-vp{transition:none}}";
+      st.textContent = ".ht-vp{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:14px;line-height:20px;font-weight:400;letter-spacing:0;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform}.ht-vp.is-on{opacity:1}@media (prefers-reduced-motion:reduce){.ht-vp{transition:none}}";
       document.head.appendChild(st);
       v = document.createElement("div");
       v.className = "ht-vp";
