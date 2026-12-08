@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-08 | dist/case-system.min.css | c7f2dcc6cd599fab5067f7a3809383d1ae43f445 | Noa Evidence hero band light mint #EFF5F3 (was the shared beige #FAF7EF), scoped to .page__work-noa-evidence. Linked from the noa-evidence page head only; other cases stay on 694ee767. |
 | 2026-12-08 | dist/site-buttons.min.css | 18252445a3c307300bfe8822f3dd018efac24413 | Resume "Download PDF": icon box 16 -> 20px (1.25x the 16px label; the glyph was 10px, smaller than the capitals). Was 409df572. |
 | 2026-12-08 | dist/home-head.min.js | 685f2c664da78af271c51c56716b87872132fe0b | Pointer "View" pill: 16px -> 14px label (line 20px, padding 6x12), 42px -> 32px tall. |
 | 2026-12-08 | dist/home-head.min.js | ea1ca6a1bc17bab64ad5b8b3b833db10d2d743c2 | Home card loops (Noa Notes, Noa Evidence): the video gets its own 12px border-radius + clip-path on the corners it shares with the card. Safari (iPad) did not clip the playing video with the card's rounding, so it showed square corners. Was e178630a. |
