@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-08 | dist/site-buttons.min.css | HASH | Resume "Download PDF": icon box 16 -> 20px (1.25x the 16px label; the glyph was 10px, smaller than the capitals). Was 409df572. |
 | 2026-12-08 | dist/home-head.min.js | 685f2c664da78af271c51c56716b87872132fe0b | Pointer "View" pill: 16px -> 14px label (line 20px, padding 6x12), 42px -> 32px tall. |
 | 2026-12-08 | dist/home-head.min.js | ea1ca6a1bc17bab64ad5b8b3b833db10d2d743c2 | Home card loops (Noa Notes, Noa Evidence): the video gets its own 12px border-radius + clip-path on the corners it shares with the card. Safari (iPad) did not clip the playing video with the card's rounding, so it showed square corners. Was e178630a. |
 | 2026-12-08 | dist/site-buttons.min.css | 409df57282ffcb0cf7cc6910f29737a815817b8c | Home + About dark closings: headline to description now 32px optically, same as description to buttons, on desktop and phones (was 41/37 home, 38/33 About). Was 7e4fc308. |
