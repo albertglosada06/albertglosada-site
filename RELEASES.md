@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-09 | css/icons-overrides.css | 388b3b33c1c580c6859638af3b1cbf506f56ae36 | Home card icon tint 25 -> 20 percent. Was eff5e3c5. |
+| 2026-12-09 | css/icons-overrides.css | eff5e3c5dfc739cd8625d54bcacb4b6e9144d782 | Home card metadata icons two-tone: Hugeicons free (MIT, vendor/hugeicons) layers with 2 layers + chart, stroke 1.62, 25 percent tint. Was 5f6c9e16 (other icon links stay on 5f6c9e16). |
 | 2026-12-08 | dist/case-system.min.css | c7f2dcc6cd599fab5067f7a3809383d1ae43f445 | Noa Evidence hero band light mint #EFF5F3 (was the shared beige #FAF7EF), scoped to .page__work-noa-evidence. Linked from the noa-evidence page head only; other cases stay on 694ee767. |
 | 2026-12-08 | dist/site-buttons.min.css | 18252445a3c307300bfe8822f3dd018efac24413 | Resume "Download PDF": icon box 16 -> 20px (1.25x the 16px label; the glyph was 10px, smaller than the capitals). Was 409df572. |
 | 2026-12-08 | dist/home-head.min.js | 685f2c664da78af271c51c56716b87872132fe0b | Pointer "View" pill: 16px -> 14px label (line 20px, padding 6x12), 42px -> 32px tall. |
