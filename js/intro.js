@@ -4,7 +4,7 @@
    home blurs in. Geist Sans 450, 36px on desktop down to 28px on phones (three lines there).
 
    When: only on a full load of the home ("/"), the first time that day in that browser (localStorage agIntroDay).
-   Never with reduced motion, never for automated browsers. A click, key, wheel or touch skips it; skipping never scrolls the page.
+   Never with reduced motion, never for automated browsers (unless forced). A click, key, wheel or touch skips it; skipping never scrolls the page.
    ?intro=e always shows it, ?intro=off never does.
 
    Loaded with a plain <script src> (no defer, no async) at the end of the Super SITE head, so it hides the page before first paint.
@@ -14,7 +14,7 @@
   try {
     if (location.pathname !== "/") return;
     var q = (location.search.match(/[?&]intro=([a-z]+)/) || [])[1];
-    if (q === "off" || navigator.webdriver) return;
+    if (q === "off" || (q !== "e" && navigator.webdriver)) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var day = new Date().toDateString();
     if (q !== "e" && localStorage.getItem("agIntroDay") === day) return;
