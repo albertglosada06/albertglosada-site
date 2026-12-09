@@ -32,4 +32,13 @@
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   start();
+  // ?vpdbg=1: prints the Snippets row and card boxes in a corner (for automated checks without devtools)
+  if (/[?&]vpdbg=1/.test(location.search)) setInterval(function(){
+    var c = document.querySelector(".ht-ctl"), k = document.querySelector(".ht-sn"), sn = document.querySelector(".ht-snips"), t = document.querySelector(".at-story .at-t");
+    var f = function(e){ if (!e) return "-"; var r = e.getBoundingClientRect(); return Math.round(r.left) + ".." + Math.round(r.right); };
+    var d = document.getElementById("ag-vp-dbg") || document.body.appendChild(Object.assign(document.createElement("pre"), { id: "ag-vp-dbg" }));
+    d.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;background:#ff0;color:#000;font:12px/1.3 monospace;margin:0;padding:4px;white-space:pre";
+    d.textContent = "vw " + innerWidth + " sw " + document.documentElement.scrollWidth + "\nctl " + f(c) + " ml " + (c && c.style.marginLeft) + " w " + (c && getComputedStyle(c).width) +
+      "\ncard " + f(k) + " w " + (k && getComputedStyle(k).width) + "\nsnips " + f(sn) + " --ht-sw " + (sn && sn.style.getPropertyValue("--ht-sw")) + "\nstory " + f(t) + "\ncss " + !!document.getElementById("ag-vp-fixes");
+  }, 500);
 })();
