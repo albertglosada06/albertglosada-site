@@ -1233,3 +1233,60 @@ try {
     }();
   }();
 } catch (e) {}
+
+/* AVATAR HELLO BUBBLE (10 Dec 2026): the "Oh, hi there!" bubble over the avatar was a CSS ::after in the home page style, so its hand
+   could not move on its own. This builds the same bubble as real elements (text read from that ::after, so it still lives in one place),
+   hides the two pseudo-elements, sits 4px higher (clear of the hair), and waves the hand every time the bubble shows (hover, or tap on
+   touch screens) with the same wave as the About headline. Nothing moves with reduced motion. ?hiwave=0 keeps the old CSS bubble. */
+try {
+  !function() {
+    if (/[?&]hiwave=0/.test(location.search)) return;
+    var A = "block-078d72efc8224635bce3a9cdd47ac18a", S = "main.page__index .notion-root > #" + A, RM = matchMedia("(prefers-reduced-motion:reduce)").matches, k = 0,
+      RE = /(👋(?:\uD83C[\uDFFB-\uDFFF])?)/;
+    !function t() {
+      var a = document.querySelector("main.page__index.ht-ready .notion-root > #" + A);
+      if (!a) return k++ < 150 && setTimeout(t, 100);
+      if (a.querySelector(".ht-hi")) return;
+      var txt = "";
+      try { txt = getComputedStyle(a, "::after").content.replace(/^["']|["']$/g, ""); } catch (e) {}
+      if (!txt || txt === "none" || txt === "normal") txt = "Oh, hi there! 👋🏼";
+      var st = document.createElement("style");
+      st.textContent = S + ".ht-hi-on::before," + S + ".ht-hi-on::after{content:none!important;display:none!important}" +
+        S + " > :is(.ht-hi,.ht-hi-ar){position:absolute!important;left:50%;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;opacity:0;visibility:hidden;transform:translate(-50%,4px);pointer-events:none;z-index:20;transition:opacity 150ms ease,transform 150ms ease,visibility 150ms ease}" +
+        S + " > .ht-hi{bottom:calc(100% + 5px);padding:7px 10px!important;background:#111;color:#fff!important;border-radius:7px;font-family:var(--font-reading)!important;font-size:14px!important;font-weight:500!important;line-height:1.2!important;letter-spacing:normal;white-space:nowrap}" +
+        S + " > .ht-hi-ar{bottom:calc(100% - 1px);width:0!important;height:0!important;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #111}" +
+        S + ":hover > :is(.ht-hi,.ht-hi-ar){opacity:1;visibility:visible;transform:translate(-50%,0)}" +
+        "@media (max-width:768px){" + S + " > .ht-hi{left:0;transform:translate(0,4px)}" + S + ":hover > .ht-hi{transform:translate(0,0)}}" +
+        ".ht-hi-w{display:inline-block;transform-origin:70% 80%}.ht-hi-w.is-on{animation:ht-hi-wave 1.4s cubic-bezier(.45,0,.55,1) 100ms 1}" +
+        "@keyframes ht-hi-wave{0%{transform:rotate(0)}12%{transform:rotate(16deg)}24%{transform:rotate(-8deg)}36%{transform:rotate(14deg)}48%{transform:rotate(-4deg)}60%{transform:rotate(10deg)}72%,100%{transform:rotate(0)}}" +
+        "@media (prefers-reduced-motion:reduce){.ht-hi-w.is-on{animation:none}}";
+      document.head.appendChild(st);
+      var b = document.createElement("span"), ar = document.createElement("span"), w = null;
+      b.className = "ht-hi";
+      ar.className = "ht-hi-ar";
+      b.setAttribute("aria-hidden", "true");
+      ar.setAttribute("aria-hidden", "true");
+      var i = txt.search(RE);
+      if (i < 0) b.textContent = txt; else {
+        var e = txt.match(RE)[1];
+        b.appendChild(document.createTextNode(txt.slice(0, i)));
+        w = document.createElement("span");
+        w.className = "ht-hi-w";
+        w.textContent = e;
+        b.appendChild(w);
+        b.appendChild(document.createTextNode(txt.slice(i + e.length)));
+      }
+      a.appendChild(b);
+      a.appendChild(ar);
+      a.classList.add("ht-hi-on");
+      function wave() {
+        if (!w || RM) return;
+        w.classList.remove("is-on");
+        void w.offsetWidth;
+        w.classList.add("is-on");
+      }
+      a.addEventListener("mouseenter", wave);
+      a.addEventListener("touchstart", wave, { passive: !0 });
+    }();
+  }();
+} catch (e) {}
