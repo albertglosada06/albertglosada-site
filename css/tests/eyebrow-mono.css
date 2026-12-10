@@ -1,0 +1,7 @@
+/* TEST · EYEBROWS IN GEIST MONO (10 Dec 2026). Not live: loaded only by a test page.
+   Case eyebrows (grey headings: OVERVIEW, DECISION 1 · SCOPE...) switch from Geist Sans to Geist Mono.
+   Same size, weight, line height and colour as today (14/20, 500, caps), so spacing does not move.
+   Loading Geist Mono also gives the case index pill its real "01" (its rule already names Geist Mono but the font was never loaded). */
+@font-face{font-family:"Geist Mono";src:url("https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>.notion-heading:is(.color-gray,:has(.color-gray)),
+.super-content.super-content.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>.notion-heading:is(.color-gray,:has(.color-gray)) *{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:0!important;font-feature-settings:normal!important}
