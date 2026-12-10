@@ -13,10 +13,11 @@
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal){position:relative;isolation:isolate}
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::after,
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{content:""!important;display:block!important;position:absolute!important;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
-/* rim light: a 0.5px ring cut out with a mask */
-html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{padding:.5px;
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0)}
+/* rim light: a 0.5px ring cut out with a mask. The ring is a transparent border and the cut-out is the padding box,
+   whose corners follow the inner radius; a padded content box cut out a square, so the ring vanished on the curves */
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), main .portfolio-dark-copy .highlighted-background a.notion-link, main .at-split, main .ht-split, main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-dark, .ag-btn-light, .ag-btn-tonal)::before{padding:0;border:.5px solid transparent;box-sizing:border-box;background-origin:border-box!important;background-clip:border-box!important;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}
 /* the tonal buttons keep a 1px transparent border: stretch the layers over it, or the fill shows as a second line */
 /* :not(#ag) on purpose: the shared layer rule above (inset:0) carries a 5-class selector (case "Let's chat!") and would win otherwise */
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::after,html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::before{inset:-1px}
