@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-10 | dist/home-head.min.js | ec2976aa7093b83f448c954ebc56da07eecfbf61 | Home avatar "Oh, hi there!" bubble built as real elements (text still read from the page style ::after): the hand waves like the About headline every time the bubble shows (hover, tap), and the bubble sits 4px higher. ?hiwave=0 = old bubble. Was 685f2c66. |
 | 2026-12-10 | dist/viewport-fixes.min.js | 761b1154869d504e7878a2e63862a4ed5959d84c | First release, one `<script src>` at the end of the Super SITE body. Fixes from the viewport audit: home Snippets controls take the measured width up to 768px (Pause no longer clipped at ~731-768px), About story text max 540px at 600-768px, no-break space before the ↗ of external links. Test pins behind ?vp=1 on 9 Dec: eb07f469, 935c8b5a, 12b0f405, a5cb3977. |
 | 2026-12-09 | dist/intro.min.js | bd5fb36ef8218d08dc72a52e987ba542de88f481 | First release, linked at the end of the Super SITE head (no defer). Home intro: typed "¡Hola! I'm Albert, a product designer from Barcelona." on the first home load of the day per browser (localStorage agIntroDay); skippable without scrolling the page; waits for html.ht-in before showing the home; never with reduced motion. ?intro=e forces, ?intro=off skips. Replaces the inline TEST · INTRO E block. Intermediate pin: b34738c1. |
 | 2026-12-09 | css/icons-overrides.css | 388b3b33c1c580c6859638af3b1cbf506f56ae36 | Home card icon tint 25 -> 20 percent. Was eff5e3c5. |
