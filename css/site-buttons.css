@@ -18,7 +18,8 @@ html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray 
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0)}
 /* the tonal buttons keep a 1px transparent border: stretch the layers over it, or the fill shows as a second line */
-html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost)::after,html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost)::before{inset:-1px}
+/* :not(#ag) on purpose: the shared layer rule above (inset:0) carries a 5-class selector (case "Let's chat!") and would win otherwise */
+html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::after,html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::before{inset:-1px}
 
 /* ---------- dark ---------- */
 html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark){background:#0f0f0f!important;color:#f1f1f1!important}
@@ -44,7 +45,7 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::befo
 
 /* ---------- pointer light (layer added by js/site-buttons.js) ---------- */
 .ag-lt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
-html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost) .ag-lt{inset:-1px}
+html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag) .ag-lt{inset:-1px}
 .ag-lt i{position:absolute;left:0;top:0;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;filter:blur(32px);opacity:0;
   background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}
 @media (prefers-reduced-motion:no-preference){.ag-lt i{transition:opacity .3s,width .15s cubic-bezier(.25,1,.5,1),height .15s cubic-bezier(.25,1,.5,1)}}
