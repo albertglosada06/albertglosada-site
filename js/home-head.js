@@ -648,16 +648,34 @@ try {
                     passive: !0
                   });
                 }), n(".ht-prev", o).onclick = function() {
-                  b(), x(u() - 1);
+                  E(-1) && (b(), x(u() - 1));
                 }, n(".ht-next", o).onclick = function() {
-                  b(), x(u() + 1);
+                  E(1) && (b(), x(u() + 1));
                 }, m.onclick = function() {
                   p && !r ? (p = !1, d = 0, o.classList.remove("is-stopped"), m.textContent = "Pause", 
                   m.setAttribute("aria-label", "Pause autoplay")) : b();
                 }, e.addEventListener("keydown", function(t) {
-                  "ArrowRight" === t.key && (t.preventDefault(), b(), x(u() + 1)), "ArrowLeft" === t.key && (t.preventDefault(), 
-                  b(), x(u() - 1));
+                  "ArrowRight" === t.key && (t.preventDefault(), E(1) && (b(), x(u() + 1))), "ArrowLeft" === t.key && (t.preventDefault(), E(-1) && (b(), x(u() - 1)));
                 }), r && b();
+                /* 10 Dec 2026: the arrows stop at the ends (no wrap): on the first snippet the
+                   left arrow is disabled, on the last the right one (aria-disabled, faded, no hover).
+                   Autoplay still goes back to the first after the last. ?snloop=1 = old wrap. */
+                var W = /[?&]snloop=1/.test(location.search), P = n(".ht-prev", o), N = n(".ht-next", o), T = 0, S = document.createElement("style"), Q = "main.page__index:not(#ht-a):not(#ht-b):not(#ht-c) .ht-snips .ht-ctl button[aria-disabled=true]";
+                function E(t) {
+                  if (W) return !0;
+                  var e = u() + t;
+                  return e >= 0 && e < f().length;
+                }
+                function k() {
+                  var t = f().length, e = u(), n = !W && e <= 0, i = !W && e >= t - 1;
+                  P.setAttribute("aria-disabled", n ? "true" : "false"), N.setAttribute("aria-disabled", i ? "true" : "false");
+                }
+                S.textContent = Q + "{opacity:.35!important;cursor:default!important}@media (hover:hover){" + Q + ":hover{background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)!important}}";
+                document.head.appendChild(S), e.addEventListener("scroll", function() {
+                  clearTimeout(T), T = setTimeout(k, 80);
+                }, {
+                  passive: !0
+                }), addEventListener("resize", k), k(), setTimeout(k, 400);
               }(d, n(".ht-ctl", s));
             } catch (t) {
               console.error("home", t);
