@@ -26,6 +26,8 @@
     if (me && !document.querySelector("link[data-ag-lego]")) {
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.href = me.replace(/footer-lego\.min\.js.*$/, "footer-lego.min.css"); l.setAttribute("data-ag-lego", "");
+      // once the board has its real height, let the site's dark-band script measure again
+      l.onload = function () { window.dispatchEvent(new Event("resize")); };
       document.head.appendChild(l);
     }
   } catch (e) {}
