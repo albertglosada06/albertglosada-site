@@ -451,7 +451,7 @@ var NX=(function(){
  var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="cubic-bezier(.32,.72,0,1)";
  try{if(/[?&]next=1/.test(Q))ss.setItem("agNext","1");if(/[?&]next=0/.test(Q))ss.removeItem("agNext");if(/[?&]next=reset/.test(Q)){ss.setItem("agNext","1");ls.removeItem("agSeen")}}catch(e){}
  var on=false;try{on=ss.getItem("agNext")==="1"}catch(e){}
- function norm(p){return (p||"").replace(/[?#].*$/,"").replace(/\/+$/,"").replace(/-preview$/,"")||"/"}
+ function norm(p){return (p||"").replace(/[?#].*$/,"").replace(/\/+$/,"").replace(/-(preview|case)$/,"")||"/"}
  function seen(){try{return JSON.parse(ls.getItem("agSeen")||"[]")}catch(e){return[]}}
  function markSeen(p){var s=seen();if(s.indexOf(p)<0){s.push(p);try{ls.setItem("agSeen",JSON.stringify(s))}catch(e){}}}
  function pick(img){if(!img)return"";var ss=img.getAttribute("srcset"),best=null;
@@ -473,7 +473,11 @@ var NX=(function(){
  var cards=null,wait=[];
  function load(cb){if(cards)return cb(cards);wait.push(cb);if(wait.length>1)return;
   try{var c=JSON.parse(ss.getItem("agHomeCards")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
-  fetch("/",{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){cards=parse(h);try{ss.setItem("agHomeCards",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
+  // A card may link to an old path that redirects (e.g. /work/make-your-offer): follow each link once, so the case open
+  // on this page is always recognised and never offered as the next one.
+  fetch("/",{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){var v=parse(h);
+   return Promise.all(v.map(function(c){return fetch(c.href,{method:"HEAD",credentials:"same-origin"}).then(function(r){try{var u=new URL(r.url);if(u.origin===location.origin){c.href=u.pathname;c.path=norm(u.pathname)}}catch(e){}},function(){})})).then(function(){return v})})
+  .then(function(v){cards=v;try{ss.setItem("agHomeCards",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
    wait.splice(0).forEach(function(f){f(cards)})}).catch(function(e){console.error("[site-head] NEXT PROJECT",e)})}
  function choose(list,cur){var s=seen(),me=null,i;for(i=0;i<list.length;i++)if(list[i].path===cur)me=list[i];
   var c=list.filter(function(x){return x.path!==cur&&x.title});var u=c.filter(function(x){return s.indexOf(x.path)<0})[0];if(u)return u;
