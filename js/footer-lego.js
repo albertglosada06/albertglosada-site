@@ -165,7 +165,8 @@
     }
     var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / k, reach = narrow ? 4 : 7;
     function fits(c, r, w, h) {
-      if (r - h + 1 < 1 || r > top || c < 1 || c + w > cols - 1) return false;
+      // bottom row stays free on load so bricks never sit on the strip (Albert 12-11); people can still drop them there
+      if (r - h + 1 < 2 || r > top || c < 1 || c + w > cols - 1) return false;
       for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) if (occ[(c + i) + "," + (r - j)]) return false;
       return true;
     }
@@ -181,7 +182,7 @@
         for (var n = 0; n < 200; n++) {
           var c = centre + Math.round((Math.random() * 2 - 1) * reach) - Math.floor(p.w / 2);
           c = Math.max(1, Math.min(cols - 1 - p.w, c));
-          var r = p.h + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
+          var r = p.h + 1 + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
           if (!fits(c, r, p.w, p.h)) continue;
           var sc = (pi === 0 ? 1 : near(c, r, p.w, p.h, 1) ? 0 : near(c, r, p.w, p.h, 3) ? 2.2 : 0) + Math.random();
           if (sc > bs) { bs = sc; best = { c: c, r: r }; }
