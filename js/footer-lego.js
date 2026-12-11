@@ -287,14 +287,15 @@
   // (64px on phones). Only ever shrinks the gap, never grows it (Albert 12-11).
   var shift = 0;
   function fitGap() {
-    var last = 0;
-    document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button").forEach(function (el) {
-      if (board.contains(el)) return;
+    // last button or link of the closing: anything clickable between the top of the dark band and the board
+    var bd = document.querySelector(".portfolio-dark-backdrop"), last = 0;
+    var natural = board.getBoundingClientRect().top - shift, top = bd ? bd.getBoundingClientRect().top : -1e9;
+    document.querySelectorAll(".super-content a, .super-content button").forEach(function (el) {
+      if (board.contains(el) || el.closest(".site-footer")) return;
       var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > last) last = r.bottom;
+      if (r.height > 0 && r.top >= top && r.bottom <= natural && r.bottom > last) last = r.bottom;
     });
     if (!last) return;
-    var natural = board.getBoundingClientRect().top - shift;
     var gap = matchMedia("(max-width:768px)").matches ? 64 : 96;
     var next = Math.min(0, Math.round(last + gap - natural));
     if (Math.abs(next - shift) < 1) return;
