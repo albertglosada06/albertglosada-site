@@ -21,7 +21,7 @@ html.ag-lego-on .site-footer.ag-strip::after {
   top: 0;
   bottom: -4px;
   left: 50%;
-  width: 100vw;
+  width: calc(100vw + 2px); /* +2px: at odd widths a centred 100vw box falls half a pixel short */
   transform: translateX(-50%);
   background: #0b0b0b;
   z-index: -1;
@@ -60,6 +60,15 @@ html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1.5px 0 rgba(0, 0, 0, .5), 0 1px 1.5px rgba(0, 0, 0, .7), 2px 5px 12px rgba(0, 0, 0, .45);
 }
 html.ag-has-wall .ag-plate { -webkit-mask: none; mask: none; }
+/* 700-768px: the plate starts here, so the closing copy is centred on its tile like on desktop */
+@media (min-width: 700px) and (max-width: 768px) {
+  html.ag-has-wall .super-content .portfolio-dark-copy,
+  html.ag-has-wall .super-content .portfolio-dark-copy * { text-align: center !important; text-wrap: balance; }
+  html.ag-has-wall .super-content .portfolio-dark-copy :is(.at-cta, .ht-cta) { justify-content: center !important; }
+}
+/* the site's dark band is 100vw wide and centred with translateX(-50%): at odd widths it lands
+   half a pixel short and a 1px grey line shows on the left edge. One extra pixel each side hides it. */
+html.ag-lego-on .super-content .portfolio-dark-backdrop { width: calc(100vw + 2px) !important; width: calc(100dvw + 2px) !important; }
 html.ag-has-wall .ag-board::before { top: 0; }
 
 /* ---------- board ---------- */

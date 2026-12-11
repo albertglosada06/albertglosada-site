@@ -66,7 +66,7 @@
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
     var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
-    if (bd && matchMedia("(max-width:768px)").matches) {
+    if (bd && matchMedia("(max-width:768px)").matches && !wallWanted()) {
       var top = bd.getBoundingClientRect().top, F = f.getBoundingClientRect(), rg = document.createRange(), x = 0;
       [].some.call(document.querySelectorAll(".super-content h1, .super-content h2, .super-content h3"), function (h) {
         var r = h.getBoundingClientRect();
@@ -314,9 +314,12 @@
   // in from the top of the band. The copy sits on a smooth tile snapped to that grid ("placa lisa").
   // Bricks stay on the board below the buttons. Phones keep the board alone.
   var wallEl = null, tileEl = null;
+  // The baseplate starts at 700px (Albert 12-11: 768 portrait tablets got the phone look with a lot of empty band).
+  // Between 700 and 768 the closing copy is centred like on desktop (css), so the tile sits in the middle.
+  function wallWanted() { return !!BOARD_PATHS[path()] && !matchMedia("(max-width:699px)").matches; }
   function wall() {
     var bd = document.querySelector(".portfolio-dark-backdrop");
-    var on = bd && !matchMedia("(max-width:768px)").matches;
+    var on = bd && wallWanted();
     document.documentElement.classList.toggle("ag-has-wall", !!on);
     if (!on) { wallTop = 0; tile = null; if (wallEl) { wallEl.remove(); tileEl.remove(); wallEl = tileEl = null; } return; }
     if (!wallEl) {
@@ -347,6 +350,9 @@
     var l = gx + Math.floor((x0 - pad - gx) / U) * U, r = gx + Math.ceil((x1 + pad - gx) / U) * U;
     var t = gy + Math.floor((y0 - pad - gy) / U) * U, b = gy + Math.ceil((y1 + pad - gy) / U) * U;
     b = Math.min(b, R.top - U);
+    // keep at least one stud column of plate showing on each side
+    while (l < B.left + U - 0.5) l += U;
+    while (r > B.right - U + 0.5) r -= U;
     // the tile in board cells: columns [c0, c1), rows r0..r1 counted up from the board's bottom
     tile = { c0: Math.round((l - gx) / U), c1: Math.round((r - gx) / U), r0: Math.round((gy - b) / U) + 1, r1: Math.round((gy - t) / U) };
     var tc = "left:" + Math.round(l - B.left) + "px;top:" + Math.round(t - B.top) + "px;width:" + Math.round(r - l) + "px;height:" + Math.round(b - t) + "px";
