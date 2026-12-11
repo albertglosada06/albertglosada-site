@@ -127,36 +127,43 @@
       var s = shuffle(pr.slice());
       raw.push({ w: s[0][0], h: s[0][1], col: cl[i], left: true }, { w: s[1][0], h: s[1][1], col: cr[i], left: false });
     });
-    // Spread over the whole board (Albert 12-11): one slot per piece across the width,
-    // and no two neighbours share a colour.
-    for (var t = 0; t < 60; t++) {
-      raw = shuffle(raw);
-      if (raw.every(function (p, i) { return !i || raw[i - 1].col !== p.col; })) break;
+    // Small groups placed anywhere on the board (Albert 12-11: not only at the edges,
+    // but evenly spread looked too loose). Desktop 3 groups (3+3+2), phones 2 (3+3).
+    // Inside a group bricks sit close (1-3 studs apart) without touching; no colour twice in a group.
+    var k = narrow ? 2 : 3, groups = [];
+    for (var t = 0; t < 80; t++) {
+      raw = shuffle(raw); groups = [];
+      for (var g = 0; g < k; g++) groups.push([]);
+      raw.forEach(function (p, i) { groups[i % k].push(p); });
+      if (groups.every(function (gr) { return gr.every(function (p, i) { return gr.indexOf(gr.filter(function (q) { return q.col === p.col; })[0]) === i; }); })) break;
     }
-    var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / raw.length;
+    var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / k, reach = narrow ? 4 : 7;
     function fits(c, r, w, h) {
       if (r - h + 1 < 1 || r > top || c < 1 || c + w > cols - 1) return false;
-      for (var i = 0; i < w; i++) for (var k = 0; k < h; k++) if (occ[(c + i) + "," + (r - k)]) return false;
+      for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) if (occ[(c + i) + "," + (r - j)]) return false;
       return true;
     }
     function near(c, r, w, h, d) {
-      for (var i = -d; i < w + d; i++) for (var k = -d; k < h + d; k++) if (occ[(c + i) + "," + (r - k)]) return true;
+      for (var i = -d; i < w + d; i++) for (var j = -d; j < h + d; j++) if (occ[(c + i) + "," + (r - j)]) return true;
       return false;
     }
-    raw.forEach(function (p, idx) {
-      if (Math.random() < 0.35) { var t = p.w; p.w = p.h; p.h = t; }
-      var best = null, bs = -1;
-      for (var n = 0; n < 160; n++) {
-        var c = Math.round(1 + slot * (idx + Math.random()) - p.w / 2);
-        c = Math.max(1, Math.min(cols - 1 - p.w, c));
-        var r = p.h + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
-        if (!fits(c, r, p.w, p.h)) continue;
-        var sc = (near(c, r, p.w, p.h, 1) ? 0 : 1) + Math.random();
-        if (sc > bs) { bs = sc; best = { c: c, r: r }; }
-      }
-      if (!best) return;
-      for (var i = 0; i < p.w; i++) for (var k = 0; k < p.h; k++) occ[(best.c + i) + "," + (best.r - k)] = 1;
-      out.push({ w: p.w, h: p.h, col: p.col, c: best.c, r: best.r, z: 0 });
+    shuffle(groups).forEach(function (gr, gi) {
+      var centre = Math.round(1 + slot * (gi + 0.2 + Math.random() * 0.6));
+      gr.sort(function (a, b) { return b.w * b.h - a.w * a.h; }).forEach(function (p, pi) {
+        if (Math.random() < 0.35) { var t = p.w; p.w = p.h; p.h = t; }
+        var best = null, bs = -1;
+        for (var n = 0; n < 200; n++) {
+          var c = centre + Math.round((Math.random() * 2 - 1) * reach) - Math.floor(p.w / 2);
+          c = Math.max(1, Math.min(cols - 1 - p.w, c));
+          var r = p.h + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
+          if (!fits(c, r, p.w, p.h)) continue;
+          var sc = (pi === 0 ? 1 : near(c, r, p.w, p.h, 1) ? 0 : near(c, r, p.w, p.h, 3) ? 2.2 : 0) + Math.random();
+          if (sc > bs) { bs = sc; best = { c: c, r: r }; }
+        }
+        if (!best) return;
+        for (var i = 0; i < p.w; i++) for (var j = 0; j < p.h; j++) occ[(best.c + i) + "," + (best.r - j)] = 1;
+        out.push({ w: p.w, h: p.h, col: p.col, c: best.c, r: best.r, z: 0 });
+      });
     });
     return out;
   }
