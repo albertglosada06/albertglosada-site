@@ -10,7 +10,6 @@ html.ag-lego-on .super-content:has(.portfolio-dark-backdrop) .site-footer.ag-str
   padding: 16px max(var(--mobile-gutter, 16px), calc((100% - var(--content-width, 700px)) / 2)) calc(16px + env(safe-area-inset-bottom)) !important;
   background: transparent !important;
   box-shadow: none !important;
-  z-index: 3;
   color: #8a8a8a !important;
   font-size: 14px;
 }
@@ -29,7 +28,12 @@ html.ag-lego-on .site-footer.ag-strip::after {
   pointer-events: none;
 }
 html.ag-lego-on .site-footer.ag-strip .site-footer__heart,
-html.ag-lego-on .site-footer.ag-strip .site-footer__floating-heart { color: #8a8a8a !important; }
+html.ag-lego-on .site-footer.ag-strip .site-footer__floating-heart { color: #8a8a8a !important; transition: color .15s; }
+/* hover: the big heart and the little ones it lets out turn brick red (Albert 12-11) */
+html.ag-lego-on .site-footer.ag-strip .site-footer__heart:hover,
+html.ag-lego-on .site-footer.ag-strip .site-footer__heart:hover .site-footer__floating-heart { color: #F0473C !important; }
+/* the strip (and the hearts floating out of it) sits above the board */
+html.ag-lego-on .super-content .site-footer.ag-strip { position: relative !important; z-index: 5 !important; }
 html.ag-lego-on .site-footer.ag-strip .ag-year { margin-left: auto; white-space: nowrap; }
 html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 0 !important; }
 
