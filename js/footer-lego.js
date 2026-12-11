@@ -260,6 +260,43 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") drop(true); });
 
   /* ---------- run ---------- */
+  /* ---------- reveal in step with the page (Albert 12-11: on a fast scroll the board showed before the copy) ----------
+     The site fades the closing in as it scrolls into view. The baseplate and tile appear together with the headline,
+     the board once the last button is in, then the bricks one by one (100ms apart, 700ms at most). */
+  var lastBtn = null, shown = 0, seenAt = 0;
+  function seen(el) {
+    if (!el) return 1;
+    var o = 1;
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) {
+      var cs = getComputedStyle(n); o *= parseFloat(cs.opacity); if (cs.visibility === "hidden") return 0;
+    }
+    return o;
+  }
+  function headline() {
+    var bd = document.querySelector(".portfolio-dark-backdrop"); if (!bd) return null;
+    var top = bd.getBoundingClientRect().top, hit = null;
+    [].some.call(document.querySelectorAll(".super-content h1, .super-content h2, .super-content h3"), function (h) {
+      var r = h.getBoundingClientRect(); if (r.top >= top && h.textContent.trim() && (!board || r.bottom <= board.getBoundingClientRect().top)) { hit = h; return true; }
+    });
+    return hit;
+  }
+  function reveal() {
+    if (!board || shown === 2) return;
+    var R = board.getBoundingClientRect(), onScreen = R.top < innerHeight && R.bottom > 0;
+    if (onScreen && !seenAt) seenAt = Date.now();
+    var late = seenAt && Date.now() - seenAt > 6000;
+    if (shown === 0 && (seen(headline()) > .5 || late)) { shown = 1; document.documentElement.classList.add("ag-wall-in"); }
+    if (shown === 1 && onScreen && (seen(lastBtn) > .9 || late)) {
+      shown = 2;
+      board.querySelectorAll(".ag-br").forEach(function (el, i) {
+        var d = Math.min(i * 100, 700) + "ms"; el.style.transitionDelay = d; el.previousSibling && (el.previousSibling.style.transitionDelay = d);
+      });
+      board.classList.add("ag-in");
+      setTimeout(function () { if (!board) return; board.classList.add("ag-done"); board.querySelectorAll(".ag-br, .ag-sh").forEach(function (el) { el.style.transitionDelay = ""; }); }, 1400);
+    }
+  }
+  setInterval(reveal, 100);
+
   function run() {
     if (!ready()) return;
     var f = strip();
@@ -326,7 +363,7 @@
     document.querySelectorAll(".super-content a, .super-content button").forEach(function (el) {
       if (board.contains(el) || el.closest(".site-footer")) return;
       var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top >= top && r.bottom <= natural && r.bottom > last) last = r.bottom;
+      if (r.height > 0 && r.top >= top && r.bottom <= natural && r.bottom > last) { last = r.bottom; lastBtn = el; }
     });
     if (!last) return;
     var gap = matchMedia("(max-width:768px)").matches ? 64 : 96;

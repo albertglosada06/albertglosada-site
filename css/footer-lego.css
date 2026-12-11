@@ -139,3 +139,14 @@ html.ag-has-wall .ag-board::before { top: 0; }
   .ag-br.snap, .ag-sh.snap { transition: none; }
   .ag-br.no { animation: none; }
 }
+
+/* ---------- reveal (js adds .ag-wall-in on html, then .ag-in on the board) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ag-wall, .ag-tile { opacity: 0; transition: opacity .4s ease; }
+  html.ag-wall-in .ag-wall, html.ag-wall-in .ag-tile { opacity: 1; }
+  .ag-board .ag-plate { opacity: 0; transition: opacity .4s ease; }
+  .ag-board.ag-in .ag-plate { opacity: 1; }
+  .ag-board:not(.ag-in) .ag-br, .ag-board:not(.ag-in) .ag-sh { opacity: 0; scale: .6; }
+  /* only while appearing, so it never slows down a brick being dragged or snapping into place */
+  .ag-board.ag-in:not(.ag-done) .ag-br, .ag-board.ag-in:not(.ag-done) .ag-sh { transition: opacity .25s ease, scale .35s cubic-bezier(.2, .9, .3, 1.3); }
+}
