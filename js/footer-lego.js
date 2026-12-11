@@ -63,6 +63,14 @@
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
     if (y.textContent !== t) y.textContent = t;
+    // line the strip up with the page's text column (Albert 12-11: on phones and tablets it sat further in)
+    var col = document.querySelector(".portfolio-dark-copy:not(.portfolio-closing-empty)");
+    if (col) {
+      var c = col.getBoundingClientRect(), F = f.getBoundingClientRect();
+      var pl = Math.max(0, Math.round(c.left - F.left)) + "px", pr = Math.max(0, Math.round(F.right - c.right)) + "px";
+      if (f.style.paddingLeft !== pl) f.style.setProperty("padding-left", pl, "important");
+      if (f.style.paddingRight !== pr) f.style.setProperty("padding-right", pr, "important");
+    }
     return f;
   }
 
