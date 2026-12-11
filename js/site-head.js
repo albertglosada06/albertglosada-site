@@ -552,7 +552,7 @@ if(!agReady(schedule))return;
  var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
  document.body.appendChild(sheet);document.body.appendChild(pill);
  var N=NX.make(root,items[items.length-1].el);
- var links=[].slice.call(sheet.querySelectorAll("a")),footer=document.querySelector(".super-footer, footer"),active=-2,openY=0,target=null,ticking=false,ev=[];
+ var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
  function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sheet.scrollTop=Math.max(0,li.offsetTop-(sheet.clientHeight-li.offsetHeight)/2)}
@@ -583,6 +583,8 @@ if(!agReady(schedule))return;
  function update(){ticking=false;var vh=window.innerHeight,line=vh*.66,idx=-1;
   for(var i=0;i<items.length;i++)if(items[i].el.getBoundingClientRect().top<=line)idx=i;
   if(target)idx=items.indexOf(target);
+  // Hide where the dark closing band starts (it sat on top of it before), else at the footer.
+  if(!footer||!footer.isConnected)footer=document.querySelector(".portfolio-dark-lead-in")||document.querySelector(".super-footer, footer");
   var started=items[0].el.getBoundingClientRect().top<vh*.9,fTop=footer?footer.getBoundingClientRect().top:Infinity,show=started&&fTop>vh-24;
   if(N){N.seen(vh);var nm=target?null:N.want(line,vh);if(nm)show=false;if(nm==="next")setOpen(false);N.set(nm||(show?"index":"none"),pill)}
   else pill.classList.toggle("is-on",show);if(!show)setOpen(false);
