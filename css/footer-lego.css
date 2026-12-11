@@ -54,7 +54,8 @@ html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 
 .ag-board {
   position: relative;
   width: 100vw;
-  margin: 48px 0 0 calc(50% - 50vw);
+  --ag-mt: 48px;
+  margin: var(--ag-mt) 0 0 calc(50% - 50vw);
   height: 216px; /* 9 rows */
   z-index: 2;
   user-select: none;
@@ -62,7 +63,7 @@ html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 
   -webkit-tap-highlight-color: transparent;
 }
 @media (max-width: 768px) {
-  .ag-board { height: 240px; margin-top: 32px; } /* 10 rows */
+  .ag-board { height: 240px; --ag-mt: 32px; margin-top: var(--ag-mt); } /* 10 rows */
 }
 .ag-plate {
   position: absolute;

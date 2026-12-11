@@ -127,10 +127,15 @@
       var s = shuffle(pr.slice());
       raw.push({ w: s[0][0], h: s[0][1], col: cl[i], left: true }, { w: s[1][0], h: s[1][1], col: cr[i], left: false });
     });
-    raw = shuffle(raw).sort(function (a, b) { return b.w * b.h - a.w * a.h; });
-    var occ = {}, out = [], span = narrow ? 6 : Math.min(17, Math.floor(cols * 0.3)), top = Math.min(maxr, narrow ? 7 : 6);
+    // Spread over the whole board (Albert 12-11): one slot per piece across the width,
+    // and no two neighbours share a colour.
+    for (var t = 0; t < 60; t++) {
+      raw = shuffle(raw);
+      if (raw.every(function (p, i) { return !i || raw[i - 1].col !== p.col; })) break;
+    }
+    var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / raw.length;
     function fits(c, r, w, h) {
-      if (r - h + 1 < 1 || r > top || c < 0 || c + w > cols) return false;
+      if (r - h + 1 < 1 || r > top || c < 1 || c + w > cols - 1) return false;
       for (var i = 0; i < w; i++) for (var k = 0; k < h; k++) if (occ[(c + i) + "," + (r - k)]) return false;
       return true;
     }
@@ -138,14 +143,15 @@
       for (var i = -d; i < w + d; i++) for (var k = -d; k < h + d; k++) if (occ[(c + i) + "," + (r - k)]) return true;
       return false;
     }
-    raw.forEach(function (p) {
+    raw.forEach(function (p, idx) {
       if (Math.random() < 0.35) { var t = p.w; p.w = p.h; p.h = t; }
       var best = null, bs = -1;
       for (var n = 0; n < 160; n++) {
-        var off = Math.floor(Math.random() * span), c = p.left ? 1 + off : cols - 1 - off - p.w;
+        var c = Math.round(1 + slot * (idx + Math.random()) - p.w / 2);
+        c = Math.max(1, Math.min(cols - 1 - p.w, c));
         var r = p.h + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
         if (!fits(c, r, p.w, p.h)) continue;
-        var sc = (near(c, r, p.w, p.h, 1) ? 0 : near(c, r, p.w, p.h, 3) ? 2.2 : 0) + Math.random();
+        var sc = (near(c, r, p.w, p.h, 1) ? 0 : 1) + Math.random();
         if (sc > bs) { bs = sc; best = { c: c, r: r }; }
       }
       if (!best) return;
@@ -228,7 +234,27 @@
     if (!board) board = makeBoard();
     if (board.nextElementSibling !== f) f.parentNode.insertBefore(board, f);
     document.documentElement.classList.add("ag-has-board");
+    fitGap();
     buildBricks();
+  }
+  // The closing is sized for the old footer, so it can leave a tall empty gap above the
+  // board. Pull the board up until the gap under the last closing button is 96px
+  // (64px on phones). Only ever shrinks the gap, never grows it (Albert 12-11).
+  var shift = 0;
+  function fitGap() {
+    var last = 0;
+    document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button").forEach(function (el) {
+      if (board.contains(el)) return;
+      var r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > last) last = r.bottom;
+    });
+    if (!last) return;
+    var natural = board.getBoundingClientRect().top - shift;
+    var gap = matchMedia("(max-width:768px)").matches ? 64 : 96;
+    var next = Math.min(0, Math.round(last + gap - natural));
+    if (Math.abs(next - shift) < 1) return;
+    shift = next;
+    board.style.marginTop = shift ? "calc(var(--ag-mt) + " + shift + "px)" : "";
   }
   var queued = false;
   function schedule() {
