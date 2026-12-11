@@ -243,6 +243,44 @@
     document.documentElement.classList.add("ag-has-board");
     fitGap();
     buildBricks();
+    wall();
+  }
+  // Desktop: the whole dark closing becomes baseplate (Albert 12-11). Studs are drawn inside the
+  // site's dark backdrop (so they sit under the copy), on the same 24px grid as the board, fading
+  // in from the top of the band. The copy sits on a smooth tile snapped to that grid ("placa lisa").
+  // Bricks stay on the board below the buttons. Phones keep the board alone.
+  var wallEl = null, tileEl = null;
+  function wall() {
+    var bd = document.querySelector(".portfolio-dark-backdrop");
+    var on = bd && !matchMedia("(max-width:768px)").matches;
+    document.documentElement.classList.toggle("ag-has-wall", !!on);
+    if (!on) { if (wallEl) { wallEl.remove(); tileEl.remove(); wallEl = tileEl = null; } return; }
+    if (!wallEl) {
+      wallEl = document.createElement("div"); wallEl.className = "ag-wall";
+      tileEl = document.createElement("div"); tileEl.className = "ag-tile";
+    }
+    if (wallEl.parentNode !== bd) { bd.appendChild(wallEl); bd.appendChild(tileEl); }
+    var B = bd.getBoundingClientRect(), R = board.getBoundingClientRect();
+    var h = Math.max(0, Math.round(R.top - B.top)), dx = Math.round(R.left - B.left);
+    var css = "height:" + h + "px;background-position:" + dx + "px 100%";
+    if (wallEl.style.cssText !== css) wallEl.style.cssText = css;
+    // union of the copy's text and buttons
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, rg = document.createRange();
+    document.querySelectorAll(".portfolio-dark-copy:not(.portfolio-closing-empty)").forEach(function (el) {
+      rg.selectNodeContents(el);
+      Array.prototype.forEach.call(rg.getClientRects(), function (r) {
+        if (!r.width || !r.height) return;
+        x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom);
+      });
+    });
+    if (x1 < x0) { tileEl.style.display = "none"; return; }
+    // snap to the grid, whose origin is the board's bottom-left corner; 40px of air round the copy
+    var gx = R.left, gy = R.bottom, pad = 40;
+    var l = gx + Math.floor((x0 - pad - gx) / U) * U, r = gx + Math.ceil((x1 + pad - gx) / U) * U;
+    var t = gy + Math.floor((y0 - pad - gy) / U) * U, b = gy + Math.ceil((y1 + pad - gy) / U) * U;
+    b = Math.min(b, R.top - U);
+    var tc = "left:" + Math.round(l - B.left) + "px;top:" + Math.round(t - B.top) + "px;width:" + Math.round(r - l) + "px;height:" + Math.round(b - t) + "px";
+    if (tileEl.style.cssText !== tc) tileEl.style.cssText = tc;
   }
   // The closing is sized for the old footer, so it can leave a tall empty gap above the
   // board. Pull the board up until the gap under the last closing button is 96px
