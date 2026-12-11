@@ -68,7 +68,7 @@ html.ag-has-wall .ag-board::before { top: 0; }
 .ag-board::before {
   content: "";
   position: absolute;
-  top: -64px;
+  top: 0; /* never above the board: the board sits over the page, so anything higher would cover the buttons */
   bottom: -1px;
   left: 0;
   right: 0;

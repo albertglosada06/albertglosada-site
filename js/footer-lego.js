@@ -122,6 +122,9 @@
     var pairs = shuffle(PAIRS.slice());
     if (narrow) pairs = pairs.filter(function (p) { return p[0][0] * p[0][1] < 8; });
     var cl = shuffle(["yellow", "red", "blue", "white"]), cr = shuffle(["yellow", "red", "blue", "white"]);
+    // phones use 3 colours per half: the second half always brings the colour the first one lacks,
+    // so all four colours show (Albert 12-11: no blue on his iPhone)
+    if (narrow) cr = shuffle([cl[3]].concat(shuffle(cl.slice(0, 3)).slice(0, 2))).concat(cl[3]);
     var raw = [];
     pairs.forEach(function (pr, i) {
       var s = shuffle(pr.slice());
@@ -316,4 +319,6 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("resize", function () { if (!held) schedule(); });
   schedule();
+  // measure again once late layout (reveal animations, fonts) has settled
+  window.addEventListener("load", function () { setTimeout(schedule, 600); setTimeout(schedule, 2000); });
 })();
