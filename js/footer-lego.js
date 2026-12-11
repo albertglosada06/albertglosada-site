@@ -1,0 +1,235 @@
+/* Footer Lego · albertglosada.com
+   1. Every page with the dark closing ends with a strip: "Made with ♥ by Albert" on the left, "© <year>" on the right.
+      The year comes from the visitor's clock, so it never needs updating.
+   2. The home and About pages get a baseplate between the closing and the strip, with 8 loose bricks
+      (desktop: 4 per side, one of each colour per side; phones: 3 per side, no 4x2). The layout is random on every visit.
+      Mouse: click a brick to pick it up, click again to drop it. Touch: press a brick, slide it, lift the finger.
+      A brick lands on the nearest studs; on top of another brick it stacks one level up (max 4).
+   TEST: only runs with ?lego=1 (kept for the tab in sessionStorage; ?lego=0 turns it off). Styles in css/footer-lego.css. */
+(function () {
+  "use strict";
+  if (window.__agLego) return;
+  window.__agLego = true;
+
+  try {
+    var q = location.search;
+    if (/[?&]lego=1/.test(q)) sessionStorage.setItem("agLego", "1");
+    if (/[?&]lego=0/.test(q)) sessionStorage.removeItem("agLego");
+    if (sessionStorage.getItem("agLego") !== "1") return;
+  } catch (e) { if (!/[?&]lego=1/.test(location.search)) return; }
+
+  document.documentElement.classList.add("ag-lego-on");
+
+  var U = 24, MAXZ = 4;
+  var BOARD_PATHS = { "/": 1, "/about": 1 };
+  var PAL = {
+    yellow: ["#FFD43B", "#FFE066", "#D99A00"],
+    red: ["#F0473C", "#FF6B60", "#B5221D"],
+    blue: ["#3B82F0", "#5D9BFF", "#1A4FAE"],
+    white: ["#F4F3EF", "#FFFFFF", "#C9C8C2"]
+  };
+  /* Shapes come in pairs, one of each pair per side, so both sides weigh the same. */
+  var PAIRS = [[[4, 2], [4, 2]], [[2, 2], [2, 2]], [[2, 1], [1, 2]], [[1, 1], [2, 1]]];
+
+  function path() { return location.pathname.replace(/\/+$/, "") || "/"; }
+  /* Touch the page only once React has hydrated it (else React error #418 re-renders it), or after 4s. */
+  var t0 = Date.now();
+  function ready() {
+    var a = document.querySelector("article.notion-root");
+    if (!a || Date.now() - t0 > 4000 || Object.keys(a).some(function (k) { return k.indexOf("__reactFiber") === 0; })) return true;
+    setTimeout(schedule, 80);
+    return false;
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------- strip ---------- */
+  function strip() {
+    var f = document.querySelector(".super-content .site-footer");
+    if (!f || !document.querySelector(".portfolio-dark-backdrop")) return null;
+    if (!f.classList.contains("ag-strip")) f.classList.add("ag-strip");
+    var y = f.querySelector(".ag-year");
+    if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
+    var t = "© " + new Date().getFullYear();
+    if (y.textContent !== t) y.textContent = t;
+    return f;
+  }
+
+  /* ---------- board ---------- */
+  var board = null, bricks = [], cols = 0, H = 0, rows = 0, maxr = 0, held = null, hx = 0, hy = 0, touchId = null, built = "";
+
+  function cells(b, c, r, w, h) {
+    c = c == null ? b.c : c; r = r == null ? b.r : r; w = w || b.w; h = h || b.h;
+    var o = []; for (var i = 0; i < w; i++) for (var k = 0; k < h; k++) o.push((c + i) + "," + (r - k)); return o;
+  }
+  function under(b, c, r) {
+    var mine = {}; cells(b, c, r).forEach(function (k) { mine[k] = 1; });
+    return bricks.filter(function (o) { return o !== b && cells(o).some(function (k) { return mine[k]; }); });
+  }
+  function levelAt(b, c, r) { var u = under(b, c, r); return u.length ? 1 + Math.max.apply(null, u.map(function (o) { return o.z; })) : 0; }
+  function covered(b) {
+    var mine = {}; cells(b).forEach(function (k) { mine[k] = 1; });
+    return bricks.some(function (o) { return o !== b && o.z > b.z && cells(o).some(function (k) { return mine[k]; }); });
+  }
+  function okAt(b, c, r) {
+    var z = levelAt(b, c, r);
+    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= maxr && c >= 0 && c + b.w <= cols && z <= MAXZ };
+  }
+  /* A brick lands where it is projected; if that spot is not allowed it takes the nearest allowed one. */
+  function target(b, x, y) {
+    var c0 = Math.round(x / U), r0 = Math.round((H - y) / U), t = okAt(b, c0, r0);
+    if (t.ok) return t;
+    var best = null, bd = 1e9;
+    for (var dc = -12; dc <= 12; dc++) for (var dr = -14; dr <= 14; dr++) {
+      var d = dc * dc + dr * dr; if (d >= bd) continue;
+      var u = okAt(b, c0 + dc, r0 + dr); if (u.ok) { best = u; bd = d; }
+    }
+    return best || t;
+  }
+  function px(b) { return { x: b.c * U, y: H - U * b.r }; }
+  function place(b, x, y, lift) {
+    var t = "translate(" + x + "px," + y + "px)" + (lift ? " scale(1.06)" : "");
+    b.el.style.transform = t; b.sh.style.transform = t;
+  }
+  function lvl(b) {
+    var z = b.z;
+    b.el.style.zIndex = 10 + 2 * z + 1; b.sh.style.zIndex = 10 + 2 * z;
+    b.sh.style.boxShadow = z ? "0 1px 1.5px rgba(0,0,0,.55)," + (2 + 3 * z) + "px " + (5 + 6 * z) + "px " + (10 + 6 * z) + "px rgba(0,0,0,.38)" : "";
+  }
+  function paint(b) {
+    var p = PAL[b.col], s = "";
+    [b.el, b.sh].forEach(function (e) { e.style.width = b.w * U + "px"; e.style.height = b.h * U + "px"; });
+    b.el.style.background = p[0];
+    b.el.style.boxShadow = "inset 0 -1.5px 0 " + p[2] + "66,inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px " + p[2] + "88";
+    for (var i = 0; i < b.w; i++) for (var j = 0; j < b.h; j++)
+      s += '<i style="left:' + (i * U + 5) + "px;top:" + (j * U + 5) + "px;background:radial-gradient(circle at 40% 35%," + p[1] + "," + p[0] + " 70%);box-shadow:1px 1.5px 1.5px " + p[2] + 'cc,inset 0 0 0 .5px rgba(255,255,255,.25)"></i>';
+    b.el.innerHTML = s;
+  }
+
+  function layout() {
+    var narrow = cols < 40;
+    var pairs = shuffle(PAIRS.slice());
+    if (narrow) pairs = pairs.filter(function (p) { return p[0][0] * p[0][1] < 8; });
+    var cl = shuffle(["yellow", "red", "blue", "white"]), cr = shuffle(["yellow", "red", "blue", "white"]);
+    var raw = [];
+    pairs.forEach(function (pr, i) {
+      var s = shuffle(pr.slice());
+      raw.push({ w: s[0][0], h: s[0][1], col: cl[i], left: true }, { w: s[1][0], h: s[1][1], col: cr[i], left: false });
+    });
+    raw = shuffle(raw).sort(function (a, b) { return b.w * b.h - a.w * a.h; });
+    var occ = {}, out = [], span = narrow ? 6 : Math.min(17, Math.floor(cols * 0.3)), top = Math.min(maxr, narrow ? 7 : 6);
+    function fits(c, r, w, h) {
+      if (r - h + 1 < 1 || r > top || c < 0 || c + w > cols) return false;
+      for (var i = 0; i < w; i++) for (var k = 0; k < h; k++) if (occ[(c + i) + "," + (r - k)]) return false;
+      return true;
+    }
+    function near(c, r, w, h, d) {
+      for (var i = -d; i < w + d; i++) for (var k = -d; k < h + d; k++) if (occ[(c + i) + "," + (r - k)]) return true;
+      return false;
+    }
+    raw.forEach(function (p) {
+      if (Math.random() < 0.35) { var t = p.w; p.w = p.h; p.h = t; }
+      var best = null, bs = -1;
+      for (var n = 0; n < 160; n++) {
+        var off = Math.floor(Math.random() * span), c = p.left ? 1 + off : cols - 1 - off - p.w;
+        var r = p.h + Math.floor(Math.pow(Math.random(), 1.3) * (top - p.h));
+        if (!fits(c, r, p.w, p.h)) continue;
+        var sc = (near(c, r, p.w, p.h, 1) ? 0 : near(c, r, p.w, p.h, 3) ? 2.2 : 0) + Math.random();
+        if (sc > bs) { bs = sc; best = { c: c, r: r }; }
+      }
+      if (!best) return;
+      for (var i = 0; i < p.w; i++) for (var k = 0; k < p.h; k++) occ[(best.c + i) + "," + (best.r - k)] = 1;
+      out.push({ w: p.w, h: p.h, col: p.col, c: best.c, r: best.r, z: 0 });
+    });
+    return out;
+  }
+
+  function buildBricks() {
+    var W = board.clientWidth; H = board.clientHeight; cols = Math.floor(W / U); rows = Math.round(H / U); maxr = rows - 2;
+    var key = cols + "x" + rows;
+    if (key === built) return;
+    built = key;
+    var layer = board.querySelector(".ag-bricks");
+    layer.innerHTML = ""; bricks = []; held = null;
+    layout().forEach(function (d) {
+      var b = { w: d.w, h: d.h, col: d.col, c: d.c, r: d.r, z: 0, el: document.createElement("div"), sh: document.createElement("div") };
+      b.el.className = "ag-br"; b.sh.className = "ag-sh";
+      b.el.setAttribute("aria-hidden", "true");
+      layer.appendChild(b.sh); layer.appendChild(b.el);
+      paint(b); lvl(b); var p = px(b); place(b, p.x, p.y);
+      bind(b); bricks.push(b);
+    });
+  }
+
+  function follow(e) {
+    if (!held) return;
+    var R = board.getBoundingClientRect(), x = e.clientX - R.left - hx, y = e.clientY - R.top - hy;
+    place(held, x, y - 6, 1);
+    var t = target(held, x, y), g = board.querySelector(".ag-ghost");
+    g.style.cssText = "display:block;width:" + held.w * U + "px;height:" + held.h * U + "px;transform:translate(" + t.c * U + "px," + (H - U * t.r) + "px)";
+    g.classList.toggle("bad", !t.ok);
+    held.t = t;
+  }
+  function pick(b, e) {
+    held = b; var p = px(b), R = board.getBoundingClientRect();
+    hx = e.clientX - R.left - p.x; hy = e.clientY - R.top - p.y;
+    b.el.classList.remove("snap"); b.sh.classList.remove("snap");
+    b.el.classList.add("up"); b.sh.classList.add("up");
+    board.classList.add("holding"); follow(e);
+  }
+  function drop(cancel) {
+    var b = held; if (!b) return;
+    held = null; touchId = null;
+    board.querySelector(".ag-ghost").style.display = "none"; board.classList.remove("holding");
+    b.el.classList.remove("up"); b.sh.classList.remove("up"); b.el.classList.add("snap"); b.sh.classList.add("snap");
+    if (!cancel && b.t && b.t.ok) { b.c = b.t.c; b.r = b.t.r; b.z = b.t.z; }
+    lvl(b); var p = px(b); place(b, p.x, p.y);
+  }
+  function bind(b) {
+    b.el.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (held && touchId == null) { follow(e); drop(false); return; }
+      if (held) return;
+      if (covered(b)) { b.el.classList.remove("no"); void b.el.offsetWidth; b.el.classList.add("no"); return; }
+      pick(b, e);
+      if (e.pointerType !== "mouse") touchId = e.pointerId;
+    });
+  }
+
+  function makeBoard() {
+    var b = document.createElement("div");
+    b.className = "ag-board";
+    b.setAttribute("aria-hidden", "true");
+    b.innerHTML = '<div class="ag-plate"></div><div class="ag-bricks"></div><div class="ag-ghost"></div>';
+    b.addEventListener("pointermove", follow);
+    b.addEventListener("pointerdown", function (e) { if (held && touchId == null) { e.preventDefault(); follow(e); drop(false); } });
+    return b;
+  }
+
+  window.addEventListener("pointermove", function (e) { if (touchId === e.pointerId) follow(e); }, { passive: true });
+  window.addEventListener("pointerup", function (e) { if (touchId !== e.pointerId) return; follow(e); drop(false); });
+  window.addEventListener("pointercancel", function (e) { if (touchId === e.pointerId) drop(true); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") drop(true); });
+
+  /* ---------- run ---------- */
+  function run() {
+    if (!ready()) return;
+    var f = strip();
+    var want = f && BOARD_PATHS[path()];
+    if (!want) { if (board) { board.remove(); board = null; built = ""; } document.documentElement.classList.remove("ag-has-board"); return; }
+    if (!board) board = makeBoard();
+    if (board.nextElementSibling !== f) f.parentNode.insertBefore(board, f);
+    document.documentElement.classList.add("ag-has-board");
+    buildBricks();
+  }
+  var queued = false;
+  function schedule() {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () { queued = false; try { run(); } catch (e) { console.error("[footer-lego]", e); } });
+  }
+  new MutationObserver(function (m) {
+    if (board && m.every(function (x) { return board.contains(x.target); })) return;
+    schedule();
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("resize", function () { if (!held) schedule(); });
+  schedule();
+})();
