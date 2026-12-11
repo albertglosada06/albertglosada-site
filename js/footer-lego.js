@@ -199,11 +199,10 @@
   function bind(b) {
     b.el.addEventListener("pointerdown", function (e) {
       e.preventDefault(); e.stopPropagation();
-      if (held && touchId == null) { follow(e); drop(false); return; }
       if (held) return;
       if (covered(b)) { b.el.classList.remove("no"); void b.el.offsetWidth; b.el.classList.add("no"); return; }
       pick(b, e);
-      if (e.pointerType !== "mouse") touchId = e.pointerId;
+      touchId = e.pointerId; // mouse and touch alike: press, drag, release = drop (Albert 12-11)
     });
   }
 
@@ -212,8 +211,6 @@
     b.className = "ag-board";
     b.setAttribute("aria-hidden", "true");
     b.innerHTML = '<div class="ag-plate"></div><div class="ag-bricks"></div><div class="ag-ghost"></div>';
-    b.addEventListener("pointermove", follow);
-    b.addEventListener("pointerdown", function (e) { if (held && touchId == null) { e.preventDefault(); follow(e); drop(false); } });
     return b;
   }
 
