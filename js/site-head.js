@@ -468,7 +468,7 @@ var NX=(function(){
    var t=c.querySelector(".notion-property__title"),lg=c.querySelector(".notion-collection-card__property img"),key=lg?(lg.getAttribute("src")||"").split("?")[0]:"",
     g=groups.indexOf(key);if(g<0){groups.push(key);g=groups.length-1}
    var co="";try{var m=decodeURIComponent(key).match(/([A-Za-z]+)[\s_-]*(favicon|logo)[^\/]*$/i);if(m)co=m[1]}catch(e){}
-   out.push({path:norm(path),href:path,title:t?t.textContent.replace(/\s+/g," ").trim():"",img:pick(c.querySelector(".notion-collection-card__cover img")),g:g,co:co})});
+   out.push({path:norm(path),href:path,title:t?t.textContent.replace(/\s+/g," ").trim():"",img:pick(c.querySelector("img.notion-collection-card__cover, .notion-collection-card__cover img")),g:g,co:co})});
   out.forEach(function(c){if(H[c.g])c.co=H[c.g]});
   if(/[?&]nextdbg=1/.test(Q)){var c0=d.querySelector(".notion-collection-gallery .notion-collection-card"),pre=document.createElement("pre");
    pre.style.cssText="position:fixed;z-index:99;top:60px;left:8px;right:8px;max-height:80vh;overflow:auto;background:#fff;color:#000;font:11px/14px monospace;white-space:pre-wrap;word-break:break-all;border:1px solid red;padding:6px";
@@ -476,12 +476,12 @@ var NX=(function(){
   return out}
  var cards=null,wait=[];
  function load(cb){if(cards)return cb(cards);wait.push(cb);if(wait.length>1)return;
-  try{var c=/[?&]nextdbg=1/.test(Q)?null:JSON.parse(ss.getItem("agHomeCards2")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
+  try{var c=/[?&]nextdbg=1/.test(Q)?null:JSON.parse(ss.getItem("agHomeCards3")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
   // A card may link to an old path that redirects (e.g. /work/make-your-offer): follow each link once, so the case open
   // on this page is always recognised and never offered as the next one.
   fetch("/",{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){var v=parse(h);
    return Promise.all(v.map(function(c){return fetch(c.href,{method:"HEAD",credentials:"same-origin"}).then(function(r){try{var u=new URL(r.url);if(u.origin===location.origin){c.href=u.pathname;c.path=norm(u.pathname)}}catch(e){}},function(){})})).then(function(){return v})})
-  .then(function(v){cards=v;try{ss.setItem("agHomeCards2",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
+  .then(function(v){cards=v;try{ss.setItem("agHomeCards3",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
    wait.splice(0).forEach(function(f){f(cards)})}).catch(function(e){console.error("[site-head] NEXT PROJECT",e)})}
  function choose(list,cur){var s=seen(),me=null,i;for(i=0;i<list.length;i++)if(list[i].path===cur)me=list[i];
   var c=list.filter(function(x){return x.path!==cur&&x.title});var u=c.filter(function(x){return s.indexOf(x.path)<0})[0];if(u)return u;
