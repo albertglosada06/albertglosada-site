@@ -8,14 +8,26 @@ html.ag-lego-on .super-content:has(.portfolio-dark-backdrop) .site-footer.ag-str
   justify-content: space-between !important;
   min-height: 56px;
   padding: 16px max(var(--mobile-gutter, 16px), calc((100% - var(--content-width, 700px)) / 2)) calc(16px + env(safe-area-inset-bottom)) !important;
-  background: #0b0b0b !important;
+  background: transparent !important;
+  box-shadow: none !important;
   z-index: 3;
-  box-shadow: 0 0 0 100vmax #0b0b0b;
-  clip-path: inset(0 -100vmax -4px);
   color: #8a8a8a !important;
   font-size: 14px;
 }
 html.ag-lego-on .site-footer.ag-strip::before { display: none !important; }
+/* the band itself: one full-bleed layer under the text (the footer box sits inside page gutters) */
+html.ag-lego-on .site-footer.ag-strip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -4px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: #0b0b0b;
+  z-index: -1;
+  pointer-events: none;
+}
 html.ag-lego-on .site-footer.ag-strip .site-footer__heart,
 html.ag-lego-on .site-footer.ag-strip .site-footer__floating-heart { color: #8a8a8a !important; }
 html.ag-lego-on .site-footer.ag-strip .ag-year { margin-left: auto; white-space: nowrap; }
