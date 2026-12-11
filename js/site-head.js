@@ -461,7 +461,7 @@ var NX=(function(){
  function parse(html){var d=new DOMParser().parseFromString(html,"text/html"),H=[],out=[],groups=[];
   var cb=[].filter.call(d.querySelectorAll(".notion-callout"),function(c){return /^\s*Home texts/i.test(c.textContent)})[0];
   if(cb){var X=d.createElement("div");X.innerHTML=cb.innerHTML.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|h[1-6]|li)>/gi,"\n");
-   X.textContent.split("\n").forEach(function(t){t=t.replace(/\s+/g," ").trim();if(t.indexOf(" | ")>0)H.push(t.split(" | ")[0].split("·")[0].trim())})}
+   X.textContent.split("\n").forEach(function(t){t=t.replace(/\s+/g," ").trim();if(/^Home texts/i.test(t))return;if(t.indexOf(" | ")>0)H.push(t.split(" | ")[0].split("·")[0].trim())})}
   [].forEach.call(d.querySelectorAll(".notion-collection-gallery .notion-collection-card"),function(c){if(c.closest(".notion-callout"))return;
    var a=c.matches("a[href]")?c:(c.querySelector('a[href*="/work/"]')||c.querySelector("a[href]"));if(!a)return;
    var path;try{path=new URL(a.getAttribute("href"),location.origin).pathname}catch(e){return}if(!/^\/work\//.test(path))return;
@@ -469,15 +469,19 @@ var NX=(function(){
     g=groups.indexOf(key);if(g<0){groups.push(key);g=groups.length-1}
    var co="";try{var m=decodeURIComponent(key).match(/([A-Za-z]+)[\s_-]*(favicon|logo)[^\/]*$/i);if(m)co=m[1]}catch(e){}
    out.push({path:norm(path),href:path,title:t?t.textContent.replace(/\s+/g," ").trim():"",img:pick(c.querySelector(".notion-collection-card__cover img")),g:g,co:co})});
-  out.forEach(function(c){if(H[c.g])c.co=H[c.g]});return out}
+  out.forEach(function(c){if(H[c.g])c.co=H[c.g]});
+  if(/[?&]nextdbg=1/.test(Q)){var c0=d.querySelector(".notion-collection-gallery .notion-collection-card"),pre=document.createElement("pre");
+   pre.style.cssText="position:fixed;z-index:99;top:60px;left:8px;right:8px;max-height:80vh;overflow:auto;background:#fff;color:#000;font:11px/14px monospace;white-space:pre-wrap;word-break:break-all;border:1px solid red;padding:6px";
+   pre.textContent=JSON.stringify({H:H,cards:out},null,0)+"\n\n"+(c0?c0.outerHTML.replace(/\s+/g," ").slice(0,2500):"NO CARD");document.body.appendChild(pre)}
+  return out}
  var cards=null,wait=[];
  function load(cb){if(cards)return cb(cards);wait.push(cb);if(wait.length>1)return;
-  try{var c=JSON.parse(ss.getItem("agHomeCards")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
+  try{var c=/[?&]nextdbg=1/.test(Q)?null:JSON.parse(ss.getItem("agHomeCards2")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
   // A card may link to an old path that redirects (e.g. /work/make-your-offer): follow each link once, so the case open
   // on this page is always recognised and never offered as the next one.
   fetch("/",{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){var v=parse(h);
    return Promise.all(v.map(function(c){return fetch(c.href,{method:"HEAD",credentials:"same-origin"}).then(function(r){try{var u=new URL(r.url);if(u.origin===location.origin){c.href=u.pathname;c.path=norm(u.pathname)}}catch(e){}},function(){})})).then(function(){return v})})
-  .then(function(v){cards=v;try{ss.setItem("agHomeCards",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
+  .then(function(v){cards=v;try{ss.setItem("agHomeCards2",JSON.stringify({t:Date.now(),v:cards}))}catch(e){}
    wait.splice(0).forEach(function(f){f(cards)})}).catch(function(e){console.error("[site-head] NEXT PROJECT",e)})}
  function choose(list,cur){var s=seen(),me=null,i;for(i=0;i<list.length;i++)if(list[i].path===cur)me=list[i];
   var c=list.filter(function(x){return x.path!==cur&&x.title});var u=c.filter(function(x){return s.indexOf(x.path)<0})[0];if(u)return u;
@@ -493,7 +497,7 @@ var NX=(function(){
  +".ag-next .agn-th{flex:0 0 auto;width:96px;height:73px;border-radius:8px;background:#2a2a2a center/cover no-repeat;position:relative;transform:scale(.9);transform-origin:left center;transition:transform .5s "+E+"}"
  +".ag-next .agn-th::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.12)}"
  +".ag-next .agn-tx{min-width:0;flex:0 1 auto;transform:translateY(6px);transition:transform .45s "+E+"}"
- +".ag-next .agn-k{display:block;font-size:13px;line-height:18px;font-weight:400;color:rgba(255,255,255,.6)}"
+ +".ag-next .agn-k{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:rgba(255,255,255,.6)}"
  +".ag-next .agn-t{display:block;margin-top:4px;max-width:250px;font-size:16px;line-height:22px;font-weight:500;letter-spacing:0;white-space:normal;text-wrap:pretty}"
  +".ag-next .agn-ar{flex:0 0 20px;width:20px;height:20px;margin-left:8px;background:#fff;-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transform:translateX(-4px);transition:transform .45s "+E+"}"
  +".ag-next.is-open .agn-a{opacity:0;filter:blur(4px);transition:opacity .1s ease,filter .1s ease}"
@@ -504,6 +508,7 @@ var NX=(function(){
  +"@media (hover:hover){.ag-next:hover{background:#2a2a2a}.ag-next.is-open:hover .agn-ar{transform:translateX(2px)}}"
  +"@media (min-width:1240px){.ag-next{left:auto;right:24px;bottom:24px;transform:translateY(12px)}.ag-next.is-on{transform:none}.ag-next .agn-l{left:auto;right:0;transform:none}}"
  +"@media (max-width:768px){.ag-next .agn-b{gap:12px;padding:8px 16px 8px 8px}.ag-next .agn-th{width:84px;height:64px}.ag-next .agn-t{font-size:15px;line-height:20px;max-width:220px}.ag-next .agn-ar{margin-left:4px}}"
+ +"@supports (-webkit-touch-callout:none){@media (max-width:1239px){.ag-next{box-shadow:0 1px 1px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.12),0 6px 12px -4px rgba(0,0,0,.16)}}}"
  +"@media (prefers-reduced-motion:reduce){.ag-next,.ag-next *{transition:none!important}}@media print{.ag-next{display:none!important}}";
  var AR='url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -960 960 960%22%3E%3Cpath d=%22M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z%22/%3E%3C/svg%3E")';
  function style(){if(document.getElementById("ag-next-css"))return;var s=document.createElement("style");s.id="ag-next-css";s.textContent=CSS;document.head.appendChild(s);document.documentElement.style.setProperty("--agn-ar",AR)}
