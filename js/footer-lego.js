@@ -63,13 +63,22 @@
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
     if (y.textContent !== t) y.textContent = t;
-    // line the strip up with the page's text column (Albert 12-11: on phones and tablets it sat further in)
-    var col = document.querySelector(".portfolio-dark-copy:not(.portfolio-closing-empty)");
-    if (col) {
-      var c = col.getBoundingClientRect(), F = f.getBoundingClientRect();
-      var pl = Math.max(0, Math.round(c.left - F.left)) + "px", pr = Math.max(0, Math.round(F.right - c.right)) + "px";
-      if (f.style.paddingLeft !== pl) f.style.setProperty("padding-left", pl, "important");
-      if (f.style.paddingRight !== pr) f.style.setProperty("padding-right", pr, "important");
+    // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
+    // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
+    var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
+    if (bd && matchMedia("(max-width:768px)").matches) {
+      var top = bd.getBoundingClientRect().top, F = f.getBoundingClientRect(), rg = document.createRange(), x = 0;
+      [].some.call(document.querySelectorAll(".super-content h1, .super-content h2, .super-content h3"), function (h) {
+        var r = h.getBoundingClientRect();
+        if (r.top < top || r.bottom > F.top || !h.textContent.trim()) return false;
+        rg.selectNodeContents(h); var q = rg.getClientRects()[0]; if (!q) return false;
+        x = q.left; return true;
+      });
+      if (x) pad = Math.max(0, Math.round(x - F.left)) + "px";
+    }
+    if (f.style.paddingLeft !== pad) {
+      if (pad) { f.style.setProperty("padding-left", pad, "important"); f.style.setProperty("padding-right", pad, "important"); }
+      else { f.style.removeProperty("padding-left"); f.style.removeProperty("padding-right"); }
     }
     return f;
   }
