@@ -266,12 +266,15 @@
     if (wallEl.style.cssText !== css) wallEl.style.cssText = css;
     // union of the copy's text and buttons
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, rg = document.createRange();
+    function add(r) {
+      if (!r.width || !r.height) return;
+      x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom);
+    }
     document.querySelectorAll(".portfolio-dark-copy:not(.portfolio-closing-empty)").forEach(function (el) {
-      rg.selectNodeContents(el);
-      Array.prototype.forEach.call(rg.getClientRects(), function (r) {
-        if (!r.width || !r.height) return;
-        x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom);
-      });
+      // the text itself (not its full-width blocks) and the buttons
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); Array.prototype.forEach.call(rg.getClientRects(), add); }
+      el.querySelectorAll("a, button").forEach(function (a) { add(a.getBoundingClientRect()); });
     });
     if (x1 < x0) { tileEl.style.display = "none"; return; }
     // snap to the grid, whose origin is the board's bottom-left corner; 40px of air round the copy
