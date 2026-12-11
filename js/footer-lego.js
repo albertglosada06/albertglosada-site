@@ -5,7 +5,8 @@
       (desktop: 4 per side, one of each colour per side; phones: 3 per side, no 4x2). The layout is random on every visit.
       Mouse: click a brick to pick it up, click again to drop it. Touch: press a brick, slide it, lift the finger.
       A brick lands on the nearest studs; on top of another brick it stacks one level up (max 4).
-   TEST: only runs with ?lego=1 (kept for the tab in sessionStorage; ?lego=0 turns it off). Styles in css/footer-lego.css. */
+   TEST: only runs with ?lego=1 (kept for the tab in sessionStorage; ?lego=0 turns it off).
+   Styles in css/footer-lego.css; the script adds their <link> itself, so the site loads only one line. */
 (function () {
   "use strict";
   if (window.__agLego) return;
@@ -19,6 +20,15 @@
   } catch (e) { if (!/[?&]lego=1/.test(location.search)) return; }
 
   document.documentElement.classList.add("ag-lego-on");
+  /* The stylesheet is only fetched when the feature runs: same folder and commit as this script. */
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    if (me && !document.querySelector("link[data-ag-lego]")) {
+      var l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = me.replace(/footer-lego\.min\.js.*$/, "footer-lego.min.css"); l.setAttribute("data-ag-lego", "");
+      document.head.appendChild(l);
+    }
+  } catch (e) {}
 
   var U = 24, MAXZ = 4;
   var BOARD_PATHS = { "/": 1, "/about": 1 };
