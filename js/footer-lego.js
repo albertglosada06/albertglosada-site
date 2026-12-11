@@ -82,9 +82,15 @@
     var mine = {}; cells(b).forEach(function (k) { mine[k] = 1; });
     return bricks.some(function (o) { return o !== b && o.z > b.z && cells(o).some(function (k) { return mine[k]; }); });
   }
+  // desktop with the whole band as baseplate: bricks may go anywhere on it, up to the fade at the top,
+  // but never on the smooth tile that holds the copy (Albert 12-11)
+  var wallTop = 0, tile = null;
+  function onTile(b, c, r) {
+    return !!tile && c < tile.c1 && c + b.w > tile.c0 && r - b.h + 1 <= tile.r1 && r >= tile.r0;
+  }
   function okAt(b, c, r) {
     var z = levelAt(b, c, r);
-    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= maxr && c >= 0 && c + b.w <= cols && z <= MAXZ };
+    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= (wallTop || maxr) && c >= 0 && c + b.w <= cols && z <= MAXZ && !onTile(b, c, r) };
   }
   /* A brick lands where it is projected; if that spot is not allowed it takes the nearest allowed one. */
   function target(b, x, y) {
@@ -257,13 +263,14 @@
     var bd = document.querySelector(".portfolio-dark-backdrop");
     var on = bd && !matchMedia("(max-width:768px)").matches;
     document.documentElement.classList.toggle("ag-has-wall", !!on);
-    if (!on) { if (wallEl) { wallEl.remove(); tileEl.remove(); wallEl = tileEl = null; } return; }
+    if (!on) { wallTop = 0; tile = null; if (wallEl) { wallEl.remove(); tileEl.remove(); wallEl = tileEl = null; } return; }
     if (!wallEl) {
       wallEl = document.createElement("div"); wallEl.className = "ag-wall";
       tileEl = document.createElement("div"); tileEl.className = "ag-tile";
     }
     if (wallEl.parentNode !== bd) { bd.appendChild(wallEl); bd.appendChild(tileEl); }
     var B = bd.getBoundingClientRect(), R = board.getBoundingClientRect();
+    wallTop = Math.max(maxr, Math.floor((R.bottom - B.top - 160) / U));
     var h = Math.max(0, Math.round(R.top - B.top)), dx = Math.round(R.left - B.left);
     var css = "height:" + h + "px;background-position:" + dx + "px 100%";
     if (wallEl.style.cssText !== css) wallEl.style.cssText = css;
@@ -279,12 +286,14 @@
       while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); Array.prototype.forEach.call(rg.getClientRects(), add); }
       el.querySelectorAll("a, button").forEach(function (a) { add(a.getBoundingClientRect()); });
     });
-    if (x1 < x0) { tileEl.style.display = "none"; return; }
+    if (x1 < x0) { tileEl.style.display = "none"; tile = null; return; }
     // snap to the grid, whose origin is the board's bottom-left corner; 40px of air round the copy
     var gx = R.left, gy = R.bottom, pad = 40;
     var l = gx + Math.floor((x0 - pad - gx) / U) * U, r = gx + Math.ceil((x1 + pad - gx) / U) * U;
     var t = gy + Math.floor((y0 - pad - gy) / U) * U, b = gy + Math.ceil((y1 + pad - gy) / U) * U;
     b = Math.min(b, R.top - U);
+    // the tile in board cells: columns [c0, c1), rows r0..r1 counted up from the board's bottom
+    tile = { c0: Math.round((l - gx) / U), c1: Math.round((r - gx) / U), r0: Math.round((gy - b) / U) + 1, r1: Math.round((gy - t) / U) };
     var tc = "left:" + Math.round(l - B.left) + "px;top:" + Math.round(t - B.top) + "px;width:" + Math.round(r - l) + "px;height:" + Math.round(b - t) + "px";
     if (tileEl.style.cssText !== tc) tileEl.style.cssText = tc;
   }
