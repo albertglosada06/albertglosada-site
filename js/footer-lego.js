@@ -288,8 +288,8 @@
     if (shown === 0 && (seen(headline()) > .5 || late)) { shown = 1; document.documentElement.classList.add("ag-wall-in"); }
     if (shown === 1 && onScreen && (seen(lastBtn) > .9 || late)) {
       shown = 2;
-      board.querySelectorAll(".ag-br").forEach(function (el, i) {
-        var d = Math.min(i * 100, 700) + "ms"; el.style.transitionDelay = d; el.previousSibling && (el.previousSibling.style.transitionDelay = d);
+      shuffle([].slice.call(board.querySelectorAll(".ag-br"))).forEach(function (el, i) {
+        var d = Math.min(i * 100, 700); el.style.transitionDelay = d + "ms"; el.previousSibling && (el.previousSibling.style.transitionDelay = (d + 120) + "ms");
       });
       board.classList.add("ag-in");
       setTimeout(function () { if (!board) return; board.classList.add("ag-done"); board.querySelectorAll(".ag-br, .ag-sh").forEach(function (el) { el.style.transitionDelay = ""; }); }, 1400);
