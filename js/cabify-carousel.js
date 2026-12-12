@@ -1,0 +1,128 @@
+/* Cabify carousel on the home (TEST COPY ONLY, 2026-12-12).
+   The Cabify cards leave the page scroll and sit in one horizontal carousel, so the Noa work keeps the
+   visual weight. Variants via ?cc=
+     a  small vertical cards, ~2.5 visible, arrows + "1 of 3"            (default)
+     b  same big card, one at a time, next one peeks, arrows + "1 of 3"
+     c  b + autoplay (7 s, progress bar, Pause), like Snippets
+   ?cc=0 turns it off. Arrows loop like the Snippets carousel. */
+(function () {
+  var q = location.search, m = /[?&]cc=([a-z0-9])/.exec(q), V = m ? m[1] : "a";
+  if (V === "0") return;
+  var AUTO = V === "c", DUR = 7000;
+  var CSS =
+    "main.page__index.page__index.page__index.page__index .cc{position:relative;width:100vw;margin-left:calc(50% - 50vw)!important;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
+    "main.page__index.page__index.page__index.page__index .cc-track{display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
+    "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
+    "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
+    /* b, c: the big card as it is today */
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card{width:var(--cc-w)!important}" +
+    /* a: small vertical cards */
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc((var(--cc-w) - 48px) / 2.4)!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-collection-card__cover{width:100%!important;height:auto!important;aspect-ratio:800/612;object-fit:cover!important;order:-1}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-collection-card__content{width:100%!important;padding:24px 24px 28px!important;gap:0!important;flex:1 1 auto!important;justify-content:flex-start!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-property__title,main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-property__title *{font-size:20px!important;line-height:28px!important;letter-spacing:-.01em!important;width:auto!important;margin:0 0 12px!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-collection-card__property:not(.notion-property__title):not(.ht-scope){display:none!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card .notion-collection-card__property.ht-scope{display:flex!important;margin-top:auto!important}" +
+    /* controls, same look as the Snippets ones */
+    "main.page__index.page__index.page__index.page__index .cc-ctl{display:flex;align-items:center;gap:8px;width:var(--cc-w);margin:14px auto 0;padding:0}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+    "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-n{margin-left:8px;font-size:14px;line-height:20px;color:#a3a3a3;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+    "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
+    "main.page__index.page__index.page__index.page__index .cc-bar i{display:block;height:100%;width:0;background:#111}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl.is-stopped .cc-bar{opacity:0}" +
+    "main.page__index.page__index.page__index.page__index .cc-pause{margin-left:auto}" +
+    "@media (max-width:768px){main.page__index.page__index.page__index.page__index .cc{--cc-l:16px;--cc-w:calc(100vw - 32px)}" +
+    "main.page__index.page__index.page__index.page__index .cc-track{gap:12px!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc(100vw - 72px)!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl button{height:44px;min-width:44px;font-size:16px;border-radius:10px}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:44px}}";
+
+  function go() {
+    var main = document.querySelector("main.page__index.ht-ready") || (k > 60 && document.querySelector("main.page__index"));
+    var gal = document.querySelector("main.page__index .notion-root .notion-collection-gallery:not(.notion-callout *)");
+    if (!main || !gal || document.querySelector(".cc")) return !!document.querySelector(".cc");
+    var hs = gal.querySelectorAll(":scope > .ht-rh"), h = null;
+    [].forEach.call(hs, function (x) { if (/cabify/i.test(x.textContent)) h = x; });
+    if (!h) return false;
+    var cards = [], n = h.nextElementSibling;
+    while (n && n.classList.contains("notion-collection-card")) { cards.push(n); n = n.nextElementSibling; }
+    if (cards.length < 2) return false;
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    var box = document.createElement("div");
+    box.className = "cc " + (V === "a" ? "cc-a" : "cc-b");
+    var tr = document.createElement("div");
+    tr.className = "notion-collection-gallery large cc-track";
+    tr.tabIndex = 0; tr.setAttribute("role", "region"); tr.setAttribute("aria-roledescription", "carousel"); tr.setAttribute("aria-label", "Cabify projects");
+    h.parentNode.insertBefore(box, h.nextSibling);
+    box.appendChild(tr);
+    cards.forEach(function (c) { tr.appendChild(c); c.classList.remove("reveal-blur"); c.style.opacity = ""; c.style.filter = ""; c.style.transform = ""; });
+    var N = cards.length;
+    var ctl = document.createElement("div");
+    ctl.className = "cc-ctl";
+    ctl.innerHTML = '<button type="button" class="cc-prev" aria-label="Previous project">←</button><button type="button" class="cc-next" aria-label="Next project">→</button><span class="cc-n" aria-live="polite"></span>' + (AUTO ? '<span class="cc-bar"><i></i></span><button type="button" class="cc-pause">Pause</button>' : "");
+    box.appendChild(ctl);
+    var cnt = ctl.querySelector(".cc-n");
+
+    function lay() {
+      var r = h.getBoundingClientRect();
+      var w = Math.round(r.width), l = Math.round(r.left);
+      if (innerWidth > 768) { box.style.setProperty("--cc-l", l + "px"); box.style.setProperty("--cc-w", w + "px"); }
+      else { box.style.removeProperty("--cc-l"); box.style.removeProperty("--cc-w"); }
+    }
+    lay(); addEventListener("resize", lay);
+
+    function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
+    function idx() { return Math.max(0, Math.min(N - 1, Math.round(tr.scrollLeft / step()))); }
+    var maxI = function () { /* last index the track can actually reach */
+      var last = Math.round((tr.scrollWidth - tr.clientWidth) / step());
+      return Math.min(N - 1, Math.max(0, last));
+    };
+    function cur() {
+      var i = idx();
+      if (tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 2) i = N - 1; /* small cards: end of track = last */
+      return i;
+    }
+    function to(i) {
+      var M = maxI();
+      if (i < 0) i = V === "a" ? M : N - 1; else if (i > N - 1 || (V === "a" && i > M && cur() >= M)) i = 0;
+      tr.scrollTo({ left: Math.min(i, M) * step(), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+    }
+    function upd() { cnt.textContent = cur() + 1 + " of " + N; }
+    upd(); tr.addEventListener("scroll", upd, { passive: true });
+    ctl.querySelector(".cc-prev").onclick = function () { stop(); to(cur() - 1); };
+    ctl.querySelector(".cc-next").onclick = function () { stop(); to(cur() + 1); };
+    tr.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(cur() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(cur() - 1); }
+    });
+
+    /* autoplay (c only) */
+    var bar = ctl.querySelector(".cc-bar i"), pb = ctl.querySelector(".cc-pause");
+    var playing = AUTO && !matchMedia("(prefers-reduced-motion:reduce)").matches, hov = false, vis = false, t0 = 0, acc = 0, raf = 0;
+    function stop() { if (!AUTO) return; playing = false; ctl.classList.add("is-stopped"); if (pb) pb.textContent = "Play"; }
+    function tick(t) {
+      raf = requestAnimationFrame(tick);
+      if (!playing || hov || !vis || document.hidden) { t0 = 0; return; }
+      if (t0) acc += t - t0; t0 = t;
+      bar.style.width = Math.min(100, acc / DUR * 100) + "%";
+      if (acc >= DUR) { acc = 0; bar.style.width = "0"; to(cur() + 1 >= N ? 0 : cur() + 1); }
+    }
+    if (AUTO) {
+      if (!playing) stop();
+      pb.onclick = function () { if (playing) stop(); else { playing = true; acc = 0; ctl.classList.remove("is-stopped"); pb.textContent = "Pause"; } };
+      box.addEventListener("mouseenter", function () { hov = true; });
+      box.addEventListener("mouseleave", function () { hov = false; });
+      tr.addEventListener("focusin", function () { hov = true; });
+      tr.addEventListener("focusout", function () { hov = false; });
+      tr.addEventListener("pointerdown", stop); tr.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+      new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }, { threshold: .5 }).observe(tr);
+      raf = requestAnimationFrame(tick);
+    }
+    return true;
+  }
+  var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
+})();
