@@ -136,11 +136,17 @@
     }, 3000);
     return true;
   }
-  /* ?shot=cc|sn scrolls the page to the Cabify or Snippets header once built (review captures) */
-  var sh = /[?&]shot=(cc|sn)/.exec(q);
-  if (sh) setTimeout(function () {
+  /* ?shot=cc|sn&off=N adds a 1px marker (#cc-shot) 320px + off below the Cabify or Snippets header; a capture tool that
+     clicks it centres it, which puts that header just under the navbar (review captures only) */
+  var sh = /[?&]shot=(cc|sn)/.exec(q), off = +((/[?&]off=(-?\d+)/.exec(q) || [])[1] || 0);
+  if (sh) (function place(n) {
     var t = sh[1] === "sn" ? document.querySelector(".ht-rh-s") : document.querySelector(".cc") && document.querySelector(".cc").previousElementSibling;
-    if (t) { var nav = document.querySelector(".super-navbar"); scrollTo(0, t.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 64) - 8); }
-  }, 4500);
+    if (!t) { if (n < 100) setTimeout(function () { place(n + 1); }, 100); return; }
+    setTimeout(function () {
+      var d = document.getElementById("cc-shot") || document.createElement("div");
+      d.id = "cc-shot"; d.style.cssText = "position:absolute;left:50%;width:1px;height:1px;z-index:1;top:" + Math.round(t.getBoundingClientRect().top + scrollY + 320 + off) + "px";
+      document.body.appendChild(d);
+    }, 600);
+  })(0);
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
 })();
