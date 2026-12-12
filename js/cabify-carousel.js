@@ -10,8 +10,8 @@
   if (V === "0") return;
   var AUTO = V === "c", DUR = 7000;
   var CSS =
-    "main.page__index.page__index.page__index.page__index .cc{position:relative;width:100vw;margin-left:calc(50% - 50vw)!important;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
-    "main.page__index.page__index.page__index.page__index .cc-track{display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
+    "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
+    "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
     "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
     "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
@@ -70,8 +70,10 @@
     function lay() {
       var r = h.getBoundingClientRect();
       var w = Math.round(r.width), l = Math.round(r.left);
-      if (innerWidth > 768) { box.style.setProperty("--cc-l", l + "px"); box.style.setProperty("--cc-w", w + "px"); }
-      else { box.style.removeProperty("--cc-l"); box.style.removeProperty("--cc-w"); }
+      var bl = box.parentElement.getBoundingClientRect().left, vw = document.documentElement.clientWidth;
+      box.style.setProperty("margin-left", -Math.round(bl) + "px", "important");
+      box.style.width = vw + "px";
+      box.style.setProperty("--cc-l", l + "px"); box.style.setProperty("--cc-w", w + "px");
     }
     lay(); addEventListener("resize", lay);
 
