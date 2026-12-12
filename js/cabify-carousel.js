@@ -136,5 +136,11 @@
     }, 3000);
     return true;
   }
+  /* ?shot=cc|sn scrolls the page to the Cabify or Snippets header once built (review captures) */
+  var sh = /[?&]shot=(cc|sn)/.exec(q);
+  if (sh) setTimeout(function () {
+    var t = sh[1] === "sn" ? document.querySelector(".ht-rh-s") : document.querySelector(".cc") && document.querySelector(".cc").previousElementSibling;
+    if (t) { var nav = document.querySelector(".super-navbar"); scrollTo(0, t.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 64) - 8); }
+  }, 4500);
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
 })();
