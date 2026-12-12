@@ -33,7 +33,7 @@
   } catch (e) {}
 
   var U = 24, MAXZ = 4;
-  var BOARD_PATHS = { "/": 1, "/about": 1 };
+  var BOARD_PATHS = { "/about": 1 }; // About only: its headline is the LEGO line (Albert 12-12)
   var PAL = {
     yellow: ["#FFD43B", "#FFE066", "#D99A00"],
     red: ["#F0473C", "#FF6B60", "#B5221D"],
