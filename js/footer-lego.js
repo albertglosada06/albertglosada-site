@@ -314,9 +314,9 @@
   // in from the top of the band. The copy sits on a smooth tile snapped to that grid ("placa lisa").
   // Bricks stay on the board below the buttons. Phones keep the board alone.
   var wallEl = null, tileEl = null;
-  // The baseplate starts at 700px (Albert 12-11: 768 portrait tablets got the phone look with a lot of empty band).
-  // Between 700 and 768 the closing copy is centred like on desktop (css), so the tile sits in the middle.
-  function wallWanted() { return !!BOARD_PATHS[path()] && !matchMedia("(max-width:699px)").matches; }
+  // The baseplate starts at 740px (Albert 12-12: 700 was tight; 12-11: 768 portrait tablets got the phone look with a lot of empty band).
+  // Between 740 and 768 the closing copy is centred like on desktop (css), so the tile sits in the middle.
+  function wallWanted() { return !!BOARD_PATHS[path()] && !matchMedia("(max-width:739px)").matches; }
   function wall() {
     var bd = document.querySelector(".portfolio-dark-backdrop");
     var on = bd && wallWanted();
