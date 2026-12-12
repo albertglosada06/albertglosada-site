@@ -393,14 +393,14 @@
   window.addEventListener("resize", function () { if (!held) schedule(); });
   // the page's own scripts restyle the closing late (inline padding and margins, after our load
   // timers on desktop), which the MutationObserver above can't see: watch the copy's size instead
-  if (window.ResizeObserver) {
+  if (window.ResizeObserver) (function () {
     var ro = new ResizeObserver(function () { if (!held) schedule(); }), seen = [];
     setInterval(function () {
       document.querySelectorAll(".portfolio-dark-copy, .portfolio-dark-backdrop, .super-content article.notion-root").forEach(function (el) {
         if (seen.indexOf(el) < 0) { seen.push(el); ro.observe(el); }
       });
     }, 500);
-  }
+  })();
   schedule();
   // measure again once late layout (reveal animations, fonts) has settled
   window.addEventListener("load", function () { setTimeout(schedule, 600); setTimeout(schedule, 2000); });
