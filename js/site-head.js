@@ -498,7 +498,7 @@ var NX=(function(){
  +".ag-next .agn-th::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.12)}"
  +".ag-next .agn-tx{min-width:0;flex:0 1 auto;transform:translateY(6px);transition:transform .45s "+E+"}"
  +".ag-next .agn-k{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;font-weight:400;color:rgba(255,255,255,.6)}"
- +".ag-next .agn-t{display:block;margin-top:2px;max-width:260px;font-size:var(--ag-toc-body-fs,16px);line-height:var(--ag-toc-body-lh,26px);font-weight:500;white-space:normal;text-wrap:pretty}"
+ +".ag-next .agn-t{display:block;margin-top:2px;max-width:260px;font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;white-space:normal;text-wrap:pretty}"
  +".ag-next .agn-ar{flex:0 0 20px;width:20px;height:20px;margin-left:8px;background:#fff;-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transform:translateX(-4px);transition:transform .45s "+E+"}"
  +".ag-next,.ag-next *{letter-spacing:0!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
  +".ag-next.is-open .agn-a{opacity:0;filter:blur(4px);transition:opacity .1s ease,filter .1s ease}"
