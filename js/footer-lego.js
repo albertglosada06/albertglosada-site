@@ -348,7 +348,8 @@
     // snap to the grid, whose origin is the board's bottom-left corner; 40px of air round the copy
     var gx = R.left, gy = R.bottom, pad = 40;
     var l = gx + Math.floor((x0 - pad - gx) / U) * U, r = gx + Math.ceil((x1 + pad - gx) / U) * U;
-    var t = gy + Math.floor((y0 - pad - gy) / U) * U, b = gy + Math.ceil((y1 + pad - gy) / U) * U;
+    // one more row of tile under the buttons than above the text, for air (Albert 12-12)
+    var t = gy + Math.floor((y0 - pad - gy) / U) * U, b = gy + Math.ceil((y1 + pad + U - gy) / U) * U;
     b = Math.min(b, R.top - U);
     // keep at least one stud column of plate showing on each side
     while (l < B.left + U - 0.5) l += U;
@@ -372,8 +373,10 @@
       if (r.height > 0 && r.top >= top && r.bottom <= natural && r.bottom > last) { last = r.bottom; lastBtn = el; }
     });
     if (!last) return;
-    var gap = matchMedia("(max-width:768px)").matches ? 64 : 96;
-    var next = Math.min(0, Math.round(last + gap - natural));
+    // with the baseplate the board must start below the taller tile (+ one stud row)
+    var gap = wallWanted() ? 120 : matchMedia("(max-width:768px)").matches ? 64 : 96;
+    // shrink only, except with the baseplate, where the board may also move down to clear the tile
+    var next = Math.round(last + gap - natural); if (!wallWanted()) next = Math.min(0, next);
     if (Math.abs(next - shift) < 1) return;
     shift = next;
     board.style.marginTop = shift ? "calc(var(--ag-mt) + " + shift + "px)" : "";
