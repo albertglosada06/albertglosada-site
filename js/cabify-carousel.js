@@ -122,6 +122,15 @@
       new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }, { threshold: .5 }).observe(tr);
       raf = requestAnimationFrame(tick);
     }
+    if (/ccdbg2/.test(q)) setTimeout(function () {
+      var o = "";
+      [box, tr, cards[0]].concat([].slice.call(cards[0].children)).concat([].slice.call(cards[0].querySelectorAll(".notion-collection-card__content > *"))).forEach(function (e) {
+        var r = e.getBoundingClientRect(), s = getComputedStyle(e);
+        o += e.tagName + "." + String(e.className).slice(0, 60) + " x" + Math.round(r.left) + " w" + Math.round(r.width) + " h" + Math.round(r.height) + " disp " + s.display + " pad " + s.padding + " mar " + s.margin + " ov " + s.overflow + " pos " + s.position + " gtc " + s.gridTemplateColumns + "\n";
+      });
+      var p = box.parentElement; while (p && p !== document.body) { var s2 = getComputedStyle(p); if (s2.overflow !== "visible" || s2.clipPath !== "none" || s2.contain !== "none") o += "CLIP " + p.tagName + "." + String(p.className).slice(0, 50) + " ov " + s2.overflow + " cp " + s2.clipPath + "\n"; p = p.parentElement; }
+      var pre = document.createElement("pre"); pre.style.cssText = "position:fixed;inset:0;z-index:99999;background:#fff;color:#000;font:11px/1.4 monospace;padding:10px;white-space:pre-wrap"; pre.textContent = o; document.body.appendChild(pre);
+    }, 3000);
     return true;
   }
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
