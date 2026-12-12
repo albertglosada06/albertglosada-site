@@ -495,7 +495,8 @@ var NX=(function(){
  +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:#171717;-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
  +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;transition:opacity .22s ease}"
  +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease}"
- +".ag-next .agn-th{flex:0 0 auto;align-self:stretch;width:96px;height:auto;min-height:73px;border-radius:8px;background:#2a2a2a center/cover no-repeat;position:relative;transition:transform .5s "+E+"}"
+ +".ag-next .agn-th{flex:0 0 auto;align-self:stretch;width:96px;height:auto;min-height:73px;border-radius:8px;background:#2a2a2a;overflow:hidden;position:relative;transition:transform .5s "+E+"}"
+ +".ag-next .agn-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;margin:0;padding:0}"
  +".ag-next .agn-th::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.12)}"
  +".ag-next .agn-tx{min-width:0;flex:0 1 auto;transition:transform .45s "+E+" .05s}"
  +".ag-next .agn-k{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;font-weight:400;color:rgba(255,255,255,.6)}"
@@ -521,8 +522,12 @@ var NX=(function(){
   el.innerHTML='<span class="agn-bg" aria-hidden="true"></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
   var B=el.querySelector(".agn-b"),ready=false,mode="",tm=0,done=false;
   load(function(list){var n=choose(list,cur);if(!n)return;el.href=n.href;el.querySelector(".agn-k").textContent="Next project"+(n.co?" · "+n.co:"");
-   el.querySelector(".agn-t").textContent=n.title;if(n.img)el.querySelector(".agn-th").style.backgroundImage='url("'+n.img.replace(/"/g,"%22")+'")';
-   el.setAttribute("aria-label","Next project: "+n.title);document.body.appendChild(el);toB();ready=true;if(api.kick)api.kick()});
+   el.querySelector(".agn-t").textContent=n.title;el.setAttribute("aria-label","Next project: "+n.title);
+   // The thumbnail is an <img> fetched and decoded now, well before the reader reaches the credits, so the first
+   // transition does not wait for it (a CSS background was only fetched and decoded the first time it showed).
+   function go(){if(ready)return;document.body.appendChild(el);toB();ready=true;if(api.kick)api.kick()}
+   if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;el.querySelector(".agn-th").appendChild(im);
+    (im.decode?im.decode():Promise.reject()).then(go,function(){im.complete?go():(im.onload=im.onerror=go)});setTimeout(go,4000)}else go()});
   var W=0,H=0,reduce=matchMedia("(prefers-reduced-motion: reduce)");
   function toB(){W=B.offsetWidth;H=B.offsetHeight;el.style.setProperty("--w",W+"px");el.style.setProperty("--h",H+"px")}
   // The clip that leaves only the pill's shape visible, anchored where the pill sits (bottom-right on wide screens, bottom-centre otherwise).
