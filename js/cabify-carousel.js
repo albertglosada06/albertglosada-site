@@ -19,6 +19,10 @@
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
     /* b, c: the big card as it is today */
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{width:calc(var(--cc-w) * " + CW + ")!important}" +
+    /* b, c: every card text left, image right (Super alternates them in the page) */
+    "@media (min-width:769px){main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{direction:ltr!important;grid-template-columns:1fr 1fr!important;grid-template-areas:none!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card .notion-collection-card__content{grid-column:1!important;grid-row:1!important;order:0!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card img.notion-collection-card__cover{grid-column:2!important;grid-row:1!important;order:0!important}}" +
     /* a: small vertical cards */
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc((var(--cc-w) - 48px) / 2.4)!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}" +
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card img.notion-collection-card__cover.notion-collection-card__cover{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;aspect-ratio:800/612!important;object-fit:cover!important;order:-1}" +
