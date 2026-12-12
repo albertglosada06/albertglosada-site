@@ -368,7 +368,7 @@ if(window.__agCompare)return;window.__agCompare=true;
    one and those this browser has already read (half of the case scrolled, kept in localStorage); when every case has been
    read, the next card of the same company (Docplanner cases point to each other, Cabify ones loop). Title, cover and order
    come from the home page HTML (the Content Database), the company name from the "Home texts" callout headers.
-   TEST: only with ?next=1 (kept for the tab in sessionStorage); ?next=0 turns it off, ?next=reset forgets read cases. */
+   LIVE 12 Dec 2026. ?next=reset forgets the cases this browser has seen. */
 function mount(){
 if(!agReady(schedule))return;
 document.querySelectorAll('.parent-page__work .notion-callout:not(.portfolio-compare-ready)').forEach(function(c){
@@ -449,8 +449,9 @@ function list(items){var ol=document.createElement("ol");items.forEach(function(
  a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
 var NX=(function(){
  var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="cubic-bezier(.32,.72,0,1)";
- try{if(/[?&]next=1/.test(Q))ss.setItem("agNext","1");if(/[?&]next=0/.test(Q))ss.removeItem("agNext");if(/[?&]next=reset/.test(Q)){ss.setItem("agNext","1");ls.removeItem("agSeen")}}catch(e){}
- var on=false;try{on=ss.getItem("agNext")==="1"}catch(e){}
+ // On for everyone since 12 Dec 2026. ?next=reset forgets the cases this browser has seen (for checks).
+ try{if(/[?&]next=reset/.test(Q))ls.removeItem("agSeen")}catch(e){}
+ var on=true;
  function norm(p){return (p||"").replace(/[?#].*$/,"").replace(/\/+$/,"").replace(/-(preview|case)$/,"")||"/"}
  function seen(){try{return JSON.parse(ls.getItem("agSeen")||"[]")}catch(e){return[]}}
  function markSeen(p){var s=seen();if(s.indexOf(p)<0){s.push(p);try{ls.setItem("agSeen",JSON.stringify(s))}catch(e){}}}
@@ -470,13 +471,10 @@ var NX=(function(){
    var co="";try{var m=decodeURIComponent(key).match(/([A-Za-z]+)[\s_-]*(favicon|logo)[^\/]*$/i);if(m)co=m[1]}catch(e){}
    out.push({path:norm(path),href:path,title:t?t.textContent.replace(/\s+/g," ").trim():"",img:pick(c.querySelector("img.notion-collection-card__cover, .notion-collection-card__cover img")),g:g,co:co})});
   out.forEach(function(c){if(H[c.g])c.co=H[c.g]});
-  if(/[?&]nextdbg=1/.test(Q)){var c0=d.querySelector(".notion-collection-gallery .notion-collection-card"),pre=document.createElement("pre");
-   pre.style.cssText="position:fixed;z-index:99;top:60px;left:8px;right:8px;max-height:80vh;overflow:auto;background:#fff;color:#000;font:11px/14px monospace;white-space:pre-wrap;word-break:break-all;border:1px solid red;padding:6px";
-   pre.textContent=JSON.stringify({H:H,cards:out},null,0)+"\n\n"+(c0?c0.outerHTML.replace(/\s+/g," ").slice(0,2500):"NO CARD");document.body.appendChild(pre)}
   return out}
  var cards=null,wait=[];
  function load(cb){if(cards)return cb(cards);wait.push(cb);if(wait.length>1)return;
-  try{var c=/[?&]nextdbg=1/.test(Q)?null:JSON.parse(ss.getItem("agHomeCards3")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
+  try{var c=JSON.parse(ss.getItem("agHomeCards3")||"null");if(c&&Date.now()-c.t<6e5&&c.v.length){cards=c.v;wait.splice(0).forEach(function(f){f(cards)});return}}catch(e){}
   // A card may link to an old path that redirects (e.g. /work/make-your-offer): follow each link once, so the case open
   // on this page is always recognised and never offered as the next one.
   fetch("/",{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(h){var v=parse(h);
