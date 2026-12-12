@@ -78,28 +78,29 @@
     lay(); addEventListener("resize", lay);
 
     function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
-    function idx() { return Math.max(0, Math.min(N - 1, Math.round(tr.scrollLeft / step()))); }
-    var maxI = function () { /* last index the track can actually reach */
-      var last = Math.round((tr.scrollWidth - tr.clientWidth) / step());
-      return Math.min(N - 1, Math.max(0, last));
-    };
-    function cur() {
-      var i = idx();
-      if (tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 2) i = N - 1; /* small cards: end of track = last */
-      return i;
-    }
+    function maxS() { return tr.scrollWidth - tr.clientWidth; }
+    /* positions the track can stop at: one per card for b/c; for a only as many as the track can scroll */
+    function P() { return V === "a" ? Math.max(1, Math.ceil(maxS() / step() - .05) + 1) : N; }
+    var ix = 0, busy = 0, rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    function from() { var i = Math.round(tr.scrollLeft / step()); if (tr.scrollLeft >= maxS() - 2) i = P() - 1; return Math.max(0, Math.min(P() - 1, i)); }
     function to(i) {
-      var M = maxI();
-      if (i < 0) i = V === "a" ? M : N - 1; else if (i > N - 1 || (V === "a" && i > M && cur() >= M)) i = 0;
-      tr.scrollTo({ left: Math.min(i, M) * step(), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      var n = P(); ix = (i + n) % n; upd();
+      busy = Date.now();
+      tr.scrollTo({ left: Math.min(ix * step(), maxS()), behavior: rm ? "auto" : "smooth" });
     }
-    function upd() { cnt.textContent = cur() + 1 + " of " + N; }
-    upd(); tr.addEventListener("scroll", upd, { passive: true });
-    ctl.querySelector(".cc-prev").onclick = function () { stop(); to(cur() - 1); };
-    ctl.querySelector(".cc-next").onclick = function () { stop(); to(cur() + 1); };
+    function upd() { if (cnt) cnt.textContent = ix + 1 + " of " + N; }
+    if (V === "a") { cnt.remove(); cnt = null; }
+    upd();
+    var sT = 0;
+    tr.addEventListener("scroll", function () {
+      clearTimeout(sT);
+      sT = setTimeout(function () { if (Date.now() - busy > 900) { ix = from(); upd(); } }, 120);
+    }, { passive: true });
+    ctl.querySelector(".cc-prev").onclick = function () { stop(); to(ix - 1); };
+    ctl.querySelector(".cc-next").onclick = function () { stop(); to(ix + 1); };
     tr.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(cur() + 1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(cur() - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(ix + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(ix - 1); }
     });
 
     /* autoplay (c only) */
@@ -111,7 +112,7 @@
       if (!playing || hov || !vis || document.hidden) { t0 = 0; return; }
       if (t0) acc += t - t0; t0 = t;
       bar.style.width = Math.min(100, acc / DUR * 100) + "%";
-      if (acc >= DUR) { acc = 0; bar.style.width = "0"; to(cur() + 1 >= N ? 0 : cur() + 1); }
+      if (acc >= DUR) { acc = 0; bar.style.width = "0"; to(ix + 1); }
     }
     if (AUTO) {
       if (!playing) stop();
