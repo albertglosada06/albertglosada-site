@@ -9,6 +9,8 @@
   var q = location.search, m = /[?&]cc=([a-z0-9])/.exec(q), V = m ? m[1] : "a";
   if (V === "0") return;
   var AUTO = V === "c", DUR = 7000;
+  /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
+  var CW = +((/[?&]cw=(\d{2,3})/.exec(q) || [])[1] || (V === "c" ? 80 : 100)) / 100;
   var CSS =
     "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
@@ -16,7 +18,7 @@
     "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
     /* b, c: the big card as it is today */
-    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card{width:var(--cc-w)!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{width:calc(var(--cc-w) * " + CW + ")!important}" +
     /* a: small vertical cards */
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc((var(--cc-w) - 48px) / 2.4)!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}" +
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card img.notion-collection-card__cover.notion-collection-card__cover{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;aspect-ratio:800/612!important;object-fit:cover!important;order:-1}" +
