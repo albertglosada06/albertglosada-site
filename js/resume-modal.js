@@ -39,6 +39,9 @@
     /* the paper pile behind the sheet only shows once the sheet has landed */
     ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .3s ease-out}",
     ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important}",
+    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);will-change:left,top,width,height,transform}",
+    ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:auto}",
+    ".agr-x:focus:not(:focus-visible){outline:none}",
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
     ".agr-skel svg{display:block;width:100%;height:100%}",
     /* close button */
@@ -97,6 +100,7 @@
 
     dlg = document.createElement("dialog");
     dlg.className = "agr";
+    dlg.tabIndex = -1;
     dlg.setAttribute("aria-label", "Resume");
     bg = document.createElement("div");
     bg.className = "agr-bg";
@@ -153,6 +157,26 @@
     if (pill) fade(pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : 300);
   }
 
+  /* where the sheet is on screen, cut to what is visible (the card only needs to cover that) */
+  function sheetBox() {
+    var S = sheet.getBoundingClientRect();
+    var h = Math.min(S.height, Math.max(120, window.innerHeight - S.top));
+    return { l: S.left, t: S.top, w: S.width, h: h };
+  }
+  /* the small sheet in the button, unrotated size around its centre */
+  function miniBox(m) {
+    var r = m.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    return { l: r.left + r.width / 2 - w / 2, t: r.top + r.height / 2 - h / 2, w: w, h: h };
+  }
+  function ghost(m, withLines) {
+    var g = document.createElement("div");
+    g.className = "agr-ghost";
+    var svg = withLines !== false && m.querySelector("svg");
+    if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "xMidYMin meet"); c.removeAttribute("width"); c.removeAttribute("height"); var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w); }
+    dlg.appendChild(g);
+    return g;
+  }
+
   function openModal(fromMini) {
     if (open || busy) return;
     load().then(function () {
@@ -163,7 +187,7 @@
       document.documentElement.classList.add("agr-lock");
       dlg.showModal();
       scroller.scrollTop = 0;
-      try { xbtn.focus({ preventScroll: true }); } catch (e) { xbtn.focus(); }
+      try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
       showChrome(rm);
       var done = function () { busy = false; sheet.classList.add("agr-landed"); };
@@ -176,27 +200,26 @@
         return;
       }
 
-      /* grow: the top A4 of the sheet starts exactly where the small skeleton sheet is (same size, same tilt) */
-      var S = sheet.getBoundingClientRect(), W = S.width, H = S.height, A = Math.min(H, W * 1.4142);
-      var m = mini.getBoundingClientRect(), s = mini.offsetWidth / W;
-      var tx = m.left + m.width / 2 - (S.left + W / 2), ty = m.top + m.height / 2 - (S.top + A / 2);
-      sheet.style.transformOrigin = W / 2 + "px " + A / 2 + "px";
-      skel = document.createElement("div");
-      skel.className = "agr-skel";
-      skel.style.width = W + "px";
-      skel.style.height = A + "px";
-      var svg = mini.querySelector("svg");
-      if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "none"); skel.appendChild(c); }
-      sheet.appendChild(skel);
+      /* grow: a plain paper card (no transform scaling, so corners and shadow stay true) lifts out of the button,
+         straightens and grows to where the sheet sits; the skeleton lines fade out as it starts; once it lands,
+         the real text fades in on the sheet underneath and the card goes away */
+      var R = sheetBox();
+      var g = ghost(mini, true);
+      sheet.style.opacity = "0";
       mini.style.visibility = "hidden";
-      var cut = "inset(0 0 " + (H - A) + "px 0 round " + (5 / s).toFixed(1) + "px)";
-      var a = sheet.animate([
-        { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ") rotate(-6deg)", clipPath: cut },
-        { transform: "none", clipPath: "inset(0 0 " + (H - A) + "px 0 round 2px)", offset: .72 },
-        { transform: "none", clipPath: "inset(0 0 0 0 round 2px)" }
-      ], { duration: 620, easing: "cubic-bezier(.45,0,.1,1)" });
-      skel.animate([{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0, offset: .38 }, { opacity: 0 }], { duration: 620, fill: "forwards" });
-      a.finished.then(function () { if (skel) skel.remove(); skel = null; done(); }, done);
+      var from = miniBox(mini);
+      var ga = g.animate([
+        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: "rotate(-6deg)", borderRadius: "5px" },
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" }
+      ], { duration: 560, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+      var sk = g.firstChild;
+      if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
+      ga.finished.then(function () {
+        sheet.style.opacity = "";
+        var t = sheet.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
+        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: "forwards" }).finished.then(function () { g.remove(); });
+        t.finished.then(done, done);
+      }, function () { g.remove(); sheet.style.opacity = ""; done(); });
     }).catch(function () {
       location.href = PATH; /* could not read the resume: just go to the page */
     });
@@ -221,24 +244,20 @@
     var a;
     var miniOk = mini && !rm && scroller.scrollTop < 400 && mini.getBoundingClientRect().width;
     if (miniOk) {
-      /* shrink back into the button */
-      var S = sheet.getBoundingClientRect(), W = S.width, H = S.height, A = Math.min(H, W * 1.4142);
-      var m = mini.getBoundingClientRect(), s = mini.offsetWidth / W;
-      var tx = m.left + m.width / 2 - (S.left + W / 2), ty = m.top + m.height / 2 - (S.top + A / 2);
-      sheet.style.transformOrigin = W / 2 + "px " + A / 2 + "px";
-      skel = document.createElement("div");
-      skel.className = "agr-skel";
-      skel.style.width = W + "px";
-      skel.style.height = A + "px";
-      var svg = mini.querySelector("svg");
-      if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "none"); skel.appendChild(c); }
-      sheet.appendChild(skel);
-      skel.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1, offset: .85 }, { opacity: 1 }], { duration: 480, fill: "forwards" });
-      a = sheet.animate([
-        { transform: "none", clipPath: "inset(0 0 0 0 round 2px)" },
-        { transform: "none", clipPath: "inset(0 0 " + (H - A) + "px 0 round 2px)", offset: .22 },
-        { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ") rotate(-6deg)", clipPath: "inset(0 0 " + (H - A) + "px 0 round " + (5 / s).toFixed(1) + "px)" }
-      ], { duration: 480, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+      /* the text fades, the blank card shrinks back into the button, the lines come back as it lands */
+      var R = sheetBox(), to = miniBox(mini);
+      var g = ghost(mini, true);
+      var sk = g.firstChild;
+      if (sk) sk.style.opacity = "0";
+      g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
+      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 160, fill: "forwards" });
+      a = g.animate([
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" },
+        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: "rotate(-6deg)", borderRadius: "5px" }
+      ], { duration: 440, delay: 160, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+      if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 440, fill: "forwards" });
+      skel = g;
     } else {
       a = sheet.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     }
