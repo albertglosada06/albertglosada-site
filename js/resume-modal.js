@@ -33,6 +33,9 @@
     /* room above the sheet for the close button */
     ".agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:88px!important;background:transparent!important}",
     "@media (max-width:720px){.agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:72px!important;padding-bottom:96px!important}}",
+    /* the site gives grey callouts an ivory fill and a centred content column: the sheet is white and the content fills it */
+    ".agr-page.agr-page .agr-root>.agr-sheet.agr-sheet:not(#x):not(#y){background:#fff!important;background-color:#fff!important}",
+    ".agr-page.agr-page .agr-root>.agr-sheet>.notion-callout__content:not(#x):not(#y){max-width:none!important;width:100%!important;padding:0!important;margin:0!important}",
     /* the paper pile behind the sheet only shows once the sheet has landed */
     ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .3s ease-out}",
     ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important}",
