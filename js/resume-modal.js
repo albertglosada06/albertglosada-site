@@ -13,6 +13,13 @@
   } catch (e) { return; }
 
   var PATH = "/about/resume";
+  /* opening style: "card" (default: the small sheet grows) or "fold" (?ranim=fold: the sheet arrives folded in half and unfolds downwards) */
+  var ANIM = "card";
+  try {
+    var am = /[?&]ranim=(card|fold)\b/.exec(location.search);
+    if (am) sessionStorage.setItem("agrAnim", am[1]);
+    ANIM = sessionStorage.getItem("agrAnim") || "card";
+  } catch (e) {}
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
@@ -39,6 +46,13 @@
     /* the paper pile behind the sheet only shows once the sheet has landed */
     ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .3s ease-out}",
     ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important}",
+    ".agr-fold{position:absolute;z-index:4;pointer-events:none}",
+    ".agr-flap{position:absolute;left:0;right:0;transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none}",
+    ".agr-flap-front,.agr-flap-back{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}",
+    ".agr-flap-back{transform:rotateX(180deg);background:linear-gradient(#f4f4f2,#fbfbfa);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px -16px rgba(0,0,0,.25)}",
+    ".agr-flap-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.08))}",
+    ".agr-flap-front .agr-sheet::before,.agr-flap-front .agr-sheet::after{display:none!important}",
+    ".agr-crease{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.14),rgba(0,0,0,0) 45%)}",
     ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);will-change:left,top,width,height,transform}",
     ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:auto}",
     ".agr-x:focus:not(:focus-visible){outline:none}",
@@ -177,6 +191,58 @@
     return g;
   }
 
+  /* FOLD: the top half of the sheet is shown as is; the bottom half is a copy on a flap hinged at the middle,
+     folded up over the top half (we see its blank back), and it swings down into place */
+  function unfold() {
+    var R = sheetBox(), half = Math.round(R.h / 2), W = R.w;
+    var top = sheet.offsetTop, left = sheet.offsetLeft;
+    var cut = "inset(0 0 " + (sheet.offsetHeight - half) + "px 0)";
+    sheet.style.clipPath = cut;
+    var wrap = document.createElement("div");
+    wrap.className = "agr-fold";
+    wrap.style.cssText = "left:" + left + "px;top:" + top + "px;width:" + W + "px;height:" + R.h + "px";
+    var crease = document.createElement("div");
+    crease.className = "agr-crease";
+    crease.style.height = half + "px";
+    var flap = document.createElement("div");
+    flap.className = "agr-flap";
+    flap.style.cssText = "top:" + half + "px;height:" + (R.h - half) + "px";
+    var front = document.createElement("div");
+    front.className = "agr-flap-front";
+    var copy = sheet.cloneNode(true);
+    copy.classList.remove("agr-landed");
+    copy.setAttribute("aria-hidden", "true");
+    copy.style.cssText = "position:absolute;left:0;top:" + (-half) + "px;width:" + W + "px;clip-path:none;opacity:1;margin:0";
+    front.appendChild(copy);
+    var shade = document.createElement("div");
+    shade.className = "agr-flap-shade";
+    front.appendChild(shade);
+    var back = document.createElement("div");
+    back.className = "agr-flap-back";
+    flap.appendChild(front);
+    flap.appendChild(back);
+    wrap.appendChild(crease);
+    wrap.appendChild(flap);
+    root.appendChild(wrap);
+    /* 1. the folded sheet rises in  2. the bottom half swings down from the middle crease */
+    var rise = [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }];
+    /* the top half stays hidden under the folded flap while it rises (otherwise its text shows through the fading paper) */
+    sheet.animate([{ opacity: 0, transform: "translateY(40px)" }, { opacity: 0, offset: .99 }, { opacity: 1, transform: "none" }], { duration: 340, easing: EASE });
+    /* opacity on the wrapper would flatten the 3D flap (both faces show), so the wrapper only moves; its faces fade on their own */
+    wrap.animate([{ transform: "translateY(40px)" }, { transform: "none" }], { duration: 340, easing: EASE });
+    [back, crease].forEach(function (el) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: EASE }); });
+    var ease = "cubic-bezier(.5,0,.15,1)", ms = 760, d = 240;
+    var fold = "perspective(" + Math.round(W * 2.2) + "px) rotateX(";
+    flap.style.transform = fold + "180deg)";
+    shade.style.opacity = ".45";
+    var a = flap.animate([{ transform: fold + "180deg)" }, { transform: fold + "0deg)" }], { duration: ms, delay: d, easing: ease, fill: "backwards" });
+    shade.animate([{ opacity: .45 }, { opacity: 0 }], { duration: ms, delay: d, easing: ease, fill: "backwards" });
+    crease.animate([{ opacity: .6 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: ms, delay: d, easing: ease, fill: "both" });
+    a.finished.then(function () { flap.style.transform = ""; shade.style.opacity = "0"; }, function () {});
+    var end = function () { sheet.style.clipPath = ""; wrap.remove(); };
+    return a.finished.then(end, end);
+  }
+
   function openModal(fromMini) {
     if (open || busy) return;
     load().then(function () {
@@ -194,6 +260,12 @@
       mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
+
+      if (ANIM === "fold") {
+        /* the folded sheet (half height) rises in, then opens */
+        unfold().then(done, done);
+        return;
+      }
 
       if (!mini) {
         fade(sheet, { opacity: 0, transform: "translateY(56px)" }, { opacity: 1, transform: "none" }, 460).finished.then(done, done);
