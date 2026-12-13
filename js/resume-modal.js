@@ -297,7 +297,8 @@
 
 /* TEMP debug (?rdbg=1): lists the CSS rules that set background / width / padding on the sheet and its content box */
 (function () {
-  if (!/[?&]rdbg=1/.test(location.search)) return;
+  var on = false; try { on = /[?&]rdbg=1/.test(location.search) || sessionStorage.getItem("agrDbg") === "1"; } catch (e) {}
+  if (!on) return;
   setTimeout(function () {
     var out = ["log: " + sessionStorage.getItem("agrLog")], els = { sheet: document.querySelector(".agr-sheet"), content: document.querySelector(".agr-sheet .notion-callout__content") };
     Object.keys(els).forEach(function (k) {
