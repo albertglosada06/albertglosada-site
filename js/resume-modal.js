@@ -251,6 +251,13 @@
   }
 
   /* intercept every link to the resume, before the site router sees it */
+  var DBG = /[?&]rdbg=1/.test(location.search) || sessionStorage.getItem("agrDbg") === "1";
+  if (/[?&]rdbg=1/.test(location.search)) sessionStorage.setItem("agrDbg", "1");
+  var T0 = Date.now();
+  if (DBG) document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a");
+    try { sessionStorage.setItem("agrLog", JSON.stringify({ at: location.pathname, t: Date.now() - T0, tag: e.target.tagName, cls: String(e.target.className).slice(0, 60), a: a ? a.outerHTML.slice(0, 200) : null, res: isResume(a), dp: e.defaultPrevented, btn: e.button, trusted: e.isTrusted })); } catch (x) {}
+  }, true);
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest("a[href]");
@@ -292,7 +299,7 @@
 (function () {
   if (!/[?&]rdbg=1/.test(location.search)) return;
   setTimeout(function () {
-    var out = [], els = { sheet: document.querySelector(".agr-sheet"), content: document.querySelector(".agr-sheet .notion-callout__content") };
+    var out = ["log: " + sessionStorage.getItem("agrLog")], els = { sheet: document.querySelector(".agr-sheet"), content: document.querySelector(".agr-sheet .notion-callout__content") };
     Object.keys(els).forEach(function (k) {
       var el = els[k]; if (!el) { out.push(k + ": missing"); return; }
       var cs = getComputedStyle(el);
