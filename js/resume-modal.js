@@ -1,0 +1,286 @@
+/* RESUME MODAL (TEST, 13 Dec 2026). Does nothing unless the URL had ?resume=1 in this tab (?resume=0 turns it off).
+   Any link to /about/resume (navbar, phone menu, the About "View resume" button) opens the resume as a sheet in a modal
+   over a blurred page, instead of navigating. The content and the page style are read from /about/resume itself
+   (Notion + that page's style slot), so nothing is copied here: the style is re-scoped from .page__about-resume to .agr-page.
+   From the About button, the small skeleton sheet grows into the real sheet; from anywhere else the sheet rises from below.
+   Close: X (top right), Esc, or a click on the blurred background. The "Download PDF" pill stays where the page has it. */
+(function () {
+  try {
+    var q = location.search, K = "agResume";
+    if (/[?&]resume=0\b/.test(q)) sessionStorage.removeItem(K);
+    else if (/[?&]resume=1\b/.test(q)) sessionStorage.setItem(K, "1");
+    if (sessionStorage.getItem(K) !== "1") return;
+  } catch (e) { return; }
+
+  var PATH = "/about/resume";
+  var EASE = "cubic-bezier(.22,1,.36,1)";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var data = null, loading = null;
+  var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, open = false, busy = false, lastFocus = null;
+
+  var ICON = function (d) {
+    return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"/></svg>') + "\")";
+  };
+  var CLOSE = "M12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275q-.275-.275-.275-.7t.275-.7l4.9-4.9-4.9-4.9q-.275-.275-.275-.7t.275-.7q.275-.275.7-.275t.7.275l4.9 4.9 4.9-4.9q.275-.275.7-.275t.7.275q.275.275.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7q-.275.275-.7.275t-.7-.275L12 13.4z";
+  var CHECK = "M9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3q.3.3.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.287-.712t.312-.713q.3-.3.713-.3t.712.3l3.55 3.575z";
+
+  var CSS = [
+    "html.agr-lock,html.agr-lock body{overflow:hidden!important}",
+    "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
+    "dialog.agr::backdrop{background:transparent}",
+    ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.72);-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
+    ".agr-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+    /* room above the sheet for the close button */
+    ".agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:88px!important;background:transparent!important}",
+    "@media (max-width:720px){.agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:72px!important;padding-bottom:96px!important}}",
+    /* the paper pile behind the sheet only shows once the sheet has landed */
+    ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .3s ease-out}",
+    ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important}",
+    ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
+    ".agr-skel svg{display:block;width:100%;height:100%}",
+    /* close button */
+    ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#111;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.08);transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
+    ".agr-x::before{content:'';position:absolute;left:11px;top:11px;width:22px;height:22px;background:currentColor;-webkit-mask:" + ICON(CLOSE) + " center/contain no-repeat;mask:" + ICON(CLOSE) + " center/contain no-repeat}",
+    "@media (hover:hover){.agr-x:hover{background:#f2f2f2}}",
+    ".agr-x:active{scale:.94}",
+    ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
+    "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
+    /* download pill: the page's own button; on click the arrow drops into the tray, then a check and \"Downloaded\" for a moment */
+    ".agr-page.agr-page .notion-root>a.notion-file.agr-go:not(#x)::before{animation:agr-drop .2s cubic-bezier(.55,0,1,.45) forwards}",
+    ".agr-page.agr-page .notion-root>a.notion-file.agr-done:not(#x)::before{-webkit-mask-image:" + ICON(CHECK) + ";mask-image:" + ICON(CHECK) + ";animation:agr-pop .32s " + EASE + "}",
+    ".agr-page.agr-page .notion-root>a.notion-file.agr-done:not(#x)::after{content:'Downloaded'}",
+    "@keyframes agr-drop{to{transform:translateY(7px);opacity:0}}",
+    "@keyframes agr-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}",
+    "@media (prefers-reduced-motion:reduce){.agr-page.agr-page .notion-root>a.notion-file:not(#x)::before{animation:none!important}}"
+  ].join("\n");
+
+  function isResume(a) {
+    if (!a || !a.getAttribute || !a.getAttribute("href")) return false;
+    try { var u = new URL(a.href, location.href); } catch (e) { return false; }
+    return u.origin === location.origin && u.pathname.replace(/\/+$/, "") === PATH;
+  }
+
+  function load() {
+    if (data) return Promise.resolve(data);
+    if (loading) return loading;
+    loading = fetch(PATH, { credentials: "same-origin" }).then(function (r) {
+      if (!r.ok) throw new Error("resume " + r.status);
+      return r.text();
+    }).then(function (html) {
+      var d = new DOMParser().parseFromString(html, "text/html");
+      var art = d.querySelector(".page__about-resume .notion-root") || d.querySelector("article.notion-root");
+      var call = art && art.querySelector(".notion-callout");
+      if (!call) throw new Error("resume: no sheet");
+      var file = art.querySelector("a.notion-file");
+      var css = "";
+      [].forEach.call(d.querySelectorAll("style"), function (s) {
+        var t = s.textContent || "";
+        if (t.indexOf("page__about-resume") > -1) css += t + "\n";
+      });
+      css = css.replace(/\.super-root:has\(\.page__about-resume\)/g, ".agr-nomatch").replace(/\.page__about-resume/g, ".agr-page");
+      data = { call: call, file: file, css: css };
+      return data;
+    });
+    loading.catch(function () { loading = null; });
+    return loading;
+  }
+
+  function build() {
+    if (dlg) return;
+    var st = document.createElement("style");
+    st.id = "agr-style";
+    st.textContent = data.css + "\n" + CSS;
+    document.head.appendChild(st);
+
+    dlg = document.createElement("dialog");
+    dlg.className = "agr";
+    dlg.setAttribute("aria-label", "Resume");
+    bg = document.createElement("div");
+    bg.className = "agr-bg";
+    scroller = document.createElement("div");
+    scroller.className = "agr-scroll";
+    var page = document.createElement("div");
+    page.className = "super-content agr-page parent-page__about";
+    root = document.createElement("div");
+    root.className = "notion-root agr-root";
+    if (data.file) {
+      pill = document.importNode(data.file, true);
+      pill.removeAttribute("id");
+      pill.setAttribute("aria-label", "Download PDF");
+      root.appendChild(pill);
+    }
+    sheet = document.importNode(data.call, true);
+    sheet.classList.add("agr-sheet");
+    root.appendChild(sheet);
+    page.appendChild(root);
+    scroller.appendChild(page);
+    xbtn = document.createElement("button");
+    xbtn.type = "button";
+    xbtn.className = "agr-x";
+    xbtn.setAttribute("aria-label", "Close resume");
+    dlg.appendChild(bg);
+    dlg.appendChild(scroller);
+    dlg.appendChild(xbtn);
+    document.body.appendChild(dlg);
+
+    xbtn.addEventListener("click", close);
+    dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+    scroller.addEventListener("click", function (e) {
+      if (!sheet.contains(e.target) && !(pill && pill.contains(e.target))) close();
+    });
+    if (pill) pill.addEventListener("click", function () {
+      if (pill.classList.contains("agr-go") || pill.classList.contains("agr-done")) return;
+      var rm = RM.matches;
+      pill.classList.add("agr-go");
+      setTimeout(function () {
+        pill.classList.remove("agr-go");
+        pill.classList.add("agr-done");
+        setTimeout(function () { pill.classList.remove("agr-done"); }, 1600);
+      }, rm ? 0 : 200);
+    });
+  }
+
+  function fade(el, from, to, ms, delay) {
+    return el.animate([from, to], { duration: ms, delay: delay || 0, easing: EASE, fill: "backwards" });
+  }
+
+  function showChrome(rm) {
+    fade(bg, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 320);
+    fade(xbtn, { opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }, rm ? 150 : 260, rm ? 0 : 220);
+    if (pill) fade(pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : 300);
+  }
+
+  function openModal(fromMini) {
+    if (open || busy) return;
+    load().then(function () {
+      build();
+      open = busy = true;
+      lastFocus = document.activeElement;
+      sheet.classList.remove("agr-landed");
+      document.documentElement.classList.add("agr-lock");
+      dlg.showModal();
+      scroller.scrollTop = 0;
+      try { xbtn.focus({ preventScroll: true }); } catch (e) { xbtn.focus(); }
+      var rm = RM.matches;
+      showChrome(rm);
+      var done = function () { busy = false; sheet.classList.add("agr-landed"); };
+      mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
+
+      if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
+
+      if (!mini) {
+        fade(sheet, { opacity: 0, transform: "translateY(56px)" }, { opacity: 1, transform: "none" }, 460).finished.then(done, done);
+        return;
+      }
+
+      /* grow: the top A4 of the sheet starts exactly where the small skeleton sheet is (same size, same tilt) */
+      var S = sheet.getBoundingClientRect(), W = S.width, H = S.height, A = Math.min(H, W * 1.4142);
+      var m = mini.getBoundingClientRect(), s = mini.offsetWidth / W;
+      var tx = m.left + m.width / 2 - (S.left + W / 2), ty = m.top + m.height / 2 - (S.top + A / 2);
+      sheet.style.transformOrigin = W / 2 + "px " + A / 2 + "px";
+      skel = document.createElement("div");
+      skel.className = "agr-skel";
+      skel.style.width = W + "px";
+      skel.style.height = A + "px";
+      var svg = mini.querySelector("svg");
+      if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "none"); skel.appendChild(c); }
+      sheet.appendChild(skel);
+      mini.style.visibility = "hidden";
+      var cut = "inset(0 0 " + (H - A) + "px 0 round " + (5 / s).toFixed(1) + "px)";
+      var a = sheet.animate([
+        { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ") rotate(-6deg)", clipPath: cut },
+        { transform: "none", clipPath: "inset(0 0 " + (H - A) + "px 0 round 2px)", offset: .72 },
+        { transform: "none", clipPath: "inset(0 0 0 0 round 2px)" }
+      ], { duration: 620, easing: "cubic-bezier(.45,0,.1,1)" });
+      skel.animate([{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0, offset: .38 }, { opacity: 0 }], { duration: 620, fill: "forwards" });
+      a.finished.then(function () { if (skel) skel.remove(); skel = null; done(); }, done);
+    }).catch(function () {
+      location.href = PATH; /* could not read the resume: just go to the page */
+    });
+  }
+
+  function close() {
+    if (!open || busy) return;
+    busy = true;
+    var rm = RM.matches, ms = rm ? 150 : 280;
+    var finish = function () {
+      dlg.close();
+      document.documentElement.classList.remove("agr-lock");
+      sheet.style.transformOrigin = "";
+      if (mini) mini.style.visibility = "";
+      open = busy = false;
+      if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    };
+    sheet.classList.remove("agr-landed");
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms + 60, easing: "ease-out", fill: "forwards" });
+    xbtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+    if (pill) pill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+    var a;
+    var miniOk = mini && !rm && scroller.scrollTop < 400 && mini.getBoundingClientRect().width;
+    if (miniOk) {
+      /* shrink back into the button */
+      var S = sheet.getBoundingClientRect(), W = S.width, H = S.height, A = Math.min(H, W * 1.4142);
+      var m = mini.getBoundingClientRect(), s = mini.offsetWidth / W;
+      var tx = m.left + m.width / 2 - (S.left + W / 2), ty = m.top + m.height / 2 - (S.top + A / 2);
+      sheet.style.transformOrigin = W / 2 + "px " + A / 2 + "px";
+      skel = document.createElement("div");
+      skel.className = "agr-skel";
+      skel.style.width = W + "px";
+      skel.style.height = A + "px";
+      var svg = mini.querySelector("svg");
+      if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "none"); skel.appendChild(c); }
+      sheet.appendChild(skel);
+      skel.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1, offset: .85 }, { opacity: 1 }], { duration: 480, fill: "forwards" });
+      a = sheet.animate([
+        { transform: "none", clipPath: "inset(0 0 0 0 round 2px)" },
+        { transform: "none", clipPath: "inset(0 0 " + (H - A) + "px 0 round 2px)", offset: .22 },
+        { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ") rotate(-6deg)", clipPath: "inset(0 0 " + (H - A) + "px 0 round " + (5 / s).toFixed(1) + "px)" }
+      ], { duration: 480, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    } else {
+      a = sheet.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    }
+    a.finished.then(function () {
+      finish();
+      if (skel) { skel.remove(); skel = null; }
+      sheet.getAnimations().forEach(function (x) { x.cancel(); });
+      [bg, xbtn, pill].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
+    }, finish);
+  }
+
+  /* intercept every link to the resume, before the site router sees it */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!isResume(a) || (dlg && dlg.contains(a))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    var fromMini = a.querySelector(".at-mini") || (a.closest(".at-peek") && a.closest(".at-peek").querySelector(".at-mini"));
+    var inMenu = a.closest(".super-navbar__menu");
+    if (inMenu) {
+      var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__actions button");
+      if (btn) btn.click();
+      setTimeout(function () { openModal(null); }, 300);
+      return;
+    }
+    openModal(fromMini);
+  }, true);
+
+  /* read the resume early so the first open is instant */
+  var warm = function () { load().catch(function () {}); };
+  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
+
+  /* debug for captures: ?resume=1&ropen=nav|btn opens it on load */
+  var auto = /[?&]ropen=(nav|btn)/.exec(location.search);
+  if (auto) {
+    var tries = 0, t = setInterval(function () {
+      tries++;
+      var m = document.querySelector(".at-peek .at-mini");
+      if (auto[1] === "nav" || m || tries > 40) {
+        if (auto[1] === "btn" && m && !document.querySelector("main.at-ready") && tries < 40) return;
+        clearInterval(t);
+        setTimeout(function () { openModal(auto[1] === "btn" ? m : null); }, 600);
+      }
+    }, 150);
+  }
+})();
