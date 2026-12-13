@@ -284,3 +284,34 @@
     }, 150);
   }
 })();
+
+/* TEMP debug (?rdbg=1): lists the CSS rules that set background / width / padding on the sheet and its content box */
+(function () {
+  if (!/[?&]rdbg=1/.test(location.search)) return;
+  setTimeout(function () {
+    var out = [], els = { sheet: document.querySelector(".agr-sheet"), content: document.querySelector(".agr-sheet .notion-callout__content") };
+    Object.keys(els).forEach(function (k) {
+      var el = els[k]; if (!el) { out.push(k + ": missing"); return; }
+      var cs = getComputedStyle(el);
+      out.push(k + " class=" + el.className + " bg=" + cs.backgroundColor + " w=" + cs.width + " maxw=" + cs.maxWidth + " pad=" + cs.padding + " margin=" + cs.margin);
+      [].forEach.call(document.styleSheets, function (sh) {
+        var rules; try { rules = sh.cssRules; } catch (e) { return; }
+        (function walk(rs) {
+          [].forEach.call(rs, function (r) {
+            if (r.cssRules && !r.selectorText) { if (!r.media || matchMedia(r.media.mediaText).matches) walk(r.cssRules); return; }
+            if (!r.selectorText || !r.style) return;
+            var m = false; try { m = el.matches(r.selectorText); } catch (e) {}
+            if (!m) return;
+            var s = r.style, hit = ["background", "background-color", "max-width", "width", "padding", "padding-left", "margin", "margin-left"].filter(function (p) { return s.getPropertyValue(p); });
+            if (hit.length) out.push("  " + (sh.href ? sh.href.split("/").pop() : "inline") + " | " + r.selectorText.slice(0, 160) + " { " + hit.map(function (p) { return p + ":" + s.getPropertyValue(p) + (s.getPropertyPriority(p) ? "!" : ""); }).join("; ") + " }");
+          });
+        })(rules);
+      });
+    });
+    var pre = document.createElement("pre");
+    pre.id = "agr-dbg";
+    pre.textContent = out.join("\n");
+    pre.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:8px;background:#fff;color:#000;font:10px/1.25 monospace;white-space:pre-wrap;overflow:auto";
+    (document.querySelector("dialog.agr[open]") || document.body).appendChild(pre);
+  }, 4000);
+})();
