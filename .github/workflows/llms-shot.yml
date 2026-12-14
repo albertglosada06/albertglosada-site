@@ -1,0 +1,20 @@
+name: Resume llms button screenshots (test)
+on:
+  push:
+    branches: [claude/project-thread-3rvoe7]
+    paths: [js/resume-llms.js, scripts/shot-resume-llms.mjs, .github/workflows/llms-shot.yml]
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/shot-resume-llms.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -f shots && git commit -m "Test screenshots: resume llms button" && git pull --rebase && git push
