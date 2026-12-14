@@ -161,12 +161,16 @@ function render({ header, sections, pdf }, cases) {
   L.push(`- Portfolio: ${SITE}`);
   L.push(`- Résumé (web): ${SITE}${RESUME_PATH}`);
   if (pdf) L.push(`- Résumé (PDF): ${pdf}`);
-  for (const link of header.links) L.push(`- ${link}`);
+  for (const link of header.links) {
+    const label = /mailto:/.test(link) ? "Email" : /linkedin\.com/.test(link) ? "LinkedIn" : "Link";
+    L.push(`- ${label}: ${link}`);
+  }
   L.push("");
 
   for (const s of sections) {
     if (s === profile) continue;
     L.push(`## ${s.title}`, "");
+    let listed = false;
     const simple = s.items.every((i) => i.head && i.head.length <= 1 && i.body.length === 1);
     for (const item of s.items) {
       if (!item.head) { L.push(item.body.map((b) => b.md).join("\n\n"), ""); continue; }
@@ -182,6 +186,7 @@ function render({ header, sections, pdf }, cases) {
         const degree = body.filter((b) => !b.gray).map((b) => b.plain);
         const years = body.filter((b) => b.gray).map((b) => b.plain);
         L.push(`- **${degree.join(" · ")}**, ${org}${years.length ? ` (${years.join(", ")})` : ""}`);
+        listed = true;
         continue;
       }
       const dates = item.head.filter((b) => b.gray).map((b) => b.plain);
@@ -192,15 +197,18 @@ function render({ header, sections, pdf }, cases) {
       for (const b of body) L.push(`- ${b.md}`);
       L.push("");
     }
-    if (simple) L.push("");
+    if (simple || listed) L.push("");
   }
 
   if (cases.length) {
     L.push("## Case studies", "");
     L.push("Full case studies are password-protected. The lines below are the public summaries from the portfolio home; ask Albert for access.", "");
     for (const c of cases) {
-      const extra = c.props.map((p) => p.text).join(" · ");
-      L.push(`- [${c.title}](${c.href})${extra ? `: ${extra}` : ""}`);
+      // Card order on the home: excerpt, result, scope (Scope is the property-6557753d column in Notion).
+      const scope = c.props.find((p) => p.cls.includes("property-6557753d"));
+      const [excerpt, result] = c.props.filter((p) => p !== scope).map((p) => p.text);
+      const parts = [excerpt, result && `Result: ${result}.`, scope && `Scope: ${scope.text}.`].filter(Boolean);
+      L.push(`- [${c.title}](${c.href}): ${parts.join(" ")}`);
     }
     L.push("");
   }
