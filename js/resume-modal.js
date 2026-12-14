@@ -165,10 +165,10 @@
     return el.animate([from, to], { duration: ms, delay: delay || 0, easing: EASE, fill: "backwards" });
   }
 
-  function showChrome(rm) {
+  function showChrome(rm, pillDelay) {
     fade(bg, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 320);
     fade(xbtn, { opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }, rm ? 150 : 260, rm ? 0 : 220);
-    if (pill) fade(pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : 300);
+    if (pill) fade(pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : (pillDelay || 300));
   }
 
   /* where the sheet is on screen, cut to what is visible (the card only needs to cover that) */
@@ -255,7 +255,8 @@
       scroller.scrollTop = 0;
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
-      showChrome(rm);
+      /* the growing card is drawn above the page layer the Download pill lives in, so the pill waits until the card has landed */
+      showChrome(rm, fromMini && ANIM === "card" ? 600 : 300);
       var done = function () { busy = false; sheet.classList.add("agr-landed"); };
       mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
 
