@@ -42,7 +42,7 @@
     "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
     "main.page__index.page__index.page__index.page__index .cc-bar i{display:block;height:100%;width:0;background:#111}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl.is-stopped .cc-bar{opacity:0}" +
-    "main.page__index.page__index.page__index.page__index .cc-pause{margin-left:auto}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl .cc-pause{margin-left:auto;display:inline-flex!important;align-items:center;justify-content:center;text-align:center!important;min-width:72px!important;padding:0 14px!important;box-sizing:border-box}" +
     "@media (max-width:768px){main.page__index.page__index.page__index.page__index .cc{--cc-l:16px;--cc-w:calc(100vw - 32px)}" +
     "main.page__index.page__index.page__index.page__index .cc-track{gap:12px!important}" +
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc(100vw - 72px)!important}" +
