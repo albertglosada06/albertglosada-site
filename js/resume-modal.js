@@ -405,7 +405,7 @@
       /* the growing card is drawn above the page layer the Download pill lives in, so the pill waits until the card has landed */
       mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
       /* from the navbar (or phone menu) the small sheet starts just under the link that was pressed */
-      origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.bottom + 4, w: 24, h: 34 } : null;
+      origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.top + fromRect.height / 2 - 17, w: 24, h: 34 } : null;
       showChrome(rm, (mini || origin) && ANIM === "card" ? 600 : 300);
       var done = function () { busy = false; sheet.classList.add("agr-landed"); };
 
@@ -434,7 +434,8 @@
         { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG },
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG }
       ], { duration: mini ? 560 : 600, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
-      if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+      /* from the navbar: the mirror of the close, the small sheet comes out of the word "Resume" and is fully there by 40% of the way */
+      if (!mini) g.animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 1 }], { duration: 600 });
       var sk = g.firstChild;
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
