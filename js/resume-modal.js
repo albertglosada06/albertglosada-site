@@ -323,6 +323,10 @@
     return { l: S.left, t: S.top, w: S.width, h: h };
   }
   /* the small sheet in the button, unrotated size around its centre */
+  /* About thumbnail <-> sheet: open and close are the same move played both ways: same 600ms, an ease-in-out that is
+     symmetric (so backwards it looks the same), the lines leave in the first 140ms / come back in the last 140ms,
+     the text fades out in 200ms before the close / in 200ms after the open */
+  var MINI_EASE = "cubic-bezier(.65,0,.35,1)", SK_MS = 140, TXT_MS = 200;
   var SH_BIG = "inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)";
   /* the About thumbnail's own shadow, layer for layer (the ring is INSET, as on the thumbnail: an outside ring made the card land 1px bigger all round) */
   var SH_MINI = "inset 0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
@@ -474,18 +478,19 @@
       var ga = g.animate([
         { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG },
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG }
-      ], { duration: mini ? 560 : 600, easing: mini ? "cubic-bezier(.32,.72,0,1)" : "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
+      ], { duration: 600, easing: mini ? MINI_EASE : "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
             /* from the navbar the small sheet must be seen leaving the word: fully visible almost at once, and the growth starts slowly (ease-in-out) so it reads small first */
       if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, easing: "ease-out" });
       var sk = g.firstChild;
-      if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
+      /* the lines leave right away, before the card has grown (the close brings them back only in its last moment) */
+      if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SK_MS, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
         sheet.style.opacity = "";
         sheet.classList.add("agr-landed");
         /* only the text fades in: the white sheet itself is opaque from the first frame, so the stacked sheets behind never show through it */
         var txt = sheet.querySelector(".notion-callout__content") || sheet;
-        var t = txt.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
-        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: "forwards" }).finished.then(function () { g.remove(); });
+        var t = txt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TXT_MS, easing: "ease-out" });
+        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TXT_MS, fill: "forwards" }).finished.then(function () { g.remove(); });
         t.finished.then(done, done);
       }, function () { g.remove(); sheet.style.opacity = ""; done(); });
     }).catch(function () {
@@ -519,14 +524,15 @@
       var sk = g.firstChild;
       if (sk) sk.style.opacity = "0";
       g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
-      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
-      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 120, fill: "forwards" });
+      var lead = mini ? TXT_MS : 120;
+      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lead, easing: "ease-in" });
+      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: lead, fill: "forwards" });
       a = g.animate([
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG },
         { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG }
-      ], { duration: 560, delay: 120, easing: "cubic-bezier(.25,.8,.25,1)", fill: "forwards" });
+      ], { duration: mini ? 600 : 560, delay: lead, easing: mini ? MINI_EASE : "cubic-bezier(.25,.8,.25,1)", fill: "forwards" });
       if (!mini) g.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 560, delay: 120, fill: "forwards" });
-      if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 380, easing: "ease-out", fill: "forwards" });
+      if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SK_MS, delay: lead + 600 - SK_MS, easing: "ease-in", fill: "forwards" });
       skel = g;
     } else {
       a = sheet.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
