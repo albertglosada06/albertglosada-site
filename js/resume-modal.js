@@ -439,7 +439,9 @@
       ga.finished.then(function () {
         sheet.style.opacity = "";
         sheet.classList.add("agr-landed");
-        var t = sheet.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
+        /* only the text fades in: the white sheet itself is opaque from the first frame, so the stacked sheets behind never show through it */
+        var txt = sheet.querySelector(".notion-callout__content") || sheet;
+        var t = txt.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
         g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: "forwards" }).finished.then(function () { g.remove(); });
         t.finished.then(done, done);
       }, function () { g.remove(); sheet.style.opacity = ""; done(); });
