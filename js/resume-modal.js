@@ -60,6 +60,8 @@
        The dialog's own full-screen scroller takes every wheel and touch and keeps it (overscroll-behavior:contain). */
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
+    /* the phone menu closes underneath the sheet without its own animation showing */
+    "html.agr-menuhide .super-navbar__menu,html.agr-menuhide .pf-mcta{opacity:0!important;transition:none!important;animation:none!important}",
     /* phones, full mode: one white page from edge to edge, no card, no pile behind; the name sits level with the close button */
     "@media (max-width:600px){.agr-full .agr-page.agr-page:not(#x){padding:0!important;margin:0!important}" +
       ".agr-full .agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding:0!important;margin:0!important;max-width:none!important;width:100%!important}" +
@@ -415,7 +417,21 @@
     return a.finished.then(end, end);
   }
 
-  function openModal(fromMini, fromRect) {
+  /* phone menu: the modal opens straight from the link inside the open menu; once the sheet covers the screen, the menu is closed
+     underneath without being seen (its scroll lock froze the modal on iPhone). The close then shrinks the sheet into the menu icon. */
+  var fromMenu = false;
+  function menuToggle() { return document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__menu-open") || document.querySelector(".super-navbar__button"); }
+  function hideMenu() {
+    if (!document.querySelector(".super-navbar__menu")) return;
+    var de = document.documentElement, b = menuToggle(), t0 = Date.now();
+    de.classList.add("agr-menuhide");
+    if (b) b.click();
+    (function wait() {
+      if (document.querySelector(".super-navbar__menu") && Date.now() - t0 < 1500) return setTimeout(wait, 50);
+      setTimeout(function () { de.classList.remove("agr-menuhide"); }, 100);
+    })();
+  }
+  function openModal(fromMini, fromRect, viaMenu) {
     if (open || busy) return;
     load().then(function () {
       build();
@@ -434,7 +450,8 @@
       /* from the navbar (or phone menu) the small sheet starts just under the link that was pressed */
       origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.top + fromRect.height / 2 - 17, w: 24, h: 34 } : null;
       showChrome(rm, ANIM === "card" ? (mini ? 600 : origin ? 640 : 300) : 300, !!origin);
-      var done = function () { busy = false; sheet.classList.add("agr-landed"); };
+      fromMenu = !!viaMenu;
+      var done = function () { busy = false; sheet.classList.add("agr-landed"); if (fromMenu) hideMenu(); };
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
 
@@ -498,6 +515,11 @@
     if (head) head.animate([{ opacity: getComputedStyle(head).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (bar || pill) (bar || pill).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     var a;
+    if (fromMenu && origin) {
+      /* the link it came from is gone with the menu: go back into the menu icon instead */
+      var mb = menuToggle(), mr = mb && mb.getBoundingClientRect();
+      if (mr && mr.width) origin = { l: mr.left + mr.width / 2 - 12, t: mr.top + mr.height / 2 - 17, w: 24, h: 34 };
+    }
     var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
@@ -548,15 +570,7 @@
     var inMenu = a.closest(".super-navbar__menu");
     var rect = a.getBoundingClientRect();
     if (inMenu) {
-      /* close the phone menu first: Super's toggle is the same .super-navbar__menu-open div (no close button). Left open, the menu's
-         scroll lock kept the modal from scrolling on iPhone. Open once the menu has left the page (or after 700ms at most). */
-      var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__menu-open") || document.querySelector(".super-navbar__button");
-      if (btn) btn.click();
-      var t0 = Date.now();
-      (function wait() {
-        if (document.querySelector(".super-navbar__menu") && Date.now() - t0 < 700) return setTimeout(wait, 50);
-        setTimeout(function () { openModal(null, rect); }, 60);
-      })();
+      openModal(null, rect, true);
       return;
     }
     openModal(fromMini, fromMini ? null : rect);
