@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-15 | dist/resume-llms.min.js | 9c099dc877e2f130664cf445ca7f581cea95a58d | First release, one `<script src>` in the Resume page body. "Download PDF" and "For AI agents" (Notion block linking to /llms.txt) in one white action bar, floating from 601px, docked full width on phones; the AI button uses .ag-btn-light. Test pins behind ?llms=1 the same day: d98b4875, d591f124. Also: llms.txt built daily by .github/workflows/llms.yml; albertglosada.com/llms.txt redirects to the raw file on main. |
 | 2026-12-15 | dist/site-buttons.min.css | 50cd4fd7237a368cebcf1fdc3afbb760d4a911e5 | Relief softened: the bottom shade starts at 80% of the height, so it sits on the bottom edge and corners only (from 40-55% it drew a dark line down the sides). Was 233ffe75. |
 | 2026-12-15 | dist/site-buttons.min.css | 233ffe756aec75e3657e192a07783996e2795eda | Relief on every button family, one light from above: the 0.5px rim is lit at the top and shaded at the bottom (white black 18%, tonal 35%, dark 50%), kept on hover. White buttons looked flat next to LinkedIn because their lit top edge does not show on white. Intermediate (not shipped): 61a097ad white only. Was 9f44c600. |
 | 2026-12-15 | js/cabify-carousel.js, js/snippets-thumbs.js | ae005b4b8debf169cfe7a74fc57b318af3217873 | Dots sit 20px below the card image on both home carousels (were 41px), the same distance as the case carousel steppers. Was 7154838a. |
