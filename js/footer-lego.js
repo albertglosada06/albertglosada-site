@@ -81,8 +81,10 @@
     // so the page's chrome is framed the same top and bottom
     if (!pad) {
       var nav = document.querySelector(".super-navbar"), l = 1e9, rr = -1e9, G = f.getBoundingClientRect();
+      var rgn = document.createRange();
       if (nav) nav.querySelectorAll("a, button").forEach(function (a) {
-        var r = a.getBoundingClientRect();
+        // the link's content, not its box: links carry side padding (the E-mail arrow sat 15px in)
+        rgn.selectNodeContents(a); var r = rgn.getBoundingClientRect();
         if (r.width && r.height && getComputedStyle(a).visibility !== "hidden") { l = Math.min(l, r.left); rr = Math.max(rr, r.right); }
       });
       if (rr > l && rr - l > G.width / 2) { pad = Math.max(0, Math.round(l - G.left)) + "px"; padR = Math.max(0, Math.round(G.right - rr)) + "px"; }
