@@ -53,9 +53,13 @@
       var ai = document.querySelector('.page__about-resume .notion-root>.notion-text a[href*="llms.txt"]');
       if (!pdf || !ai) { tray.style.display = 'none'; return; }
       tray.style.display = '';
-      if (innerWidth <= 768) { tray.style.width = ''; return; }
+      if (innerWidth <= 768) { tray.style.width = tray.style.left = tray.style.transform = ''; return; }
       var a = pdf.getBoundingClientRect(), b = ai.getBoundingClientRect();
-      tray.style.width = (Math.max(a.right, b.right) - Math.min(a.left, b.left) + 16) + 'px';
+      var l = Math.min(a.left, b.left);
+      // the pair is not symmetric around the centre (labels differ), so the tray hugs the buttons, 8px each side
+      tray.style.left = (l - 8) + 'px';
+      tray.style.transform = 'none';
+      tray.style.width = (Math.max(a.right, b.right) - l + 16) + 'px';
     };
     fit();
     addEventListener('resize', fit);
