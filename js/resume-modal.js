@@ -27,9 +27,17 @@
     if (hm) sessionStorage.setItem("agrHead", hm[1]);
     HEAD = sessionStorage.getItem("agrHead") === "1";
   } catch (e) {}
+  /* ?rbar=1: Download PDF and "For AI agents" grouped in one floating action bar (?rbar=0 off) */
+  var BAR = false;
+  try {
+    var bq = /[?&]rbar=([01])\b/.exec(location.search);
+    if (bq) sessionStorage.setItem("agrBar", bq[1]);
+    BAR = sessionStorage.getItem("agrBar") === "1";
+  } catch (e) {}
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
+  var bar = null;
   var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, origin = null, open = false, busy = false, lastFocus = null;
 
   var ICON = function (d, vb) {
@@ -77,6 +85,13 @@
     ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
     ".agr-x::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:currentColor;-webkit-mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat}",
     "@media (hover:hover){.agr-x:hover{background:#f5f5f5}}",
+    /* action bar (?rbar=1): a white tray holding both buttons; it carries notion-root so the page's Download PDF rules still reach the button */
+    ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;gap:8px!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
+    ".agr-page .agr-bar.agr-bar > a.notion-file:not(#a):not(#b):not(#c):not(#d){position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;flex:none}",
+    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:#0f0f0f;font:500 16px/20px inherit;font-family:inherit;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
+    "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
+    ".agr-page .agr-bar .agr-ai:focus-visible{outline:2px solid #0f0f0f;outline-offset:2px}",
+    "@media (max-width:720px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:16px!important;right:16px!important;transform:none!important;bottom:max(12px,env(safe-area-inset-bottom))!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
     /* scroll header (?rhead=1) */
     ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
     ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
@@ -125,7 +140,9 @@
       css = css.replace(/\.super-root:has\(\.page__about-resume\)/g, ".agr-nomatch").replace(/\.page__about-resume/g, ".agr-page");
       /* the bar's words come from the Resume page's own title ("Resume • Albert Garcia"), so they stay in Notion */
       var tp = (d.title || "").split(/\s+[•|·–-]\s+/);
-      data = { call: call, file: file, css: css, label: tp.length > 1 ? tp[0] : "Resume", name: tp.length > 1 ? tp[tp.length - 1] : "" };
+      /* "For AI agents": a Notion text block on the Resume page linking to /llms.txt (label in Notion) */
+      var ai = art.querySelector('.notion-text a[href*="llms.txt"]');
+      data = { ai: ai ? { href: ai.getAttribute("href"), text: ai.textContent.trim() } : null, call: call, file: file, css: css, label: tp.length > 1 ? tp[0] : "Resume", name: tp.length > 1 ? tp[tp.length - 1] : "" };
       /* the Download PDF look (YouTube-style dark button, 44px) lives in the site buttons stylesheet, scoped to the Resume page:
          take those rules from the same file the site loads and re-scope them to the modal */
       var link = document.querySelector('link[rel="stylesheet"][href*="site-buttons"]');
@@ -176,7 +193,23 @@
       pill = document.importNode(data.file, true);
       pill.removeAttribute("id");
       pill.setAttribute("aria-label", "Download PDF");
-      root.appendChild(pill);
+      if (BAR) {
+        bar = document.createElement("div");
+        bar.className = "notion-root agr-bar";
+        bar.setAttribute("role", "group");
+        bar.setAttribute("aria-label", "Resume actions");
+        bar.appendChild(pill);
+        /* TEST fallback while the Notion block is not on the Resume page yet: the llms.txt thread adds it */
+        var aiD = data.ai || { href: "/llms.txt", text: "For AI agents \u2197" };
+        var ai = document.createElement("a");
+        ai.className = "agr-ai";
+        ai.href = aiD.href;
+        ai.target = "_blank";
+        ai.rel = "noopener";
+        ai.textContent = aiD.text;
+        bar.appendChild(ai);
+        page.appendChild(bar);
+      } else root.appendChild(pill);
     }
     sheet = document.importNode(data.call, true);
     sheet.classList.add("agr-sheet");
@@ -196,7 +229,7 @@
     xbtn.addEventListener("click", close);
     dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
     scroller.addEventListener("click", function (e) {
-      if (!sheet.contains(e.target) && !(pill && pill.contains(e.target))) close();
+      if (!sheet.contains(e.target) && !(pill && pill.contains(e.target)) && !(bar && bar.contains(e.target))) close();
     });
     if (pill && window.matchMedia && matchMedia("(hover:hover)").matches) {
       /* pointer light, as js/site-buttons.js does for the page's own button */
@@ -261,7 +294,7 @@
   function showChrome(rm, pillDelay) {
     fade(bg, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 320);
     fade(xbtn, { opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }, rm ? 150 : 260, rm ? 0 : 220);
-    if (pill) fade(pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : (pillDelay || 300));
+    if (bar || pill) fade(bar || pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : (pillDelay || 300));
   }
 
   /* where the sheet is on screen, cut to what is visible (the card only needs to cover that) */
@@ -431,7 +464,7 @@
     bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? ms + 60 : 460, easing: "ease-out", fill: "forwards" });
     xbtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (head) head.animate([{ opacity: getComputedStyle(head).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" });
-    if (pill) pill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+    if (bar || pill) (bar || pill).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     var a;
     var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
@@ -457,7 +490,7 @@
       finish();
       if (skel) { skel.remove(); skel = null; }
       sheet.getAnimations().forEach(function (x) { x.cancel(); });
-      [bg, xbtn, pill, head].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
+      [bg, xbtn, pill, head, bar].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
     }, finish);
   }
 
