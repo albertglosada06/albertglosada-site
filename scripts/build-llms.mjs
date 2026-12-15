@@ -151,7 +151,7 @@ function render({ header, sections, pdf }, cases) {
   const place = header.lines[1] || "";
 
   L.push(`# ${header.name}`, "");
-  L.push(`> ${[role, place].filter(Boolean).join(", ")}. ${profile ? profile.items.map((i) => i.body.map((b) => b.plain).join(" ")).join(" ") : ""}`.trim(), "");
+  L.push(`> ${[role, place].filter(Boolean).join(", ")}. Portfolio: ${SITE}`, "");
   L.push(
     `This file is a plain-text résumé of ${header.name} for AI agents and LLMs. It is built automatically from the Resume page of ${SITE.replace("https://", "")}, so it says the same as the site.`,
     ""
@@ -169,6 +169,11 @@ function render({ header, sections, pdf }, cases) {
     L.push(`- [${label}](${m[2]}): ${m[1]}`);
   }
   L.push("");
+
+  if (profile) {
+    L.push("## Profile", "");
+    for (const i of profile.items) L.push(i.body.map((b) => b.md).join("\n\n"), "");
+  }
 
   for (const s of sections) {
     if (s === profile) continue;
