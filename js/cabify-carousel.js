@@ -85,7 +85,7 @@
       box.style.setProperty("margin-left", -Math.round(bl) + "px", "important");
       box.style.width = vw + "px";
       box.style.setProperty("--cc-l", l + "px"); box.style.setProperty("--cc-w", w + "px");
-      var ph = innerWidth <= 768, PEEK = ph ? 40 : 64, gap = ph ? 12 : 24;
+      var ph = innerWidth <= 768, PEEK = ph ? 40 : 48, gap = ph ? 12 : 24;
       var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
       box.style.setProperty("--cc-card", cw + "px");
     }
