@@ -318,6 +318,11 @@
   .portfolio-carousel-btn--next{right:8px;}
 }
 
+/* Touch screens (15 Dec 2026, Albert): no carousel arrows, people swipe. The stepper dots stay. */
+@media (hover:none) and (pointer:coarse){
+  .portfolio-carousel-btn{display:none;}
+}
+
 .site-footer .site-footer__heart{display:inline-flex;align-items:center;justify-content:center;width:18px;height:24px;}
 .site-footer .site-footer__heart-base{display:flex;align-items:center;justify-content:center;width:18px;height:24px;}
 .site-footer .site-footer__heart-base svg{display:block;width:18px;height:18px;fill:currentColor;}

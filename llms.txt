@@ -11,7 +11,6 @@ Last updated: 2026-12-15
 - [Website](https://albertglosada.com): albertglosada.com
 - [Résumé](https://albertglosada.com/about/resume): albertglosada.com/about/resume
 - [Résumé PDF](https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
-- [Email](mailto:albert.glosada@gmail.com): albert.glosada@gmail.com
 - [LinkedIn](https://www.linkedin.com/in/albertglosada/): in/albertglosada
 
 ## Profile
