@@ -52,6 +52,8 @@
     var fit = function () {
       var pdf = document.querySelector('.page__about-resume .notion-root>a.notion-file');
       var ai = document.querySelector('.page__about-resume .notion-root>.notion-text a[href*="llms.txt"]');
+      // the grey button joins the site's light button family (css/site-buttons.css .ag-btn-light: wash + rim light, relief shared with the other light buttons)
+      if (ai && !ai.classList.contains('ag-btn-light')) ai.classList.add('ag-btn-light');
       if (!pdf || !ai) { tray.style.display = 'none'; return; }
       tray.style.display = '';
       if (innerWidth <= 600) { tray.style.width = tray.style.left = tray.style.transform = ''; return; }
