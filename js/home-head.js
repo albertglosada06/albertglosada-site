@@ -102,9 +102,8 @@ try {
             color: "#8c8c8c",
             display: "block"
           }), p.appendChild(s), p.appendChild(d), l.classList.add("ht-split-ok"), e(l).forEach(function(t) {
+            // Size comes from the stylesheet above (44/50, 32/38 up to 768px), so it follows window resizes.
             o(t, {
-              "font-size": r ? "32px" : "44px",
-              "line-height": r ? "38px" : "50px",
               "letter-spacing": "-.03em"
             });
           });
@@ -315,9 +314,8 @@ try {
           });
         }), [].forEach.call(i.querySelectorAll(".ht-sec,.ht-sw"), function(t) {
           e(t).forEach(function(t) {
+            // No inline size: the stylesheet rule for .ht-sec/.ht-sw switches 44/50 to 32/38 at 768px, also on resize.
             o(t, {
-              "font-size": r ? "32px" : "44px",
-              "line-height": r ? "38px" : "50px",
               "font-weight": "450",
               "letter-spacing": "-.03em",
               color: "#111",
