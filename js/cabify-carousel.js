@@ -19,7 +19,11 @@
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
     "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
     "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
-    "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:none;margin:0!important}" +
+    /* Snap points live on untransformed markers, not on the cards: the hover shrink (scale .98) changes a card's snap
+       area, so the track re-snapped to its left edge and every card moved. */
+    "main.page__index.page__index.page__index.page__index .cc-track{position:relative!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-track > .cc-snap{position:absolute;top:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start}" +
     /* b, c: the big card as it is today */
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{width:var(--cc-card)!important}" +
     /* b, c: every card text left, image right (Super alternates them in the page) */
@@ -93,7 +97,9 @@
       var ph = innerWidth <= 768, PEEK = ph ? 40 : 48, gap = ph ? 12 : 24;
       var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
       box.style.setProperty("--cc-card", cw + "px");
+      requestAnimationFrame(function () { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); });
     }
+    var snaps = cards.map(function () { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); tr.appendChild(m); return m; });
     lay(); addEventListener("resize", lay);
 
     function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
