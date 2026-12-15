@@ -59,6 +59,8 @@
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next)[disabled]{opacity:.3;cursor:default}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-n{display:none}" +
+    /* touch screens: no arrows, people swipe; the dots stay (Albert, 15 Dec 2026) */
+    "@media (hover:none) and (pointer:coarse){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next){display:none}}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-s .cc-prev{margin-left:0;margin-right:6px}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-s .cc-next{margin-left:6px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l{position:relative}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l .cc-aw{position:absolute;left:-6px;top:50%;transform:translateY(-50%);display:flex;gap:2px}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l .cc-prev{margin-left:0}" +
     "main.page__index.page__index.page__index.page__index .cc-d{position:relative}" +
