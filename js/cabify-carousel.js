@@ -10,7 +10,10 @@
   if (!V) return; /* does nothing without ?cc= (safe to load on the live home) */
   var AUTO = V === "c", DUR = 7000;
   /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
-  var CW = +((/[?&]cw=(\d{2,3})/.exec(q) || [])[1] || (V === "c" ? 80 : 100)) / 100;
+  /* Card width (b, c). Default "auto": as wide as the column (same as the Noa cards) whenever the margin beside
+     the column leaves at least PEEK px of the next card in view; narrower only where it doesn't (phones).
+     ?cw=NN forces NN% of the column instead. */
+  var CWm = /[?&]cw=(\d{2,3})/.exec(q), CW = CWm ? +CWm[1] / 100 : 0;
   var CSS =
     "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
@@ -18,13 +21,13 @@
     "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:start;margin:0!important}" +
     /* b, c: the big card as it is today */
-    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{width:calc(var(--cc-w) * " + CW + ")!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{width:var(--cc-card)!important}" +
     /* b, c: every card text left, image right (Super alternates them in the page) */
     "@media (min-width:769px){main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card{direction:ltr!important;grid-template-columns:1fr 1fr!important;grid-template-areas:none!important}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card .notion-collection-card__content{grid-column:1!important;grid-row:1!important;order:0!important}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.notion-collection-card img.notion-collection-card__cover{grid-column:2!important;grid-row:1!important;order:0!important}}" +
     /* b, c: controls as wide as the visible card, so Play/Pause ends at its right edge */
-    "main.page__index.page__index.page__index.page__index .cc-b .cc-ctl.cc-ctl{width:calc(var(--cc-w) * " + CW + ")!important;margin-left:var(--cc-l)!important;margin-right:0!important;box-sizing:border-box}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-ctl.cc-ctl{width:var(--cc-card)!important;margin-left:var(--cc-l)!important;margin-right:0!important;box-sizing:border-box}" +
     /* a: small vertical cards */
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card{width:calc((var(--cc-w) - 48px) / 2.4)!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}" +
     "main.page__index.page__index.page__index.page__index .cc-a .cc-track > .notion-collection-card.notion-collection-card img.notion-collection-card__cover.notion-collection-card__cover{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;aspect-ratio:800/612!important;object-fit:cover!important;order:-1}" +
@@ -82,6 +85,9 @@
       box.style.setProperty("margin-left", -Math.round(bl) + "px", "important");
       box.style.width = vw + "px";
       box.style.setProperty("--cc-l", l + "px"); box.style.setProperty("--cc-w", w + "px");
+      var ph = innerWidth <= 768, PEEK = ph ? 40 : 64, gap = ph ? 12 : 24;
+      var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
+      box.style.setProperty("--cc-card", cw + "px");
     }
     lay(); addEventListener("resize", lay);
 
