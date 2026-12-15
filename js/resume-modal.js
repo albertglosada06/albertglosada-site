@@ -25,10 +25,11 @@
   var data = null, loading = null;
   var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, origin = null, open = false, busy = false, lastFocus = null;
 
-  var ICON = function (d) {
-    return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"/></svg>') + "\")";
+  var ICON = function (d, vb) {
+    return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || "0 0 24 24") + '"><path d="' + d + '"/></svg>') + "\")";
   };
-  var CLOSE = "M12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275q-.275-.275-.275-.7t.275-.7l4.9-4.9-4.9-4.9q-.275-.275-.275-.7t.275-.7q.275-.275.7-.275t.7.275l4.9 4.9 4.9-4.9q.275-.275.7-.275t.7.275q.275.275.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7q-.275.275-.7.275t-.7-.275L12 13.4z";
+  /* Material Symbols Rounded "close", weight 600 like every outline icon on the site (vendor/material-symbols/0.49.0/rounded/600/close.svg) */
+  var CLOSE = "M480-424.43 276.78-221.22q-11.82 11.83-27.78 11.83t-27.78-11.83q-11.83-11.82-11.83-27.78t11.83-27.78L424.43-480 221.22-683.22q-11.83-11.82-11.83-27.78t11.83-27.78q11.82-11.83 27.78-11.83t27.78 11.83L480-535.57l203.22-203.21q11.82-11.83 27.78-11.83t27.78 11.83q11.83 11.82 11.83 27.78t-11.83 27.78L535.57-480l203.21 203.22q11.83 11.82 11.83 27.78t-11.83 27.78q-11.82 11.83-27.78 11.83t-27.78-11.83L480-424.43Z";
   var CHECK = "M9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3q.3.3.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.287-.712t.312-.713q.3-.3.713-.3t.712.3l3.55 3.575z";
 
   var CSS = [
@@ -60,9 +61,10 @@
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
     ".agr-skel svg{display:block;width:100%;height:100%}",
     /* close button */
-    ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#111;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.08);transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
-    ".agr-x::before{content:'';position:absolute;left:11px;top:11px;width:22px;height:22px;background:currentColor;-webkit-mask:" + ICON(CLOSE) + " center/contain no-repeat;mask:" + ICON(CLOSE) + " center/contain no-repeat}",
-    "@media (hover:hover){.agr-x:hover{background:#f2f2f2}}",
+    /* same family as the site's white controls (home Snippets buttons): white, 1px #e0e0e0 border, no shadow, 8px radius like the 44px site buttons, hover #f5f5f5 */
+    ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
+    ".agr-x::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:currentColor;-webkit-mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat}",
+    "@media (hover:hover){.agr-x:hover{background:#f5f5f5}}",
     ".agr-x:active{scale:.94}",
     ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
     "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
