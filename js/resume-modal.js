@@ -556,6 +556,14 @@
     openModal(fromMini, fromMini ? null : rect);
   }, true);
 
+  /* the site's phone-menu script blocks touchmove/wheel on the whole document (capture) while the menu's links are in the page,
+     which froze the modal on iPhone: inside the open modal, stop those events before they reach document (window capture runs first) */
+  ["touchmove", "wheel"].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (open && dlg && dlg.contains(e.target)) e.stopImmediatePropagation();
+    }, { capture: true, passive: true });
+  });
+
   /* read the resume early so the first open is instant */
   var warm = function () { load().catch(function () {}); };
   if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
