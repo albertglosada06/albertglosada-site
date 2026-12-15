@@ -1,13 +1,13 @@
 /* Cabify carousel on the home (TEST COPY ONLY, 2026-12-12).
    The Cabify cards leave the page scroll and sit in one horizontal carousel, so the Noa work keeps the
    visual weight. Variants via ?cc=
-     a  small vertical cards, ~2.5 visible, arrows + "1 of 3"            (default)
+     a  small vertical cards, ~2.5 visible, arrows
      b  same big card, one at a time, next one peeks, arrows + "1 of 3"
      c  b + autoplay (7 s, progress bar, Pause), like Snippets
-   ?cc=0 turns it off. Arrows loop like the Snippets carousel. */
+   Without ?cc= the script does nothing. Arrows loop like the Snippets carousel. */
 (function () {
-  var q = location.search, m = /[?&]cc=([a-z0-9])/.exec(q), V = m ? m[1] : "a";
-  if (V === "0") return;
+  var q = location.search, m = /[?&]cc=([abc])\b/.exec(q), V = m && m[1];
+  if (!V) return; /* does nothing without ?cc= (safe to load on the live home) */
   var AUTO = V === "c", DUR = 7000;
   /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
   var CW = +((/[?&]cw=(\d{2,3})/.exec(q) || [])[1] || (V === "c" ? 80 : 100)) / 100;
