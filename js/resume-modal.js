@@ -32,7 +32,8 @@
   var CHECK = "M9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3q.3.3.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.287-.712t.312-.713q.3-.3.713-.3t.712.3l3.55 3.575z";
 
   var CSS = [
-    "html.agr-lock,html.agr-lock body{overflow:hidden!important}",
+    /* lock the page without losing the scrollbar's room, so the page behind doesn't shift sideways */
+    "html.agr-lock{overflow:hidden!important;scrollbar-gutter:stable!important}",
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
     ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.72);-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
@@ -99,7 +100,23 @@
       });
       css = css.replace(/\.super-root:has\(\.page__about-resume\)/g, ".agr-nomatch").replace(/\.page__about-resume/g, ".agr-page");
       data = { call: call, file: file, css: css };
-      return data;
+      /* the Download PDF look (YouTube-style dark button, 44px) lives in the site buttons stylesheet, scoped to the Resume page:
+         take those rules from the same file the site loads and re-scope them to the modal */
+      var link = document.querySelector('link[rel="stylesheet"][href*="site-buttons"]');
+      if (!link || !window.CSSStyleSheet || !CSSStyleSheet.prototype.replaceSync) return data;
+      return fetch(link.href).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+        var sh = new CSSStyleSheet(), out = "";
+        try { sh.replaceSync(txt); } catch (e) { return data; }
+        [].forEach.call(sh.cssRules, function (r) {
+          if (r.cssText.indexOf("page__about-resume") < 0) return;
+          if (r.cssRules && r.media) {
+            var inner = [].filter.call(r.cssRules, function (x) { return x.cssText.indexOf("page__about-resume") > -1; }).map(function (x) { return x.cssText; }).join("");
+            out += "@media " + r.media.mediaText + "{" + inner + "}";
+          } else out += r.cssText;
+        });
+        data.css += "\n" + out.replace(/\.page__about-resume/g, ".agr-page");
+        return data;
+      }, function () { return data; });
     });
     loading.catch(function () { loading = null; });
     return loading;
@@ -149,6 +166,17 @@
     scroller.addEventListener("click", function (e) {
       if (!sheet.contains(e.target) && !(pill && pill.contains(e.target))) close();
     });
+    if (pill && window.matchMedia && matchMedia("(hover:hover)").matches) {
+      /* pointer light, as js/site-buttons.js does for the page's own button */
+      var lt = function (e) {
+        var l = pill.querySelector(":scope > .ag-lt");
+        if (!l) { l = document.createElement("span"); l.className = "ag-lt"; l.setAttribute("aria-hidden", "true"); l.appendChild(document.createElement("i")); pill.appendChild(l); pill.classList.add("ag-lt-on"); }
+        var r = pill.getBoundingClientRect();
+        l.firstChild.style.left = (e.clientX - r.left) + "px"; l.firstChild.style.top = (e.clientY - r.top) + "px";
+      };
+      pill.addEventListener("pointerover", lt, { passive: true });
+      pill.addEventListener("pointermove", lt, { passive: true });
+    }
     if (pill) pill.addEventListener("click", function () {
       if (pill.classList.contains("agr-go") || pill.classList.contains("agr-done")) return;
       var rm = RM.matches;
