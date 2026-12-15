@@ -27,12 +27,12 @@
     if (hm) sessionStorage.setItem("agrHead", hm[1]);
     HEAD = sessionStorage.getItem("agrHead") === "1";
   } catch (e) {}
-  /* ?rbar=1: Download PDF and "For AI agents" grouped in one floating action bar (?rbar=0 off) */
-  var BAR = false;
+  /* Download PDF and "For AI agents" grouped in one floating action bar: on by default (?rbar=0 = the old lone pill) */
+  var BAR = true;
   try {
     var bq = /[?&]rbar=([01])\b/.exec(location.search);
     if (bq) sessionStorage.setItem("agrBar", bq[1]);
-    BAR = sessionStorage.getItem("agrBar") === "1";
+    BAR = sessionStorage.getItem("agrBar") !== "0";
   } catch (e) {}
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
