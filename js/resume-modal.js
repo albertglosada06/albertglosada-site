@@ -91,7 +91,7 @@
     ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:#0f0f0f;font:500 16px/20px inherit;font-family:inherit;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
     "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
     ".agr-page .agr-bar .agr-ai:focus-visible{outline:2px solid #0f0f0f;outline-offset:2px}",
-    "@media (max-width:720px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:16px!important;right:16px!important;transform:none!important;bottom:max(12px,env(safe-area-inset-bottom))!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
+    "@media (max-width:600px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:0!important;right:0!important;bottom:0!important;transform:none!important;border-radius:0!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -8px 24px rgba(0,0,0,.06)!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
     /* scroll header (?rhead=1) */
     ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
     ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
@@ -199,15 +199,16 @@
         bar.setAttribute("role", "group");
         bar.setAttribute("aria-label", "Resume actions");
         bar.appendChild(pill);
-        /* TEST fallback while the Notion block is not on the Resume page yet: the llms.txt thread adds it */
-        var aiD = data.ai || { href: "/llms.txt", text: "For AI agents \u2197" };
-        var ai = document.createElement("a");
-        ai.className = "agr-ai";
+        var aiD = data.ai;
+        var ai = aiD && document.createElement("a");
+        if (ai) {
+        ai.className = "agr-ai ag-btn-light";
         ai.href = aiD.href;
         ai.target = "_blank";
         ai.rel = "noopener";
         ai.textContent = aiD.text;
         bar.appendChild(ai);
+        }
         page.appendChild(bar);
       } else root.appendChild(pill);
     }
