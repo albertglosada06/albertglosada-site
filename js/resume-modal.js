@@ -326,7 +326,23 @@
     var g = document.createElement("div");
     g.className = "agr-ghost";
     var svg = withLines !== false && m.querySelector("svg");
-    if (svg) { var c = svg.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height"); var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w); }
+    if (svg) {
+      var c = svg.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height");
+      var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w);
+      /* the thumbnail's drawing does not fill it (it sits inset, ~40x60 in 44x62): place the lines in the same spot, as a share of the card,
+         so when the card lands the lines are exactly where the thumbnail's are */
+      try {
+        var mw = m.offsetWidth, mh = m.offsetHeight, scs = getComputedStyle(svg), sw = parseFloat(scs.width), sh = parseFloat(scs.height);
+        if (mw && mh && sw && sh) {
+          var mt = getComputedStyle(m).transform, ang = 0;
+          if (mt && mt !== "none") { var mv = mt.match(/-?[\d.e]+/g).map(Number); ang = Math.atan2(mv[1], mv[0]); }
+          var R1 = svg.getBoundingClientRect(), R2 = m.getBoundingClientRect();
+          var ddx = (R1.left + R1.width / 2) - (R2.left + R2.width / 2), ddy = (R1.top + R1.height / 2) - (R2.top + R2.height / 2);
+          var ux = ddx * Math.cos(ang) + ddy * Math.sin(ang), uy = -ddx * Math.sin(ang) + ddy * Math.cos(ang);
+          w.style.cssText = "inset:auto;left:" + ((mw / 2 + ux - sw / 2) / mw * 100) + "%;top:" + ((mh / 2 + uy - sh / 2) / mh * 100) + "%;width:" + (sw / mw * 100) + "%;height:" + (sh / mh * 100) + "%";
+        }
+      } catch (e) {}
+    }
     dlg.appendChild(g);
     return g;
   }
