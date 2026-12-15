@@ -75,7 +75,7 @@
     ".agr-flap-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.08))}",
     ".agr-flap-front .agr-sheet::before,.agr-flap-front .agr-sheet::after{display:none!important}",
     ".agr-crease{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.14),rgba(0,0,0,0) 45%)}",
-    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);transform-origin:50% 100%;will-change:left,top,width,height,transform}",
+    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);transform-origin:50% 100%;will-change:left,top,width,height,transform}",
     ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:100%}",
     ".agr-x:focus:not(:focus-visible){outline:none}",
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
@@ -304,9 +304,9 @@
     return { l: S.left, t: S.top, w: S.width, h: h };
   }
   /* the small sheet in the button, unrotated size around its centre */
-  var SH_BIG = "0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)";
-  /* the About thumbnail's shadow (inset ring written as a spread ring so the two blend) */
-  var SH_MINI = "0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
+  var SH_BIG = "inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)";
+  /* the About thumbnail's own shadow, layer for layer (the ring is INSET, as on the thumbnail: an outside ring made the card land 1px bigger all round) */
+  var SH_MINI = "inset 0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
   function miniBox(m) {
     /* the thumbnail's own layout box (before its rotation): its parent's box + its offsets. Taking the centre of the rotated
        box was ~3px off, because the thumbnail turns around its bottom centre */
