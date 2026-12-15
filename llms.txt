@@ -22,6 +22,14 @@ Last updated: 2026-12-15
 
 Staff or Lead Product Designer roles, open to Senior for the right team and product. Strongest where things are new and uncertain, like AI products and 0→1, and equally at home scaling mature products. Based in Barcelona (CET), open to remote or hybrid.
 
+## How I work
+
+- **Judgement**: The obvious problem is rarely the whole problem. I bring customer needs, business goals and technical realities into focus, make trade-offs visible and decide what is worth building, what can wait and what to leave out. I test my calls so the team can move with confidence.
+- **Systems**: Every product decision touches something else: another flow, another team, the person on the other side. I map those connections early, so a fix in one place doesn't quietly create problems in another, and the product holds together for the people using it and the teams building it.
+- **Momentum**: I make ambiguity tangible so teams can react, decide and move. I take ownership of what comes next and stay with the work, keeping progress visible and the bar high.
+- **Craft**: It's built in, decision by decision. I work across structure, interaction, behaviour, language and visual details, refining what matters and removing what hasn't earned its place. That bar needs to hold up across edge cases and under real-world constraints. Quality is part of the outcome from the first decision.
+- **Care**: I care about the work, and the people doing it. I share context and I say why. I give thoughtful feedback and I ask for the same back. I invite critique early, mentor others and help build a design practice where people learn from each other. The point is to help the team make better decisions, not to own every one.
+
 ## Experience
 
 ### Docplanner · Noa
