@@ -20,6 +20,13 @@
     if (am) sessionStorage.setItem("agrAnim", am[1]);
     ANIM = sessionStorage.getItem("agrAnim") || "card";
   } catch (e) {}
+  /* ?rhead=1: a bar (name + "Resume" + close) slides in once the sheet's own header has scrolled away (?rhead=0 off) */
+  var HEAD = false;
+  try {
+    var hm = /[?&]rhead=([01])\b/.exec(location.search);
+    if (hm) sessionStorage.setItem("agrHead", hm[1]);
+    HEAD = sessionStorage.getItem("agrHead") === "1";
+  } catch (e) {}
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
@@ -65,6 +72,16 @@
     ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
     ".agr-x::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:currentColor;-webkit-mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat}",
     "@media (hover:hover){.agr-x:hover{background:#f5f5f5}}",
+    /* scroll header (?rhead=1) */
+    ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
+    ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
+    ".agr-head button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:500 16px/24px inherit;font-family:inherit;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 88px)}",
+    ".agr-head button span{font-weight:400;color:#8a8a8a}",
+    ".agr-head button:focus-visible{outline:2px solid #111;outline-offset:4px;border-radius:4px}",
+    ".agr-x{transition:background-color .15s ease-out,scale .15s ease-out,top .26s cubic-bezier(.22,1,.36,1)}",
+    ".agr.agr-headon .agr-x:not(#ag){top:10px}",
+    "@media (max-width:720px){.agr-head{height:60px}.agr.agr-headon .agr-x:not(#ag){top:8px}}",
+    "@media (prefers-reduced-motion:reduce){.agr-head{transform:none!important;transition:opacity .15s}.agr-x{transition:none}}",
     ".agr-x:active{scale:.94}",
     ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
     "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
@@ -101,7 +118,9 @@
         if (t.indexOf("page__about-resume") > -1) css += t + "\n";
       });
       css = css.replace(/\.super-root:has\(\.page__about-resume\)/g, ".agr-nomatch").replace(/\.page__about-resume/g, ".agr-page");
-      data = { call: call, file: file, css: css };
+      /* the bar's words come from the Resume page's own title ("Resume • Albert Garcia"), so they stay in Notion */
+      var tp = (d.title || "").split(/\s+[•|·–-]\s+/);
+      data = { call: call, file: file, css: css, label: tp.length > 1 ? tp[0] : "Resume", name: tp.length > 1 ? tp[tp.length - 1] : "" };
       /* the Download PDF look (YouTube-style dark button, 44px) lives in the site buttons stylesheet, scoped to the Resume page:
          take those rules from the same file the site loads and re-scope them to the modal */
       var link = document.querySelector('link[rel="stylesheet"][href*="site-buttons"]');
@@ -161,6 +180,7 @@
     dlg.appendChild(bg);
     dlg.appendChild(scroller);
     dlg.appendChild(xbtn);
+    if (HEAD) buildHead();
     document.body.appendChild(dlg);
 
     xbtn.addEventListener("click", close);
@@ -189,6 +209,39 @@
         setTimeout(function () { pill.classList.remove("agr-done"); }, 1600);
       }, rm ? 0 : 200);
     });
+  }
+
+  var head = null, headRow = null;
+  function buildHead() {
+    head = document.createElement("div");
+    head.className = "agr-head";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Back to the top of the resume");
+    b.textContent = data.name || "";
+    var sp = document.createElement("span");
+    sp.textContent = data.label;
+    b.appendChild(sp);
+    head.appendChild(b);
+    dlg.insertBefore(head, xbtn);
+    b.addEventListener("click", function () { scroller.scrollTo({ top: 0, behavior: RM.matches ? "auto" : "smooth" }); });
+    /* the bar shows once the sheet's first row (name, title, contact) has gone under it */
+    headRow = sheet.querySelector(".notion-callout__content > *") || sheet;
+    var tick = false;
+    var check = function () {
+      tick = false;
+      var h = head.offsetHeight || 64, on = headRow.getBoundingClientRect().bottom < h;
+      dlg.classList.toggle("agr-headon", on);
+      head.setAttribute("aria-hidden", on ? "false" : "true");
+      b.tabIndex = on ? 0 : -1;
+      /* title lines up with the sheet's text column */
+      var c = sheet.querySelector(".notion-callout__content") || sheet, cl = c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft || 0);
+      head.style.paddingLeft = Math.max(16, Math.round(cl)) + "px";
+    };
+    scroller.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
+    window.addEventListener("resize", function () { if (open) check(); });
+    head._check = check;
+    check();
   }
 
   function fade(el, from, to, ms, delay) {
@@ -295,6 +348,7 @@
         setTimeout(function () { d.textContent += "\n+800ms " + xs() + " cw=" + de.clientWidth; }, 800);
       }
       scroller.scrollTop = 0;
+      if (head) { dlg.classList.remove("agr-headon"); head._check(); }
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
       /* the growing card is drawn above the page layer the Download pill lives in, so the pill waits until the card has landed */
@@ -358,6 +412,7 @@
     sheet.classList.remove("agr-landed");
     bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms + 60, easing: "ease-out", fill: "forwards" });
     xbtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+    if (head) head.animate([{ opacity: getComputedStyle(head).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (pill) pill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     var a;
     var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
@@ -384,7 +439,7 @@
       finish();
       if (skel) { skel.remove(); skel = null; }
       sheet.getAnimations().forEach(function (x) { x.cancel(); });
-      [bg, xbtn, pill].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
+      [bg, xbtn, pill, head].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
     }, finish);
   }
 
