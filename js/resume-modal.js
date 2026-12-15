@@ -23,7 +23,7 @@
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
-  var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, open = false, busy = false, lastFocus = null;
+  var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, origin = null, open = false, busy = false, lastFocus = null;
 
   var ICON = function (d) {
     return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"/></svg>') + "\")";
@@ -271,22 +271,32 @@
     return a.finished.then(end, end);
   }
 
-  function openModal(fromMini) {
+  function openModal(fromMini, fromRect) {
     if (open || busy) return;
     load().then(function () {
       build();
       open = busy = true;
       lastFocus = document.activeElement;
       sheet.classList.remove("agr-landed");
-      document.documentElement.classList.add("agr-lock");
+      var de = document.documentElement, mn = document.querySelector("main"), pre = DBG && { cw: de.clientWidth, bw: document.body.clientWidth, x: mn && mn.getBoundingClientRect().left, iw: innerWidth };
+      de.classList.add("agr-lock");
       dlg.showModal();
+      if (DBG) {
+        var post = { cw: de.clientWidth, bw: document.body.clientWidth, x: mn && mn.getBoundingClientRect().left, iw: innerWidth, sg: getComputedStyle(de).scrollbarGutter, ox: getComputedStyle(de).overflowX + "/" + getComputedStyle(de).overflowY, box: getComputedStyle(document.body).overflowY, se: document.scrollingElement && document.scrollingElement.tagName };
+        var d = document.createElement("pre");
+        d.style.cssText = "position:fixed;left:8px;bottom:70px;z-index:99;margin:0;padding:6px;background:#ff0;color:#000;font:11px/1.3 monospace";
+        d.textContent = "before " + JSON.stringify(pre) + "\nafter  " + JSON.stringify(post);
+        dlg.appendChild(d);
+      }
       scroller.scrollTop = 0;
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
       /* the growing card is drawn above the page layer the Download pill lives in, so the pill waits until the card has landed */
-      showChrome(rm, fromMini && ANIM === "card" ? 600 : 300);
-      var done = function () { busy = false; sheet.classList.add("agr-landed"); };
       mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
+      /* from the navbar (or phone menu) the small sheet starts just under the link that was pressed */
+      origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.bottom + 4, w: 24, h: 34 } : null;
+      showChrome(rm, (mini || origin) && ANIM === "card" ? 600 : 300);
+      var done = function () { busy = false; sheet.classList.add("agr-landed"); };
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
 
@@ -296,7 +306,7 @@
         return;
       }
 
-      if (!mini) {
+      if (!mini && !origin) {
         fade(sheet, { opacity: 0, transform: "translateY(56px)" }, { opacity: 1, transform: "none" }, 460).finished.then(done, done);
         return;
       }
@@ -305,14 +315,15 @@
          straightens and grows to where the sheet sits; the skeleton lines fade out as it starts; once it lands,
          the real text fades in on the sheet underneath and the card goes away */
       var R = sheetBox();
-      var g = ghost(mini, true);
+      var g = ghost(mini || document.createElement("i"), !!mini);
       sheet.style.opacity = "0";
-      mini.style.visibility = "hidden";
-      var from = miniBox(mini);
+      if (mini) mini.style.visibility = "hidden";
+      var from = mini ? miniBox(mini) : origin, rot = mini ? "rotate(-6deg)" : "none";
       var ga = g.animate([
-        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: "rotate(-6deg)", borderRadius: "5px" },
+        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px" },
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" }
-      ], { duration: 560, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+      ], { duration: mini ? 560 : 600, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+      if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
       var sk = g.firstChild;
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
@@ -343,11 +354,11 @@
     xbtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (pill) pill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     var a;
-    var miniOk = mini && !rm && scroller.scrollTop < 400 && mini.getBoundingClientRect().width;
+    var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
-      /* the text fades, the blank card shrinks back into the button, the lines come back as it lands */
-      var R = sheetBox(), to = miniBox(mini);
-      var g = ghost(mini, true);
+      /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
+      var R = sheetBox(), to = mini ? miniBox(mini) : origin;
+      var g = ghost(mini || document.createElement("i"), !!mini);
       var sk = g.firstChild;
       if (sk) sk.style.opacity = "0";
       g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
@@ -355,8 +366,9 @@
       sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 160, fill: "forwards" });
       a = g.animate([
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" },
-        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: "rotate(-6deg)", borderRadius: "5px" }
+        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px" }
       ], { duration: 440, delay: 160, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+      if (!mini) g.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 440, delay: 160, fill: "forwards" });
       if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 440, fill: "forwards" });
       skel = g;
     } else {
@@ -397,13 +409,14 @@
     e.stopImmediatePropagation();
     var fromMini = a.querySelector(".at-mini") || (a.closest(".at-peek") && a.closest(".at-peek").querySelector(".at-mini"));
     var inMenu = a.closest(".super-navbar__menu");
+    var rect = a.getBoundingClientRect();
     if (inMenu) {
       var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__actions button");
       if (btn) btn.click();
-      setTimeout(function () { openModal(null); }, 300);
+      setTimeout(function () { openModal(null, rect); }, 300);
       return;
     }
-    openModal(fromMini);
+    openModal(fromMini, fromMini ? null : rect);
   }, true);
 
   /* read the resume early so the first open is instant */
