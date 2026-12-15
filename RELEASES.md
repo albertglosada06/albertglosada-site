@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-15 | dist/resume-modal.min.js | 22405881e88229d58bda5afac7542d47a9e259bf | Phone menu: the sheet grows straight from the Resume link in the open menu (closing the menu first showed the menu animation and made the sheet start from the page behind); the menu closes unseen once the sheet has landed (html.agr-menuhide), and the close shrinks the sheet into the menu icon. Was ab6c30a7. |
 | 2026-12-15 | dist/resume-modal.min.js | ab6c30a7c3d3df2bf7689a85e30c69dbd84850e6 | Fix: opened from the phone menu the modal still did not scroll on iPhone, because the menu stayed open underneath (the script looked for a close button Super does not have). It now clicks the menu toggle and opens once the menu is gone. Was c49d9cad. |
 | 2026-12-15 | dist/home-head.min.js | 984345af5ff634853ad657e29ab8fcc711b67f74 | Hero headline and section titles (Selected work...) follow window resizes: no inline size picked once on load, the stylesheet switches 44/50 to 32/38 at 768px. Before, narrowing a wide window left the grey line at 44px and the black words at 32px. Was ec2976aa. |
 | 2026-12-15 | dist/resume-modal.min.js | c49d9cad179f168e1f9c735c4b4a9f58a84d40ca | Fix: the modal did not scroll on iPhone. The site-head PHONE MENU script blocks touchmove/wheel on the document (capture) while the menu links exist; the modal now stops those events at window capture when they happen inside it. Was 994cdb79. |
