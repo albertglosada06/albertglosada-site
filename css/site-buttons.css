@@ -117,5 +117,5 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, main .portfolio-dark
 html body .super-navbar__item:not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid transparent!important;outline-offset:0!important;box-shadow:inset 0 0 0 2px #0f0f0f!important}
 /* project cards: the card clips its children; the full-card link draws the ring inside the edge, dark then white so it reads on any image */
 html body .notion-collection-card>a.notion-collection-card__anchor:not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid transparent!important;outline-offset:-2px!important;border-radius:inherit!important;box-shadow:inset 0 0 0 2px #0f0f0f,inset 0 0 0 4px #fff!important}
-/* text links in body copy: same ink, tighter */
-html body main :is(.notion-text, .notion-callout, .notion-bulleted-list, .notion-numbered-list) a.notion-link:not(.at-btn):not(.ht-btn):not(.at-peek):not(.ag-btn-light):not(.ag-btn-dark):not(.ag-btn-tonal):not(.highlighted-background a):focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+/* text links (body copy, About roles, password page note): same ink, tighter. Buttons above win with !important */
+html body main :is(a.notion-link, .agpw-note a):focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
