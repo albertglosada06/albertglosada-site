@@ -1,4 +1,4 @@
-/* RESUME MODAL (TEST, 13 Dec 2026). Does nothing unless the URL had ?resume=1 in this tab (?resume=0 turns it off).
+/* RESUME MODAL (13 Dec 2026, live for everyone 15 Dec 2026). ?resume=0 turns it off in this tab (links go to the page again).
    Any link to /about/resume (navbar, phone menu, the About "View resume" button) opens the resume as a sheet in a modal
    over a blurred page, instead of navigating. The content and the page style are read from /about/resume itself
    (Notion + that page's style slot), so nothing is copied here: the style is re-scoped from .page__about-resume to .agr-page.
@@ -7,10 +7,10 @@
 (function () {
   try {
     var q = location.search, K = "agResume";
-    if (/[?&]resume=0\b/.test(q)) sessionStorage.removeItem(K);
-    else if (/[?&]resume=1\b/.test(q)) sessionStorage.setItem(K, "1");
-    if (sessionStorage.getItem(K) !== "1") return;
-  } catch (e) { return; }
+    var m0 = /[?&]resume=([01])\b/.exec(q);
+    if (m0) sessionStorage.setItem(K, m0[1]);
+    if (sessionStorage.getItem(K) === "0") return;
+  } catch (e) {}
 
   var PATH = "/about/resume";
   /* opening style: "card" (default: the small sheet grows) or "fold" (?ranim=fold: the sheet arrives folded in half and unfolds downwards) */
@@ -422,27 +422,9 @@
       open = busy = true;
       lastFocus = document.activeElement;
       sheet.classList.remove("agr-landed");
-      var de = document.documentElement, mn = document.querySelector("main"), xs0 = DBG && ["main", ".super-navbar", "article", ".notion-header", "h1"].map(function (q) { var e = document.querySelector(q); return q + ":" + (e ? Math.round(e.getBoundingClientRect().left * 10) / 10 + "/" + Math.round(e.getBoundingClientRect().width) : "-"); }).join(" "), pre = DBG && { cw: de.clientWidth, bw: document.body.clientWidth, x: mn && mn.getBoundingClientRect().left, iw: innerWidth };
+      var de = document.documentElement;
       de.classList.add("agr-lock");
       dlg.showModal();
-      if (DBG) {
-        var post = { cw: de.clientWidth, bw: document.body.clientWidth, x: mn && mn.getBoundingClientRect().left, iw: innerWidth, sg: getComputedStyle(de).scrollbarGutter, ox: getComputedStyle(de).overflowX + "/" + getComputedStyle(de).overflowY, box: getComputedStyle(document.body).overflowY, se: document.scrollingElement && document.scrollingElement.tagName };
-        var d = document.createElement("pre");
-        d.className = "agr-dbgl";
-        d.style.cssText = "position:fixed;left:8px;bottom:70px;z-index:99;margin:0;padding:6px;background:#ff0;color:#000;font:11px/1.3 monospace";
-        d.textContent = "pre    " + xs0 + "\nbefore " + JSON.stringify(pre) + "\nafter  " + JSON.stringify(post);
-        dlg.appendChild(d);
-        var xs = function () { return ["main", ".super-navbar", "article", ".notion-header", "h1"].map(function (q) { var e = document.querySelector(q); return q + ":" + (e ? Math.round(e.getBoundingClientRect().left * 10) / 10 + "/" + Math.round(e.getBoundingClientRect().width) : "-"); }).join(" "); };
-        d.textContent += "\nnow    " + xs();
-        setTimeout(function () { d.textContent += "\n+800ms " + xs() + " cw=" + de.clientWidth; }, 800);
-        var mm = document.querySelector(".at-peek .at-mini");
-        if (mm) {
-          var cs = getComputedStyle(mm), sv = mm.querySelector("svg"), mr = mm.getBoundingClientRect(), mb = miniBox(mm), pr = mm.parentElement.getBoundingClientRect();
-          d.textContent += "\nmini off=" + mm.offsetLeft + "," + mm.offsetTop + " " + mm.offsetWidth + "x" + mm.offsetHeight + " op=" + (mm.offsetParent && mm.offsetParent.className) + " tf=" + cs.transform + " to=" + cs.transformOrigin + " w/h css=" + cs.width + "/" + cs.height + " bs=" + cs.boxShadow.slice(0, 80) +
-            "\nrect=" + [mr.left, mr.top, mr.width, mr.height].map(Math.round) + " box=" + [mb.l, mb.t, mb.w, mb.h].map(Math.round) + " parent=" + [pr.left, pr.top, pr.width, pr.height].map(Math.round) + " ptf=" + getComputedStyle(mm.parentElement).transform +
-            "\nsvg=" + (sv ? sv.getAttribute("viewBox") + " " + sv.getBoundingClientRect().width.toFixed(1) + "x" + sv.getBoundingClientRect().height.toFixed(1) + " par=" + sv.getAttribute("preserveAspectRatio") : "none") + " kids=" + mm.children.length + " " + [].map.call(mm.children, function (k) { return k.tagName; }).join(",");
-        }
-      }
       scroller.scrollTop = 0;
       if (head) { dlg.classList.remove("agr-headon"); head._check(); }
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
@@ -546,23 +528,15 @@
   }
 
   /* intercept every link to the resume, before the site router sees it */
-  var DBG = /[?&]rdbg=1/.test(location.search) || sessionStorage.getItem("agrDbg") === "1";
-  if (/[?&]rdbg=1/.test(location.search)) sessionStorage.setItem("agrDbg", "1");
-  var T0 = Date.now();
   /* the site navigates some links before the click (on press): swallow the press on resume links, the click opens the modal */
   ["pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "touchend"].forEach(function (type) {
     window.addEventListener(type, function (e) {
       var a = e.target && e.target.closest && e.target.closest("a[href]");
       if (!isResume(a) || (dlg && dlg.contains(a))) return;
-      if (DBG) try { sessionStorage.setItem("agrPress", (sessionStorage.getItem("agrPress") || "") + type + "@" + (Date.now() - T0) + " "); } catch (x) {}
       e.stopPropagation();
       e.stopImmediatePropagation();
     }, { capture: true, passive: true });
   });
-  if (DBG) document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest("a");
-    try { sessionStorage.setItem("agrLog", JSON.stringify({ at: location.pathname, t: Date.now() - T0, tag: e.target.tagName, cls: String(e.target.className).slice(0, 60), a: a ? a.outerHTML.slice(0, 200) : null, res: isResume(a), dp: e.defaultPrevented, btn: e.button, trusted: e.isTrusted })); } catch (x) {}
-  }, true);
   window.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest("a[href]");
@@ -585,18 +559,4 @@
   /* read the resume early so the first open is instant */
   var warm = function () { load().catch(function () {}); };
   if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
-
-  /* debug for captures: ?resume=1&ropen=nav|btn opens it on load */
-  var auto = /[?&]ropen=(nav|btn)/.exec(location.search);
-  if (auto) {
-    var tries = 0, t = setInterval(function () {
-      tries++;
-      var m = document.querySelector(".at-peek .at-mini");
-      if (auto[1] === "nav" || m || tries > 40) {
-        if (auto[1] === "btn" && m && !document.querySelector("main.at-ready") && tries < 40) return;
-        clearInterval(t);
-        setTimeout(function () { openModal(auto[1] === "btn" ? m : null); }, 600);
-      }
-    }, 150);
-  }
 })();
