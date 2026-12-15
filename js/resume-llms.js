@@ -16,13 +16,13 @@
     var BOX = P + '>.notion-text:has(a[href*="llms.txt"]):not(#x):not(#y):not(#z)';
     var LINK = BOX + ' a[href*="llms.txt"]';
     var PDF = P + '>a.notion-file.notion-file:not(#x):not(#y):not(#z)';
-    var TRAY = 'html.ag-llms body .ag-llms-tray';
+    var TRAY = 'html.ag-llms body .ag-llms-tray.ag-llms-tray';
     // Same action bar as the resume modal: a white tray (8px padding, 16px corners) holding Download PDF (dark) and For AI agents (light).
     var B = 'calc(32px + env(safe-area-inset-bottom))';            // buttons sit 8px above the tray's bottom edge (tray at 24px)
     var BP = 'calc(max(12px, env(safe-area-inset-bottom)) + 8px)';  // phones: tray at max(12px, safe area)
     var css = [
       TRAY + '{position:fixed;z-index:49;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);height:60px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12);pointer-events:none}',
-      BOX + '{display:block!important;position:fixed!important;z-index:50!important;left:calc(50% + 4px)!important;right:auto!important;bottom:' + B + '!important;transform:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important;text-align:center!important}',
+      BOX + '{display:block!important;position:fixed!important;z-index:50!important;left:calc(50% + 4px)!important;right:auto!important;bottom:' + B + '!important;transform:none!important;margin:0!important;padding:0!important;width:max-content!important;max-width:none!important;min-height:0!important;text-align:center!important}',
       BOX + ' .notion-text__content{display:block!important;padding:0!important;margin:0!important}',
       LINK + ',' + LINK + ' *{font-size:16px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important;color:#0f0f0f!important;text-decoration:none!important;border:0!important}',
       LINK + '{display:inline-flex!important;align-items:center;justify-content:center;height:44px;padding:0 22px!important;border-radius:8px!important;background:#f1f1f1!important;white-space:nowrap;box-shadow:none!important;transition:background-color .15s ease}',
@@ -32,7 +32,7 @@
       // phones: the tray spans the screen (16px sides), the two buttons take half each
       '@media (max-width:768px){' +
         TRAY + '{left:16px;right:16px;transform:none;width:auto!important;bottom:max(12px, env(safe-area-inset-bottom))}' +
-        BOX + '{left:calc(50% + 4px)!important;right:24px!important;bottom:' + BP + '!important}' +
+        BOX + '{left:calc(50% + 4px)!important;right:24px!important;width:auto!important;bottom:' + BP + '!important}' +
         LINK + '{display:flex!important;width:100%;padding:0 12px!important}' +
         PDF + '{left:24px!important;right:calc(50% + 4px)!important;bottom:' + BP + '!important;padding:0 12px!important}' +
       '}',
@@ -47,7 +47,7 @@
     var tray = document.createElement('div');
     tray.className = 'ag-llms-tray';
     tray.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(tray);
+    (document.querySelector('.page__about-resume .notion-root') || document.body).appendChild(tray);
     var fit = function () {
       var pdf = document.querySelector('.page__about-resume .notion-root>a.notion-file');
       var ai = document.querySelector('.page__about-resume .notion-root>.notion-text a[href*="llms.txt"]');
