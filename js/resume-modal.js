@@ -297,8 +297,9 @@
     return el.animate([from, to], { duration: ms, delay: delay || 0, easing: EASE, fill: "backwards" });
   }
 
-  function showChrome(rm, pillDelay) {
-    fade(bg, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 320);
+  function showChrome(rm, pillDelay, bgLate) {
+    /* from the navbar the page stays sharp while the small sheet leaves the word; the blur comes in as it grows (the close, played backwards) */
+    fade(bg, { opacity: 0 }, { opacity: 1 }, rm ? 150 : bgLate ? 460 : 320, rm ? 0 : bgLate ? 200 : 0);
     fade(xbtn, { opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }, rm ? 150 : 260, rm ? 0 : 220);
     if (bar || pill) fade(bar || pill, { opacity: 0 }, { opacity: 1 }, rm ? 150 : 240, rm ? 0 : (pillDelay || 300));
   }
@@ -418,7 +419,7 @@
       mini = fromMini && fromMini.getBoundingClientRect().width ? fromMini : null;
       /* from the navbar (or phone menu) the small sheet starts just under the link that was pressed */
       origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.top + fromRect.height / 2 - 17, w: 24, h: 34 } : null;
-      showChrome(rm, (mini || origin) && ANIM === "card" ? 600 : 300);
+      showChrome(rm, ANIM === "card" ? (mini ? 600 : origin ? 640 : 300) : 300, !!origin);
       var done = function () { busy = false; sheet.classList.add("agr-landed"); };
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
@@ -445,9 +446,9 @@
       var ga = g.animate([
         { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG },
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG }
-      ], { duration: mini ? 560 : 600, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
-      /* from the navbar: the mirror of the close, the small sheet comes out of the word "Resume" and is fully there by 40% of the way */
-      if (!mini) g.animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 1 }], { duration: 600 });
+      ], { duration: mini ? 560 : 600, easing: mini ? "cubic-bezier(.32,.72,0,1)" : "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
+            /* from the navbar the small sheet must be seen leaving the word: fully visible almost at once, and the growth starts slowly (ease-in-out) so it reads small first */
+      if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, easing: "ease-out" });
       var sk = g.firstChild;
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
