@@ -70,7 +70,8 @@
     if (DBG) {
       var d = document.getElementById("ag-a11y-dbg") || document.body.appendChild(Object.assign(document.createElement("pre"), { id: "ag-a11y-dbg" }));
       d.style.cssText = "position:fixed;left:8px;top:60px;z-index:2147483647;background:#ff0;color:#000;font:11px/14px monospace;padding:6px;max-width:90vw;white-space:pre-wrap;pointer-events:none";
-      d.textContent = "fixed " + document.querySelectorAll("[data-ag-a11y]").length + "\n" + Object.keys(seen).slice(0, 30).join("\n");
+      var tx = "fixed " + document.querySelectorAll("[data-ag-a11y]").length + "\n" + Object.keys(seen).slice(0, 30).join("\n");
+      if (d.textContent !== tx) d.textContent = tx;
     }
   }
   // Wait for React hydration (article.notion-root carries a __reactFiber key), or React #418 wipes the change. Give up after 4 s.
