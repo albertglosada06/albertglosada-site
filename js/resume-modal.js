@@ -548,9 +548,15 @@
     var inMenu = a.closest(".super-navbar__menu");
     var rect = a.getBoundingClientRect();
     if (inMenu) {
-      var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__actions button");
+      /* close the phone menu first: Super's toggle is the same .super-navbar__menu-open div (no close button). Left open, the menu's
+         scroll lock kept the modal from scrolling on iPhone. Open once the menu has left the page (or after 700ms at most). */
+      var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__menu-open") || document.querySelector(".super-navbar__button");
       if (btn) btn.click();
-      setTimeout(function () { openModal(null, rect); }, 300);
+      var t0 = Date.now();
+      (function wait() {
+        if (document.querySelector(".super-navbar__menu") && Date.now() - t0 < 700) return setTimeout(wait, 50);
+        setTimeout(function () { openModal(null, rect); }, 60);
+      })();
       return;
     }
     openModal(fromMini, fromMini ? null : rect);
