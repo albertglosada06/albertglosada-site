@@ -77,6 +77,13 @@ html body .page__about-resume.page__about-resume .notion-root>a.notion-file.noti
 /* Touch screens: the home script forces a white :hover on Email me / copy (iOS keeps :hover after a tap), which left the
    tapped half white on the new #f1f1f1 button. Keep both halves transparent; three :not(#id) so this beats its id-based rule. */
 @media (hover:none){html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn){background:transparent!important}}
+/* Keyboard focus on the white split button (Email me + copy), 15 Dec 2026, Albert.
+   The capsule clips its children (overflow:hidden), so the ring each half drew outside itself was cut off and only
+   a sliver showed between the halves. The ring now goes on the capsule (not clipped), and the focused half takes
+   the hover tint so you can tell Email me from copy. Same 2px white ring, 3px offset, as the other buttons on dark. */
+html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):focus-visible{outline:none!important}
+html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn):focus-visible{background:rgba(0,0,0,.05)!important}
+html body main :is(.at-split,.ht-split):has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
 
 /* ---------- Dark closing rhythm (home + About), 8 Dec 2026 ----------
    Albert: the space between headline, description and buttons should be the same on desktop and phones.
