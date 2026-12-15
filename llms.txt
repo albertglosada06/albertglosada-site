@@ -1,0 +1,119 @@
+# Albert Garcia
+
+> Staff Product Designer, Barcelona, Spain. Portfolio: https://albertglosada.com
+
+This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It is built automatically from the Resume page of albertglosada.com, so it says the same as the site.
+
+Last updated: 2026-12-15
+
+## Contact
+
+- [Website](https://albertglosada.com): albertglosada.com
+- [Résumé](https://albertglosada.com/about/resume): albertglosada.com/about/resume
+- [Résumé PDF](https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
+- [Email](mailto:albert.glosada@gmail.com): albert.glosada@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/albertglosada/): in/albertglosada
+
+## Profile
+
+15 years in design, 6 in product. I lead design on **AI products for doctors** at Docplanner, from first concept to handover, and shape how product, engineering, legal and clinical safety make decisions around them. My roots are in branding and industrial design.
+
+## What I'm looking for
+
+Staff or Lead Product Designer roles, open to Senior for the right team and product. Strongest where things are new and uncertain, like AI products and 0→1, and equally at home scaling mature products. Based in Barcelona (CET), open to remote or hybrid.
+
+## How I work
+
+- **Judgement**: The obvious problem is rarely the whole problem. I bring customer needs, business goals and technical realities into focus, make trade-offs visible and decide what is worth building, what can wait and what to leave out. I test my calls so the team can move with confidence.
+- **Systems**: Every product decision touches something else: another flow, another team, the person on the other side. I map those connections early, so a fix in one place doesn't quietly create problems in another, and the product holds together for the people using it and the teams building it.
+- **Momentum**: I make ambiguity tangible so teams can react, decide and move. I take ownership of what comes next and stay with the work, keeping progress visible and the bar high.
+- **Craft**: It's built in, decision by decision. I work across structure, interaction, behaviour, language and visual details, refining what matters and removing what hasn't earned its place. That bar needs to hold up across edge cases and under real-world constraints. Quality is part of the outcome from the first decision.
+- **Care**: I care about the work, and the people doing it. I share context and I say why. I give thoughtful feedback and I ask for the same back. I invite critique early, mentor others and help build a design practice where people learn from each other. The point is to help the team make better decisions, not to own every one.
+
+## Experience
+
+### Docplanner · Noa
+
+Staff Product Designer. Sep. 2024 – Present.
+
+*Healthcare platform in 13 countries, used by 260,000+ doctors and 90M+ patients a month.*
+
+- First designer on **Noa Notes**, Docplanner's first AI product. The medical scribe reached **12k+ paying doctors in 9 countries and $4M ARR** in about 15 months.
+- Took **Noa Evidence** from concept to launch, a clinical AI that answers from guidelines and literature, starting from the patient. **2,900 weekly active doctors** five months after launch.
+- Designed an AI patient for onboarding that raised **first recordings without sales or support from 13% to 23%**.
+- Wrote Noa's experience principles and patterns for trust and human-in-the-loop moments, **reused by three other product teams**.
+
+### Cabify
+
+Senior Product Designer. Sep. 2021 – Aug. 2024.
+
+*Mobility platform in 10+ countries, used by millions of riders every day.*
+
+- Led design for the ride-hailing core in the Rider group. Brought rides, grocery and delivery into one app with a shared checkout: **+20% awareness of Cabify's services**.
+- Moved airport and station pickups into the app before the trip is requested: **+6% ride completion**. Let riders name their fare: **over 30% of trips at the recommended price**.
+- Set up and mentored **two new squads**, and led a shared way of working in Figma for **20+ designers**.
+
+### FailFast · SEIDOR Opentrends
+
+Product Design Manager. Apr. 2020 – Sep. 2021.
+
+*Digital product studio within the SEIDOR Opentrends consultancy.*
+
+- Managed **a team of three designers**, holding the quality bar across client projects including **FC Barcelona, CaixaBank and CatSalut**. Joined as Senior Product Designer.
+
+### Grupo Bimbo
+
+Design & Branding Manager. May 2017 – Apr. 2020.
+
+*The world's largest baking company.*
+
+- Led branding for **20+ brands in Spain and Portugal**, including Bimbo, Donuts, Donettes and Bollycao, and a team of two designers: packaging, websites and landing pages, point of sale, and concept and eye-tracking tests. Worked across R&D, research, agencies and printers. Joined as Brand Designer.
+
+### CBA Design · Ogilvy Group
+
+Graphic Designer. Oct. 2015 – Apr. 2017.
+
+*Brand and packaging design agency, part of the Ogilvy Group.*
+
+- Hired out of an internship. Visual identities, packaging and editorial work for **Nestlé, Nescafé and Crèdit Andorrà** amongst others.
+
+## Teaching
+
+### Universitat de Barcelona
+
+Associate Professor. Sep. 2020 – Dec. 2022.
+
+- Taught branding, ideation and conceptualisation in the **Master in Marketing Management and Branding**.
+
+## Education
+
+- **Master in UX/UI Design**, KSchool (2019 – 2020)
+- **Degree in Industrial Design Engineering and Product Development**, Universitat Politècnica de Catalunya (UPC) (2012 – 2016)
+- **Behavioural design and behavioural content design bootcamps**, The Behavioral School (2022 – 2023)
+
+## Skills
+
+- **Leadership**: Product vision and strategy, storytelling, 0 to 1 product development, stakeholder management, design reviews, mentoring, hiring.
+- **Product Design**: Discovery, interaction design, information architecture, design systems, prototyping, research and usability testing, product identity.
+- **AI**: AI-native design, conversation design, agentic workflows, AI prototyping.
+- **Tools & Software**: Figma, Claude Code, Miro, Amplitude, Hotjar, Adobe CC, HTML/CSS/JavaScript.
+- **Languages**: Catalan and Spanish, native. English, professional working proficiency.
+
+## Case studies
+
+Full case studies are password-protected. The lines below are the public summaries from the portfolio home; ask Albert for access.
+
+### Docplanner
+
+Staff Product Designer. 2024 – Present.
+
+- [Noa Evidence: clinical answers doctors trust](https://albertglosada.com/work/noa-evidence): Turning a patient summary into a reasoning tool, with one shared experience across the electronic health record (EHR), Noa Notes and the web. Result: 2,900 weekly active doctors. Scope: 0→1 · Clinical AI, concept to launch.
+- [Noa Notes: AI medical scribe](https://albertglosada.com/work/noa-notes): A standalone scribe doctors could use alongside their existing software, without waiting for an EHR integration. Result: 12k+ paying doctors. Scope: 0→1 · Web app & Chrome extension.
+
+### Cabify
+
+Senior Product Designer. 2021 – 2024.
+
+- [Super App: one home for every service](https://albertglosada.com/work/cabify-super-app): Bringing Cabify's rides, grocery and delivery together for its customers in one app, with a shared checkout. Result: +20% awareness of Cabify's services. Scope: Marketplace product architecture.
+- [Hubs: find your driver at airports and stations](https://albertglosada.com/work/cabify-hubs): Bringing pickup points and step-by-step walking directions into the app, before riders request a trip. Result: +6% ride completion. Scope: Discovery to delivery, with Ops & Data.
+- [Make your Offer: riders name their price](https://albertglosada.com/work/cabify-offer): Letting riders name their fare without pushing every offer down to the minimum price. Result: Over 30% of trips at the recommended price. Scope: 0→1 marketplace pricing · LATAM.
