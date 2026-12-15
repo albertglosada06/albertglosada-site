@@ -44,7 +44,9 @@
        The dialog's own full-screen scroller takes every wheel and touch and keeps it (overscroll-behavior:contain). */
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
-    ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.72);-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
+    /* lighter veil so more of the page shows through, plus a soft vignette at the edges (?rbg=old = the earlier .72 veil) */
+    ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.45);box-shadow:inset 0 0 40px 28px rgba(245,245,243,.95);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}",
+    ".agr-bgold .agr-bg{background:rgba(245,245,243,.72);box-shadow:none;-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
     ".agr-scroll{position:absolute;inset:0;overflow-y:scroll;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
     /* room above the sheet for the close button */
     ".agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:24px!important;background:transparent!important}",
@@ -54,7 +56,10 @@
     ".agr-page.agr-page .agr-root>.agr-sheet>.notion-callout__content:not(#x):not(#y){max-width:none!important;width:100%!important;padding:0!important;margin:0!important}",
     /* the paper pile behind the sheet only shows once the sheet has landed */
     ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .3s ease-out}",
-    ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important}",
+    /* the stacked sheets behind: hidden and tucked exactly under the sheet while it arrives, then they fade in and fan out to their place */
+    ".agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .32s ease-out,transform .6s cubic-bezier(.22,1,.36,1)}",
+    ".agr-page .agr-sheet:not(.agr-landed)::before,.agr-page .agr-sheet:not(.agr-landed)::after{opacity:0!important;transform:none!important;transition:opacity .12s ease-in,transform .2s ease-in}",
+    "@media (prefers-reduced-motion:reduce){.agr-page .agr-sheet::before,.agr-page .agr-sheet::after{transition:opacity .2s}}",
     ".agr-fold{position:absolute;z-index:4;pointer-events:none}",
     ".agr-flap{position:absolute;left:0;right:0;transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none}",
     ".agr-flap-front,.agr-flap-back{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}",
@@ -62,8 +67,8 @@
     ".agr-flap-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.08))}",
     ".agr-flap-front .agr-sheet::before,.agr-flap-front .agr-sheet::after{display:none!important}",
     ".agr-crease{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.14),rgba(0,0,0,0) 45%)}",
-    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);will-change:left,top,width,height,transform}",
-    ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:auto}",
+    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);transform-origin:50% 100%;will-change:left,top,width,height,transform}",
+    ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:100%}",
     ".agr-x:focus:not(:focus-visible){outline:none}",
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
     ".agr-skel svg{display:block;width:100%;height:100%}",
@@ -152,6 +157,11 @@
 
     dlg = document.createElement("dialog");
     dlg.className = "agr";
+    try {
+      var bm = /[?&]rbg=(old|new)\b/.exec(location.search);
+      if (bm) sessionStorage.setItem("agrBg", bm[1]);
+      if (sessionStorage.getItem("agrBg") === "old") dlg.classList.add("agr-bgold");
+    } catch (e) {}
     dlg.tabIndex = -1;
     dlg.setAttribute("aria-label", "Resume");
     bg = document.createElement("div");
@@ -261,15 +271,22 @@
     return { l: S.left, t: S.top, w: S.width, h: h };
   }
   /* the small sheet in the button, unrotated size around its centre */
+  var SH_BIG = "0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)";
+  /* the About thumbnail's shadow (inset ring written as a spread ring so the two blend) */
+  var SH_MINI = "0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
   function miniBox(m) {
-    var r = m.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
-    return { l: r.left + r.width / 2 - w / 2, t: r.top + r.height / 2 - h / 2, w: w, h: h };
+    /* the thumbnail's own layout box (before its rotation): its parent's box + its offsets. Taking the centre of the rotated
+       box was ~3px off, because the thumbnail turns around its bottom centre */
+    var p = m.offsetParent, w = m.offsetWidth, h = m.offsetHeight;
+    if (!p) { var r = m.getBoundingClientRect(); return { l: r.left + r.width / 2 - w / 2, t: r.top + r.height / 2 - h / 2, w: w, h: h }; }
+    var pr = p.getBoundingClientRect();
+    return { l: pr.left + p.clientLeft + m.offsetLeft, t: pr.top + p.clientTop + m.offsetTop, w: w, h: h };
   }
   function ghost(m, withLines) {
     var g = document.createElement("div");
     g.className = "agr-ghost";
     var svg = withLines !== false && m.querySelector("svg");
-    if (svg) { var c = svg.cloneNode(true); c.setAttribute("preserveAspectRatio", "xMidYMin meet"); c.removeAttribute("width"); c.removeAttribute("height"); var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w); }
+    if (svg) { var c = svg.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height"); var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w); }
     dlg.appendChild(g);
     return g;
   }
@@ -380,14 +397,15 @@
       if (mini) mini.style.visibility = "hidden";
       var from = mini ? miniBox(mini) : origin, rot = mini ? "rotate(-6deg)" : "none";
       var ga = g.animate([
-        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px" },
-        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" }
+        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG },
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG }
       ], { duration: mini ? 560 : 600, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
       if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
       var sk = g.firstChild;
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
         sheet.style.opacity = "";
+        sheet.classList.add("agr-landed");
         var t = sheet.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
         g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: "forwards" }).finished.then(function () { g.remove(); });
         t.finished.then(done, done);
@@ -410,7 +428,7 @@
       if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
     };
     sheet.classList.remove("agr-landed");
-    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms + 60, easing: "ease-out", fill: "forwards" });
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? ms + 60 : 460, easing: "ease-out", fill: "forwards" });
     xbtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (head) head.animate([{ opacity: getComputedStyle(head).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (pill) pill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
@@ -423,14 +441,14 @@
       var sk = g.firstChild;
       if (sk) sk.style.opacity = "0";
       g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
-      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
-      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 160, fill: "forwards" });
+      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
+      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 120, fill: "forwards" });
       a = g.animate([
-        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px" },
-        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px" }
-      ], { duration: 440, delay: 160, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
-      if (!mini) g.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 440, delay: 160, fill: "forwards" });
-      if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 440, fill: "forwards" });
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG },
+        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG }
+      ], { duration: 560, delay: 120, easing: "cubic-bezier(.25,.8,.25,1)", fill: "forwards" });
+      if (!mini) g.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 560, delay: 120, fill: "forwards" });
+      if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 380, easing: "ease-out", fill: "forwards" });
       skel = g;
     } else {
       a = sheet.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
