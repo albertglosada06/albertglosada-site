@@ -39,7 +39,8 @@
     "main.page__index.page__index.page__index.page__index .cc-ctl{display:flex;align-items:center;gap:8px;width:var(--cc-w);margin:14px auto 0;padding:0}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
-    "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
+    "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.cc-peek.cc-peek:hover{transform:none!important}" +
+      "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
     "main.page__index.page__index.page__index.page__index .cc-n{margin-left:8px;font-size:14px;line-height:20px;color:#a3a3a3;font-variant-numeric:tabular-nums;white-space:nowrap}" +
     "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
@@ -106,7 +107,23 @@
       busy = Date.now();
       tr.scrollTo({ left: Math.min(ix * step(), maxS()), behavior: rm ? "auto" : "smooth" });
     }
-    function upd() { if (cnt) cnt.textContent = ix + 1 + " of " + N; }
+    function upd() {
+      if (cnt) cnt.textContent = ix + 1 + " of " + N;
+      if (V !== "a") cards.forEach(function (c, i) { c.classList.toggle("cc-peek", i !== ix); });
+    }
+    /* b/c: a card that only peeks is not a link. No hover shrink, no "View" pill; a click brings it into view. */
+    if (V !== "a") {
+      cards.forEach(function (c, i) {
+        c.addEventListener("click", function (e) {
+          if (!c.classList.contains("cc-peek")) return;
+          e.preventDefault(); e.stopPropagation(); stop(); to(i);
+        }, true);
+      });
+      addEventListener("mousemove", function (e) { /* runs after the home's pill listener, so it wins */
+        var c = e.target && e.target.closest && e.target.closest(".cc-peek"), vp = c && document.querySelector(".ht-vp");
+        if (vp) vp.classList.remove("is-on");
+      }, { passive: true });
+    }
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
     var sT = 0;
