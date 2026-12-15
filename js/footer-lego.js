@@ -76,8 +76,19 @@
       });
       if (x) pad = Math.max(0, Math.round(x - F.left)) + "px";
     }
-    if (f.style.paddingLeft !== pad) {
-      if (pad) { f.style.setProperty("padding-left", pad, "important"); f.style.setProperty("padding-right", pad, "important"); }
+    var padR = pad;
+    // wider screens: the strip spans the navbar's content, logo to last link (Albert 12-15),
+    // so the page's chrome is framed the same top and bottom
+    if (!pad) {
+      var nav = document.querySelector(".super-navbar"), l = 1e9, rr = -1e9, G = f.getBoundingClientRect();
+      if (nav) nav.querySelectorAll("a, button").forEach(function (a) {
+        var r = a.getBoundingClientRect();
+        if (r.width && r.height && getComputedStyle(a).visibility !== "hidden") { l = Math.min(l, r.left); rr = Math.max(rr, r.right); }
+      });
+      if (rr > l && rr - l > G.width / 2) { pad = Math.max(0, Math.round(l - G.left)) + "px"; padR = Math.max(0, Math.round(G.right - rr)) + "px"; }
+    }
+    if (f.style.paddingLeft !== pad || f.style.paddingRight !== padR) {
+      if (pad) { f.style.setProperty("padding-left", pad, "important"); f.style.setProperty("padding-right", padR, "important"); }
       else { f.style.removeProperty("padding-left"); f.style.removeProperty("padding-right"); }
     }
     return f;
