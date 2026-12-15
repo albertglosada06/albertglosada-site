@@ -201,7 +201,9 @@ function render({ header, sections, pdf, agentNotes }, cases) {
   for (const link of header.links) {
     const m = link.match(/^\[(.*)\]\((.*)\)$/);
     if (!m) { L.push(`- ${link}`); continue; }
-    const label = /^mailto:/.test(m[2]) ? "Email" : /linkedin\.com/.test(m[2]) ? "LinkedIn" : "Link";
+    // No email in a public .txt (easy to harvest for spam; Albert, 15 Dec 2026): agents reach him through LinkedIn or the site.
+    if (/^mailto:/.test(m[2])) continue;
+    const label = /linkedin\.com/.test(m[2]) ? "LinkedIn" : "Link";
     L.push(`- [${label}](${m[2]}): ${m[1]}`);
   }
   L.push("");
@@ -289,6 +291,7 @@ const md = render(resume, cases);
 
 // Safety net: never publish a password, whatever ends up in Notion.
 if (/pass(word)?\s*[:=]/i.test(md)) throw new Error("Output mentions a password: not written");
+if (/mailto:|@[a-z0-9-]+\.[a-z]{2,}/i.test(md)) throw new Error("Output contains an email address: not written");
 if (md.length < 1500) throw new Error(`Output too short (${md.length} chars): not written`);
 
 let previous = "";
