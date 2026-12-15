@@ -402,6 +402,13 @@
         var xs = function () { return ["main", ".super-navbar", "article", ".notion-header", "h1"].map(function (q) { var e = document.querySelector(q); return q + ":" + (e ? Math.round(e.getBoundingClientRect().left * 10) / 10 + "/" + Math.round(e.getBoundingClientRect().width) : "-"); }).join(" "); };
         d.textContent += "\nnow    " + xs();
         setTimeout(function () { d.textContent += "\n+800ms " + xs() + " cw=" + de.clientWidth; }, 800);
+        var mm = document.querySelector(".at-peek .at-mini");
+        if (mm) {
+          var cs = getComputedStyle(mm), sv = mm.querySelector("svg"), mr = mm.getBoundingClientRect(), mb = miniBox(mm), pr = mm.parentElement.getBoundingClientRect();
+          d.textContent += "\nmini off=" + mm.offsetLeft + "," + mm.offsetTop + " " + mm.offsetWidth + "x" + mm.offsetHeight + " op=" + (mm.offsetParent && mm.offsetParent.className) + " tf=" + cs.transform + " to=" + cs.transformOrigin + " w/h css=" + cs.width + "/" + cs.height + " bs=" + cs.boxShadow.slice(0, 80) +
+            "\nrect=" + [mr.left, mr.top, mr.width, mr.height].map(Math.round) + " box=" + [mb.l, mb.t, mb.w, mb.h].map(Math.round) + " parent=" + [pr.left, pr.top, pr.width, pr.height].map(Math.round) + " ptf=" + getComputedStyle(mm.parentElement).transform +
+            "\nsvg=" + (sv ? sv.getAttribute("viewBox") + " " + sv.getBoundingClientRect().width.toFixed(1) + "x" + sv.getBoundingClientRect().height.toFixed(1) + " par=" + sv.getAttribute("preserveAspectRatio") : "none") + " kids=" + mm.children.length + " " + [].map.call(mm.children, function (k) { return k.tagName; }).join(",");
+        }
       }
       scroller.scrollTop = 0;
       if (head) { dlg.classList.remove("agr-headon"); head._check(); }
