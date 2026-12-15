@@ -4,17 +4,19 @@
 
 This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It is built automatically from the Resume page of albertglosada.com, so it says the same as the site.
 
-## Contact and links
+## Contact
 
-- Portfolio: https://albertglosada.com
-- Résumé (web): https://albertglosada.com/about/resume
-- Résumé (PDF): https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf
-- Email: [albert.glosada@gmail.com](mailto:albert.glosada@gmail.com)
-- LinkedIn: [in/albertglosada](https://www.linkedin.com/in/albertglosada/)
+- [Website](https://albertglosada.com): albertglosada.com
+- [Résumé](https://albertglosada.com/about/resume): albertglosada.com/about/resume
+- [Résumé PDF](https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
+- [Email](mailto:albert.glosada@gmail.com): albert.glosada@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/albertglosada/): in/albertglosada
 
 ## Experience
 
-### Staff Product Designer, Docplanner · Noa (Sep. 2024 – Present)
+### Docplanner · Noa
+
+Staff Product Designer. Sep. 2024 – Present.
 
 *Healthcare platform in 13 countries, used by 260,000+ doctors and 90M+ patients a month.*
 
@@ -23,7 +25,9 @@ This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It i
 - Designed an AI patient for onboarding that raised **first recordings without sales or support from 13% to 23%**.
 - Wrote Noa's experience principles and patterns for trust and human-in-the-loop moments, **reused by three other product teams**.
 
-### Senior Product Designer, Cabify (Sep. 2021 – Aug. 2024)
+### Cabify
+
+Senior Product Designer. Sep. 2021 – Aug. 2024.
 
 *Mobility platform in 10+ countries, used by millions of riders every day.*
 
@@ -31,19 +35,25 @@ This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It i
 - Moved airport and station pickups into the app before the trip is requested: **+6% ride completion**. Let riders name their fare: **over 30% of trips at the recommended price**.
 - Set up and mentored **two new squads**, and led a shared way of working in Figma for **20+ designers**.
 
-### Product Design Manager, FailFast · SEIDOR Opentrends (Apr. 2020 – Sep. 2021)
+### FailFast · SEIDOR Opentrends
+
+Product Design Manager. Apr. 2020 – Sep. 2021.
 
 *Digital product studio within the SEIDOR Opentrends consultancy.*
 
 - Managed **a team of three designers**, holding the quality bar across client projects including **FC Barcelona, CaixaBank and CatSalut**. Joined as Senior Product Designer.
 
-### Design & Branding Manager, Grupo Bimbo (May 2017 – Apr. 2020)
+### Grupo Bimbo
+
+Design & Branding Manager. May 2017 – Apr. 2020.
 
 *The world's largest baking company.*
 
 - Led branding for **20+ brands in Spain and Portugal**, including Bimbo, Donuts, Donettes and Bollycao, and a team of two designers: packaging, websites and landing pages, point of sale, and concept and eye-tracking tests. Worked across R&D, research, agencies and printers. Joined as Brand Designer.
 
-### Graphic Designer, CBA Design · Ogilvy Group (Oct. 2015 – Apr. 2017)
+### CBA Design · Ogilvy Group
+
+Graphic Designer. Oct. 2015 – Apr. 2017.
 
 *Brand and packaging design agency, part of the Ogilvy Group.*
 
@@ -51,7 +61,9 @@ This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It i
 
 ## Teaching
 
-### Associate Professor, Universitat de Barcelona (Sep. 2020 – Dec. 2022)
+### Universitat de Barcelona
+
+Associate Professor. Sep. 2020 – Dec. 2022.
 
 - Taught branding, ideation and conceptualisation in the **Master in Marketing Management and Branding**.
 
