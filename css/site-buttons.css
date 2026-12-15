@@ -78,12 +78,15 @@ html body .page__about-resume.page__about-resume .notion-root>a.notion-file.noti
    tapped half white on the new #f1f1f1 button. Keep both halves transparent; three :not(#id) so this beats its id-based rule. */
 @media (hover:none){html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn){background:transparent!important}}
 /* Keyboard focus on the white split button (Email me + copy), 15 Dec 2026, Albert.
-   The capsule clips its children (overflow:hidden), so the ring each half drew outside itself was cut off and only
-   a sliver showed between the halves. The ring now goes on the capsule (not clipped), and the focused half takes
-   the hover tint so you can tell Email me from copy. Same 2px white ring, 3px offset, as the other buttons on dark. */
-html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):focus-visible{outline:none!important}
-html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):is(.at-btn,.ht-btn):focus-visible{background:rgba(0,0,0,.05)!important}
-html body main :is(.at-split,.ht-split):has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+   Each half is its own tab stop, so each half gets its own ring (as in Watson's button group or GitHub's split buttons).
+   The capsule used to clip its children (overflow:hidden), which cut the ring off; it no longer clips, and each half
+   rounds its own outer corners instead. The ring is two-tone (2px #0f0f0f against the edge + 2px white outside) so it
+   shows on the dark band and over the other, light half. Transparent outline kept for Windows forced colours. */
+html body main :is(.at-split,.ht-split):is(.at-split,.ht-split){overflow:visible!important}
+html body main :is(.at-split,.ht-split) :is(.at-btn,.ht-btn){position:relative}
+html body main :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):first-child{border-radius:8px 0 0 8px!important}
+html body main :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):last-child{border-radius:0 8px 8px 0!important}
+html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at-btn,.ht-btn):focus-visible{z-index:1;outline:2px solid transparent!important;outline-offset:2px!important;box-shadow:0 0 0 2px #0f0f0f,0 0 0 4px #fff!important}
 
 /* ---------- Dark closing rhythm (home + About), 8 Dec 2026 ----------
    Albert: the space between headline, description and buttons should be the same on desktop and phones.
