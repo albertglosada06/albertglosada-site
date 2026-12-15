@@ -27,6 +27,9 @@ html.ag-lego-on .site-footer.ag-strip::after {
   z-index: -1;
   pointer-events: none;
 }
+/* without the board (home, cases) the strip is the same black as the band: two near-blacks
+   only make sense on About, where the darker strip is the base the plate sits on (Albert 12-15) */
+html.ag-lego-on:not(.ag-has-board) .site-footer.ag-strip::after { background: #111; }
 html.ag-lego-on .site-footer.ag-strip .site-footer__heart,
 html.ag-lego-on .site-footer.ag-strip .site-footer__floating-heart { color: #8a8a8a !important; transition: color .15s; }
 /* hover: the big heart and the little ones it lets out turn brick red (Albert 12-11) */
