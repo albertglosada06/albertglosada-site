@@ -25,14 +25,18 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::after,html
 /* ---------- dark ---------- */
 html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark){background:#0f0f0f!important;color:#f1f1f1!important}
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::before{background:linear-gradient(rgba(255,255,255,.14),transparent 35%)}
+html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::before{background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 55%,rgba(0,0,0,.5))}
 @media (hover:hover){html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark):hover{background:#272727!important}}
 
 /* ---------- light (white) ---------- */
 html body :is(main .at-split.at-split, main .ht-split.ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light){background:#f1f1f1!important;color:#0f0f0f!important}
 html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn{background:transparent!important;color:#0f0f0f!important}
 html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::after{background:linear-gradient(rgba(255,255,255,.29),rgba(255,255,255,.266) 18%,rgba(255,255,255,.212) 36%,rgba(255,255,255,.126) 55%,rgba(255,255,255,.048) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 75%)}
+/* relief (15 Dec 2026, Albert): every family = lit top edge + shaded bottom edge (same light from above).
+   White: the lit top does not show on white, so the shaded bottom carries it. Dark and tonal: bottom shade added too.
+   (was: relief, Albert): the white rim light does not show on white, so the white buttons looked flat next to LinkedIn.
+   Same 0.5px ring, shaded at the bottom instead (light from above, like the dark and tonal buttons); kept on hover */
+html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 40%,rgba(0,0,0,.18))}
 @media (hover:hover){
   html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn:hover,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn:hover{background:rgba(0,0,0,.05)!important}
   html body :is(main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light):hover{background:#e5e5e5!important}
@@ -41,7 +45,7 @@ html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlig
 /* ---------- tonal (grey on dark) ---------- */
 html body :is(main .at-btn.at-ghost.at-ghost, main .ht-btn.ht-ghost.ht-ghost, .ag-btn-tonal.ag-btn-tonal){background:rgba(255,255,255,.1)!important;border-color:transparent!important;color:#f1f1f1!important}
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::after{background:linear-gradient(rgba(255,255,255,.048),rgba(255,255,255,.044) 18%,rgba(255,255,255,.035) 36%,rgba(255,255,255,.021) 55%,rgba(255,255,255,.008) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::before{background:linear-gradient(rgba(255,255,255,.1),transparent 75%)}
+html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::before{background:linear-gradient(rgba(255,255,255,.1),transparent 40%,rgba(0,0,0,.35))}
 @media (hover:hover){html body :is(main .at-btn.at-ghost.at-ghost, main .ht-btn.ht-ghost.ht-ghost, .ag-btn-tonal.ag-btn-tonal):hover{background:rgba(255,255,255,.15)!important;border-color:transparent!important}}
 
 /* ---------- pointer light (layer added by js/site-buttons.js) ---------- */
