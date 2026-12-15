@@ -120,9 +120,10 @@ function parseResume(html) {
   // first line = section title, the rest = its text. E.g. "What I'm looking for".
   const agentNotes = [];
   root.children(".notion-callout.bg-blue-light").each((_, c) => {
-    const blocks = columnBlocks($, c);
-    if (blocks.length < 2) return;
-    agentNotes.push({ title: blocks[0].plain.replace(/[.:]$/, ""), body: blocks.slice(1).map((b) => b.md) });
+    // One line per block, or one block with line breaks: both read the same.
+    const lines = columnBlocks($, c).flatMap((b) => b.md.split("\n")).map((l) => l.trim()).filter(Boolean);
+    if (lines.length < 2) return;
+    agentNotes.push({ title: lines[0].replace(/\*\*/g, "").replace(/[.:]$/, ""), body: lines.slice(1) });
   });
   return { header, sections, pdf, agentNotes };
 }
