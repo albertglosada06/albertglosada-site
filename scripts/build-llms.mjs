@@ -139,9 +139,23 @@ function parseCases(html) {
     const titleEl = card.find(".notion-property__title, .notion-property-title, .notion-collection-card__title").first();
     const title = clean(titleEl.text()) || props[0]?.text || "";
     const others = props.filter((p) => p.text !== title);
-    cards.push({ href: SITE + href, title, props: others });
+    const logo = (card.find(".notion-property__file img").attr("src") || card.find(".notion-property__file a").attr("href") || "").toLowerCase();
+    cards.push({ href: SITE + href, title, props: others, logo });
   });
-  return cards;
+  // Company headers from the hidden "Home texts" callout on the home: "Company · years | Role", one per line.
+  const companies = [];
+  $("article.notion-root .notion-callout").each((_, c) => {
+    const text = $(c).text();
+    if (!/Home texts/.test(text)) return;
+    for (const line of text.split("\n")) {
+      const m = line.trim().match(/^(.+?) · (.+?) \| (.+)$/);
+      if (m) companies.push({ name: m[1].trim(), years: m[2].trim(), role: m[3].trim() });
+    }
+  });
+  for (const card of cards) {
+    card.company = companies.find((co) => card.logo.includes(co.name.toLowerCase().replace(/[^a-z0-9]/g, ""))) || null;
+  }
+  return { cards, companies };
 }
 
 function render({ header, sections, pdf }, cases) {
@@ -210,17 +224,26 @@ function render({ header, sections, pdf }, cases) {
     if (simple || listed) L.push("");
   }
 
-  if (cases.length) {
+  if (cases.cards.length) {
     L.push("## Case studies", "");
     L.push("Full case studies are password-protected. The lines below are the public summaries from the portfolio home; ask Albert for access.", "");
-    for (const c of cases) {
+    const line = (c) => {
       // Card order on the home: excerpt, result, scope (Scope is the property-6557753d column in Notion).
       const scope = c.props.find((p) => p.cls.includes("property-6557753d"));
       const [excerpt, result] = c.props.filter((p) => p !== scope).map((p) => p.text);
       const parts = [excerpt, result && `Result: ${result}.`, scope && `Scope: ${scope.text}.`].filter(Boolean);
-      L.push(`- [${c.title}](${c.href}): ${parts.join(" ")}`);
+      return `- [${c.title}](${c.href}): ${parts.join(" ")}`;
+    };
+    for (const co of cases.companies) {
+      const group = cases.cards.filter((c) => c.company === co);
+      if (!group.length) continue;
+      L.push(`### ${co.name}`, "", `${co.role}. ${co.years}.`, "");
+      for (const c of group) L.push(line(c));
+      L.push("");
     }
-    L.push("");
+    const rest = cases.cards.filter((c) => !c.company);
+    for (const c of rest) L.push(line(c));
+    if (rest.length) L.push("");
   }
 
   return L.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
@@ -235,5 +258,12 @@ const md = render(resume, cases);
 if (/pass(word)?\s*[:=]/i.test(md)) throw new Error("Output mentions a password: not written");
 if (md.length < 1500) throw new Error(`Output too short (${md.length} chars): not written`);
 
-writeFileSync(OUT, md);
-console.log(md);
+let previous = "";
+try { previous = readFileSync(OUT, "utf8"); } catch {}
+const strip = (t) => t.replace(/^Last updated: .*\n\n/m, "");
+const prevDate = (previous.match(/^Last updated: (\d{4}-\d{2}-\d{2})/m) || [])[1];
+const date = strip(previous) === md && prevDate ? prevDate : new Date().toISOString().slice(0, 10);
+const final = md.replace(/^(This file is a plain-text[^\n]*\n\n)/m, `$1Last updated: ${date}\n\n`);
+if (final === md) throw new Error("Could not place the Last updated line");
+writeFileSync(OUT, final);
+console.log(final);
