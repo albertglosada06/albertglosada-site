@@ -168,10 +168,23 @@
       var s = shuffle(pr.slice());
       raw.push({ w: s[0][0], h: s[0][1], col: cl[i], left: true }, { w: s[1][0], h: s[1][1], col: cr[i], left: false });
     });
+    // Wide screens get a few more pieces so the board doesn't look empty (Albert 12-15: "faltan
+    // algunas piezas más, sin pasarnos"): 8 up to 1199px, 10 from 1200, 12 from 1600. Extra pieces are
+    // small/medium pairs (no more 4x2), in fresh colours.
+    var extra = narrow ? 0 : cols >= 66 ? 2 : cols >= 50 ? 1 : 0;
+    if (extra) {
+      var ex = shuffle(PAIRS.filter(function (p) { return p[0][0] * p[0][1] < 8; })).slice(0, extra);
+      var xl = shuffle(["yellow", "red", "blue", "white"]), xr = shuffle(["yellow", "red", "blue", "white"]);
+      ex.forEach(function (pr, i) {
+        var s = shuffle(pr.slice());
+        raw.push({ w: s[0][0], h: s[0][1], col: xl[i], left: true }, { w: s[1][0], h: s[1][1], col: xr[i], left: false });
+      });
+    }
     // Small groups placed anywhere on the board (Albert 12-11: not only at the edges,
-    // but evenly spread looked too loose). Desktop 3 groups (3+3+2), phones 2 (3+3).
+    // but evenly spread looked too loose). Desktop 3 groups (3+3+2), 4 groups once there are 10+ pieces,
+    // phones 2 (3+3).
     // Inside a group bricks sit close (1-3 studs apart) without touching; no colour twice in a group.
-    var k = narrow ? 2 : 3, groups = [];
+    var k = narrow ? 2 : extra ? 4 : 3, groups = [];
     for (var t = 0; t < 80; t++) {
       raw = shuffle(raw); groups = [];
       for (var g = 0; g < k; g++) groups.push([]);
