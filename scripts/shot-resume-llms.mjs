@@ -21,7 +21,7 @@ for (const [w, h, name] of [[1440, 900, "desktop-1440"], [1024, 768, "tablet-102
     document.head.appendChild(st);
     new Function(js)();
   }, { js, label: LABEL });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(1200);
   await page.screenshot({ path: `shots/${name}.png` });
   await page.hover('a[href*="llms.txt"]').catch(() => {});
   await page.waitForTimeout(300);
