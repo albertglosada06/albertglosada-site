@@ -32,12 +32,12 @@
   var CHECK = "M9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3q.3.3.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.287-.712t.312-.713q.3-.3.713-.3t.712.3l3.55 3.575z";
 
   var CSS = [
-    /* lock the page without losing the scrollbar's room, so the page behind doesn't shift sideways */
-    "html.agr-lock{overflow:hidden!important;scrollbar-gutter:stable!important}",
+    /* the page behind is NOT locked with overflow:hidden: that adds or removes scrollbar room and the page shifts sideways.
+       The dialog's own full-screen scroller takes every wheel and touch and keeps it (overscroll-behavior:contain). */
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
     ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.72);-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
-    ".agr-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+    ".agr-scroll{position:absolute;inset:0;overflow-y:scroll;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
     /* room above the sheet for the close button */
     ".agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:88px!important;background:transparent!important}",
     "@media (max-width:720px){.agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:72px!important;padding-bottom:96px!important}}",
