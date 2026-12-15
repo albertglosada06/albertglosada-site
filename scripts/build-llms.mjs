@@ -157,13 +157,16 @@ function render({ header, sections, pdf }, cases) {
     ""
   );
 
-  L.push("## Contact and links", "");
-  L.push(`- Portfolio: ${SITE}`);
-  L.push(`- Résumé (web): ${SITE}${RESUME_PATH}`);
-  if (pdf) L.push(`- Résumé (PDF): ${pdf}`);
+  L.push("## Contact", "");
+  const host = SITE.replace("https://", "");
+  L.push(`- [Website](${SITE}): ${host}`);
+  L.push(`- [Résumé](${SITE}${RESUME_PATH}): ${host}${RESUME_PATH}`);
+  if (pdf) L.push(`- [Résumé PDF](${pdf}): Albert-Garcia-Losada-Resume.pdf`);
   for (const link of header.links) {
-    const label = /mailto:/.test(link) ? "Email" : /linkedin\.com/.test(link) ? "LinkedIn" : "Link";
-    L.push(`- ${label}: ${link}`);
+    const m = link.match(/^\[(.*)\]\((.*)\)$/);
+    if (!m) { L.push(`- ${link}`); continue; }
+    const label = /^mailto:/.test(m[2]) ? "Email" : /linkedin\.com/.test(m[2]) ? "LinkedIn" : "Link";
+    L.push(`- [${label}](${m[2]}): ${m[1]}`);
   }
   L.push("");
 
@@ -191,7 +194,9 @@ function render({ header, sections, pdf }, cases) {
       }
       const dates = item.head.filter((b) => b.gray).map((b) => b.plain);
       const roles = meta.filter((m) => !dates.includes(m));
-      L.push(`### ${[roles.join(" · "), org].filter(Boolean).join(", ")}${dates.length ? ` (${dates.join(", ")})` : ""}`, "");
+      // Company as the heading, then "Role. Dates." on its own line (same shape as other llms.txt résumés).
+      L.push(`### ${org}`, "");
+      L.push(`${roles.join(" · ")}${dates.length ? `. ${dates.join(", ")}.` : "."}`, "");
       const context = body.length > 1 && body[0].gray ? body.shift() : null;
       if (context) L.push(`*${context.plain}*`, "");
       for (const b of body) L.push(`- ${b.md}`);
