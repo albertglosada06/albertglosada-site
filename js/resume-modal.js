@@ -58,7 +58,7 @@
     ".agr-scroll{position:absolute;inset:0;overflow-y:scroll;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
     /* room above the sheet for the close button */
     ".agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:24px!important;background:transparent!important}",
-    "@media (max-width:720px){.agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:72px!important;padding-bottom:96px!important}}",
+    "@media (max-width:720px){.agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:32px!important;padding-bottom:96px!important}}",
     /* the site gives grey callouts an ivory fill and a centred content column: the sheet is white and the content fills it */
     ".agr-page.agr-page .agr-root>.agr-sheet.agr-sheet:not(#x):not(#y){background:#fff!important;background-color:#fff!important}",
     ".agr-page.agr-page .agr-root>.agr-sheet>.notion-callout__content:not(#x):not(#y){max-width:none!important;width:100%!important;padding:0!important;margin:0!important}",
