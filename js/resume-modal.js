@@ -44,6 +44,7 @@
     return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || "0 0 24 24") + '"><path d="' + d + '"/></svg>') + "\")";
   };
   /* Material Symbols Rounded "close", weight 600 like every outline icon on the site (vendor/material-symbols/0.49.0/rounded/600/close.svg) */
+  var OUTWARD = "M648.35-634.26 274.3-259.65q-12.39 11.82-28.06 11.82-15.67 0-27.5-12.39-12.39-12.39-12.39-28.06 0-15.68 12.39-28.07l374.04-374.04H268.52q-17.27 0-28.72-11.5t-11.45-28.29q0-16.78 11.45-28.1 11.45-11.33 28.72-11.33h420q16.71 0 28.16 11.45T728.13-730v420q0 16.71-11.5 28.16t-28.57 11.45q-17.06 0-28.39-11.45-11.32-11.45-11.32-28.16v-324.26Z"; /* vendor/material-symbols/0.49.0/rounded/600/arrow_outward.svg */
   var CLOSE = "M480-424.43 276.78-221.22q-11.82 11.83-27.78 11.83t-27.78-11.83q-11.83-11.82-11.83-27.78t11.83-27.78L424.43-480 221.22-683.22q-11.83-11.82-11.83-27.78t11.83-27.78q11.82-11.83 27.78-11.83t27.78 11.83L480-535.57l203.22-203.21q11.82-11.83 27.78-11.83t27.78 11.83q11.83 11.82 11.83 27.78t-11.83 27.78L535.57-480l203.21 203.22q11.83 11.82 11.83 27.78t-11.83 27.78q-11.82 11.83-27.78 11.83t-27.78-11.83L480-424.43Z";
   var CHECK = "M9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3q.3.3.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.287-.712t.312-.713q.3-.3.713-.3t.712.3l3.55 3.575z";
 
@@ -88,8 +89,10 @@
     /* action bar (?rbar=1): a white tray holding both buttons; it carries notion-root so the page's Download PDF rules still reach the button */
     ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;grid-template-columns:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
     ".agr-page .agr-bar.agr-bar > a.notion-file:not(#a):not(#b):not(#c):not(#d){position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;flex:none;width:auto!important;max-width:none!important;z-index:0!important;isolation:isolate!important}",
-    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:#0f0f0f;font:500 16px/20px inherit;font-family:inherit;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
+    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:#0f0f0f;font-family:inherit;font-size:16px;line-height:20px;font-weight:500;gap:4px;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
     "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
+    /* the Notion label's text arrow sits high: swap it for the site's outward arrow icon (Material Symbols Rounded 600), centred on the x-height */
+    ".agr-ai-ic{flex:0 0 16px;width:16px;height:16px;background:currentColor;transform:translateY(1px);-webkit-mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat}",
     ".agr-page .agr-bar .agr-ai:focus-visible{outline:2px solid #0f0f0f;outline-offset:2px}",
     "@media (max-width:600px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:0!important;right:0!important;bottom:0!important;transform:none!important;border-radius:0!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -8px 24px rgba(0,0,0,.06)!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
     /* scroll header (?rhead=1) */
@@ -206,7 +209,9 @@
         ai.href = aiD.href;
         ai.target = "_blank";
         ai.rel = "noopener";
-        ai.textContent = aiD.text;
+        var lbl = aiD.text.replace(/\s*[\u2197\u2192\u279A\u2934]\s*$/, "");
+        ai.textContent = lbl;
+        if (lbl !== aiD.text) { var ic = document.createElement("span"); ic.className = "agr-ai-ic"; ic.setAttribute("aria-hidden", "true"); ai.appendChild(ic); }
         bar.appendChild(ai);
         }
         page.appendChild(bar);
