@@ -2,14 +2,18 @@
    Replaces the arrows + progress bar, so the home doesn't show two carousels with the same controls.
      ?sn=t   thumbnails, no autoplay
      ?sn=tp  thumbnails + autoplay; the active thumbnail fills a thin line while it waits; Pause stays
+     ?sn=d   dots like the Smart Personalization case carousel: the active dot is a pill that fills while it
+             waits, then the carousel moves on; an icon-only Pause/Play (Material Symbols, site icons) follows
+             the last dot (2026-12-15)
      ?sn=r   thumbnails + autoplay; a ring around the active thumbnail draws itself while it waits and the
              carousel moves on when it closes (2026-12-15). Paused or stopped = full ring. Pause stays.
    Any other value (or none) leaves the Snippets carousel as it is. */
 (function () {
-  var m = /[?&]sn=(tp|t|r)\b/.exec(location.search);
+  var m = /[?&]sn=(tp|t|r|d)\b/.exec(location.search);
   if (!m) return;
   var RING = m[1] === "r", AUTO = m[1] === "tp" || RING;
   var P = "main.page__index.page__index.page__index";
+  if (m[1] === "d") return dots();
   var CSS =
     P + " .ht-snips .ht-ctl.ht-ctl{justify-content:center;gap:0!important;position:relative}" +
     P + " .ht-snips .ht-ctl :is(.ht-prev,.ht-next,.ht-bar,.ht-count){display:none!important}" +
@@ -46,6 +50,68 @@
     var w = b.offsetWidth + 10, h = b.offsetHeight + 10;
     v.setAttribute("width", w); v.setAttribute("height", h); v.setAttribute("viewBox", "0 0 " + w + " " + h);
     [].forEach.call(v.children, function (r) { r.setAttribute("x", 1); r.setAttribute("y", 1); r.setAttribute("width", w - 2); r.setAttribute("height", h - 2); r.setAttribute("rx", 10); });
+  }
+
+  function dots() { /* ?sn=d */
+    var DCSS =
+      P + " .ht-snips .ht-ctl.ht-ctl{justify-content:center;gap:0!important}" +
+      P + " .ht-snips .ht-ctl :is(.ht-prev,.ht-next,.ht-bar,.ht-count,.ht-pause){display:none!important}" +
+      P + " .sn-d{display:flex;align-items:center;justify-content:center;gap:2px;margin:0;padding:0}" +
+      P + " .sn-d .d{position:relative;flex:none;width:20px;height:32px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:width .35s cubic-bezier(.22,1,.36,1)}" +
+      P + " .sn-d .d span{position:relative;display:block;width:8px;height:8px;border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden;transition:width .35s cubic-bezier(.22,1,.36,1),background-color .2s ease-out}" +
+      P + " .sn-d .d span i{position:absolute;left:0;top:0;bottom:0;width:0;background:#111;border-radius:inherit}" +
+      "@media (hover:hover){" + P + " .sn-d .d:hover span{background:rgba(0,0,0,.28)}}" +
+      P + " .sn-d .d[aria-current=true]{width:68px}" +
+      P + " .sn-d .d[aria-current=true] span{width:56px;background:rgba(0,0,0,.14)}" +
+      P + " .sn-d .pp{flex:none;width:32px;height:32px;margin-left:6px;padding:0;border:0;border-radius:99px;background:none;color:#111;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:20px;transition:background-color .2s ease-out}" +
+      "@media (hover:hover){" + P + " .sn-d .pp:hover{background:rgba(0,0,0,.06)}}" +
+      P + " .sn-d :is(.d,.pp):focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:99px}" +
+      P + " .sn-d .pp .ag-i{--ag-i-play:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z'/%3E%3C/svg%3E\");--ag-i-pause:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z'/%3E%3C/svg%3E\")}" +
+      P + " .sn-d .pp .ag-i{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--ag-i) center/contain no-repeat;mask:var(--ag-i) center/contain no-repeat}" +
+      P + " .sn-d .pp .ag-i--pause{--ag-i:var(--ag-i-pause)}" + P + " .sn-d .pp .ag-i--play{--ag-i:var(--ag-i-play)}" +
+      "@media (max-width:768px){" + P + " .sn-d .d{width:16px}" + P + " .sn-d .d[aria-current=true]{width:48px}" + P + " .sn-d .d[aria-current=true] span{width:36px}}";
+    function build() {
+      var s = document.querySelector("main.page__index .ht-snips"), tr = s && s.querySelector(".ht-sn-track"), ctl = s && s.querySelector(".ht-ctl");
+      if (!tr || !ctl) return false; if (s.querySelector(".sn-d")) return true;
+      var cards = [].slice.call(tr.querySelectorAll(":scope > .ht-sn"));
+      if (cards.length < 2) return false;
+      var st = document.createElement("style"); st.textContent = DCSS; document.head.appendChild(st);
+      var pause = ctl.querySelector(".ht-pause"), bar = ctl.querySelector(".ht-bar i");
+      var row = document.createElement("div"); row.className = "sn-d"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Choose a snippet");
+      var ds = cards.map(function (c, i) {
+        var b = document.createElement("button"), t = (c.querySelector(".notion-property__title") || {}).textContent || "";
+        b.type = "button"; b.className = "d"; b.setAttribute("aria-label", "Snippet " + (i + 1) + " of " + cards.length + (t ? ": " + t.trim() : ""));
+        b.innerHTML = "<span><i></i></span>";
+        b.onclick = function () {
+          if (pause && /pause/i.test(pause.textContent)) pause.click(); /* a choice stops autoplay, like the arrows did */
+          var r = c.getBoundingClientRect(), tc = tr.getBoundingClientRect();
+          tr.scrollTo({ left: tr.scrollLeft + r.left + r.width / 2 - (tc.left + tr.clientWidth / 2), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+        };
+        row.appendChild(b); return b;
+      });
+      var pp = document.createElement("button"); pp.type = "button"; pp.className = "pp"; pp.innerHTML = '<span class="ag-i" aria-hidden="true"></span>';
+      pp.onclick = function () { if (pause) pause.click(); };
+      row.appendChild(pp);
+      ctl.insertBefore(row, ctl.firstChild);
+      var cur = -1, ic = pp.firstChild;
+      function near() {
+        var tc = tr.getBoundingClientRect(), mid = tc.left + tr.clientWidth / 2, k = 0, d = 1e9;
+        cards.forEach(function (c, i) { var r = c.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; k = i; } });
+        return k;
+      }
+      function upd() { var k = near(); if (k === cur) return; cur = k; ds.forEach(function (b, i) { b.setAttribute("aria-current", i === k ? "true" : "false"); b.querySelector("i").style.width = "0"; }); }
+      upd(); tr.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd);
+      var was = null;
+      (function loop() { /* mirror the hidden progress bar; paused or stopped = full pill */
+        requestAnimationFrame(loop);
+        var playing = !!(pause && /pause/i.test(pause.textContent)) && !ctl.classList.contains("is-stopped");
+        if (playing !== was) { was = playing; ic.className = "ag-i ag-i--" + (playing ? "pause" : "play"); pp.setAttribute("aria-label", playing ? "Pause autoplay" : "Play autoplay"); }
+        var f = ds[cur] && ds[cur].querySelector("i"); if (!f) return;
+        f.style.width = playing ? ((bar && bar.style.width) || "0") : "100%";
+      })();
+      return true;
+    }
+    var n = 0, iv = setInterval(function () { if (build() || ++n > 200) clearInterval(iv); }, 100);
   }
 
   function go() {
