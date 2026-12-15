@@ -32,7 +32,9 @@ html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray 
 html body :is(main .at-split.at-split, main .ht-split.ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light){background:#f1f1f1!important;color:#0f0f0f!important}
 html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn{background:transparent!important;color:#0f0f0f!important}
 html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::after{background:linear-gradient(rgba(255,255,255,.29),rgba(255,255,255,.266) 18%,rgba(255,255,255,.212) 36%,rgba(255,255,255,.126) 55%,rgba(255,255,255,.048) 73%,rgba(255,255,255,0) 100%)}
-html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 75%)}
+/* relief (15 Dec 2026, Albert): the white rim light does not show on white, so the white buttons looked flat next to LinkedIn.
+   Same 0.5px ring, shaded at the bottom instead (light from above, like the dark and tonal buttons); kept on hover */
+html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 40%,rgba(0,0,0,.18))}
 @media (hover:hover){
   html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn:hover,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn:hover{background:rgba(0,0,0,.05)!important}
   html body :is(main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light):hover{background:#e5e5e5!important}
