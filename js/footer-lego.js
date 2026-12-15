@@ -1,23 +1,14 @@
-/* Footer Lego · albertglosada.com
-   1. Every page with the dark closing ends with a strip: "Made with ♥ by Albert" on the left, "© <year>" on the right.
-      The year comes from the visitor's clock, so it never needs updating.
-   2. The home and About pages get a baseplate between the closing and the strip, with 8 loose bricks
-      (desktop: 4 per side, one of each colour per side; phones: 3 per side, no 4x2). The layout is random on every visit.
-      Mouse: click a brick to pick it up, click again to drop it. Touch: press a brick, slide it, lift the finger.
-      A brick lands on the nearest studs; on top of another brick it stacks one level up (max 4).
-   TEST: only runs with ?lego=1 (kept for the tab in sessionStorage; ?lego=0 turns it off).
+/* Footer Lego · albertglosada.com (live for everyone since 15 Dec 2026)
+   1. Every page with the dark closing ends with a strip: "Made with ♥ by Albert" on the left, "© <year>" on the right,
+      spanning the navbar's content on wider screens. The year comes from the visitor's clock, so it never needs updating.
+   2. About gets a baseplate: the whole dark band is studs (from 740px) with a smooth tile under the copy, and loose bricks
+      on the board below the buttons (8 pieces, 10 from 1200px, 12 from 1600px; phones 6), in small random groups.
+      Press a brick, drag it, release: it lands on the nearest free studs, stacking up to 4 high.
    Styles in css/footer-lego.css; the script adds their <link> itself, so the site loads only one line. */
 (function () {
   "use strict";
   if (window.__agLego) return;
   window.__agLego = true;
-
-  try {
-    var q = location.search;
-    if (/[?&]lego=1/.test(q)) sessionStorage.setItem("agLego", "1");
-    if (/[?&]lego=0/.test(q)) sessionStorage.removeItem("agLego");
-    if (sessionStorage.getItem("agLego") !== "1") return;
-  } catch (e) { if (!/[?&]lego=1/.test(location.search)) return; }
 
   document.documentElement.classList.add("ag-lego-on");
   /* The stylesheet is only fetched when the feature runs: same folder and commit as this script. */
