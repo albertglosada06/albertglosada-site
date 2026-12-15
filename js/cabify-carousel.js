@@ -184,6 +184,7 @@
     }
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
+    if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; setTimeout(g20, 300); setTimeout(g20, 1500); addEventListener("resize", function () { setTimeout(g20, 100); }); }
     if (V === "e") (function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
       requestAnimationFrame(morph);
       var f = tr.scrollLeft / (step() || 1), J = eJ;
@@ -249,4 +250,11 @@
     }, 600);
   })(0);
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
+  function gap20(ctl, card, dot) { /* every carousel on the site: 20px from the image's bottom edge to the top of the dots */
+    if (!card || !dot || !card.offsetHeight) return;
+    var d = dot.getBoundingClientRect().top - card.getBoundingClientRect().bottom - 20;
+    if (Math.abs(d) < .5) return;
+    var mt = parseFloat(getComputedStyle(ctl).marginTop) || 0;
+    ctl.style.setProperty("margin-top", (mt - d) + "px", "important");
+  }
 })();

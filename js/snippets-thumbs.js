@@ -121,6 +121,7 @@
       };
       function stp() { return (cards[1].offsetLeft - cards[0].offsetLeft) || 1; }
       function pos() { var tc = tr.getBoundingClientRect(), r0 = cards[0].getBoundingClientRect(); return (tc.left + tr.clientWidth / 2 - (r0.left + r0.width / 2)) / stp(); }
+      var g20 = function () { gap20(ctl, cards[0], ds[0].firstChild); }; setTimeout(g20, 300); setTimeout(g20, 1500); addEventListener("resize", function () { setTimeout(g20, 100); });
       var was = null;
       (function loop() {
         requestAnimationFrame(loop);
@@ -194,4 +195,11 @@
     return true;
   }
   var k = 0, iv = setInterval(function () { if (go() || ++k > 200) clearInterval(iv); }, 100);
+  function gap20(ctl, card, dot) { /* every carousel on the site: 20px from the image's bottom edge to the top of the dots */
+    if (!card || !dot || !card.offsetHeight) return;
+    var d = dot.getBoundingClientRect().top - card.getBoundingClientRect().bottom - 20;
+    if (Math.abs(d) < .5) return;
+    var mt = parseFloat(getComputedStyle(ctl).marginTop) || 0;
+    ctl.style.setProperty("margin-top", (mt - d) + "px", "important");
+  }
 })();
