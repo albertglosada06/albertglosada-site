@@ -113,12 +113,12 @@
     }
     /* b/c: a card that only peeks is not a link. No hover shrink, no "View" pill; a click brings it into view. */
     if (V !== "a") {
-      cards.forEach(function (c, i) {
-        c.addEventListener("click", function (e) {
-          if (!c.classList.contains("cc-peek")) return;
-          e.preventDefault(); e.stopPropagation(); stop(); to(i);
-        }, true);
-      });
+      /* window capture: the site's NAVIGATION script listens on document in capture and ignores defaultPrevented */
+      addEventListener("click", function (e) {
+        var c = e.target && e.target.closest && e.target.closest(".cc-peek"), i = cards.indexOf(c);
+        if (i < 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault(); e.stopImmediatePropagation(); stop(); to(i);
+      }, true);
       addEventListener("mousemove", function (e) { /* runs after the home's pill listener, so it wins */
         var c = e.target && e.target.closest && e.target.closest(".cc-peek"), vp = c && document.querySelector(".ht-vp");
         if (vp) vp.classList.remove("is-on");
