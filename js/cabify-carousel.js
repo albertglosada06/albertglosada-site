@@ -6,7 +6,7 @@
      c  b + autoplay (7 s, progress bar, Pause), like Snippets
    Without ?cc= the script does nothing. Arrows loop like the Snippets carousel. */
 (function () {
-  var q = location.search, m = /[?&]cc=([abc])\b/.exec(q), V = m && m[1];
+  var q = location.search, m = /[?&]cc=([abcd])\b/.exec(q), V = m && m[1];
   if (!V) return; /* does nothing without ?cc= (safe to load on the live home) */
   var AUTO = V === "c", DUR = 7000;
   /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
@@ -43,6 +43,18 @@
     "main.page__index.page__index.page__index.page__index .cc-ctl{display:flex;align-items:center;gap:8px;width:var(--cc-w);margin:14px auto 0;padding:0}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+    "main.page__index.page__index.page__index.page__index .cc-d{position:relative}" +
+    "main.page__index.page__index.page__index.page__index .cc-d .cc-ctl.cc-ctl{display:none!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{--ag-i-chevron-left:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m419.57-481 170.21 170.22q11.83 11.82 11.33 27.78t-12.33 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L334.78-452.65q-6.13-6.13-9.26-13.39-3.13-7.26-3.13-14.96 0-7.7 3.13-14.96 3.13-7.26 9.26-13.39l198.44-198.43q11.82-11.83 28.28-11.83t28.28 11.83q11.83 11.82 11.83 28.28t-11.83 28.28L419.57-481Z'/%3E%3C/svg%3E\");--ag-i-chevron-right:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M516.43-481 346.22-651.22q-11.83-11.82-11.33-27.78t12.33-27.78q11.82-11.83 28.28-11.83t28.28 11.83l197.44 197.43q6.13 6.13 9.26 13.39 3.13 7.26 3.13 14.96 0 7.7-3.13 14.96-3.13 7.26-9.26 13.39L402.78-254.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28L516.43-481Z'/%3E%3C/svg%3E\");position:absolute;top:var(--cc-mid,50%);transform:translateY(-50%);z-index:3;width:44px;height:44px;min-width:0;padding:0;border:0;border-radius:999px;background:rgba(1,1,1,.4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color 100ms ease,opacity .2s ease,transform 100ms ease}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:var(--ag-i-chevron-left) center/contain no-repeat;mask:var(--ag-i-chevron-left) center/contain no-repeat}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov.cc-next::before{-webkit-mask-image:var(--ag-i-chevron-right);mask-image:var(--ag-i-chevron-right)}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-prev{left:calc(var(--cc-l) + 12px)}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-next{left:calc(var(--cc-l) + var(--cc-card) - 56px)}" +
+    "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:hover{background:rgba(1,1,1,.55)}}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:active{transform:translateY(-50%) scale(.94)}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov[disabled]{opacity:0;pointer-events:none}" +
+    "@media (max-width:640px){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{display:none}}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.cc-peek.cc-peek:hover{transform:none!important}" +
       "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
@@ -69,7 +81,7 @@
     if (cards.length < 2) return false;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     var box = document.createElement("div");
-    box.className = "cc " + (V === "a" ? "cc-a" : "cc-b");
+    box.className = "cc " + (V === "a" ? "cc-a" : V === "d" ? "cc-b cc-d" : "cc-b");
     var tr = document.createElement("div");
     tr.className = "notion-collection-gallery large cc-track";
     tr.tabIndex = 0; tr.setAttribute("role", "region"); tr.setAttribute("aria-roledescription", "carousel"); tr.setAttribute("aria-label", "Cabify projects");
@@ -86,6 +98,9 @@
     ctl.innerHTML = '<button type="button" class="cc-prev" aria-label="Previous project">←</button><button type="button" class="cc-next" aria-label="Next project">→</button><span class="cc-n" aria-live="polite"></span>' + (AUTO ? '<span class="cc-bar"><i></i></span><button type="button" class="cc-pause">Pause</button>' : "");
     box.appendChild(ctl);
     var cnt = ctl.querySelector(".cc-n");
+    /* d: no control row. Round arrows over the visible card, same as the case carousels (site-components.css
+       .portfolio-carousel-btn), hidden at the ends; no autoplay, no loop. */
+    if (V === "d") { ["cc-prev", "cc-next"].forEach(function (k) { var b = ctl.querySelector("." + k); b.textContent = ""; b.classList.add("cc-ov"); box.appendChild(b); }); }
 
     function lay() {
       var r = h.getBoundingClientRect();
@@ -97,6 +112,7 @@
       var ph = innerWidth <= 768, PEEK = ph ? 40 : 48, gap = ph ? 12 : 24;
       var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
       box.style.setProperty("--cc-card", cw + "px");
+      if (V === "d") requestAnimationFrame(function () { box.style.setProperty("--cc-mid", Math.round(tr.offsetTop + 2 + cards[0].offsetHeight / 2) + "px"); });
       requestAnimationFrame(function () { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); });
     }
     var snaps = cards.map(function () { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); tr.appendChild(m); return m; });
@@ -109,13 +125,14 @@
     var ix = 0, busy = 0, rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     function from() { var i = Math.round(tr.scrollLeft / step()); if (tr.scrollLeft >= maxS() - 2) i = P() - 1; return Math.max(0, Math.min(P() - 1, i)); }
     function to(i) {
-      var n = P(); ix = (i + n) % n; upd();
+      var n = P(); ix = V === "d" ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n; upd();
       busy = Date.now();
       tr.scrollTo({ left: Math.min(ix * step(), maxS()), behavior: rm ? "auto" : "smooth" });
     }
     function upd() {
       if (cnt) cnt.textContent = ix + 1 + " of " + N;
       if (V !== "a") cards.forEach(function (c, i) { c.classList.toggle("cc-peek", i !== ix); });
+      if (V === "d") { box.querySelector(".cc-prev").disabled = ix === 0; box.querySelector(".cc-next").disabled = ix === N - 1; }
     }
     /* b/c: a card that only peeks is not a link. No hover shrink, no "View" pill; a click brings it into view. */
     if (V !== "a") {
@@ -137,8 +154,8 @@
       clearTimeout(sT);
       sT = setTimeout(function () { if (Date.now() - busy > 900) { ix = from(); upd(); } }, 120);
     }, { passive: true });
-    ctl.querySelector(".cc-prev").onclick = function () { stop(); to(ix - 1); };
-    ctl.querySelector(".cc-next").onclick = function () { stop(); to(ix + 1); };
+    box.querySelector(".cc-prev").onclick = function () { stop(); to(ix - 1); };
+    box.querySelector(".cc-next").onclick = function () { stop(); to(ix + 1); };
     tr.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(ix + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(ix - 1); }
