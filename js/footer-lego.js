@@ -332,6 +332,18 @@
   // site's dark backdrop (so they sit under the copy), on the same 24px grid as the board, fading
   // in from the top of the band. The copy sits on a smooth tile snapped to that grid ("placa lisa").
   // Bricks stay on the board below the buttons. Phones keep the board alone.
+  // Vertical offset that transforms add to an element (the page's scroll reveal slides blocks up
+  // while they fade in). Measuring without it keeps the board and tile from moving once the
+  // reveal ends (Albert 12-15: the footer "shrank" a few pixels a moment after load).
+  function shiftY(el) {
+    var y = 0;
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) {
+      var cs = getComputedStyle(n);
+      if (cs.transform && cs.transform !== "none") { try { y += new DOMMatrixReadOnly(cs.transform).m42; } catch (e) {} }
+      if (cs.translate && cs.translate !== "none") { var p = cs.translate.split(" "); if (p[1]) y += parseFloat(p[1]) || 0; }
+    }
+    return y;
+  }
   var wallEl = null, tileEl = null;
   // The baseplate starts at 740px (Albert 12-12: 700 was tight; 12-11: 768 portrait tablets got the phone look with a lot of empty band).
   // Between 740 and 768 the closing copy is centred like on desktop (css), so the tile sits in the middle.
@@ -353,15 +365,19 @@
     if (wallEl.style.cssText !== css) wallEl.style.cssText = css;
     // union of the copy's text and buttons
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, rg = document.createRange();
-    function add(r) {
+    function add(r, dy) {
       if (!r.width || !r.height) return;
-      x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom);
+      x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top - dy); y1 = Math.max(y1, r.bottom - dy);
     }
     document.querySelectorAll(".portfolio-dark-copy:not(.portfolio-closing-empty)").forEach(function (el) {
       // the text itself (not its full-width blocks) and the buttons
       var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); Array.prototype.forEach.call(rg.getClientRects(), add); }
-      el.querySelectorAll("a, button").forEach(function (a) { add(a.getBoundingClientRect()); });
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue.trim()) continue;
+        var dy = shiftY(n.parentElement); rg.selectNodeContents(n);
+        Array.prototype.forEach.call(rg.getClientRects(), function (r) { add(r, dy); });
+      }
+      el.querySelectorAll("a, button").forEach(function (a) { add(a.getBoundingClientRect(), shiftY(a)); });
     });
     if (x1 < x0) { tileEl.style.display = "none"; tile = null; return; }
     // snap to the grid, whose origin is the board's bottom-left corner; 40px of air round the copy
@@ -387,8 +403,9 @@
     var natural = board.getBoundingClientRect().top - shift, top = bd ? bd.getBoundingClientRect().top : -1e9;
     document.querySelectorAll(".super-content a, .super-content button").forEach(function (el) {
       if (board.contains(el) || el.closest(".site-footer")) return;
-      var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top >= top && r.bottom <= natural && r.bottom > last) { last = r.bottom; lastBtn = el; }
+      var r = el.getBoundingClientRect(); if (!r.height) return;
+      var dy = shiftY(el), t = r.top - dy, b = r.bottom - dy;
+      if (t >= top && b <= natural && b > last) { last = b; lastBtn = el; }
     });
     if (!last) return;
     // with the baseplate the board must start below the taller tile (+ one stud row)
