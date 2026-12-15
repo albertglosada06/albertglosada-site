@@ -106,18 +106,34 @@
       /* Same stepper as the Smart Personalization case carousels: every frame, each pill's length (6 -> 28px) and its
          fill opacity follow how close its card is to the centre, so the dots move exactly with the scroll. The current
          pill fills with the autoplay timer (full when paused); an outgoing fill fades out and resets only once invisible. */
+      /* A jump of more than one card (a far dot, or autoplay wrapping from the last to the first) scrolls past every
+         card. The dots don't: during that scroll only the outgoing and incoming pills morph, by the scroll's progress. */
+      var jump = null, st0 = tr.scrollTo;
+      tr.scrollTo = function (o) {
+        var L = o && typeof o === "object" ? o.left : o;
+        if (typeof L === "number") {
+          var a = Math.round(pos()), b = Math.round(pos() + (L - tr.scrollLeft) / stp());
+          b = Math.max(0, Math.min(cards.length - 1, b));
+          jump = Math.abs(b - a) > 1 ? { a: a, b: b, f0: pos(), t: Date.now() } : null;
+        }
+        return st0.apply(this, arguments);
+      };
+      function stp() { return (cards[1].offsetLeft - cards[0].offsetLeft) || 1; }
+      function pos() { var tc = tr.getBoundingClientRect(), r0 = cards[0].getBoundingClientRect(); return (tc.left + tr.clientWidth / 2 - (r0.left + r0.width / 2)) / stp(); }
       var was = null;
       (function loop() {
         requestAnimationFrame(loop);
         var playing = !!(pause && /pause/i.test(pause.textContent)) && !ctl.classList.contains("is-stopped");
         if (playing !== was) { was = playing; ic.className = "ag-i ag-i--" + (playing ? "pause" : "play"); pp.setAttribute("aria-label", playing ? "Pause autoplay" : "Play autoplay"); }
-        var step = (cards[1].offsetLeft - cards[0].offsetLeft) || 1, tc = tr.getBoundingClientRect(), r0 = cards[0].getBoundingClientRect();
-        var f = (tc.left + tr.clientWidth / 2 - (r0.left + r0.width / 2)) / step;
+        var f = pos(), J = jump;
+        if (J && (Math.abs(f - J.b) < .02 || Date.now() - J.t > 2500)) J = jump = null;
+        var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
         var p = playing ? (parseFloat((bar && bar.style.width) || "0") || 0) / 100 : 1;
         ds.forEach(function (b, i) {
-          var k = Math.max(0, 1 - Math.abs(f - i)), sp = b.firstChild, fi = sp.firstChild;
+          var k = J ? (i === J.a ? 1 - jp : i === J.b ? jp : 0) : Math.max(0, 1 - Math.abs(f - i)), sp = b.firstChild, fi = sp.firstChild;
           sp.style.width = (6 + 22 * k).toFixed(2) + "px"; fi.style.opacity = k.toFixed(3);
-          if (i === cur) fi.style.transform = "scaleX(" + p + ")"; else if (k < .01) fi.style.transform = "scaleX(0)";
+          var on = J ? i === J.b : i === cur;
+          if (on) fi.style.transform = "scaleX(" + p + ")"; else if (k < .01) fi.style.transform = "scaleX(0)";
         });
       })();
       return true;
