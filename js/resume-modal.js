@@ -34,6 +34,13 @@
     if (bq) sessionStorage.setItem("agrBar", bq[1]);
     BAR = sessionStorage.getItem("agrBar") !== "0";
   } catch (e) {}
+  /* phones (<=600px): the sheet fills the screen, edge to edge, instead of floating as a card (?rfull=0 = the card) */
+  var FULL = true;
+  try {
+    var fq = /[?&]rfull=([01])\b/.exec(location.search);
+    if (fq) sessionStorage.setItem("agrFull", fq[1]);
+    FULL = sessionStorage.getItem("agrFull") !== "0";
+  } catch (e) {}
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
@@ -53,6 +60,11 @@
        The dialog's own full-screen scroller takes every wheel and touch and keeps it (overscroll-behavior:contain). */
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
+    /* phones, full mode: one white page from edge to edge, no card, no pile behind; the name sits level with the close button */
+    "@media (max-width:600px){.agr-full .agr-page.agr-page:not(#x){padding:0!important;margin:0!important}" +
+      ".agr-full .agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding:0!important;margin:0!important;max-width:none!important;width:100%!important}" +
+      ".agr-full .agr-page.agr-page .agr-root>.agr-sheet.agr-sheet:not(#x):not(#y){margin:0!important;width:100%!important;max-width:none!important;min-height:100dvh!important;box-sizing:border-box!important;border-radius:0!important;box-shadow:none!important;border:0!important;outline:0!important;padding-top:24px!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}" +
+      ".agr-full .agr-page .agr-sheet::before,.agr-full .agr-page .agr-sheet::after{display:none!important}}",
     /* lighter veil so more of the page shows through, plus a soft vignette at the edges (?rbg=old = the earlier .72 veil) */
     ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.45);box-shadow:inset 0 0 40px 28px rgba(245,245,243,.95);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}",
     ".agr-bgold .agr-bg{background:rgba(245,245,243,.72);box-shadow:none;-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
@@ -176,7 +188,7 @@
     document.head.appendChild(st);
 
     dlg = document.createElement("dialog");
-    dlg.className = "agr";
+    dlg.className = FULL ? "agr agr-full" : "agr";
     try {
       var bm = /[?&]rbg=(old|new)\b/.exec(location.search);
       if (bm) sessionStorage.setItem("agrBg", bm[1]);
