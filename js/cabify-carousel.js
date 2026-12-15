@@ -1,4 +1,4 @@
-/* Cabify carousel on the home (TEST COPY ONLY, 2026-12-12).
+/* Cabify carousel on the home (2026-12-12; LIVE with variant e since 2026-12-15).
    The Cabify cards leave the page scroll and sit in one horizontal carousel, so the Noa work keeps the
    visual weight. Variants via ?cc=
      a  small vertical cards, ~2.5 visible, arrows
@@ -6,8 +6,9 @@
      c  b + autoplay (7 s, progress bar, Pause), like Snippets
    Without ?cc= the script does nothing. Arrows loop like the Snippets carousel. */
 (function () {
-  var q = location.search, m = /[?&]cc=([abcde])\b/.exec(q), V = m && m[1];
-  if (!V) return; /* does nothing without ?cc= (safe to load on the live home) */
+  /* LIVE 2026-12-15 (Albert's pick): e is the default; ?cc=0 turns the carousel off, ?cc=a..d still compare. */
+  var q = location.search, m = /[?&]cc=([abcde0])\b/.exec(q), V = m ? m[1] : "e";
+  if (V === "0") return;
   var AUTO = V === "c", DUR = 7000;
   /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
   /* Card width (b, c). Default "auto": as wide as the column (same as the Noa cards) whenever the margin beside

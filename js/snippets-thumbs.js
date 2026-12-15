@@ -9,8 +9,9 @@
              carousel moves on when it closes (2026-12-15). Paused or stopped = full ring. Pause stays.
    Any other value (or none) leaves the Snippets carousel as it is. */
 (function () {
-  var m = /[?&]sn=(tp|t|r|d)\b/.exec(location.search);
-  if (!m) return;
+  /* LIVE 2026-12-15 (Albert's pick): d is the default; ?sn=0 keeps the original arrows + bar, ?sn=t|tp|r still compare. */
+  var m = /[?&]sn=(tp|t|r|d|0)\b/.exec(location.search) || [0, "d"];
+  if (m[1] === "0") return;
   var RING = m[1] === "r", AUTO = m[1] === "tp" || RING;
   var P = "main.page__index.page__index.page__index";
   if (m[1] === "d") return dots();
