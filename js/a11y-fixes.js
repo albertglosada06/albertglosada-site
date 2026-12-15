@@ -49,6 +49,7 @@
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.data.trim()) return true;
     return false;
   }
+  var DBG = /[?&]a11ydbg=1/.test(location.search), seen = {};
   function fix(){
     var root = document.querySelector("main") || document.body;
     var els = root.querySelectorAll("*"), i, el, cs, b, fg, pick, k;
@@ -56,13 +57,20 @@
       el = els[i];
       if (!ownText(el) || el.closest("footer, .site-footer, .portfolio-dark-backdrop, .ag-board")) continue;
       cs = getComputedStyle(el);
+      if (DBG && /^rgb\((1[0-4]\d|9\d), /.test(cs.color)) seen[cs.color + " on " + getComputedStyle(el).backgroundColor] = (seen[cs.color + " on " + getComputedStyle(el).backgroundColor] || 0) + 1;
       if (!BAD[cs.color]) continue;
       fg = rgb(cs.color); b = bg(el);
+      if (DBG) seen["BAD " + cs.color + " bg " + b.join(",") + " " + ratio(fg, b).toFixed(2)] = 1;
       if (ratio(fg, b) >= 4.5) continue;
       if (lum(b) < .2) pick = "rgba(255,255,255,.55)";
       else for (k = 0; k < LIGHT.length; k++) { pick = LIGHT[k]; if (ratio(hex(pick), b) >= 4.5) break; }
       el.style.setProperty("color", pick, "important");
       el.setAttribute("data-ag-a11y", cs.color);
+    }
+    if (DBG) {
+      var d = document.getElementById("ag-a11y-dbg") || document.body.appendChild(Object.assign(document.createElement("pre"), { id: "ag-a11y-dbg" }));
+      d.style.cssText = "position:fixed;left:8px;top:60px;z-index:2147483647;background:#ff0;color:#000;font:11px/14px monospace;padding:6px;max-width:90vw;white-space:pre-wrap;pointer-events:none";
+      d.textContent = "fixed " + document.querySelectorAll("[data-ag-a11y]").length + "\n" + Object.keys(seen).slice(0, 30).join("\n");
     }
   }
   // Wait for React hydration (article.notion-root carries a __reactFiber key), or React #418 wipes the change. Give up after 4 s.
@@ -73,7 +81,7 @@
   }
   function start(){
     if (!hydrated() && Date.now() - t0 < 4000) return setTimeout(start, 60);
-    fix();
+    fix(); [800, 2000, 4000].forEach(function(t){ setTimeout(fix, t); }); addEventListener("load", fix);
     // Page scripts restyle late (home texts, About layout, Resume callout) and pages change on navigation: re-check after DOM changes.
     var mo = new MutationObserver(function(){ if (!raf) raf = setTimeout(function(){ raf = 0; fix(); }, 120); });
     mo.observe(document.body, { childList: true, subtree: true });
