@@ -80,7 +80,10 @@
     var readConfig = function () {
       var c = document.querySelector('.page__about-resume .notion-root>.notion-callout.bg-purple-light');
       if (!c) return null;
-      var lines = (c.innerText || c.textContent || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      // the callout is display:none, so read block by block (innerText has no line breaks without layout)
+      var lines = [];
+      [].forEach.call(c.querySelectorAll('.notion-text'), function (b) { lines = lines.concat((b.textContent || '').split('\n')); });
+      lines = lines.map(function (l) { return l.trim(); }).filter(Boolean);
       var cfg = { prompt: '', items: [], link: '' };
       lines.slice(1).forEach(function (l) {
         var m;
