@@ -71,6 +71,10 @@
     h.parentNode.insertBefore(box, h.nextSibling);
     box.appendChild(tr);
     cards.forEach(function (c) { tr.appendChild(c); c.classList.remove("reveal-blur"); c.style.opacity = ""; c.style.filter = ""; c.style.transform = ""; });
+    /* The site's reveal-on-scroll leaves an inline "transition: none" on cards it never revealed, which kills the
+       smooth hover shrink the Noa cards have. Keep the stylesheet transition. */
+    var unfreeze = function (c) { if (/none/.test(c.style.transition)) c.style.removeProperty("transition"); };
+    cards.forEach(function (c) { unfreeze(c); new MutationObserver(function () { unfreeze(c); }).observe(c, { attributes: true, attributeFilter: ["style"] }); });
     var N = cards.length;
     var ctl = document.createElement("div");
     ctl.className = "cc-ctl";
