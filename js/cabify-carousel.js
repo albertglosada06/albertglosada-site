@@ -6,7 +6,7 @@
      c  b + autoplay (7 s, progress bar, Pause), like Snippets
    Without ?cc= the script does nothing. Arrows loop like the Snippets carousel. */
 (function () {
-  var q = location.search, m = /[?&]cc=([abcd])\b/.exec(q), V = m && m[1];
+  var q = location.search, m = /[?&]cc=([abcde])\b/.exec(q), V = m && m[1];
   if (!V) return; /* does nothing without ?cc= (safe to load on the live home) */
   var AUTO = V === "c", DUR = 7000;
   /* ?cw=NN card width as % of the column (b, c). c defaults to 80 so the next card shows more; b to 100 */
@@ -43,6 +43,21 @@
     "main.page__index.page__index.page__index.page__index .cc-ctl{display:flex;align-items:center;gap:8px;width:var(--cc-w);margin:14px auto 0;padding:0}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl{justify-content:center;gap:0}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-st{display:flex;align-items:center;gap:2px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot{height:32px;padding:0 3px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span{position:relative;display:block;width:6px;height:6px;border-radius:3px;background:rgba(0,0,0,.16);overflow:hidden;transition:background-color .2s ease}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span i{position:absolute;inset:0;background:#111;border-radius:3px;opacity:0}" +
+    "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot:not([aria-current=true]):hover span{background:rgba(0,0,0,.32)}}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next){--ag-i-chevron-left:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m419.57-481 170.21 170.22q11.83 11.82 11.33 27.78t-12.33 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L334.78-452.65q-6.13-6.13-9.26-13.39-3.13-7.26-3.13-14.96 0-7.7 3.13-14.96 3.13-7.26 9.26-13.39l198.44-198.43q11.82-11.83 28.28-11.83t28.28 11.83q11.83 11.82 11.83 28.28t-11.83 28.28L419.57-481Z'/%3E%3C/svg%3E\");--ag-i-chevron-right:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M516.43-481 346.22-651.22q-11.83-11.82-11.33-27.78t12.33-27.78q11.82-11.83 28.28-11.83t28.28 11.83l197.44 197.43q6.13 6.13 9.26 13.39 3.13 7.26 3.13 14.96 0 7.7-3.13 14.96-3.13 7.26-9.26 13.39L402.78-254.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28L516.43-481Z'/%3E%3C/svg%3E\");width:32px;height:32px;border-radius:999px;color:#111;transition:background-color .2s ease,opacity .2s ease}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-prev{margin-left:6px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next)::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:var(--ag-i-chevron-left) center/contain no-repeat;mask:var(--ag-i-chevron-left) center/contain no-repeat}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-next::before{-webkit-mask-image:var(--ag-i-chevron-right);mask-image:var(--ag-i-chevron-right)}" +
+    "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next):not([disabled]):hover{background:rgba(0,0,0,.06)}}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next)[disabled]{opacity:.3;cursor:default}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-n{display:none}" +
     "main.page__index.page__index.page__index.page__index .cc-d{position:relative}" +
     "main.page__index.page__index.page__index.page__index .cc-d .cc-ctl.cc-ctl{display:none!important}" +
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{--ag-i-chevron-left:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m419.57-481 170.21 170.22q11.83 11.82 11.33 27.78t-12.33 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L334.78-452.65q-6.13-6.13-9.26-13.39-3.13-7.26-3.13-14.96 0-7.7 3.13-14.96 3.13-7.26 9.26-13.39l198.44-198.43q11.82-11.83 28.28-11.83t28.28 11.83q11.83 11.82 11.83 28.28t-11.83 28.28L419.57-481Z'/%3E%3C/svg%3E\");--ag-i-chevron-right:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M516.43-481 346.22-651.22q-11.83-11.82-11.33-27.78t12.33-27.78q11.82-11.83 28.28-11.83t28.28 11.83l197.44 197.43q6.13 6.13 9.26 13.39 3.13 7.26 3.13 14.96 0 7.7-3.13 14.96-3.13 7.26-9.26 13.39L402.78-254.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28L516.43-481Z'/%3E%3C/svg%3E\");position:absolute;top:var(--cc-mid,50%);transform:translateY(-50%);z-index:3;width:44px;height:44px;min-width:0;padding:0;border:0;border-radius:999px;background:rgba(1,1,1,.4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color 100ms ease,opacity .2s ease,transform 100ms ease}" +
@@ -81,7 +96,7 @@
     if (cards.length < 2) return false;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     var box = document.createElement("div");
-    box.className = "cc " + (V === "a" ? "cc-a" : V === "d" ? "cc-b cc-d" : "cc-b");
+    box.className = "cc " + (V === "a" ? "cc-a" : V === "d" ? "cc-b cc-d" : V === "e" ? "cc-b cc-e" : "cc-b");
     var tr = document.createElement("div");
     tr.className = "notion-collection-gallery large cc-track";
     tr.tabIndex = 0; tr.setAttribute("role", "region"); tr.setAttribute("aria-roledescription", "carousel"); tr.setAttribute("aria-label", "Cabify projects");
@@ -100,6 +115,16 @@
     var cnt = ctl.querySelector(".cc-n");
     /* d: no control row. Round arrows over the visible card, same as the case carousels (site-components.css
        .portfolio-carousel-btn), hidden at the ends; no autoplay, no loop. */
+    /* e: the Smart Personalization stepper (dots morph with the scroll), with icon-only prev/next after the last dot,
+       like the Snippets Pause. No autoplay, no loop. */
+    var eds = [];
+    if (V === "e") {
+      var st = document.createElement("div"); st.className = "cc-st"; st.setAttribute("role", "group"); st.setAttribute("aria-label", "Choose a project");
+      eds = cards.map(function (c, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cc-dot"; b.setAttribute("aria-label", "Project " + (i + 1) + " of " + N); b.innerHTML = "<span><i></i></span>"; b.onclick = function () { to(i); }; st.appendChild(b); return b; });
+      ctl.insertBefore(st, ctl.firstChild);
+      ["cc-prev", "cc-next"].forEach(function (k) { var b = ctl.querySelector("." + k); b.textContent = ""; ctl.appendChild(b); });
+      ctl.appendChild(cnt);
+    }
     if (V === "d") { ["cc-prev", "cc-next"].forEach(function (k) { var b = ctl.querySelector("." + k); b.textContent = ""; b.classList.add("cc-ov"); box.appendChild(b); }); }
 
     function lay() {
@@ -122,17 +147,19 @@
     function maxS() { return tr.scrollWidth - tr.clientWidth; }
     /* positions the track can stop at: one per card for b/c; for a only as many as the track can scroll */
     function P() { return V === "a" ? Math.max(1, Math.ceil(maxS() / step() - .05) + 1) : N; }
-    var ix = 0, busy = 0, rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var eJ = null, ix = 0, busy = 0, rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     function from() { var i = Math.round(tr.scrollLeft / step()); if (tr.scrollLeft >= maxS() - 2) i = P() - 1; return Math.max(0, Math.min(P() - 1, i)); }
     function to(i) {
-      var n = P(); ix = V === "d" ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n; upd();
+      var n = P(), was = ix; ix = V === "d" || V === "e" ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n; upd();
+      eJ = Math.abs(ix - was) > 1 ? { a: was, b: ix, f0: tr.scrollLeft / (step() || 1), t: Date.now() } : null; /* far jump: only 2 pills morph */
       busy = Date.now();
       tr.scrollTo({ left: Math.min(ix * step(), maxS()), behavior: rm ? "auto" : "smooth" });
     }
     function upd() {
       if (cnt) cnt.textContent = ix + 1 + " of " + N;
       if (V !== "a") cards.forEach(function (c, i) { c.classList.toggle("cc-peek", i !== ix); });
-      if (V === "d") { box.querySelector(".cc-prev").disabled = ix === 0; box.querySelector(".cc-next").disabled = ix === N - 1; }
+      if (V === "e") { eds.forEach(function (b, i) { b.setAttribute("aria-current", i === ix ? "true" : "false"); }); }
+      if (V === "d" || V === "e") { box.querySelector(".cc-prev").disabled = ix === 0; box.querySelector(".cc-next").disabled = ix === N - 1; }
     }
     /* b/c: a card that only peeks is not a link. No hover shrink, no "View" pill; a click brings it into view. */
     if (V !== "a") {
@@ -149,6 +176,13 @@
     }
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
+    if (V === "e") (function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
+      requestAnimationFrame(morph);
+      var f = tr.scrollLeft / (step() || 1), J = eJ;
+      if (J && (Math.abs(f - J.b) < .02 || Date.now() - J.t > 2500)) J = eJ = null;
+      var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
+      eds.forEach(function (b, i) { var k = J ? (i === J.a ? 1 - jp : i === J.b ? jp : 0) : Math.max(0, 1 - Math.abs(f - i)); b.firstChild.style.width = (6 + 22 * k).toFixed(2) + "px"; b.firstChild.firstChild.style.opacity = k.toFixed(3); });
+    })();
     var sT = 0;
     tr.addEventListener("scroll", function () {
       clearTimeout(sT);
