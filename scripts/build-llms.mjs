@@ -2,7 +2,8 @@
 //
 // Nothing here is written by hand. The text comes from the live site, which Super renders from Notion:
 //   - the Resume page (/about/resume): header, profile, experience, teaching, education, skills, PDF link;
-//   - the home "Selected work" cards: one line per case (title, excerpt, scope, result, link).
+//   - the home "Selected work" cards: one line per case (title, excerpt, scope, result, link);
+//   - the home "What I bring" blocks, as "How I work".
 // Edit the text in Notion, sync in Super, and the next run (daily, or by hand in the Actions tab) picks it up.
 //
 // Case studies are password-protected: only the public card text goes in, never anything from inside a case.
@@ -164,7 +165,19 @@ function parseCases(html) {
   for (const card of cards) {
     card.company = companies.find((co) => card.logo.includes(co.name.toLowerCase().replace(/[^a-z0-9]/g, ""))) || null;
   }
-  return { cards, companies };
+  // "What I bring" on the home: the H1 with that title, then "→ Name" headings, each followed by its text, up to the next H1.
+  const bring = [];
+  let inBring = false, current = null;
+  $("article.notion-root").first().children().each((_, el) => {
+    const $el = $(el);
+    const text = clean($el.text());
+    if (!text) return;
+    if ($el.is("h1.notion-heading")) { inBring = /^what i bring$/i.test(text); current = null; return; }
+    if (!inBring) return;
+    if ($el.is(".notion-heading")) { current = { name: text.replace(/^→\s*/, ""), body: [] }; bring.push(current); return; }
+    if (current && $el.is(".notion-text")) current.body.push(clean(inline($, el)));
+  });
+  return { cards, companies, bring };
 }
 
 function render({ header, sections, pdf, agentNotes }, cases) {
@@ -201,6 +214,12 @@ function render({ header, sections, pdf, agentNotes }, cases) {
   for (const n of agentNotes) {
     L.push(`## ${n.title}`, "");
     for (const b of n.body) L.push(b, "");
+  }
+
+  if (cases.bring && cases.bring.length) {
+    L.push("## How I work", "");
+    for (const b of cases.bring) L.push(`- **${b.name}**: ${b.body.join(" ")}`);
+    L.push("");
   }
 
   for (const s of sections) {
