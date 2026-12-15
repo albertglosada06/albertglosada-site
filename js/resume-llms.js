@@ -19,7 +19,7 @@
     var TRAY = 'html.ag-llms body .ag-llms-tray.ag-llms-tray';
     // Same action bar as the resume modal: a white tray (8px padding, 16px corners) holding Download PDF (dark) and For AI agents (light).
     var B = 'calc(32px + env(safe-area-inset-bottom))';            // buttons sit 8px above the tray's bottom edge (tray at 24px)
-    var BP = 'calc(max(12px, env(safe-area-inset-bottom)) + 8px)';  // phones: tray at max(12px, safe area)
+    var BP = 'calc(8px + env(safe-area-inset-bottom))';               // phones: docked bar, buttons 8px above the bottom edge (plus the safe area)
     var css = [
       TRAY + '{position:fixed;z-index:49;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);height:60px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12);pointer-events:none}',
       BOX + '{display:block!important;position:fixed!important;z-index:50!important;left:calc(50% + 4px)!important;right:auto!important;bottom:' + B + '!important;transform:none!important;margin:0!important;padding:0!important;width:max-content!important;max-width:none!important;min-height:0!important;text-align:center!important}',
@@ -29,12 +29,13 @@
       '@media (hover:hover){' + LINK + ':hover{background:#e5e5e5!important}}',
       LINK + ':focus-visible{outline:2px solid #0f0f0f!important;outline-offset:2px}',
       PDF + '{left:auto!important;right:calc(50% + 4px)!important;bottom:' + B + '!important;transform:none!important;box-shadow:none!important}',
-      // phones: the tray spans the screen (16px sides), the two buttons take half each
-      '@media (max-width:768px){' +
-        TRAY + '{left:16px;right:16px;transform:none;width:auto!important;bottom:max(12px, env(safe-area-inset-bottom))}' +
-        BOX + '{left:calc(50% + 4px)!important;right:24px!important;width:auto!important;bottom:' + BP + '!important}' +
+      // phones (up to 600px): no floating card, a bar docked to the bottom edge, full width, a hairline on top; buttons half each.
+      // Tablets and up keep the floating tray (Albert, 15 Dec 2026).
+      '@media (max-width:600px){' +
+        TRAY + '{left:0;right:0;bottom:0;transform:none;width:auto!important;height:calc(60px + env(safe-area-inset-bottom));border-radius:0;box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -8px 24px rgba(0,0,0,.06)}' +
+        BOX + '{left:calc(50% + 4px)!important;right:16px!important;width:auto!important;bottom:' + BP + '!important}' +
         LINK + '{display:flex!important;width:100%;padding:0 12px!important}' +
-        PDF + '{left:24px!important;right:calc(50% + 4px)!important;bottom:' + BP + '!important;padding:0 12px!important}' +
+        PDF + '{left:16px!important;right:calc(50% + 4px)!important;bottom:' + BP + '!important;padding:0 12px!important}' +
       '}',
       '@media print{' + BOX + ',' + TRAY + '{display:none!important}}'
     ].join('\n');
@@ -53,7 +54,7 @@
       var ai = document.querySelector('.page__about-resume .notion-root>.notion-text a[href*="llms.txt"]');
       if (!pdf || !ai) { tray.style.display = 'none'; return; }
       tray.style.display = '';
-      if (innerWidth <= 768) { tray.style.width = tray.style.left = tray.style.transform = ''; return; }
+      if (innerWidth <= 600) { tray.style.width = tray.style.left = tray.style.transform = ''; return; }
       var a = pdf.getBoundingClientRect(), b = ai.getBoundingClientRect();
       var l = Math.min(a.left, b.left);
       // the pair is not symmetric around the centre (labels differ), so the tray hugs the buttons, 8px each side

@@ -6,7 +6,7 @@ const js = readFileSync("js/resume-llms.js", "utf8");
 const LABEL = process.env.LABEL || "For AI agents ↗";
 mkdirSync("shots", { recursive: true });
 const browser = await chromium.launch();
-for (const [w, h, name] of [[1440, 900, "desktop-1440"], [1024, 768, "tablet-1024"], [390, 844, "phone-390"]]) {
+for (const [w, h, name] of [[1440, 900, "desktop-1440"], [1024, 768, "tablet-1024"], [390, 844, "phone-390"], [768, 1024, "tablet-768"]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
   await page.goto("https://albertglosada.com/about/resume?llms=1", { waitUntil: "networkidle" });
   await page.waitForTimeout(2500);
