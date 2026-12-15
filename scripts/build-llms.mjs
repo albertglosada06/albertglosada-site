@@ -79,7 +79,7 @@ function titleCase(s) {
 function parseResume(html) {
   const $ = load(html);
   const root = $("article.notion-root").first();
-  const callout = root.find(".notion-callout").first();
+  const callout = root.find(".notion-callout").not(".bg-blue-light").first();
   if (!callout.length) throw new Error("Resume: callout not found");
   const content = callout.find(".notion-callout__content").first().length ? callout.find(".notion-callout__content").first() : callout;
 
@@ -116,7 +116,15 @@ function parseResume(html) {
       current.items.push({ head: cols[1] || [], body: cols[2] || [] });
     }
   }
-  return { header, sections, pdf };
+  // Blue callouts on the Resume page are written for agents only (hidden on the site by the site style):
+  // first line = section title, the rest = its text. E.g. "What I'm looking for".
+  const agentNotes = [];
+  root.children(".notion-callout.bg-blue-light").each((_, c) => {
+    const blocks = columnBlocks($, c);
+    if (blocks.length < 2) return;
+    agentNotes.push({ title: blocks[0].plain.replace(/[.:]$/, ""), body: blocks.slice(1).map((b) => b.md) });
+  });
+  return { header, sections, pdf, agentNotes };
 }
 
 function parseCases(html) {
@@ -158,7 +166,7 @@ function parseCases(html) {
   return { cards, companies };
 }
 
-function render({ header, sections, pdf }, cases) {
+function render({ header, sections, pdf, agentNotes }, cases) {
   const L = [];
   const profile = sections.find((s) => /profile/i.test(s.title));
   const role = header.lines[0] || "";
@@ -187,6 +195,11 @@ function render({ header, sections, pdf }, cases) {
   if (profile) {
     L.push("## Profile", "");
     for (const i of profile.items) L.push(i.body.map((b) => b.md).join("\n\n"), "");
+  }
+
+  for (const n of agentNotes) {
+    L.push(`## ${n.title}`, "");
+    for (const b of n.body) L.push(b, "");
   }
 
   for (const s of sections) {
