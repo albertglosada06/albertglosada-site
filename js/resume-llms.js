@@ -1,14 +1,12 @@
-/* Resume (/about/resume) · "For AI agents" button next to "Download PDF" (14 Dec 2026, TEST behind ?llms=1).
+/* Resume (/about/resume) · "For AI agents" button next to "Download PDF" (LIVE 15 Dec 2026).
    The button is a Notion text block on the Resume page whose link points to /llms.txt (the label lives in Notion).
-   The site style hides that block until this script marks the page (html.ag-llms), so nothing shows while testing.
+   The site style hides that block until this script marks the page (html.ag-llms), so it never flashes in the wrong place.
    Then both buttons sit in one floating action bar (white tray, same as the resume modal's): Download PDF (dark) left, AI agents (light) right.
-   ?llms=1 turns the test on for this tab (sessionStorage agLlms), ?llms=0 turns it off. */
+   Phones (up to 600px): the bar is docked to the bottom edge, full width. */
 (function () {
   try {
-    var q = new URLSearchParams(location.search).get('llms');
-    if (q === '1') sessionStorage.setItem('agLlms', '1');
-    if (q === '0') sessionStorage.removeItem('agLlms');
-    if (sessionStorage.getItem('agLlms') !== '1') return;
+    // ?llms=0 leaves the page as it was (for comparing)
+    if (new URLSearchParams(location.search).get('llms') === '0') return;
     document.documentElement.classList.add('ag-llms');
     if (document.getElementById('ag-llms-css')) return;
 
