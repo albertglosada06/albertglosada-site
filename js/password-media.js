@@ -30,6 +30,8 @@
   /* TEST ONLY: loops shown whole (no zoom) on their own background stretched to the frame; the loop's top and bottom
      edges fade into it. Evidence: Albert wanted more air left and right (16 Dec). */
   var CALMBG = { "noa-evidence": CDN + "04d3f8533af19a7d5be68e0992e9ab356d5f49f4/media/password/noa-evidence-bg.webp" };
+  /* TEST ONLY: loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
+  var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
   var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
   var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
@@ -111,6 +113,36 @@
     fit(); addEventListener("resize", fit);
   }
 
+  /* Paints, behind a loop shown smaller than "cover", the loop's own picture (src) where the loop sits, and carries its top
+     and bottom rows on to the frame edges: sharp next to the loop, blurred further away. z = loop width / frame width,
+     sw = src width / loop width (the Evidence background is a bit wider than its card);
+     low = loop sits on the bottom edge, only its top row is carried on. */
+  function extendBehind(fig, src, z, sw, low) {
+    var bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = src;
+    function paint() {
+      var r = fig.getBoundingClientRect(); if (!r.width || !bgi.naturalWidth) return;
+      var d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      var vw = Math.round(W * z), vh = Math.round(vw * 612 / 800), left = Math.round((W - vw) / 2), top = low ? H - vh : Math.round((H - vh) / 2);
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var cx = cv.getContext("2d");
+      cx.drawImage(bgi, left, top, vw * sw, vh);
+      if (top > 0) {
+        cx.drawImage(cv, 0, top + 1, W, 1, 0, 0, W, top); cx.drawImage(cv, 0, top + vh - 2, W, 1, 0, top + vh, W, H - top - vh);
+        var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
+        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
+        var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
+        cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
+        sx.globalCompositeOperation = "destination-in";
+        var gr = sx.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
+        cx.drawImage(sh, 0, 0);
+      }
+      try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
+    }
+    bgi.onload = paint; addEventListener("resize", paint);
+  }
+
   function mount(g) {
     if (g.querySelector(".agpwm-media")) return;
     var loop = LOOPS[slug];
@@ -149,32 +181,20 @@
         });
         var vv = fig.querySelector("video"), ii = fig.querySelector("img");
         vv && ii && vv.addEventListener("playing", function () { ii.style.opacity = "0"; });
-        /* behind it, the card's own background drawn exactly where the loop has it, its top and bottom rows carried on to the frame edges */
-        var bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = CALMBG[slug];
-        var paint = function () {
-          var r = fig.getBoundingClientRect(); if (!r.width || !bgi.naturalWidth) return;
-          var d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
-          var vh = Math.round(W * 612 / 800), top = Math.round((H - vh) / 2);
-          var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-          var cx = cv.getContext("2d");
-          cx.drawImage(bgi, 0, top, W * 840.24 / 800, vh);
-          if (top > 0) {
-            cx.drawImage(cv, 0, top + 1, W, 1, 0, 0, W, top); cx.drawImage(cv, 0, top + vh - 2, W, 1, 0, top + vh, W, H - top - vh);
-            /* soften the carried-on rows so they read as the same light, not as streaks */
-            var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
-            var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
-            /* sharp rows next to the loop (they match it), blurred further away */
-            var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
-            cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
-            sx.globalCompositeOperation = "destination-in";
-            var gr = sx.createLinearGradient(0, 0, 0, H);
-            gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
-            sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
-            cx.drawImage(sh, 0, 0);
-          }
-          try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
-        };
-        bgi.onload = paint; addEventListener("resize", paint);
+        extendBehind(fig, CALMBG[slug], 1, 840.24 / 800);
+      }
+      if (loop && LOOSE[slug] && !CARD) {
+        /* a little less zoom than "cover": its top and bottom edges fade into its own first frame carried on (see extendBehind) */
+        var z = LOOSE[slug];
+        extendBehind(fig, img.src, z, 1, true);
+        [img, fig.querySelector("video")].forEach(function (m) {
+          if (!m) return;
+          /* sits on the bottom edge (the recorder stays whole); the soft top of the photo carries on upwards */
+          m.style.cssText += ";inset:auto;left:50%;bottom:0;width:" + (z * 100) + "%;height:auto;aspect-ratio:800/612;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;clip-path:none;border-radius:0;" +
+            "-webkit-mask-image:linear-gradient(transparent,#000 6%);mask-image:linear-gradient(transparent,#000 6%)";
+        });
+        var v3 = fig.querySelector("video");
+        v3 && v3.addEventListener("playing", function () { img.style.opacity = "0"; });
       }
       g.appendChild(fig);
       document.documentElement.classList.add("agpw-m");
