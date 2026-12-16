@@ -571,6 +571,10 @@ if(!agReady(schedule))return;
  pill.innerHTML='<span class="n">01</span><span class="t"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
  document.body.appendChild(sheet);document.body.appendChild(pill);
+ // Thin scrollbar (16 Dec 2026, CSS in the site head): the thumb only shows while the pointer is over the sheet.
+ // Chrome does not repaint a scrollbar when :hover changes, so toggling overflow forces it.
+ function sbRepaint(){sheet.style.overflowY="hidden";sheet.offsetHeight;sheet.style.overflowY=""}
+ sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
  var N=NX.make(root,items[items.length-1].el);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
