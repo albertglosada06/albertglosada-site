@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/site-head.min.js | 5b384bfac54670721be2773678bad287cce900eb | Case index: the list scrolls inside the sheet and the sheet clips (site head CSS), so the scrollbar gutter no longer draws a straight line past the rounded corners (Chrome and Safari). Was d4ab4699. |
+| 2026-12-16 | dist/site-buttons.min.css | 5b384bfac54670721be2773678bad287cce900eb | Password page: the keyboard focus ring goes round the whole rounded field instead of a square box on the bare input inside it. Was e38387f3. |
 | 2026-12-16 | dist/site-head.min.js | d4ab469962f0e2e8ac3ef998d9698b46d4faf36e | Case index pill joins the dark button family (.ag-btn-dark): #0f0f0f fill, relief rim, hover #272727 and pointer light, like Download PDF; keeps its pill shape and floating shadow (site head CSS keeps it position:fixed). Was d421bbd9. |
 | 2026-12-16 | dist/site-head.min.js | d421bbd9f42128f32e01efdb7cc35f15d47436f5 | Case index sheet: the scrollbar repaints when the pointer enters or leaves, so the thin thumb (site head CSS: 4px, 3px from the right edge, no track) only shows while hovering. Includes 203e38bc (loader waits for the case hero). Site head CSS the same day: Geist Mono @font-face (index numbers), thin index scrollbar, one Lora stylesheet. Was 203e38bc. |
 | 2026-12-16 | dist/site-head.min.js | 203e38bc33868772e851d7029b8100c608908912 | Case pages wait behind the loader mark until the hero image has loaded and decoded (max 2.5s); the hero image is requested eager with high priority. Next project card drops its drop-shadow while it morphs to/from the index pill (Chrome drew a white shadowed card around the shrinking pill on scroll up). Was c16a2a83. |
