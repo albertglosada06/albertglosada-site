@@ -45,11 +45,11 @@
     "@media (min-width:769px){" + P + " .super-password-protection__wrapper{box-sizing:content-box!important;width:min(var(--agpw-w,700px),700px)}}" +
     P + " .agpw-in{animation:agpwIn 400ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}" +
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-in{animation:none}}" +
-    P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:#737373}" +
+    P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:var(--muted,#6b6b6b)}" +
     P + " .agpw-eye svg{width:16px;height:16px;flex:none}" +
     P + " .agpw-h .agpw-rest{display:block}" +
     P + " .agpw-h{margin:0!important;padding:0!important;font-size:44px!important;line-height:50px!important;letter-spacing:-.03em!important;font-weight:450!important;color:#111!important;text-wrap:balance}" +
-    P + " .agpw-h .agpw-rest{color:#8c8c8c!important}" +
+    P + " .agpw-h .agpw-rest{color:var(--soft,#8c8c8c)!important}" +
     P + " .agpw-reset{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;outline:0!important}" +
     P + " .agpw-field{display:flex!important;align-items:center;gap:12px;box-sizing:border-box;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;height:auto;padding:0!important}" + P + " .super-password-protection__input-lock{display:none!important}" + P + " .super-password-protection__error{position:static!important;inset:auto!important;transform:none!important;margin:10px 0 0!important;font-size:14px!important;line-height:20px!important;color:#d92d20!important;text-align:inherit!important}" +
     P + " .agpw-field>svg:not(.agpw-keep){display:none!important}" +
@@ -70,7 +70,7 @@
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-field.is-error{animation:none}}" +
     P + " .agpw-field:not(.is-error)~.super-password-protection__error,form:has(.agpw-field:not(.is-error)) .super-password-protection__error{display:none!important}" +
     P + " .agpw-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}" +
-    P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:#737373;text-wrap:pretty}" +
+    P + " .agpw-note{margin:0;font-size:14px;line-height:20px;color:var(--muted,#6b6b6b);text-wrap:pretty}" +
     /* links: the site's link line (1px, rgba .28 -> .6 on hover); touch area grows to 44px tall */
     P + " .agpw-note a{position:relative;color:#111!important;text-decoration:none!important;background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28));background-size:100% 1px;background-position:left bottom;background-repeat:no-repeat;padding-bottom:.5px;transition-property:background-image;transition-duration:150ms;transition-timing-function:ease-out}" +
     P + " .agpw-note a::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:44px;translate:0 -50%}" +
@@ -86,7 +86,7 @@
     "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:6px!important;background:transparent!important;color:#111!important}" +
     "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#f2f2f2!important}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:16px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:16px!important;color:#737373!important;opacity:1}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:16px!important;color:var(--muted,#6b6b6b)!important;opacity:1}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input[type=password]:not(:placeholder-shown){letter-spacing:.12em!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-links{margin-top:20px}";
 
