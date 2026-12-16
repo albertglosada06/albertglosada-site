@@ -4,6 +4,10 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | (Super inline) | n/a | Grey scale in Super slots: site style body/reading/--text-color -> var(--text), #444/#5f5f5f/rgba(30,28,28,.8) -> --text, #777 and rgb(120,118,115) labels -> --muted; site head decision text, case index, team table, captions; new site head rule: Notion .color-gray -> --muted (no !important). Home style #737373 -> --muted. Resume page style: #000/#1f1f1f -> --ink, prose -> --text, dates/labels/links (#8a8a8a, #737373, #9a9a9a, rgb(120,118,115)) -> --muted. |
+| 2026-12-16 | dist/site-components.min.css | 4735590567d03ef7eed3bd134172496809a27920 | Design tokens step 4, grey scale: `--text:#4a4a4a` (paragraphs), `--muted:#6b6b6b` (secondary), `--soft:#8c8c8c` (large text only). Was 96f6392e. |
+| 2026-12-16 | dist/case-system.min.css | 4735590567d03ef7eed3bd134172496809a27920 | Case greys on the scale (#737373, rgb(120,118,115) -> --muted; #5f5f5f -> --text). Pinned on the 5 case pages. Was 96f6392e. |
+| 2026-12-16 | dist/home-head.min.js, dist/about-body.min.js, dist/password-page.min.js, dist/resume-modal.min.js | 4735590567d03ef7eed3bd134172496809a27920 | Same grey scale in script-built UI. home-head was 96f6392e, about-body a229ff3b, password-page 3eb07973, resume-modal 96f6392e. |
 | 2026-12-16 | (Super inline) | n/a | Ink unified in Super slots too: site style --color-text-default #171717 -> #111, decision labels and phone-menu email button -> var(--ink,#111); site head case index --toc-ink and pill; site body phone split button bg + hover var(--ink-hover); home style byline bold, What I bring headings, closing lines; About section labels. NOT done: resume-llms (live pin 3077fb8b is on another branch). |
 | 2026-12-16 | dist/site-components.min.css | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Design tokens step 3: `:root{--ink:#111;--ink-hover:#272727}`, one ink for text, dark buttons and dark floating UI. Was aff8df6b. |
 | 2026-12-16 | dist/site-buttons.min.css | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Dark buttons, light-button text and focus rings use var(--ink,#111) (was #0f0f0f). Was 5b384bfa. |
