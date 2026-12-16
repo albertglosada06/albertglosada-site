@@ -13,7 +13,40 @@ function agReady(retry) {
   return false;
 }
 
+/* ===== CASE HERO HOLD (16 Dec 2026) =====
+   Super's loader (the mark) leaves as soon as the case is drawn, but the hero image is lazy and only starts loading then,
+   so the case showed its text and an empty band, and the picture landed seconds later. Now, on /work pages, the case
+   stays hidden behind the same mark until the hero image has loaded and decoded (at most 2.5s), and that image is
+   requested first (eager, high priority). Works for the first load, after the password and on in-site navigation.
+   Only a <style> in the head is switched (no class on <html>), so React's markup is never touched. */
+try{
+(function(){
+ var MAX=2500,st=null,root=null,timer=0;
+ var CSS=":root body article.notion-root.notion-root.notion-root{visibility:hidden!important}"
+  +".super-navbar{opacity:0!important;visibility:hidden!important}"
+  +"body::after{--agl-size:clamp(32px,3vw,44px);content:'';position:fixed;z-index:60;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;pointer-events:none;opacity:0;animation:ag-hold-in .2s ease .15s forwards}"
+  +"html.theme-dark body::after{filter:invert(1)}"
+  +"@keyframes ag-hold-in{to{opacity:1}}";
+ function hold(on){
+  if(on){if(!st){st=document.createElement("style");st.id="ag-hero-hold";st.textContent=CSS}if(!st.isConnected)document.head.appendChild(st)}
+  else if(st&&st.isConnected)st.remove()}
+ function release(r){if(r!==root)return;clearTimeout(timer);hold(false)}
+ function check(){
+  var a=document.querySelector("article.notion-root");if(!a||a===root)return;root=a;clearTimeout(timer);
+  if(!/^\/work\/[^/]+\/?$/.test(location.pathname)){hold(false);return}
+  var img=a.querySelector(".notion-callout.bg-green-light .notion-image img");if(!img){hold(false);return}
+  try{img.loading="eager";img.fetchPriority="high"}catch(e){}
+  var done=function(){(img.decode?img.decode():Promise.resolve()).catch(function(){}).then(function(){release(a)})};
+  if(img.complete&&img.naturalWidth){done();if(!st||!st.isConnected)return}
+  hold(true);timer=setTimeout(function(){release(a)},MAX);
+  if(!(img.complete&&img.naturalWidth)){img.addEventListener("load",done,{once:true});img.addEventListener("error",function(){release(a)},{once:true})}}
+ new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});
+ check();
+})();
+}catch(e){console.error("[site-head] CASE HERO HOLD",e)}
+
 /* ===== READ-ONLY TEAM TABLES ===== */
+
 try{
 /* Read-only team tables; preserve horizontal scrolling and text selection. */
 (function(){
