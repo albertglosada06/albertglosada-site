@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/site-components.min.css, case-system (5 cases), password-page | 6fa28690a6a8af3b13f2af454add660a18b6db4a | Radius tokens --radius-sm 4, -btn 8, -card 12, -tray 16, -full 999 (existing 12/8/999 now read them). Password field 10 -> 12 and its button 6 -> 8 (concentric with the 4px inset). Super home style: avatar bubble 7 -> var(--radius-btn,8px). site-components was 00f20d95, password-page 4735590. |
 | 2026-12-16 | dist/site-components.min.css, case-system, home-head, about-body, resume-modal | 00f20d957a08ed67c0d75c53fccd7f3d90468d16 | Line tokens: `--line:rgba(0,0,0,.1)` (dividers, table frames, image edges), `--line-strong:rgba(0,0,0,.12)` (white button and control borders, split-button divider, case carousel arrows), `--line-soft:rgba(0,0,0,.06)` (ring of floating surfaces: resume sheet, ghost, tray). Was 4735590 (case-system e7548932). |
 | 2026-12-16 | (Super inline) | n/a | Lines: site head decision summary/index + team table (#e5e5e5, #e1e1e1), case index --toc-line #e8e8e8, column image outline #dcdcdc -> --line; site style team table + decision columns -> --line; Resume style divider #ececec -> --line, sheet/pile rings -> --line-soft; About logo ring #dedede -> --line; home Snippets frame .07 -> --line-soft. |
 | 2026-12-16 | dist/case-system.min.css | e7548932b0eb822a079b95572fdf547038154f90 | Last two prose greys in cases (carousel captions, What comes next columns) rgba(30,28,28,.8) -> var(--text). 5 case pages. Was 4735590. |
