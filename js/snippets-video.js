@@ -1,6 +1,7 @@
 /* SNIPPETS VIDEO (home)
    A Snippets slide can be a video with the same autoplay player as the case studies
-   (Pause always visible, restart + timer on hover; muted loop; plays only while on screen;
+   (Pause always visible, restart + timer on hover; muted loop; plays only while it is the
+   current slide and on screen;
    respects reduced motion). Content lives in Notion:
    - the Snippets row keeps a still as its first image (the card cover / poster), and
    - the video is a Notion video block inside the Snippets callout on the Home page, right
@@ -56,6 +57,18 @@
       if (block) block.classList.add("snv-moved");
       // Buttons inside the card must not start the carousel drag or follow the card.
       frame.addEventListener("click", function (e) { if (e.target.closest("button")) e.stopPropagation(); });
+      // Play only while this is the slide in view (the case player only knows about the viewport,
+      // and neighbouring slides can be on screen). A Pause by the visitor is kept.
+      function onSlide() { return card.classList.contains("active"); }
+      v.addEventListener("play", function () { if (!onSlide()) v.pause(); });
+      new MutationObserver(function () {
+        if (!onSlide()) { if (!v.paused) v.pause(); }
+        else if (v.paused && !frame.classList.contains("video-autoplay-paused") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          var r = card.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < innerHeight) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        }
+      }).observe(card, { attributes: true, attributeFilter: ["class"] });
+      if (!onSlide()) v.pause();
     });
   }
 
