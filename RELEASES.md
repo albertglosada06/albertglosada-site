@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/site-head.min.js | 598934755628c47f4e840a92aa07cc7a14577810 | Next project card: same fill (#0f0f0f), relief rim + wash and hover (#272727) as the index pill it morphs from (.ag-btn-dark). Was 5b384bfa. |
 | 2026-12-16 | dist/site-head.min.js | 5b384bfac54670721be2773678bad287cce900eb | Case index: the list scrolls inside the sheet and the sheet clips (site head CSS), so the scrollbar gutter no longer draws a straight line past the rounded corners (Chrome and Safari). Was d4ab4699. |
 | 2026-12-16 | dist/site-buttons.min.css | 5b384bfac54670721be2773678bad287cce900eb | Password page: the keyboard focus ring goes round the whole rounded field instead of a square box on the bare input inside it. Was e38387f3. |
 | 2026-12-16 | dist/site-head.min.js | d4ab469962f0e2e8ac3ef998d9698b46d4faf36e | Case index pill joins the dark button family (.ag-btn-dark): #0f0f0f fill, relief rim, hover #272727 and pointer light, like Download PDF; keeps its pill shape and floating shadow (site head CSS keeps it position:fixed). Was d421bbd9. |
