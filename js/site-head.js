@@ -603,7 +603,7 @@ if(!agReady(schedule))return;
  if(hs.length<3)hs=[].slice.call(root.querySelectorAll(":scope > h4.notion-heading"));if(hs.length<3)return;
  var items=hs.map(function(h,i){if(!h.id)h.id="s-"+(i+1);return{el:h,id:h.id,text:label(h.textContent)}});
  syncType(root);
- var pill=document.createElement("button");pill.type="button";pill.className="ag-toc ag-toc-pill";pill.setAttribute("aria-expanded","false");pill.setAttribute("aria-controls","ag-toc-sheet");
+ var pill=document.createElement("button");pill.type="button";pill.className="ag-toc ag-toc-pill ag-btn-dark";/* same fill, relief, hover and pointer light as the dark buttons (16 Dec 2026) */pill.setAttribute("aria-expanded","false");pill.setAttribute("aria-controls","ag-toc-sheet");
  pill.innerHTML='<span class="n">01</span><span class="t"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
  document.body.appendChild(sheet);document.body.appendChild(pill);
