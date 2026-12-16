@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/password-media.min.js | 3af518f62f0573453aa0048c1072606181d18ccd | TEST ?pwm=1: Make your Offer art with more air; Noa Evidence loop unzoomed on its own background. |
 | 2026-12-16 | dist/password-media.min.js | 815d5e401035fd5d3df5eb76d4db5dff5b153c2f | TEST ?pwm=1: 4:5 frame, 500px text column (410 up to 1180), Make your Offer own 4:5 art (media/password, test only). |
 | 2026-12-16 | dist/password-media.min.js | 042e0ea3b6a706205f9ddf2d397d0bf445ea7821 | TEST ?pwm=1: text column as wide as the headline, square media capped at window height (?pwr=45/34, ?pwc=11). |
 | 2026-12-16 | dist/password-media.min.js | 0321198dcfe77a8f669d61af36fe6f45559af9f2 | TEST ?pwm=1 from 1024px, tall frame; flat-colour cards extend their background, others zoom (?pwf=cover, ?pwh=0, ?pwc=57). |
