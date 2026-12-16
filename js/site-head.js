@@ -487,9 +487,12 @@ var NX=(function(){
   return c[0]||null}
  // Card = a black shape (.agn-bg, clipped) with the content on top; the shadow is a drop-shadow on the link, so it follows the clip.
  var SH="drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16))";
- var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s;-webkit-tap-highlight-color:transparent}"
- +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s}"
- +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:none}"
+ var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
+ +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s,filter .2s ease}"
+ +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:filter .2s ease}"
+ // No shadow while the card and the pill morph: Chrome animates the clip-path on the compositor and drew the drop-shadow
+ // of the whole card around the shrinking pill (a white card that flickered, 16 Dec 2026). It fades back once the clip is done.
+ +".ag-next.agn-flat{filter:none}"
  +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:#171717;-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
  +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;transition:opacity .22s ease}"
  +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease}"
@@ -544,16 +547,16 @@ var NX=(function(){
    set:function(m,pill){if(m===mode)return;var p=mode;mode=m;clearTimeout(tm);
     if(m==="next"&&p==="index"){toB();pill.classList.add("agn-fade");
      later(function(){if(mode!=="next")return;
-      snap(function(){clip(pillClip(pill));el.classList.add("is-morph","agn-off","is-on");pill.classList.remove("is-on")},pill);
+      snap(function(){clip(pillClip(pill));el.classList.add("is-morph","agn-off","agn-flat","is-on");pill.classList.remove("is-on")},pill);
       requestAnimationFrame(function(){requestAnimationFrame(function(){if(mode!=="next")return;pill.classList.remove("agn-fade");clip();
-       later(function(){if(mode==="next")el.classList.remove("agn-off")},260)})})},120)}
-    else if(m==="index"&&p==="next"){el.classList.add("agn-off");
+       later(function(){if(mode!=="next")return;el.classList.remove("agn-off");later(function(){if(mode==="next")el.classList.remove("agn-flat")},200)},260)})})},120)}
+    else if(m==="index"&&p==="next"){el.classList.add("agn-off","agn-flat");
      later(function(){if(mode!=="index")return;clip(pillClip(pill));
       later(function(){if(mode!=="index")return;
        snap(function(){pill.classList.add("agn-fade","is-on");el.classList.remove("is-on","is-morph")},pill);
        requestAnimationFrame(function(){requestAnimationFrame(function(){pill.classList.remove("agn-fade")})})},400)},120)}
-    else if(m==="next"){toB();snap(function(){clip();el.classList.remove("is-morph","agn-off")});pill.classList.remove("is-on");pill.classList.remove("agn-fade");el.classList.add("is-on")}
-    else{pill.classList.remove("agn-fade");el.classList.remove("is-morph","agn-off","is-on");pill.classList.toggle("is-on",m==="index")}},
+    else if(m==="next"){toB();snap(function(){clip();el.classList.remove("is-morph","agn-off","agn-flat")});pill.classList.remove("is-on");pill.classList.remove("agn-fade");el.classList.add("is-on")}
+    else{pill.classList.remove("agn-fade");el.classList.remove("is-morph","agn-off","agn-flat","is-on");pill.classList.toggle("is-on",m==="index")}},
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},
    stop:function(){clearTimeout(tm);el.remove()}};
   return api}
