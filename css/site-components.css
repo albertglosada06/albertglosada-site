@@ -1,6 +1,10 @@
 /* Site components · rules that target only classes our own scripts add (footer, dark lead-in, carousel buttons).
    Moved out of the Super site style slot on 3 Dec 2026. Loaded by a <link> in the Super site head.
    Rules that touch Super or Notion classes stay inline in Super (see css/site-inline.css). */
+/* DESIGN TOKENS (16 Dec 2026) · step 3 of the design system plan. One ink for text, dark buttons and dark floating UI
+   (was #000, #0f0f0f and #171717 side by side). Always read with a fallback, var(--ink,#111), so a page that misses this
+   file still renders the same. More tokens (greys, radii, curves) join this block as they get unified. */
+:root{--ink:#111;--ink-hover:#272727}
 .site-footer {
   position: relative !important;
 

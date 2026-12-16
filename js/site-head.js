@@ -526,7 +526,7 @@ var NX=(function(){
  // No shadow while the card and the pill morph: Chrome animates the clip-path on the compositor and drew the drop-shadow
  // of the whole card around the shrinking pill (a white card that flickered, 16 Dec 2026). It fades back once the clip is done.
  +".ag-next.agn-flat{filter:none}"
- +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:#171717;-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
+ +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:var(--ink,#111);-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
  +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;transition:opacity .22s ease}"
  +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease}"
  +".ag-next .agn-th{flex:0 0 auto;align-self:stretch;width:96px;height:auto;min-height:73px;border-radius:8px;background:#2a2a2a;overflow:hidden;position:relative;transition:transform .5s "+E+"}"
@@ -539,9 +539,9 @@ var NX=(function(){
   +".ag-next,.ag-next *{letter-spacing:0!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
  +".ag-toc-pill.agn-fade>*{opacity:0;transition:opacity .12s ease}.ag-toc-pill>*{transition:opacity .18s ease}"
  +".ag-next.agn-snap,.ag-next.agn-snap *,.ag-toc-pill.agn-snap,.ag-toc-pill.agn-snap>*{transition:none!important}"
- +".ag-next:focus-visible{outline:2px solid #0f0f0f;outline-offset:3px}"
+ +".ag-next:focus-visible{outline:2px solid var(--ink,#111);outline-offset:3px}"
  /* same fill, relief and hover as the index pill and the dark buttons (.ag-btn-dark in site-buttons.css), 16 Dec 2026: the pill morphs into this card */
- +".ag-next .agn-bg{background-color:#0f0f0f}"
+ +".ag-next .agn-bg{background-color:var(--ink,#111)}"
  +".ag-next .agn-bg::before,.ag-next .agn-bg::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}"
  +".ag-next .agn-bg::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}"
  +".ag-next .agn-bg::before{border:.5px solid transparent;box-sizing:border-box;background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}"
