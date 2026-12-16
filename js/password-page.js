@@ -79,11 +79,11 @@
 
     /* layout */
     "html.agpw-a .super-password-protection{min-height:calc(100svh - 160px);display:flex;align-items:center}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:20px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:52px;padding:0 4px 0 16px!important;border-radius:10px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-field{margin-top:20px;width:var(--agpw-w,100%);max-width:100%;box-sizing:border-box;height:52px;padding:0 4px 0 16px!important;border-radius:var(--radius-card,12px)!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)!important;transition:box-shadow 150ms ease-out,background-color 150ms ease-out}" +
     "@media (max-width:768px){html.agpw-a.agpw-on .super-password-protection .agpw-field{width:100%}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field:focus-within{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-field.is-error{background:#fff!important;box-shadow:inset 0 0 0 1px #d92d20!important}" +
-    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:6px!important;background:transparent!important;color:#111!important}" +
+    "html.agpw-a.agpw-on .super-password-protection .agpw-btn{border-radius:var(--radius-btn,8px)!important;background:transparent!important;color:#111!important}" +
     "@media (hover:hover){html.agpw-a.agpw-on .super-password-protection .agpw-btn:hover{background:#f2f2f2!important}}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:16px!important;line-height:24px!important;letter-spacing:0!important;color:#111!important}" +
     "html.agpw-a.agpw-on .super-password-protection .agpw-input::placeholder{font-size:16px!important;color:var(--muted,#6b6b6b)!important;opacity:1}" +
