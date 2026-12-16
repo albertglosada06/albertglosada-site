@@ -26,7 +26,7 @@
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
   /* TEST ONLY: 4:5 art made for this page (Figma 746:2006). Going live, this moves to a Notion property of the case. */
-  var OWN = { "cabify-offer": CDN + "20aa26130633f8696a88515f79cb2dfd556eee6f/media/password/make-your-offer-4x5.webp" };
+  var OWN = { "cabify-offer": CDN + "0bb1883ed0bcf9c2da4407d44341ce5a552df279/media/password/make-your-offer-4x5.webp" };
   var WIDE = matchMedia("(min-width:1024px)");
   var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
   var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
