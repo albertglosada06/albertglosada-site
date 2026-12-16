@@ -3,7 +3,8 @@
    Desktop (>768px): the card is always 2:1 and as wide as the column while the window
    is tall enough; on short windows it gets narrower so the dots stay on screen.
    Phones: 16:10 card, which shows the central 1920x1200 of each 2400x1200 image.
-   The Taza Roja GIF (not 2:1) is shown whole over its own purple.
+   The Taza Roja GIF stays as it is: its frames change background colour, so it keeps the
+   cover crop (at 2:1 only its plain top and bottom edges are cut).
    TEST: only with ?snf=1 (layout + new 2400x1200 images from this repo) or ?snf=lay
    (layout only, images as they are in Notion). */
 (function () {
@@ -23,7 +24,7 @@
     "fontvella.png": "snippet-09-fontvella.webp",
     "milkana.png": "snippet-10-milkana.webp"
   };
-  var GIF_BG = "#351c86", AIR = 24, MIN_W = 0.6;
+  var AIR = 24, MIN_W = 0.6;
   var P = "main.page__index:not(#sf-a):not(#sf-b):not(#sf-c)";
 
   function css() {
@@ -31,17 +32,13 @@
     var s = document.createElement("style");
     s.id = "snf-css";
     s.textContent =
-      P + " .ht-snips .ht-sn{width:var(--ht-sw)!important;height:var(--snf-h)!important;aspect-ratio:auto!important}" +
-      P + " .ht-snips .ht-sn.snf-gif{background:" + GIF_BG + "!important}" +
-      P + " .ht-snips .ht-sn.snf-gif :is(.notion-collection-card__cover img){object-fit:contain!important}";
+      P + " .ht-snips .ht-sn{width:var(--ht-sw)!important;height:var(--snf-h)!important;aspect-ratio:auto!important}";
     document.head.appendChild(s);
   }
 
   function swap(s) {
     [].forEach.call(s.querySelectorAll(".ht-sn img"), function (i) {
       var u = (i.currentSrc || i.src || "").split("?")[0], n = u.split("/").pop().toLowerCase();
-      var card = i.closest(".ht-sn");
-      if (/\.gif$/.test(n) && card) card.classList.add("snf-gif");
       if (!SWAP || !MAP[n] || i.dataset.snf) return;
       i.dataset.snf = "1";
       i.removeAttribute("srcset"); i.removeAttribute("sizes");
