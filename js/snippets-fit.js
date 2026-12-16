@@ -1,7 +1,8 @@
 /* SNIPPETS FIT (home)
    The Snippets carousel (header + card + dots) fits the viewport at every size.
    Desktop (>768px): the card is as wide as the column (like the project cards) and between 2:1
-   and 16:11, as tall as the window allows; on short windows it stays 2:1 at full width.
+   and 16:11, as tall as the window allows; short windows go wider (up to 2.22:1) before the card
+   gets narrower, so the dots always stay on screen.
    Phones: 16:11 card (as before), which shows the central ~1745x1200 of each 2400x1200 image.
    The Taza Roja GIF stays as it is: its frames change background colour, so it keeps the
    cover crop (at 2:1 only its plain top and bottom edges are cut).
@@ -9,7 +10,7 @@
    ?snf=0 turns this off (old card shape). ?snfdbg=1 prints the measured size in a corner box. */
 (function () {
   if (new URLSearchParams(location.search).get("snf") === "0") return;
-  var AIR = 24, MIN_W = 0.6, NARROW = !!new URLSearchParams(location.search).get("snfnarrow");
+  var AIR = 24, MIN_W = 0.6, MAXR = 2.22;
   var P = "main.page__index:not(#sf-a):not(#sf-b):not(#sf-c)";
 
   function css() {
@@ -37,13 +38,16 @@
     var below = Math.max(0, kr.bottom - cr.bottom);
     var avail = innerHeight - navH - head - below - AIR;
     var phone = matchMedia("(max-width:768px)").matches, TALL = 16 / 11, ratio = phone ? TALL : 2;
-    var w = colW, h = w / ratio;
-    // Short windows: desktop keeps the column width (same as the project cards) and 2:1, even if the
-    // dots end up just below the fold (Albert, 16 Dec). ?snfnarrow=1 = narrower card so they stay visible.
-    if (h > avail) { if (phone || NARROW) { w = Math.max(colW * MIN_W, avail * ratio); h = w / ratio; } }
-    // Room to spare (tall laptops, iPad): grow up to 16:11 (the old card shape). That shows the
-    // central 1745x1200 of each 2400x1200 image, where every snippet keeps its content.
-    else if (!phone) h = Math.min(avail, w / TALL);
+    var w = colW, h;
+    if (phone) { h = w / ratio; if (h > avail) { w = Math.max(colW * MIN_W, avail * ratio); h = w / ratio; } }
+    else {
+      // Desktop: keep the column width (same as the project cards) and give the card the height the
+      // window has, from 16:11 (tall laptops, iPad) down to MAXR:1 on short windows. MAXR keeps every
+      // export's content: the grids start 66-100px from the top/bottom of the 2400x1200 canvas, and
+      // 2.22:1 crops 60px each side. Only below that the card gets narrower, so the dots stay visible.
+      h = Math.min(avail, w / TALL);
+      if (w / h > MAXR) { w = Math.max(colW * MIN_W, h * MAXR); h = w / MAXR; }
+    }
     w = Math.round(w); h = Math.round(h);
     var left = Math.round(col.left + (colW - w) / 2);
     s.style.setProperty("--ht-sw", w + "px");
