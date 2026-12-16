@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/site-head.min.js | 1aa0d211f9d812c55ea94920f0952079f412896a | Cases open at the top after the password on every device: when the password screen gives way to the case, the field loses focus and the page is held at the top for 1.5s unless the reader scrolls (typing stopped the scroll guard, and iPad Safari had scrolled to keep the field above the keyboard, so the hero was cut). Includes the design-token changes of 96f6392e. Was 96f6392e. |
 | 2026-12-16 | dist/site-head.min.js | 598934755628c47f4e840a92aa07cc7a14577810 | Next project card: same fill (#0f0f0f), relief rim + wash and hover (#272727) as the index pill it morphs from (.ag-btn-dark). Was 5b384bfa. |
 | 2026-12-16 | dist/site-head.min.js | 5b384bfac54670721be2773678bad287cce900eb | Case index: the list scrolls inside the sheet and the sheet clips (site head CSS), so the scrollbar gutter no longer draws a straight line past the rounded corners (Chrome and Safari). Was d4ab4699. |
 | 2026-12-16 | dist/site-buttons.min.css | 5b384bfac54670721be2773678bad287cce900eb | Password page: the keyboard focus ring goes round the whole rounded field instead of a square box on the bare input inside it. Was e38387f3. |
