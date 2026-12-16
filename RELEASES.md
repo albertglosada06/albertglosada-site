@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/password-media.min.js | c19b0a6dc59194c9993353b0fe1e1bb655bc3303 | TEST only with ?pwm=1: case password gate in two columns (gate left, home card image or loop right) from 1181px. Site body line "PASSWORD MEDIA TEST". |
 | 2026-12-16 | (Super inline) | n/a | Grey scale in Super slots: site style body/reading/--text-color -> var(--text), #444/#5f5f5f/rgba(30,28,28,.8) -> --text, #777 and rgb(120,118,115) labels -> --muted; site head decision text, case index, team table, captions; new site head rule: Notion .color-gray -> --muted (no !important). Home style #737373 -> --muted. Resume page style: #000/#1f1f1f -> --ink, prose -> --text, dates/labels/links (#8a8a8a, #737373, #9a9a9a, rgb(120,118,115)) -> --muted. |
 | 2026-12-16 | dist/site-components.min.css | 4735590567d03ef7eed3bd134172496809a27920 | Design tokens step 4, grey scale: `--text:#4a4a4a` (paragraphs), `--muted:#6b6b6b` (secondary), `--soft:#8c8c8c` (large text only). Was 96f6392e. |
 | 2026-12-16 | dist/case-system.min.css | 4735590567d03ef7eed3bd134172496809a27920 | Case greys on the scale (#737373, rgb(120,118,115) -> --muted; #5f5f5f -> --text). Pinned on the 5 case pages. Was 96f6392e. |
