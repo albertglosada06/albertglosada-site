@@ -4,6 +4,13 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | (Super inline) | n/a | Ink unified in Super slots too: site style --color-text-default #171717 -> #111, decision labels and phone-menu email button -> var(--ink,#111); site head case index --toc-ink and pill; site body phone split button bg + hover var(--ink-hover); home style byline bold, What I bring headings, closing lines; About section labels. NOT done: resume-llms (live pin 3077fb8b is on another branch). |
+| 2026-12-16 | dist/site-components.min.css | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Design tokens step 3: `:root{--ink:#111;--ink-hover:#272727}`, one ink for text, dark buttons and dark floating UI. Was aff8df6b. |
+| 2026-12-16 | dist/site-buttons.min.css | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Dark buttons, light-button text and focus rings use var(--ink,#111) (was #0f0f0f). Was 5b384bfa. |
+| 2026-12-16 | dist/site-head.min.js | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Next project card fill and focus ring use var(--ink,#111). Was 59893475. |
+| 2026-12-16 | dist/case-system.min.css | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Case headings and labels use var(--ink,#111) (was #171717). Pinned on noa-notes, noa-evidence, smart-personalization-preview, cabify-super-app, cabify-hubs. Was 203e38bc. |
+| 2026-12-16 | dist/home-head.min.js | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Home closing lines use var(--ink,#111) (was #000). Was 984345af. |
+| 2026-12-16 | dist/resume-modal.min.js | 96f6392eeeaca7ebb7bf7d9e1a498d03aa351ce8 | Resume modal AI button text and focus ring use var(--ink,#111). Was 22405881. |
 | 2026-12-16 | dist/site-head.min.js | 598934755628c47f4e840a92aa07cc7a14577810 | Next project card: same fill (#0f0f0f), relief rim + wash and hover (#272727) as the index pill it morphs from (.ag-btn-dark). Was 5b384bfa. |
 | 2026-12-16 | dist/site-head.min.js | 5b384bfac54670721be2773678bad287cce900eb | Case index: the list scrolls inside the sheet and the sheet clips (site head CSS), so the scrollbar gutter no longer draws a straight line past the rounded corners (Chrome and Safari). Was d4ab4699. |
 | 2026-12-16 | dist/site-buttons.min.css | 5b384bfac54670721be2773678bad287cce900eb | Password page: the keyboard focus ring goes round the whole rounded field instead of a square box on the bare input inside it. Was e38387f3. |
