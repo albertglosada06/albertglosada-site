@@ -1,4 +1,4 @@
-/* A11Y FIXES (15 Dec 2026, from the design-system audit). TEST: only runs with ?a11y=1 (kept per tab in sessionStorage agA11y; ?a11y=0 turns it off).
+/* A11Y FIXES (16 Dec 2026, from the design-system audit; tested behind ?a11y=1 on 15 Dec). ?a11y=0 turns it off for one page view.
    Loaded on every page from the Super SITE BODY. Fixes the four blockers of the interface audit:
    1. Home project cards on touch screens: the card loop starts by itself when the card is 60% visible and repeats forever.
       With "reduce motion" on, it now stays on its first frame (the poster). Desktop only plays on hover, unchanged.
@@ -8,12 +8,7 @@
       The footer and the dark closing band are left alone (their grey already passes on #111).
    4. White 13px text on a 40% black scrim (Before / After chips, Snippets tags): scrim raised to 62%, like the View pill. */
 (function(){
-  try {
-    var q = location.search, ss = window.sessionStorage;
-    if (/[?&]a11y=0/.test(q)) { ss && ss.removeItem("agA11y"); return; }
-    if (/[?&]a11y=1/.test(q)) ss && ss.setItem("agA11y", "1");
-    if (!ss || ss.getItem("agA11y") !== "1") return;
-  } catch (e) { if (!/[?&]a11y=1/.test(location.search)) return; }
+  if (/[?&]a11y=0/.test(location.search)) return;
   document.documentElement.classList.add("ag-a11y");
 
   /* 4. Scrims behind white text */
@@ -49,29 +44,20 @@
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.data.trim()) return true;
     return false;
   }
-  var DBG = /[?&]a11ydbg=1/.test(location.search), seen = {};
   function fix(){
-    var root = document.querySelector("main") || document.body;
-    var els = root.querySelectorAll("*"), i, el, cs, b, fg, pick, k;
+    // main = the page; dialog = the resume modal, which copies the Resume page into a <dialog> outside main.
+    var els = document.querySelectorAll("main *, dialog *"), i, el, cs, b, fg, pick, k;
     for (i = 0; i < els.length; i++) {
       el = els[i];
       if (!ownText(el) || el.closest("footer, .site-footer, .portfolio-dark-backdrop, .ag-board")) continue;
       cs = getComputedStyle(el);
-      if (DBG && /^rgb\((1[0-4]\d|9\d), /.test(cs.color)) seen[cs.color + " on " + getComputedStyle(el).backgroundColor] = (seen[cs.color + " on " + getComputedStyle(el).backgroundColor] || 0) + 1;
       if (!BAD[cs.color]) continue;
       fg = rgb(cs.color); b = bg(el);
-      if (DBG) seen["BAD " + cs.color + " bg " + b.join(",") + " " + ratio(fg, b).toFixed(2)] = 1;
       if (ratio(fg, b) >= 4.5) continue;
       if (lum(b) < .2) pick = "rgba(255,255,255,.55)";
       else for (k = 0; k < LIGHT.length; k++) { pick = LIGHT[k]; if (ratio(hex(pick), b) >= 4.5) break; }
       el.style.setProperty("color", pick, "important");
       el.setAttribute("data-ag-a11y", cs.color);
-    }
-    if (DBG) {
-      var d = document.getElementById("ag-a11y-dbg") || document.body.appendChild(Object.assign(document.createElement("pre"), { id: "ag-a11y-dbg" }));
-      d.style.cssText = "position:fixed;left:8px;top:60px;z-index:2147483647;background:#ff0;color:#000;font:11px/14px monospace;padding:6px;max-width:90vw;white-space:pre-wrap;pointer-events:none";
-      var tx = "fixed " + document.querySelectorAll("[data-ag-a11y]").length + "\n" + Object.keys(seen).slice(0, 30).join("\n");
-      if (d.textContent !== tx) d.textContent = tx;
     }
   }
   // Wait for React hydration (article.notion-root carries a __reactFiber key), or React #418 wipes the change. Give up after 4 s.
