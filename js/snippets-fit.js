@@ -11,7 +11,7 @@
   var q = new URLSearchParams(location.search).get("snf");
   if (q !== "1" && q !== "lay") return;
   var SWAP = q === "1";
-  var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@a95ff4db53d7a10d576b52927317380e8ee80b72/img/snippets/";
+  var BASE = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@14171ae9d580b992d4dedbc22961790bc1c1fafe/img/snippets/";
   // Notion file name (lower case, part of the Super URL) -> new image. The GIF is left alone.
   var MAP = {
     "donutspocket.png": "snippet-01-donuts-pocket.webp",
