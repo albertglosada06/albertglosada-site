@@ -1,6 +1,6 @@
 /* PASSWORD PAGE MEDIA (16 Dec 2026) · TEST, only with ?pwm=1 (kept for the tab in sessionStorage; ?pwm=0 turns it off).
    Two columns on wide screens: the gate (eyebrow, headline, field, contact line) on the left, and on the right the same
-   image or loop the case uses on its home card, rounded on all four corners. From 1024px up. The text column is as wide as the headline and the media takes the rest, square (?pwr=45 / 34 taller),
+   image or loop the case uses on its home card, rounded on all four corners. From 1024px up. The text column (500px, 410px up to 1180) keeps the headline on three lines and the media takes the rest, 4:5 (?pwr=11 / 34),
    capped at the window height (cover, so the card is zoomed in a little); ?pwc=11 gives back equal halves;
    ?pwh=0 keeps the card's own 800x612 format. ?pwc=57 tries a 5/7 split instead of halves.
    ?pwf=cover zooms every card to fill, even flat-background ones.
@@ -27,9 +27,9 @@
   };
   var WIDE = matchMedia("(min-width:1024px)");
   var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
-  var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "clamp(380px,37vw,480px) minmax(0,1fr)";
-  /* frame shape: square by default (?pwr=45 = 4:5, ?pwr=34 = 3:4); never taller than the window under the navbar */
-  var RATIO = { "45": "4/5", "34": "3/4", "11": "1/1" }[sp("pwr")] || "1/1";
+  var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
+  /* frame shape: 4:5 by default (?pwr=11 square, ?pwr=34 = 3:4); never taller than the window under the navbar */
+  var RATIO = { "45": "4/5", "34": "3/4", "11": "1/1" }[sp("pwr")] || "4/5";
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
 
   var G = "html.agpw-m .super-password-protection";
@@ -42,7 +42,7 @@
     /* the text column is only as wide as the headline, the media takes the rest of the 1200px row */
     (CARD ? "" : G + ":not(#agpwm) .agpwm-media{aspect-ratio:" + RATIO + ";width:100%;height:auto;max-height:calc(100svh - 52px - 48px);margin:24px 0}") +
     "}" +
-    "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
+    "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm){--agpwm-tc:410px}" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
     G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
     /* Safari does not clip a playing video with the parent's radius: the video gets its own */
     G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
