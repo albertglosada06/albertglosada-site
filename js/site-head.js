@@ -197,6 +197,32 @@ try{
 /* PROJECT INITIAL SCROLL GUARD | END */
 }catch(e){console.error("[site-head] PROJECT INITIAL SCROLL GUARD",e)}
 
+/* ===== CASE UNLOCK SCROLL (16 Dec 2026) =====
+   On iPad Albert typed the case password and the case opened scrolled down, with the hero image cut under the navbar.
+   Typing (touch, keys) stops the scroll guard above, and Safari had scrolled the page to keep the field above the
+   keyboard, so the case was drawn at that offset. Now, when a password screen gives way to the case, the field loses
+   focus (the keyboard closes) and the page goes back to the top, and stays there for 1.5s while the keyboard and
+   the toolbar settle, unless the reader scrolls or touches the page first. Deep links (#section) are left alone. */
+try{
+(function(){
+ var gated=false,until=0,raf=0;
+ function top(){raf=0;if(Date.now()>until)return;if(window.scrollY>0||document.documentElement.scrollTop>0)window.scrollTo(0,0)}
+ function again(){if(Date.now()<=until&&!raf)raf=requestAnimationFrame(top)}
+ function cancel(){until=0}
+ function check(){
+  if(document.querySelector(".super-password-protection")){gated=true;return}
+  if(!gated||!document.querySelector("article.notion-root"))return;
+  gated=false;if(location.hash)return;
+  try{var f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur()}catch(e){}
+  until=Date.now()+1500;top();again()}
+ new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});check();
+ window.addEventListener("scroll",again,{passive:true});window.addEventListener("resize",again,{passive:true});
+ if(window.visualViewport){visualViewport.addEventListener("resize",again);visualViewport.addEventListener("scroll",again)}
+ ["wheel","touchstart","pointerdown"].forEach(function(t){window.addEventListener(t,function(){if(!gated)cancel()},{capture:true,passive:true})});
+ window.addEventListener("keydown",function(){if(!gated)cancel()},true);
+})();
+}catch(e){console.error("[site-head] CASE UNLOCK SCROLL",e)}
+
 /* ===== PROJECT TAB TITLES ===== */
 try{
 /* Project tab titles, including content revealed after a password unlock. */
