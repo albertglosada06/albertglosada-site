@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-16 | dist/password-media.min.js | 042e0ea3b6a706205f9ddf2d397d0bf445ea7821 | TEST ?pwm=1: text column as wide as the headline, square media capped at window height (?pwr=45/34, ?pwc=11). |
 | 2026-12-16 | dist/password-media.min.js | 0321198dcfe77a8f669d61af36fe6f45559af9f2 | TEST ?pwm=1 from 1024px, tall frame; flat-colour cards extend their background, others zoom (?pwf=cover, ?pwh=0, ?pwc=57). |
 | 2026-12-16 | dist/password-media.min.js | c19b0a6dc59194c9993353b0fe1e1bb655bc3303 | TEST only with ?pwm=1: case password gate in two columns (gate left, home card image or loop right) from 1181px. Site body line "PASSWORD MEDIA TEST". |
 | 2026-12-16 | (Super inline) | n/a | Grey scale in Super slots: site style body/reading/--text-color -> var(--text), #444/#5f5f5f/rgba(30,28,28,.8) -> --text, #777 and rgb(120,118,115) labels -> --muted; site head decision text, case index, team table, captions; new site head rule: Notion .color-gray -> --muted (no !important). Home style #737373 -> --muted. Resume page style: #000/#1f1f1f -> --ink, prose -> --text, dates/labels/links (#8a8a8a, #737373, #9a9a9a, rgb(120,118,115)) -> --muted. |
