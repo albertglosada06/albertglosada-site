@@ -110,7 +110,7 @@ html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at
    the missing ring on the Snippets track. Transparent outline is kept wherever box-shadow draws the ring
    so Windows forced colours still shows one. */
 /* light surfaces: buttons and controls */
-html body :is(.super-navbar__logo, main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark, .ag-btn-light, .page__about-resume .notion-root>a.notion-file, main .cc-dot, main .cc-prev, main .cc-next, main .ht-snips button, main .ht-sn-track, main .agl-word, .agpw-btn, .agpw-input):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid #0f0f0f!important;outline-offset:2px!important}
+html body :is(.super-navbar__logo, main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark, .ag-btn-light, .page__about-resume .notion-root>a.notion-file, main .cc-dot, main .cc-prev, main .cc-next, main .ht-snips button, main .ht-sn-track, main .agl-word, .agpw-btn):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid #0f0f0f!important;outline-offset:2px!important}
 /* dark bands: ghost buttons (LinkedIn) and button links */
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-tonal):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 /* navbar items: the item list clips anything outside the pill, so the ring goes inside it */
@@ -119,3 +119,5 @@ html body .super-navbar__item:not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{out
 html body .notion-collection-card>a.notion-collection-card__anchor:not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid transparent!important;outline-offset:-2px!important;border-radius:inherit!important;box-shadow:inset 0 0 0 2px #0f0f0f,inset 0 0 0 4px #fff!important}
 /* text links (body copy, About roles, password page note): same ink, tighter. Buttons above win with !important */
 html body main :is(a.notion-link, .agpw-note a):focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+/* Password field (16 Dec 2026): the ring goes round the whole rounded field, not the bare input inside it (it drew a square box inside the field). */
+html body .super-password-protection .agpw-field:has(.agpw-input:focus-visible):not(#ag-a):not(#ag-b):not(#ag-c){outline:2px solid #0f0f0f!important;outline-offset:2px!important}

@@ -609,13 +609,15 @@ if(!agReady(schedule))return;
  document.body.appendChild(sheet);document.body.appendChild(pill);
  // Thin scrollbar (16 Dec 2026, CSS in the site head): the thumb only shows while the pointer is over the sheet.
  // Chrome does not repaint a scrollbar when :hover changes, so toggling overflow forces it.
- function sbRepaint(){sheet.style.overflowY="hidden";sheet.offsetHeight;sheet.style.overflowY=""}
+ // The list scrolls, not the sheet (16 Dec 2026): the sheet clips with its rounded corners, so the scrollbar gutter never runs past them.
+ var sc=sheet.firstElementChild;
+ function sbRepaint(){sc.style.overflowY="hidden";sc.offsetHeight;sc.style.overflowY=""}
  sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
  var N=NX.make(root,items[items.length-1].el);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
- function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sheet.scrollTop=Math.max(0,li.offsetTop-(sheet.clientHeight-li.offsetHeight)/2)}
+ function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sc.scrollTop=Math.max(0,li.offsetTop-(sc.clientHeight-li.offsetHeight)/2)}
  function setOpen(v){var was=sheet.classList.contains("is-open");if(v&&!was)centreActive();sheet.classList.toggle("is-open",v);pill.setAttribute("aria-expanded",v?"true":"false");if(v&&!was)openY=window.pageYOffset}
  function ty(it){return it.el.getBoundingClientRect().top+window.pageYOffset-navH()-24}
  // Jump (7 Dec 2026): our own eased scroll that re-measures the heading on every frame. The native smooth scroll aimed at a
