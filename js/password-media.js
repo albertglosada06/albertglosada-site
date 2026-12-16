@@ -27,6 +27,9 @@
   };
   /* TEST ONLY: 4:5 art made for this page (Figma 746:2006). Going live, this moves to a Notion property of the case. */
   var OWN = { "cabify-offer": CDN + "0bb1883ed0bcf9c2da4407d44341ce5a552df279/media/password/make-your-offer-4x5.webp" };
+  /* TEST ONLY: loops shown whole (no zoom) on their own background stretched to the frame; the loop's top and bottom
+     edges fade into it. Evidence: Albert wanted more air left and right (16 Dec). */
+  var CALMBG = { "noa-evidence": CDN + "04d3f8533af19a7d5be68e0992e9ab356d5f49f4/media/password/noa-evidence-bg.webp" };
   var WIDE = matchMedia("(min-width:1024px)");
   var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
   var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
@@ -137,6 +140,41 @@
         v.addEventListener("playing", function () { v.classList.add("is-on"); });
         fig.appendChild(v);
         var pl = v.play(); pl && pl.catch(function () {});
+      }
+      if (loop && CALMBG[slug] && !CARD) {
+        [].forEach.call(fig.children, function (m) {
+          /* the loop keeps its own size (as wide as the frame, no zoom), centred */
+          m.style.cssText += ";inset:auto;left:0;top:50%;width:100%;height:auto;aspect-ratio:800/612;transform:translateY(-50%);object-fit:cover;clip-path:none;border-radius:0;" +
+            "-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)";
+        });
+        var vv = fig.querySelector("video"), ii = fig.querySelector("img");
+        vv && ii && vv.addEventListener("playing", function () { ii.style.opacity = "0"; });
+        /* behind it, the card's own background drawn exactly where the loop has it, its top and bottom rows carried on to the frame edges */
+        var bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = CALMBG[slug];
+        var paint = function () {
+          var r = fig.getBoundingClientRect(); if (!r.width || !bgi.naturalWidth) return;
+          var d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+          var vh = Math.round(W * 612 / 800), top = Math.round((H - vh) / 2);
+          var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+          var cx = cv.getContext("2d");
+          cx.drawImage(bgi, 0, top, W * 840.24 / 800, vh);
+          if (top > 0) {
+            cx.drawImage(cv, 0, top + 1, W, 1, 0, 0, W, top); cx.drawImage(cv, 0, top + vh - 2, W, 1, 0, top + vh, W, H - top - vh);
+            /* soften the carried-on rows so they read as the same light, not as streaks */
+            var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
+            var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
+            /* sharp rows next to the loop (they match it), blurred further away */
+            var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
+            cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
+            sx.globalCompositeOperation = "destination-in";
+            var gr = sx.createLinearGradient(0, 0, 0, H);
+            gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+            sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
+            cx.drawImage(sh, 0, 0);
+          }
+          try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
+        };
+        bgi.onload = paint; addEventListener("resize", paint);
       }
       g.appendChild(fig);
       document.documentElement.classList.add("agpw-m");
