@@ -1,6 +1,8 @@
 /* PASSWORD PAGE MEDIA (16 Dec 2026) · TEST, only with ?pwm=1 (kept for the tab in sessionStorage; ?pwm=0 turns it off).
    Two columns on wide screens: the gate (eyebrow, headline, field, contact line) on the left, and on the right the same
-   image or loop the case uses on its home card, rounded on all four corners. Same split as the home cards from 1181px up.
+   image or loop the case uses on its home card, rounded on all four corners. From 1024px up. The media fills the column and almost the whole window height (cover, so the card is zoomed in);
+   ?pwh=0 keeps the card's own 800x612 format. ?pwc=57 tries a 5/7 split instead of halves.
+   ?pwf=cover zooms every card to fill, even flat-background ones.
    The image comes from the home page itself (the card's cover, which lives in Notion), so nothing is copied here; the two
    Noa cards that play a loop on the home play the same files. Narrow screens, and cases with no home card, keep the
    centred one-column gate. Works on top of js/password-page.js, which builds the gate. */
@@ -22,17 +24,22 @@
     "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
-  var WIDE = matchMedia("(min-width:1181px)");
+  var WIDE = matchMedia("(min-width:1024px)");
+  var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
+  var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : "minmax(0,1fr) minmax(0,1fr)";
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
 
   var G = "html.agpw-m .super-password-protection";
   var CSS =
-    "@media (min-width:1181px){" +
+    "@media (min-width:1024px){" +
     /* the gate becomes a two-column grid as wide as the home cards (1200px) */
-    G + ":not(#agpwm){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px;align-items:center;justify-content:stretch;width:min(1200px,100%);margin:0 auto;box-sizing:border-box}" +
+    G + ":not(#agpwm){display:grid!important;grid-template-columns:" + COLS + ";column-gap:clamp(40px,5vw,64px);align-items:center;justify-content:stretch;width:min(1200px,100%);margin:0 auto;box-sizing:border-box}" +
     G + ":not(#agpwm) .super-password-protection__wrapper{grid-column:1;grid-row:1;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}" +
     G + ":not(#agpwm) .agpwm-media{display:block}" +
+    /* tall frame: as high as the window allows under the navbar, 24px air above and below */
+    (CARD ? "" : G + ":not(#agpwm) .agpwm-media{aspect-ratio:auto;height:min(calc(100svh - 52px - 48px),1100px);min-height:520px;margin:24px 0}") +
     "}" +
+    "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
     G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
     /* Safari does not clip a playing video with the parent's radius: the video gets its own */
     G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
@@ -60,6 +67,42 @@
     }).catch(function () { return ""; }));
   }
 
+  /* Tall frame without cropping the artwork: when the card's top and/or bottom edge is one flat colour, the image keeps its
+     full width and that colour carries on above / below it (aligned to the edge that is not flat, e.g. a phone that touches
+     the top). Photos and art that touch both edges are zoomed to fill (cover). */
+  function rowColour(d, w, y) {
+    var r = 0, g = 0, b = 0, mn = [255, 255, 255], mx = [0, 0, 0];
+    for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4, c = [d[i], d[i + 1], d[i + 2]];
+      for (var k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], c[k]); mx[k] = Math.max(mx[k], c[k]); }
+      r += c[0]; g += c[1]; b += c[2];
+    }
+    var flat = mx[0] - mn[0] < 8 && mx[1] - mn[1] < 8 && mx[2] - mn[2] < 8;
+    return flat ? "rgb(" + Math.round(r / w) + "," + Math.round(g / w) + "," + Math.round(b / w) + ")" : "";
+  }
+  function extend(fig, img) {
+    var top = "", bot = "";
+    try {
+      var W = 120, H = Math.max(2, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, W, H);
+      var d = cx.getImageData(0, 0, W, H).data;
+      top = rowColour(d, W, 1); bot = rowColour(d, W, H - 2);
+    } catch (e) { return; }
+    if (!top && !bot) return;
+    fig.style.background = "linear-gradient(" + (top || bot) + " 50%," + (bot || top) + " 50%)";
+    var pos = top && bot ? "50% 50%" : top ? "50% 100%" : "50% 0%";
+    var ar = img.naturalWidth / img.naturalHeight;
+    function fit() {
+      var r = fig.getBoundingClientRect();
+      /* only when the frame is taller than the card; a wider frame would need flat sides too, so it zooms instead */
+      var tall = r.height && r.width / r.height <= ar;
+      img.style.objectFit = tall ? "contain" : "";
+      img.style.objectPosition = tall ? pos : "";
+    }
+    fit(); addEventListener("resize", fit);
+  }
+
   function mount(g) {
     if (g.querySelector(".agpwm-media")) return;
     var loop = LOOPS[slug];
@@ -73,7 +116,9 @@
       fig.className = "agpwm-media agpwm-in";
       fig.setAttribute("aria-hidden", "true");
       var img = new Image();
-      img.alt = ""; img.decoding = "async"; img.src = src;
+      img.alt = ""; img.decoding = "async";
+      if (!loop && !CARD && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
+      img.src = src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
       if (loop && !CALM.matches) {
