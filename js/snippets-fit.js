@@ -1,7 +1,7 @@
 /* SNIPPETS FIT (home)
    The Snippets carousel (header + card + dots) fits the viewport at every size.
-   Desktop (>768px): the card is always 2:1 and as wide as the column while the window
-   is tall enough; on short windows it gets narrower so the dots stay on screen.
+   Desktop (>768px): the card is as wide as the column and between 2:1 and 16:10, as tall
+   as the window allows; on short windows it stays 2:1 and gets narrower so the dots stay on screen.
    Phones: 16:10 card, which shows the central 1920x1200 of each 2400x1200 image.
    The Taza Roja GIF stays as it is: its frames change background colour, so it keeps the
    cover crop (at 2:1 only its plain top and bottom edges are cut).
@@ -66,6 +66,8 @@
     var phone = matchMedia("(max-width:768px)").matches, ratio = phone ? 1.6 : 2;
     var w = colW, h = w / ratio;
     if (h > avail) { w = Math.max(colW * MIN_W, avail * ratio); h = w / ratio; }
+    // Room to spare (tall laptops, iPad): grow up to 16:10, which still shows the whole safe zone.
+    else if (!phone) h = Math.min(avail, w / 1.6);
     w = Math.round(w); h = Math.round(h);
     var left = Math.round(col.left + (colW - w) / 2);
     s.style.setProperty("--ht-sw", w + "px");
