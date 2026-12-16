@@ -59,16 +59,24 @@
       frame.addEventListener("click", function (e) { if (e.target.closest("button")) e.stopPropagation(); });
       // Play only while this is the slide in view (the case player only knows about the viewport,
       // and neighbouring slides can be on screen). A Pause by the visitor is kept.
-      function onSlide() { return card.classList.contains("active"); }
-      v.addEventListener("play", function () { if (!onSlide()) v.pause(); });
-      new MutationObserver(function () {
-        if (!onSlide()) { if (!v.paused) v.pause(); }
-        else if (v.paused && !frame.classList.contains("video-autoplay-paused") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          var r = card.getBoundingClientRect();
-          if (r.bottom > 0 && r.top < innerHeight) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      function onSlide() {
+        var tr = card.parentElement, r = card.getBoundingClientRect(), t = tr.getBoundingClientRect();
+        var seen = Math.min(r.right, t.right, innerWidth) - Math.max(r.left, t.left, 0);
+        return r.width > 0 && seen / r.width > 0.6 && r.bottom > 0 && r.top < innerHeight;
+      }
+      function sync() {
+        if (!onSlide()) { if (!v.paused) v.pause(); return; }
+        if (v.paused && !frame.classList.contains("video-autoplay-paused") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
         }
-      }).observe(card, { attributes: true, attributeFilter: ["class"] });
-      if (!onSlide()) v.pause();
+      }
+      v.addEventListener("play", function () { if (!onSlide()) v.pause(); });
+      var st;
+      function later() { clearTimeout(st); st = setTimeout(sync, 120); }
+      card.parentElement.addEventListener("scroll", later, { passive: true });
+      addEventListener("scroll", later, { passive: true });
+      addEventListener("resize", later);
+      sync();
     });
   }
 
