@@ -25,6 +25,8 @@
     "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
+  /* TEST ONLY: 4:5 art made for this page (Figma 746:2006). Going live, this moves to a Notion property of the case. */
+  var OWN = { "cabify-offer": CDN + "20aa26130633f8696a88515f79cb2dfd556eee6f/media/password/make-your-offer-4x5.webp" };
   var WIDE = matchMedia("(min-width:1024px)");
   var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
   var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
@@ -109,7 +111,8 @@
   function mount(g) {
     if (g.querySelector(".agpwm-media")) return;
     var loop = LOOPS[slug];
-    var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : coverFor(slug);
+    var own = !CARD && OWN[slug];
+    var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
     p.then(function (src) {
       if (!src || !document.contains(g) || g.querySelector(".agpwm-media")) return;
       if (!document.getElementById("agpwm-style")) {
@@ -120,7 +123,7 @@
       fig.setAttribute("aria-hidden", "true");
       var img = new Image();
       img.alt = ""; img.decoding = "async";
-      if (!loop && !CARD && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
+      if (!loop && !own && !CARD && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
       img.src = src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
