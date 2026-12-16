@@ -19,6 +19,7 @@
     "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
     "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
+    "main.page__index.page__index.page__index.page__index .cc-track{-webkit-user-select:none;user-select:none}main.page__index .cc-track.cc-dragging,main.page__index .cc-track.cc-dragging *{cursor:grabbing!important}" +
     "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:none;margin:0!important}" +
     /* Snap points live on untransformed markers, not on the cards: the hover shrink (scale .98) changes a card's snap
@@ -176,7 +177,7 @@
       /* window capture: the site's NAVIGATION script listens on document in capture and ignores defaultPrevented */
       addEventListener("click", function (e) {
         var c = e.target && e.target.closest && e.target.closest(".cc-peek"), i = cards.indexOf(c);
-        if (i < 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (i < 0 || Date.now() - (tr._ccEat || 0) < 400 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault(); e.stopImmediatePropagation(); stop(); to(i);
       }, true);
       addEventListener("mousemove", function (e) { /* runs after the home's pill listener, so it wins */
@@ -205,6 +206,42 @@
       if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(ix + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(ix - 1); }
     });
+
+    /* mouse drag, like the Snippets carousel (16 Dec 2026). Touch keeps native swipe. A press that moves
+       more than 6px is a drag: on release the track settles on the nearest card (or the next one in the
+       drag direction after 40px) and the click that follows is swallowed, so the card link does not open.
+       A press that does not move is a normal click. ?ccdrag=0 = off. */
+    if (!/[?&]ccdrag=0\b/.test(q)) (function () {
+      var dg = null, eat = 0;
+      tr.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      tr.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        dg = { x: e.clientX, l: tr.scrollLeft, m: false };
+      });
+      addEventListener("pointermove", function (e) {
+        if (!dg) return;
+        var dx = e.clientX - dg.x;
+        if (!dg.m && Math.abs(dx) > 6) { dg.m = true; tr.style.scrollSnapType = "none"; tr.style.scrollBehavior = "auto"; tr.classList.add("cc-dragging"); stop(); }
+        if (dg.m) { tr.scrollLeft = dg.l - dx; e.preventDefault(); }
+      });
+      addEventListener("pointerup", function (e) {
+        if (!dg) return;
+        var d = dg; dg = null;
+        if (!d.m) return;
+        eat = tr._ccEat = Date.now();
+        tr.classList.remove("cc-dragging");
+        var dx = e.clientX - d.x, f = tr.scrollLeft / (step() || 1), i = Math.round(f);
+        if (Math.abs(dx) > 40) { if (dx < 0 && i <= f) i = Math.ceil(f); if (dx > 0 && i >= f) i = Math.floor(f); }
+        tr.style.scrollBehavior = "";
+        to(i);
+        setTimeout(function () { tr.style.scrollSnapType = ""; }, 500);
+      });
+      /* window capture, before the site's navigation listener on document */
+      addEventListener("click", function (e) {
+        if (Date.now() - eat > 400 || !e.target || !e.target.closest || !tr.contains(e.target)) return;
+        e.preventDefault(); e.stopImmediatePropagation(); eat = 0;
+      }, true);
+    })();
 
     /* autoplay (c only) */
     var bar = ctl.querySelector(".cc-bar i"), pb = ctl.querySelector(".cc-pause");
