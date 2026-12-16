@@ -1,0 +1,104 @@
+/* PASSWORD PAGE MEDIA (16 Dec 2026) · TEST, only with ?pwm=1 (kept for the tab in sessionStorage; ?pwm=0 turns it off).
+   Two columns on wide screens: the gate (eyebrow, headline, field, contact line) on the left, and on the right the same
+   image or loop the case uses on its home card, rounded on all four corners. Same split as the home cards from 1181px up.
+   The image comes from the home page itself (the card's cover, which lives in Notion), so nothing is copied here; the two
+   Noa cards that play a loop on the home play the same files. Narrow screens, and cases with no home card, keep the
+   centred one-column gate. Works on top of js/password-page.js, which builds the gate. */
+(function () {
+  var KEY = "agPwm";
+  var q = (location.search.match(/[?&]pwm=([^&]*)/) || [])[1];
+  try {
+    if (q === "0") sessionStorage.removeItem(KEY);
+    else if (q != null) sessionStorage.setItem(KEY, "1");
+    if (sessionStorage.getItem(KEY) !== "1") return;
+  } catch (e) { if (q == null || q === "0") return; }
+
+  var slug = (location.pathname.match(/^\/work\/([^/?#]+)/) || [])[1];
+  if (!slug) return;
+
+  /* home cards that play a loop (same files and framing as js/home-head.js CARDS) */
+  var CDN = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@";
+  var LOOPS = {
+    "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
+    "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
+  };
+  var WIDE = matchMedia("(min-width:1181px)");
+  var CALM = matchMedia("(prefers-reduced-motion:reduce)");
+
+  var G = "html.agpw-m .super-password-protection";
+  var CSS =
+    "@media (min-width:1181px){" +
+    /* the gate becomes a two-column grid as wide as the home cards (1200px) */
+    G + ":not(#agpwm){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px;align-items:center;justify-content:stretch;width:min(1200px,100%);margin:0 auto;box-sizing:border-box}" +
+    G + ":not(#agpwm) .super-password-protection__wrapper{grid-column:1;grid-row:1;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}" +
+    G + ":not(#agpwm) .agpwm-media{display:block}" +
+    "}" +
+    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
+    /* Safari does not clip a playing video with the parent's radius: the video gets its own */
+    G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
+    G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
+    G + " .agpwm-media>video.is-on{opacity:1}" +
+    G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both;animation-delay:200ms}" +
+    "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
+
+  var cache = {};
+  function coverFor(s) {
+    if (cache[s]) return cache[s];
+    try { var c = sessionStorage.getItem("agPwmCover:" + s); if (c) return (cache[s] = Promise.resolve(c)); } catch (e) {}
+    return (cache[s] = fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) {
+      var d = new DOMParser().parseFromString(h, "text/html"), src = "";
+      [].some.call(d.querySelectorAll(".notion-collection-card a[href], a.notion-collection-card[href]"), function (a) {
+        if (!new RegExp("^/work/" + s + "/?$").test(a.getAttribute("href") || "")) return false;
+        var card = a.closest(".notion-collection-card") || a, img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover, img");
+        src = img ? (img.getAttribute("src") || "") : "";
+        return !!src;
+      });
+      /* Super serves the Notion image resized: ask for 2x the column (~570px) */
+      if (src) src = src.replace(/([?&])width=\d+/, "$1width=1200");
+      try { src && sessionStorage.setItem("agPwmCover:" + s, src); } catch (e) {}
+      return src;
+    }).catch(function () { return ""; }));
+  }
+
+  function mount(g) {
+    if (g.querySelector(".agpwm-media")) return;
+    var loop = LOOPS[slug];
+    var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : coverFor(slug);
+    p.then(function (src) {
+      if (!src || !document.contains(g) || g.querySelector(".agpwm-media")) return;
+      if (!document.getElementById("agpwm-style")) {
+        var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
+      }
+      var fig = document.createElement("figure");
+      fig.className = "agpwm-media agpwm-in";
+      fig.setAttribute("aria-hidden", "true");
+      var img = new Image();
+      img.alt = ""; img.decoding = "async"; img.src = src;
+      if (loop) img.style.objectPosition = loop[1];
+      fig.appendChild(img);
+      if (loop && !CALM.matches) {
+        var v = document.createElement("video");
+        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        v.style.objectPosition = loop[1];
+        /* MP4 first: iPhone stalls on the VP9 WebM */
+        ["mp4", "webm"].forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
+        v.addEventListener("playing", function () { v.classList.add("is-on"); });
+        fig.appendChild(v);
+        var pl = v.play(); pl && pl.catch(function () {});
+      }
+      g.appendChild(fig);
+      document.documentElement.classList.add("agpw-m");
+    });
+  }
+
+  function tick() {
+    var g = document.querySelector(".super-password-protection");
+    var ready = g && g.querySelector(".super-password-protection__wrapper[data-agpw]");
+    if (!g) { document.documentElement.classList.remove("agpw-m"); return; }
+    if (ready && WIDE.matches) mount(g);
+  }
+  new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
+  WIDE.addEventListener && WIDE.addEventListener("change", tick);
+  tick();
+})();
