@@ -280,5 +280,5 @@ h1,h2{margin-bottom:0rem!important}
    Every case hero is a 3:1 banner: reserve 3:1, and the real ratio of the file takes over once it has loaded. */
 .notion-callout.bg-green-light .notion-image img{aspect-ratio:auto 3/1}
 
-/* Type scale (17 Dec 2026): case h3 sub-heads keep their own -0.02em; the site style gives h2/h3 inner spans -0.03em, which made "HOW a note is written" tighter than "Four decisions shaped it". */
-.super-content.super-content.super-content.super-content.parent-page__work .notion-root h3.notion-heading :is(span,b,strong,a){letter-spacing:-.02em!important}
+/* Type scale (17 Dec 2026): case h3 sub-heads keep their own -0.02em; the site style gives h2/h3 inner spans -0.03em, which (and a nested site-head rule on the h3 itself) made "HOW a note is written" tighter than "Four decisions shaped it". */
+.super-content.parent-page__work .notion-root:not(#ag-t1):not(#ag-t2) h3.notion-heading:not(h1.notion-heading + .notion-heading__anchor + h3),.super-content.parent-page__work .notion-root:not(#ag-t1):not(#ag-t2) h3.notion-heading:not(h1.notion-heading + .notion-heading__anchor + h3) :is(span,b,strong,a){letter-spacing:-.02em!important}

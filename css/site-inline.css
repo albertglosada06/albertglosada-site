@@ -1395,15 +1395,16 @@ font-size:18px!important;font-weight:400!important;line-height:28px!important;
 
 
 .super-content .notion-callout.bg-brown-light .notion-image figcaption{
-  font-size:15px !important;
-  line-height:1.5 !important;
+  font-size:var(--type-small,14px) !important;
+  line-height:var(--type-small-lh,22px) !important;
   margin-top:12px !important;
   padding-top:0 !important;
 }
 .super-content .notion-callout.bg-brown-light .notion-image figcaption b,
 .super-content .notion-callout.bg-brown-light .notion-image figcaption strong{
-  font-size:16px !important;
-  line-height:1.5 !important;
+  font-size:inherit !important;
+  line-height:inherit !important;
+  font-weight:500 !important;
 }
 
 
@@ -1412,9 +1413,9 @@ font-size:18px!important;font-weight:400!important;line-height:28px!important;
 .super-content .notion-callout.bg-purple-light:has(.notion-image ~ .notion-image) > .notion-callout__content > :not(.notion-image){display:none !important;}
 .super-content .notion-callout.bg-purple-light:has(.notion-image ~ .notion-image) > .notion-callout__content{display:grid !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;width:100% !important;margin:0 !important;padding:0 !important;}
 .super-content .notion-callout.bg-purple-light:has(.notion-image ~ .notion-image) > .notion-callout__content > .notion-image{margin:0 !important;width:100% !important;max-width:none !important;}
-.super-content .notion-callout.bg-purple-light .notion-image figcaption{text-align:left !important;padding:0 4px !important;margin:12px 0 0 !important;font-size:15px !important;line-height:1.5 !important;color:var(--color-text-gray, #6b7476);}
+.super-content .notion-callout.bg-purple-light .notion-image figcaption{text-align:left !important;padding:0 4px !important;margin:12px 0 0 !important;font-size:var(--type-small,14px) !important;line-height:var(--type-small-lh,22px) !important;color:var(--color-text-gray, #6b7476);}
 .super-content .notion-callout.bg-purple-light .notion-image figcaption b,
-.super-content .notion-callout.bg-purple-light .notion-image figcaption strong{font-size:16px !important;font-weight:600;color:var(--color-text-default, #1f2a2c);}
+.super-content .notion-callout.bg-purple-light .notion-image figcaption strong{font-size:inherit !important;font-weight:500;color:var(--color-text-default, #1f2a2c);}
 @media (max-width:900px){
   .super-content .notion-callout.bg-purple-light:has(.notion-image ~ .notion-image){width:100% !important;margin-left:0 !important;transform:none;}
   .super-content .notion-callout.bg-purple-light:has(.notion-image ~ .notion-image) > .notion-callout__content{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;gap:40px;}
