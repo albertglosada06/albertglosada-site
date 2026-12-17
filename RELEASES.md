@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | 822ab44bf703a07b56a043141b47743e45521704 | TEST ?pwm=1: Noa Evidence 4:5 loop with a seamless background (slope carried on). |
 | 2026-12-17 | dist/password-media.min.js | 622f66370e62adbd65c2f943ca2b016d6bc4068e | TEST ?pwm=1: reading-order load (media first, gate texts wait, max 2.5s); phones 16px sides, top-aligned. |
 | 2026-12-17 | dist/password-media.min.js | 4969b66f483e622957b506965f63b95e48d51802 | TEST ?pwm=1: phone/tablet media as wide as the text. |
 | 2026-12-17 | dist/password-media.min.js | 9872cb00d5458b2ce8d7e7aa358992c729737fff | TEST ?pwm=1: phones/tablets get the home card media above the text (3:2, phones 358:250); Evidence 4:5 loop without streaks. |
