@@ -1,0 +1,75 @@
+/*
+ * WIDE TEST (exploration, 17 Dec 2026)
+ * Uses more of the window width on desktop. Inert unless the URL carries ?wide=N
+ * (kept for the tab in sessionStorage; ?wide=0 turns it off).
+ *   ?wide=1  navbar (and the footer strip, which follows the navbar) span the window
+ *            with 32px sides.
+ *   ?wide=2  + home project cards, Cabify carousel and Snippets grow to 1440px max
+ *            (text columns keep their reading width).
+ *   ?wide=3  + those modules reach the same 32px sides as the navbar (no cap);
+ *            project cards grow taller with their width.
+ * Below 769px nothing changes (phones already use the full width).
+ */
+(function () {
+  try {
+    var KEY = "agWide";
+    var m = location.search.match(/[?&]wide=(\d)/);
+    if (m) {
+      if (m[1] === "0") sessionStorage.removeItem(KEY);
+      else sessionStorage.setItem(KEY, m[1]);
+    }
+    var level = +(sessionStorage.getItem(KEY) || 0);
+    if (!level) return;
+    if (level > 3) level = 3;
+
+    var root = document.documentElement;
+    root.classList.add("ag-wide", "ag-wide-" + level);
+
+    function setScrollbar() {
+      root.style.setProperty("--wt-sb", Math.max(0, innerWidth - root.clientWidth) + "px");
+    }
+    setScrollbar();
+
+    var G = "32px";
+    var cap = level === 2 ? "1440px" : "100000px";
+    var css =
+      ":root{--wt-g:" + G + ";--wt-w:min(" + cap + ",calc(100vw - var(--wt-sb,0px) - 2 * var(--wt-g)))}" +
+      // Navbar: content box spans the window, 32px sides. The footer strip
+      // (footer-lego.js) measures the navbar links, so it follows.
+      "@media (min-width:769px){html body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:var(--wt-g)!important;padding-right:var(--wt-g)!important;box-sizing:border-box!important}}";
+
+    if (level >= 2) {
+      // Home modules: the project gallery sets the column; the Cabify carousel,
+      // the company headers and the Snippets carousel measure it in JS.
+      css +=
+        "@media (min-width:1181px){main.page__index.page__index .notion-collection-gallery:not(.notion-callout *){width:var(--wt-w)!important;max-width:none!important;margin-left:calc(50% - var(--wt-w) / 2)!important}}";
+    }
+    if (level === 3) {
+      // Cards keep the 1200px proportions (about 2.67:1) as they grow, capped by
+      // the window height so a whole card stays in view.
+      css +=
+        "@media (min-width:1181px){main.page__index.page__index.page__index .notion-collection-gallery:not(.notion-callout *) > .notion-collection-card.notion-collection-card{height:clamp(460px,min(calc(var(--wt-w) / 2.67),calc((100vh - 64px) * .8)),100000px)!important}}";
+    }
+
+    var st = document.createElement("style");
+    st.id = "ag-wide-test";
+    st.textContent = css;
+    (document.head || root).appendChild(st);
+
+    // Scripts that measure the layout (footer strip, carousels) re-measure on resize.
+    function nudge() {
+      setScrollbar();
+      try { dispatchEvent(new Event("resize")); } catch (e) {}
+    }
+    [300, 1000, 2500, 5000].forEach(function (t) { setTimeout(nudge, t); });
+    addEventListener("resize", setScrollbar);
+    // Client-side navigation between pages: measure again.
+    var last = location.pathname;
+    setInterval(function () {
+      if (location.pathname !== last) {
+        last = location.pathname;
+        [300, 1200].forEach(function (t) { setTimeout(nudge, t); });
+      }
+    }, 500);
+  } catch (e) {}
+})();
