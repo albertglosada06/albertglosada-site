@@ -39,6 +39,13 @@
   var RATIO = { "45": "4/5", "34": "3/4", "11": "1/1" }[sp("pwr")] || "4/5";
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
 
+  /* Reading order on load (17 Dec): the media first, then eyebrow, headline, field and contact line. The gate's texts
+     (password-page.js, staggered .agpw-in) wait paused until the media shows; never longer than 2.5s. */
+  var root = document.documentElement;
+  root.classList.add("agpwm-hold");
+  function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
+  setTimeout(release, 2500);
+
   var G = "html.agpw-m .super-password-protection";
   var CSS =
     "@media (min-width:1024px){" +
@@ -56,13 +63,17 @@
     G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
     G + " .agpwm-media>video.is-on{opacity:1}" +
     G + " .agpwm-media.agpwm-wait{opacity:0}" +
-    G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both;animation-delay:200ms}" +
+    G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both}" +
     /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
     "@media (max-width:1023px){" +
     G + ":not(#agpwm){flex-direction:column;justify-content:center;align-items:center}" +
     G + ":not(#agpwm) .agpwm-mob{display:block;max-width:100%;aspect-ratio:3/2;margin:0 0 32px;flex:none}" +
     "}" +
-    "@media (max-width:768px){" + G + ":not(#agpwm) .agpwm-mob{aspect-ratio:358/250;margin-bottom:28px}}" +
+    /* phones: 16px sides like the cases (the text drops the wrapper's 24px padding), content starts under the navbar */
+    "@media (max-width:768px){" + G + ":not(#agpwm){justify-content:flex-start;min-height:0!important}" +
+    G + ":not(#agpwm) .agpwm-mob{aspect-ratio:358/250;margin:16px 0 28px}" +
+    G + ":not(#agpwm) .agpwm-mob~.super-password-protection__wrapper{padding-left:0!important;padding-right:0!important}}" +
+    "html.agpwm-hold .super-password-protection .agpw-in{animation-play-state:paused!important}" +
     "@media (min-width:1024px){" + G + " .agpwm-mob{display:none!important}}" +
     "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
 
@@ -162,7 +173,7 @@
   function ready(fig, z, low) {
     var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
     fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
-    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); }
+    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); }
     function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
     if (!v) return fromPoster();
     img.style.visibility = "hidden";
@@ -196,7 +207,8 @@
     var own = !card && OWN[slug];
     var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
     p.then(function (src) {
-      if (!src || !document.contains(g) || g.querySelector(K)) return;
+      if (!src) return release();
+      if (!document.contains(g) || g.querySelector(K)) return;
       if (!document.getElementById("agpwm-style")) {
         var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
       }
@@ -232,7 +244,18 @@
         });
         ready(fig, z, true);
       }
-      if (nar) { g.insertBefore(fig, g.firstChild); sizeMob(g); } else g.appendChild(fig);
+      if (nar) {
+        g.insertBefore(fig, g.firstChild); sizeMob(g);
+        /* the gate sizes its text block after fonts load and the headline is measured: follow it */
+        var wr = g.querySelector(".super-password-protection__wrapper");
+        window.ResizeObserver && wr && new ResizeObserver(function () { sizeMob(g); }).observe(wr);
+      } else g.appendChild(fig);
+      /* a still image shows as soon as it has loaded; loops wait in ready() */
+      if (!fig.classList.contains("agpwm-wait")) {
+        fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+        var go = function () { fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); };
+        img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
+      }
       document.documentElement.classList.add("agpw-m");
     });
   }
