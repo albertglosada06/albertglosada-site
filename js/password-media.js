@@ -1,0 +1,270 @@
+/* PASSWORD PAGE MEDIA (live for everyone 17 Dec 2026; tested from 16 Dec behind ?pwm=1). ?pwm=0 turns it off for the tab.
+   Wide screens (1024px+): two columns, the gate (eyebrow, headline, field, contact line) on the left in a 500px column
+   (410px up to 1180) that keeps the headline on three lines, and on the right the case's media in a 4:5 frame rounded on
+   all corners, capped at the window height. Phones and tablets: the home card's own media, low, above the text.
+   The image is the case's home card cover, read from the home page (it lives in Notion), so nothing is copied here; the
+   Noa cards play their home loops. A few cases have art made for the tall frame (OWN, TALL below). Cases with no home
+   card keep the one-column gate. On load the media shows first, then the texts in reading order.
+   Works on top of js/password-page.js, which builds the gate. */
+(function () {
+  var KEY = "agPwmOff";
+  var q = (location.search.match(/[?&]pwm=([^&]*)/) || [])[1];
+  try {
+    if (q === "0") sessionStorage.setItem(KEY, "1");
+    else if (q != null) sessionStorage.removeItem(KEY);
+    if (sessionStorage.getItem(KEY) === "1") return;
+  } catch (e) { if (q === "0") return; }
+
+  var slug = (location.pathname.match(/^\/work\/([^/?#]+)/) || [])[1];
+  if (!slug) return;
+
+  /* home cards that play a loop (same files and framing as js/home-head.js CARDS) */
+  var CDN = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@";
+  var LOOPS = {
+    "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
+    "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
+  };
+  /* 4:5 art made for this page (Figma 746:2006, page 04 · Home, PASSWORD column) */
+  var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
+  /* Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
+     browser never matched the video's colours, so loop and background are one video, made from the card loop) */
+  var TALL = { "noa-evidence": [CDN + "ec013b23a382b1f178cd40fc2ea25a2c733b8ee5/media/password/noa-evidence-4x5", "50% 50%"] };
+  /* loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
+  var LOOSE = { "noa-notes": 1.3 };
+  var WIDE = matchMedia("(min-width:1024px)");
+  var CARD = false, COLS = "var(--agpwm-tc,500px) minmax(0,1fr)";
+  /* frame shape 4:5, never taller than the window under the navbar */
+  var RATIO = "4/5";
+  var CALM = matchMedia("(prefers-reduced-motion:reduce)");
+
+  /* Reading order on load (17 Dec): the media first, then eyebrow, headline, field and contact line. The gate's texts
+     (password-page.js, staggered .agpw-in) wait paused until the media shows; never longer than 2.5s. */
+  var root = document.documentElement;
+  root.classList.add("agpwm-hold");
+  function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
+  setTimeout(release, 2500);
+
+  var G = "html.agpw-m .super-password-protection";
+  var CSS =
+    "@media (min-width:1024px){" +
+    /* the gate becomes a two-column grid as wide as the home cards (1200px) */
+    G + ":not(#agpwm){display:grid!important;grid-template-columns:" + COLS + ";column-gap:clamp(40px,4vw,56px);align-items:center;justify-content:stretch;width:min(1200px,100%);margin:0 auto;box-sizing:border-box}" +
+    G + ":not(#agpwm) .super-password-protection__wrapper{grid-column:1;grid-row:1;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}" +
+    G + ":not(#agpwm) .agpwm-media{display:block}" +
+    /* the text column is only as wide as the headline, the media takes the rest of the 1200px row */
+    (CARD ? "" : G + ":not(#agpwm) .agpwm-media{aspect-ratio:" + RATIO + ";width:100%;height:auto;max-height:calc(100svh - 52px - 48px);margin:24px 0}") +
+    "}" +
+    "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm){--agpwm-tc:410px}" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
+    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
+    /* Safari does not clip a playing video with the parent's radius: the video gets its own */
+    G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
+    G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
+    G + " .agpwm-media>video.is-on{opacity:1}" +
+    G + " .agpwm-media.agpwm-wait{opacity:0}" +
+    G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both}" +
+    /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
+    "@media (max-width:1023px){" +
+    G + ":not(#agpwm){flex-direction:column;justify-content:center;align-items:center}" +
+    G + ":not(#agpwm) .agpwm-mob{display:block;max-width:100%;aspect-ratio:3/2;margin:0 0 32px;flex:none}" +
+    "}" +
+    /* phones: 16px sides like the cases (the text drops the wrapper's 24px padding), content starts under the navbar */
+    "@media (max-width:768px){" + G + ":not(#agpwm){justify-content:flex-start;min-height:0!important}" +
+    G + ":not(#agpwm) .agpwm-mob{aspect-ratio:358/250;margin:16px 0 28px}" +
+    G + ":not(#agpwm) .agpwm-mob~.super-password-protection__wrapper{padding-left:0!important;padding-right:0!important}}" +
+    "html.agpwm-hold .super-password-protection .agpw-in{animation-play-state:paused!important}" +
+    "@media (min-width:1024px){" + G + " .agpwm-mob{display:none!important}}" +
+    "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
+
+  var cache = {};
+  function coverFor(s) {
+    if (cache[s]) return cache[s];
+    try { var c = sessionStorage.getItem("agPwmCover:" + s); if (c) return (cache[s] = Promise.resolve(c)); } catch (e) {}
+    return (cache[s] = fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) {
+      var d = new DOMParser().parseFromString(h, "text/html"), src = "";
+      [].some.call(d.querySelectorAll(".notion-collection-card a[href], a.notion-collection-card[href]"), function (a) {
+        if (!new RegExp("^/work/" + s + "/?$").test(a.getAttribute("href") || "")) return false;
+        var card = a.closest(".notion-collection-card") || a, img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover, img");
+        src = img ? (img.getAttribute("src") || "") : "";
+        return !!src;
+      });
+      /* Super serves the Notion image resized: ask for 2x the column (~570px) */
+      if (src) src = src.replace(/([?&])width=\d+/, "$1width=1200");
+      try { src && sessionStorage.setItem("agPwmCover:" + s, src); } catch (e) {}
+      return src;
+    }).catch(function () { return ""; }));
+  }
+
+  /* Tall frame without cropping the artwork: when the card's top and/or bottom edge is one flat colour, the image keeps its
+     full width and that colour carries on above / below it (aligned to the edge that is not flat, e.g. a phone that touches
+     the top). Photos and art that touch both edges are zoomed to fill (cover). */
+  function rowColour(d, w, y) {
+    var r = 0, g = 0, b = 0, mn = [255, 255, 255], mx = [0, 0, 0];
+    for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4, c = [d[i], d[i + 1], d[i + 2]];
+      for (var k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], c[k]); mx[k] = Math.max(mx[k], c[k]); }
+      r += c[0]; g += c[1]; b += c[2];
+    }
+    var flat = mx[0] - mn[0] < 8 && mx[1] - mn[1] < 8 && mx[2] - mn[2] < 8;
+    return flat ? "rgb(" + Math.round(r / w) + "," + Math.round(g / w) + "," + Math.round(b / w) + ")" : "";
+  }
+  function extend(fig, img) {
+    var top = "", bot = "";
+    try {
+      var W = 120, H = Math.max(2, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, W, H);
+      var d = cx.getImageData(0, 0, W, H).data;
+      top = rowColour(d, W, 1); bot = rowColour(d, W, H - 2);
+    } catch (e) { return; }
+    if (!top && !bot) return;
+    fig.style.background = "linear-gradient(" + (top || bot) + " 50%," + (bot || top) + " 50%)";
+    var pos = top && bot ? "50% 50%" : top ? "50% 100%" : "50% 0%";
+    var ar = img.naturalWidth / img.naturalHeight;
+    function fit() {
+      var r = fig.getBoundingClientRect();
+      /* only when the frame is taller than the card; a wider frame would need flat sides too, so it zooms instead */
+      var tall = r.height && r.width / r.height <= ar;
+      img.style.objectFit = tall ? "contain" : "";
+      img.style.objectPosition = tall ? pos : "";
+    }
+    fit(); addEventListener("resize", fit);
+  }
+
+  /* Paints, behind a loop shown smaller than "cover", the loop's own picture (src) where the loop sits, and carries its top
+     and bottom rows on to the frame edges: sharp next to the loop, blurred further away. z = loop width / frame width,
+     sw = src width / loop width (the Evidence background is a bit wider than its card);
+     low = loop sits on the bottom edge, only its top row is carried on. */
+  function extendBehind(fig, src, z, sw, low, done) {
+    var bgi = src;
+    if (typeof src === "string") { bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = src; }
+    function paint() {
+      var r = fig.getBoundingClientRect(), nw = bgi.naturalWidth || bgi.videoWidth; if (!r.width || !nw) return;
+      var d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      var vw = Math.round(W * z), vh = Math.round(vw * 612 / 800), left = Math.round((W - vw) / 2), top = low ? H - vh : Math.round((H - vh) / 2);
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var cx = cv.getContext("2d");
+      cx.drawImage(bgi, left, top, vw * sw, vh);
+      if (top > 0) {
+        /* carry a row a little inside the loop: a video's outermost rows are often darker (encoder edge) */
+        var e = Math.max(1, Math.round(vh * .04));
+        cx.drawImage(cv, 0, top + e, W, 1, 0, 0, W, top + e); cx.drawImage(cv, 0, top + vh - e, W, 1, 0, top + vh - e, W, H - top - vh + e);
+        var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
+        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
+        var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
+        cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
+        sx.globalCompositeOperation = "destination-in";
+        var gr = sx.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
+        cx.drawImage(sh, 0, 0);
+      }
+      try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
+      done && done(); done = null;
+    }
+    if (typeof src === "string") bgi.onload = paint; else paint();
+    addEventListener("resize", paint);
+  }
+
+  /* The frame stays hidden until the loop plays (and, for a loop shown smaller than "cover", z, until the background around it
+     is painted from the loop's own frame), so everything appears at once (17 Dec: Evidence showed in two steps).
+     Reduced motion or a slow video: the poster. */
+  function ready(fig, z, low) {
+    var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
+    fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); }
+    function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
+    if (!v) return fromPoster();
+    img.style.visibility = "hidden";
+    v.addEventListener("playing", function () {
+      if (shown) return;
+      v.classList.add("is-on");
+      /* Notes' background stays painted from the poster (what Albert reviewed on 16 Dec); the photo's soft top hides any shift */
+      if (!z) return show();
+      var go = function () { extendBehind(fig, img.src, z, 1, low, show); };
+      img.complete && img.naturalWidth ? go() : img.addEventListener("load", go);
+    }, { once: true });
+    setTimeout(function () { if (!shown) { img.style.visibility = ""; fromPoster(); } }, 4000);
+  }
+
+  /* the media above the text is as wide as the text block (the gate sizes that block to its headline from 769px) */
+  function sizeMob(g) {
+    var f = g.querySelector(".agpwm-mob"), w = g.querySelector(".super-password-protection__wrapper");
+    if (!f || !w) return;
+    var cs = getComputedStyle(w);
+    /* the text's own width (the wrapper has side padding), so image and text share both edges */
+    f.style.width = (w.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) + "px";
+  }
+  addEventListener("resize", function () { var g = document.querySelector(".super-password-protection"); g && sizeMob(g); });
+
+  /* nar = phones and tablets (under 1024px): the home card's own media (same crop and loop as the card), low, above the text */
+  function mount(g, nar) {
+    var K = nar ? ".agpwm-media.agpwm-mob" : ".agpwm-media:not(.agpwm-mob)";
+    if (g.querySelector(K)) return;
+    var card = CARD || nar;
+    var loop = (!card && TALL[slug]) || LOOPS[slug];
+    var own = !card && OWN[slug];
+    var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
+    p.then(function (src) {
+      if (!src) return release();
+      if (!document.contains(g) || g.querySelector(K)) return;
+      if (!document.getElementById("agpwm-style")) {
+        var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
+      }
+      var fig = document.createElement("figure");
+      fig.className = "agpwm-media agpwm-in" + (nar ? " agpwm-mob" : "");
+      fig.setAttribute("aria-hidden", "true");
+      var img = new Image();
+      img.alt = ""; img.decoding = "async";
+      if (!loop && !own && !card) { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
+      img.src = src;
+      if (loop) img.style.objectPosition = loop[1];
+      fig.appendChild(img);
+      if (loop && !CALM.matches) {
+        var v = document.createElement("video");
+                v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        v.style.objectPosition = loop[1];
+        /* MP4 first: iPhone stalls on the VP9 WebM */
+        (TALL[slug] && !card ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
+        v.addEventListener("playing", function () { v.classList.add("is-on"); });
+        fig.appendChild(v);
+        var pl = v.play(); pl && pl.catch(function () {});
+      }
+      if (loop && TALL[slug] && !card) ready(fig);
+      if (loop && LOOSE[slug] && !card) {
+        /* a little less zoom than "cover": its top and bottom edges fade into its own first frame carried on (see extendBehind) */
+        var z = LOOSE[slug];
+        [img, fig.querySelector("video")].forEach(function (m) {
+          if (!m) return;
+          /* sits on the bottom edge (the recorder stays whole); the soft top of the photo carries on upwards */
+          m.style.cssText += ";inset:auto;left:50%;bottom:0;width:" + (z * 100) + "%;height:auto;aspect-ratio:800/612;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;clip-path:none;border-radius:0;" +
+            "-webkit-mask-image:linear-gradient(transparent 4%,#000 12%);mask-image:linear-gradient(transparent 4%,#000 12%)";
+        });
+        ready(fig, z, true);
+      }
+      if (nar) {
+        g.insertBefore(fig, g.firstChild); sizeMob(g);
+        /* the gate sizes its text block after fonts load and the headline is measured: follow it */
+        var wr = g.querySelector(".super-password-protection__wrapper");
+        window.ResizeObserver && wr && new ResizeObserver(function () { sizeMob(g); }).observe(wr);
+      } else g.appendChild(fig);
+      /* a still image shows as soon as it has loaded; loops wait in ready() */
+      if (!fig.classList.contains("agpwm-wait")) {
+        fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+        var go = function () { fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); };
+        img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
+      }
+      document.documentElement.classList.add("agpw-m");
+    });
+  }
+
+  function tick() {
+    var g = document.querySelector(".super-password-protection");
+    var ready = g && g.querySelector(".super-password-protection__wrapper[data-agpw]");
+    if (!g) { document.documentElement.classList.remove("agpw-m"); return; }
+    if (ready) mount(g, !WIDE.matches);
+  }
+  new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
+  WIDE.addEventListener && WIDE.addEventListener("change", tick);
+  tick();
+})();

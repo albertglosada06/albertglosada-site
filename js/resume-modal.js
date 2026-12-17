@@ -113,7 +113,7 @@
     ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
     ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
     ".agr-head button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:500 16px/24px inherit;font-family:inherit;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 88px)}",
-    ".agr-head button span{font-weight:400;color:#8a8a8a}",
+    ".agr-head button span{font-weight:400;color:var(--muted,#6b6b6b)}",
     ".agr-head button:focus-visible{outline:2px solid #111;outline-offset:4px;border-radius:4px}",
     ".agr-x{transition:background-color .15s ease-out,scale .15s ease-out,top .26s cubic-bezier(.22,1,.36,1)}",
     ".agr.agr-headon .agr-x:not(#ag){top:10px}",

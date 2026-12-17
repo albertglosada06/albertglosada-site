@@ -4,7 +4,9 @@
 /* DESIGN TOKENS (16 Dec 2026) · step 3 of the design system plan. One ink for text, dark buttons and dark floating UI
    (was #000, #0f0f0f and #171717 side by side). Always read with a fallback, var(--ink,#111), so a page that misses this
    file still renders the same. More tokens (greys, radii, curves) join this block as they get unified. */
-:root{--ink:#111;--ink-hover:#272727}
+:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--soft:#8c8c8c}
+/* --text: paragraph text. --muted: secondary (dates, captions, metadata); passes 4.5:1 on white and on the #f5f5f5 case bands.
+   --soft: large text only (second tone of two-tone headlines), 3.4:1. */
 .site-footer {
   position: relative !important;
 
