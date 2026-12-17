@@ -25,7 +25,9 @@
     var saved = sessionStorage.getItem(KEY);
     var level = saved === null ? 2 : +saved;
     if (m && m[1] === "0") level = 0;
-    if (!level) return;
+    // The navbar rule also lives in the Super site style (first paint, no flash);
+    // ?wide=0 switches that one off through this class.
+    if (!level) { document.documentElement.classList.add("ag-wide-off"); return; }
     if (level > 3) level = 3;
 
     var root = document.documentElement;
