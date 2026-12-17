@@ -49,7 +49,7 @@
   if (location.pathname === "/") {
     /* where the gate will put the media frame (same numbers as js/password-media.js); the case page corrects the rest */
     var predict = function () {
-      var vw = document.documentElement.clientWidth, vh = innerHeight;
+      var vw = innerWidth, vh = innerHeight; /* the case page has no classic scrollbar, the home may */
       if (innerWidth >= 1024) {
         var gw = Math.min(1200, vw), tc = innerWidth <= 1180 ? 410 : 500, gap = Math.min(56, Math.max(40, innerWidth * .04));
         var w = gw - tc - gap, h = Math.min(w * 5 / 4, vh - NAV - 48);
