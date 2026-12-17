@@ -478,7 +478,15 @@
       de.classList.add("agr-lock");
       dlg.showModal();
       scroller.scrollTop = 0;
-      if (rv) { rv.set("h", false); rv.layout(); }
+      if (rv) {
+        rv.set("h", false);
+        /* the toggle row's middle level with the close button (the page wrapper adds its own top space) */
+        rv.row.style.marginTop = "";
+        var rr = rv.row.getBoundingClientRect(), xr = xbtn.getBoundingClientRect();
+        var dy = (rr.top + rr.bottom) / 2 - (xr.top + xr.bottom) / 2;
+        if (Math.abs(dy) > .5) rv.row.style.marginTop = (parseFloat(getComputedStyle(rv.row).marginTop) || 0) - dy + "px";
+        rv.layout();
+      }
       if (head) { dlg.classList.remove("agr-headon"); head._check(); }
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
