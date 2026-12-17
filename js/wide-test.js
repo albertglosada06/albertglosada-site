@@ -8,6 +8,8 @@
  *            (text columns keep their reading width).
  *   ?wide=3  + those modules reach the same 32px sides as the navbar (no cap);
  *            project cards grow taller with their width.
+ *   ?wg=N    side margin in px (default 32), measured to what you see: the logo mark on
+ *            the left, the E-mail arrow on the right, the card edges in between.
  * Below 769px nothing changes (phones already use the full width).
  */
 (function () {
@@ -30,13 +32,17 @@
     }
     setScrollbar();
 
-    var G = "32px";
+    var wg = location.search.match(/[?&]wg=(\d{1,3})/);
+    if (wg) sessionStorage.setItem("agWideG", wg[1]);
+    var G = (+(sessionStorage.getItem("agWideG") || 32)) + "px";
     var cap = level === 2 ? "1440px" : "100000px";
     var css =
       ":root{--wt-g:" + G + ";--wt-w:min(" + cap + ",calc(100vw - var(--wt-sb,0px) - 2 * var(--wt-g)))}" +
-      // Navbar: content box spans the window, 32px sides. The footer strip
+      // Navbar: content box spans the window. The logo mark sits 8px inside its box
+      // and the last link has 14px padding, so both are taken off the margin to
+      // put what you see exactly at --wt-g. The footer strip
       // (footer-lego.js) measures the navbar links, so it follows.
-      "@media (min-width:769px){html body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:var(--wt-g)!important;padding-right:var(--wt-g)!important;box-sizing:border-box!important}}";
+      "@media (min-width:769px){html body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:calc(var(--wt-g) - 8px)!important;padding-right:calc(var(--wt-g) - 14px)!important;box-sizing:border-box!important}}";
 
     if (level >= 2) {
       // Home modules: the project gallery sets the column; the Cabify carousel,
