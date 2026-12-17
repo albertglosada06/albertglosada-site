@@ -1363,6 +1363,28 @@ try {
       callout.appendChild(b);
     });
     track.addEventListener("scroll", function () { update(callout); }, { passive: true });
+    // A carousel the reader hasn't touched starts at its first slide. The case
+    // CSS arrives after the page is drawn; when it lands, Chrome re-snaps the
+    // track and lands on the second slide (17 Dec 2026, Noa Evidence "Explored").
+    // Any scroll of an untouched track while the carousel is off screen is undone.
+    var touched = false;
+    var touch = function (e) {
+      if (e.type === "wheel" && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      var t = e.target;
+      if (t && t.closest && (callout.contains(t) || (callout.nextElementSibling && callout.nextElementSibling.contains(t)))) touched = true;
+    };
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, touch, { passive: true, capture: true });
+    });
+    var home = function () {
+      if (touched || track.scrollLeft < 2) return;
+      var r = callout.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) return;
+      track.scrollTo({ left: 0, behavior: "instant" });
+    };
+    track.addEventListener("scroll", home, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(home).observe(track);
+    home();
     var imgs = track.querySelectorAll("img");
     imgs.forEach(function (img) {
       img.addEventListener("load", function () { update(callout); });
