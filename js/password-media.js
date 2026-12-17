@@ -44,6 +44,14 @@
   var root = document.documentElement;
   root.classList.add("agpwm-hold");
   function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
+  /* the frame is ready: it fades in, or, coming from a home card (js/password-transition.js, test ?pwt=1), the card's
+     picture flies into it and the texts start halfway through the flight */
+  function reveal(fig) {
+    fig.classList.remove("agpwm-wait");
+    var T = window.__agPwT;
+    if (T && T.land(fig)) return setTimeout(release, T.d * .5);
+    fig.classList.add("agpwm-in"); release();
+  }
   setTimeout(release, 2500);
 
   var G = "html.agpw-m .super-password-protection";
@@ -179,7 +187,7 @@
   function ready(fig, z, low) {
     var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
     fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
-    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); }
+    function show() { if (shown) return; shown = true; reveal(fig); }
     function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
     if (!v) return fromPoster();
     img.style.visibility = "hidden";
@@ -267,7 +275,7 @@
       /* a still image shows as soon as it has loaded; loops wait in ready() */
       if (!fig.classList.contains("agpwm-wait")) {
         fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
-        var go = function () { fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); };
+        var go = function () { reveal(fig); };
         img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
       }
       document.documentElement.classList.add("agpw-m");
