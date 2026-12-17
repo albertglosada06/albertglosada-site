@@ -26,10 +26,10 @@
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
   /* TEST ONLY: 4:5 art made for this page (Figma 746:2006). Going live, this moves to a Notion property of the case. */
-  var OWN = { "cabify-offer": CDN + "0bb1883ed0bcf9c2da4407d44341ce5a552df279/media/password/make-your-offer-4x5.webp" };
-  /* TEST ONLY: loops shown whole (no zoom) on their own background stretched to the frame; the loop's top and bottom
-     edges fade into it. Evidence: Albert wanted more air left and right (16 Dec). */
-  var CALMBG = { "noa-evidence": CDN + "04d3f8533af19a7d5be68e0992e9ab356d5f49f4/media/password/noa-evidence-bg.webp" };
+  var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
+  /* TEST ONLY: Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
+     browser never matched the video's colours, so loop and background are one video, made from the card loop) */
+  var TALL = { "noa-evidence": [CDN + "bad5f40d205522aee5cf6f9c15ee3898091a6d38/media/password/noa-evidence-4x5", "50% 50%"] };
   /* TEST ONLY: loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
   var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
@@ -55,6 +55,7 @@
     G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
     G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
     G + " .agpwm-media>video.is-on{opacity:1}" +
+    G + " .agpwm-media.agpwm-wait{opacity:0}" +
     G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both;animation-delay:200ms}" +
     "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
 
@@ -117,17 +118,20 @@
      and bottom rows on to the frame edges: sharp next to the loop, blurred further away. z = loop width / frame width,
      sw = src width / loop width (the Evidence background is a bit wider than its card);
      low = loop sits on the bottom edge, only its top row is carried on. */
-  function extendBehind(fig, src, z, sw, low) {
-    var bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = src;
+  function extendBehind(fig, src, z, sw, low, done) {
+    var bgi = src;
+    if (typeof src === "string") { bgi = new Image(); bgi.crossOrigin = "anonymous"; bgi.src = src; }
     function paint() {
-      var r = fig.getBoundingClientRect(); if (!r.width || !bgi.naturalWidth) return;
+      var r = fig.getBoundingClientRect(), nw = bgi.naturalWidth || bgi.videoWidth; if (!r.width || !nw) return;
       var d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
       var vw = Math.round(W * z), vh = Math.round(vw * 612 / 800), left = Math.round((W - vw) / 2), top = low ? H - vh : Math.round((H - vh) / 2);
       var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       var cx = cv.getContext("2d");
       cx.drawImage(bgi, left, top, vw * sw, vh);
       if (top > 0) {
-        cx.drawImage(cv, 0, top + 1, W, 1, 0, 0, W, top); cx.drawImage(cv, 0, top + vh - 2, W, 1, 0, top + vh, W, H - top - vh);
+        /* carry a row a little inside the loop: a video's outermost rows are often darker (encoder edge) */
+        var e = Math.max(1, Math.round(vh * .04));
+        cx.drawImage(cv, 0, top + e, W, 1, 0, 0, W, top + e); cx.drawImage(cv, 0, top + vh - e, W, 1, 0, top + vh - e, W, H - top - vh + e);
         var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
         var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
         var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
@@ -139,13 +143,36 @@
         cx.drawImage(sh, 0, 0);
       }
       try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
+      done && done(); done = null;
     }
-    bgi.onload = paint; addEventListener("resize", paint);
+    if (typeof src === "string") bgi.onload = paint; else paint();
+    addEventListener("resize", paint);
+  }
+
+  /* The frame stays hidden until the loop plays (and, for a loop shown smaller than "cover", z, until the background around it
+     is painted from the loop's own frame), so everything appears at once (17 Dec: Evidence showed in two steps).
+     Reduced motion or a slow video: the poster. */
+  function ready(fig, z, low) {
+    var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
+    fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); }
+    function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
+    if (!v) return fromPoster();
+    img.style.visibility = "hidden";
+    v.addEventListener("playing", function () {
+      if (shown) return;
+      v.classList.add("is-on");
+      /* Notes' background stays painted from the poster (what Albert reviewed on 16 Dec); the photo's soft top hides any shift */
+      if (!z) return show();
+      var go = function () { extendBehind(fig, img.src, z, 1, low, show); };
+      img.complete && img.naturalWidth ? go() : img.addEventListener("load", go);
+    }, { once: true });
+    setTimeout(function () { if (!shown) { img.style.visibility = ""; fromPoster(); } }, 4000);
   }
 
   function mount(g) {
     if (g.querySelector(".agpwm-media")) return;
-    var loop = LOOPS[slug];
+    var loop = (!CARD && TALL[slug]) || LOOPS[slug];
     var own = !CARD && OWN[slug];
     var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
     p.then(function (src) {
@@ -164,37 +191,26 @@
       fig.appendChild(img);
       if (loop && !CALM.matches) {
         var v = document.createElement("video");
-        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
+                v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
         v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
         v.style.objectPosition = loop[1];
         /* MP4 first: iPhone stalls on the VP9 WebM */
-        ["mp4", "webm"].forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
+        (TALL[slug] && !CARD ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
         v.addEventListener("playing", function () { v.classList.add("is-on"); });
         fig.appendChild(v);
         var pl = v.play(); pl && pl.catch(function () {});
       }
-      if (loop && CALMBG[slug] && !CARD) {
-        [].forEach.call(fig.children, function (m) {
-          /* the loop keeps its own size (as wide as the frame, no zoom), centred */
-          m.style.cssText += ";inset:auto;left:0;top:50%;width:100%;height:auto;aspect-ratio:800/612;transform:translateY(-50%);object-fit:cover;clip-path:none;border-radius:0;" +
-            "-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)";
-        });
-        var vv = fig.querySelector("video"), ii = fig.querySelector("img");
-        vv && ii && vv.addEventListener("playing", function () { ii.style.opacity = "0"; });
-        extendBehind(fig, CALMBG[slug], 1, 840.24 / 800);
-      }
+      if (loop && TALL[slug] && !CARD) ready(fig);
       if (loop && LOOSE[slug] && !CARD) {
         /* a little less zoom than "cover": its top and bottom edges fade into its own first frame carried on (see extendBehind) */
         var z = LOOSE[slug];
-        extendBehind(fig, img.src, z, 1, true);
         [img, fig.querySelector("video")].forEach(function (m) {
           if (!m) return;
           /* sits on the bottom edge (the recorder stays whole); the soft top of the photo carries on upwards */
           m.style.cssText += ";inset:auto;left:50%;bottom:0;width:" + (z * 100) + "%;height:auto;aspect-ratio:800/612;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;clip-path:none;border-radius:0;" +
-            "-webkit-mask-image:linear-gradient(transparent,#000 6%);mask-image:linear-gradient(transparent,#000 6%)";
+            "-webkit-mask-image:linear-gradient(transparent 4%,#000 12%);mask-image:linear-gradient(transparent 4%,#000 12%)";
         });
-        var v3 = fig.querySelector("video");
-        v3 && v3.addEventListener("playing", function () { img.style.opacity = "0"; });
+        ready(fig, z, true);
       }
       g.appendChild(fig);
       document.documentElement.classList.add("agpw-m");
