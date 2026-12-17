@@ -6,6 +6,10 @@
    v3 (Albert, 17 Dec): no pause after the click (v1/v2 waited for the new page before moving, it read as lag); no zoom
    (the picture keeps the frame's fit: an illustration on a flat colour is shown whole over that colour); 12px on all
    corners; no animation into cases this browser has already unlocked (the click just opens the case, as before).
+   v4 (Albert, 17 Dec 12:35: the zoom-in was back): the pictures never use cover while the box changes shape. Every layer is
+   scaled by the box WIDTH only (background-size:100% auto), so a landscape card growing into the tall frame just gets
+   taller around the picture instead of zooming into it; the frame's own tall art (Notion "Password image") cross-fades
+   in from the click, scaled the same way, so at the end it fills the 4:5 frame exactly.
    The site opens cases with a full page load (js/site-body.js NAVIGATION), so the flight is handed over in
    sessionStorage (agPwtHand) and the new page carries on from the right point in time, before its first paint, as
    html::before driven by a <style> in the head (no element in the markup React hydrates, as CASE HERO HOLD). Once the
@@ -27,6 +31,16 @@
   var CSS_EASE = "cubic-bezier(" + EASE.join(",") + ")";
   var Z = 39;                                    /* under the navbar (z 40), which stays on screen throughout */
   var NAV = 52;                                  /* navbar height */
+  var XF = .55;                                  /* the tall art is fully in at 55% of the flight */
+  var TALL = "property-7c473e4c";                /* Content Database "Password image" on the home cards */
+  /* a picture layer scaled by the box width only (no zoom while the box changes shape) */
+  function bgCss(src, pos) { return "url(\"" + src + "\") " + (pos || "50% 50%") + "/100% auto no-repeat"; }
+  function bgLayer(src, pos, op) {
+    var d = document.createElement("div");
+    d.style.cssText = "position:absolute;inset:0;background:" + bgCss(src, pos) + ";opacity:" + op;
+    return d;
+  }
+  function xf(t) { return Math.min(1, Math.max(0, t / (D * XF))); }
 
   function opened() { try { return JSON.parse(localStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; } }
   function setOpen(slug, on) {
@@ -90,14 +104,16 @@
       var a = card.matches("a[href]") ? card : card.querySelector('a[href^="/work/"]');
       var href = a && a.getAttribute("href"), slug = (href && href.match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
       var img = card.querySelector("img.notion-collection-card__cover, .notion-collection-card__cover img");
-      return slug && img ? { card: card, href: href, slug: slug, img: img, video: card.querySelector("video") } : null;
+      var t = card.querySelector("." + TALL + " img"), tall = t ? (t.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1600") : "";
+      return slug && img ? { card: card, href: href, slug: slug, img: img, video: card.querySelector("video"), tall: tall } : null;
     };
     var srcOf = function (c) { return (c.video && c.video.poster) || c.img.currentSrc || c.img.src; };
     /* learn every card's fit once the home has settled; start loading the case as soon as the pointer is on its card */
     addEventListener("load", function () {
       setTimeout(function () {
         [].forEach.call(document.querySelectorAll(".page__index .notion-collection-gallery > .notion-collection-card"), function (el) {
-          var c = cardOf(el); c && learn(c.slug, srcOf(c));
+          var c = cardOf(el); if (!c) return; learn(c.slug, srcOf(c));
+          if (c.tall && innerWidth >= 1024 && !opened()[c.slug]) new Image().src = c.tall;
         });
       }, 1200);
     });
@@ -124,22 +140,23 @@
       var hand = {
         slug: c.slug, src: srcOf(c),
         pos: f ? f.pos : getComputedStyle(c.video && c.video.offsetWidth ? c.video : c.img).objectPosition || "50% 50%",
-        fit: f ? "contain" : "cover", bg: f ? f.bg : "#f5f5f3",
+        fit: f ? "contain" : "cover", bg: f ? f.bg : "#f5f5f3", tall: wide ? c.tall : "",
         from: from, to: to, t0: Date.now(), d: D
       };
       try { sessionStorage.setItem(HAND, JSON.stringify(hand)); } catch (err) { return; }
       e.preventDefault(); e.stopImmediatePropagation();
 
-      var veil = document.createElement("div"), ghost = document.createElement("div"), pic = new Image();
+      var veil = document.createElement("div"), ghost = document.createElement("div");
       veil.style.cssText = "position:fixed;inset:0;z-index:" + Z + ";background:#fff;opacity:0;transition:opacity 240ms ease;pointer-events:none";
       ghost.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;border-radius:12px;background:" + hand.bg + ";" +
         "left:" + from[0] + "px;top:" + from[1] + "px;width:" + from[2] + "px;height:" + from[3] + "px";
-      pic.src = hand.src; pic.alt = "";
-      pic.style.cssText = "position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:" + hand.fit + ";object-position:" + hand.pos;
-      ghost.appendChild(pic);
+      ghost.appendChild(bgLayer(hand.src, hand.pos, 1));
+      var T = hand.tall ? bgLayer(hand.tall, "50% 50%", 0) : null;
+      if (T) ghost.appendChild(T);
       document.body.appendChild(veil); document.body.appendChild(ghost);
       ghost.getBoundingClientRect();
       veil.style.opacity = "1";
+      if (T) { T.style.transition = "opacity " + Math.round(D * XF) + "ms linear"; T.style.opacity = "1"; }
       ghost.style.transition = ["left", "top", "width", "height"].map(function (p) { return p + " " + D + "ms " + CSS_EASE; }).join(",");
       ghost.style.left = to[0] + "px"; ghost.style.top = to[1] + "px"; ghost.style.width = to[2] + "px"; ghost.style.height = to[3] + "px";
       /* the case starts loading at once (the picture keeps flying on this page until the new one takes over) */
@@ -171,11 +188,16 @@
   var st = document.createElement("style"); st.id = "agpwt";
   var g = null, tgt = null, flown = false, isReady = false, ended = false;
   function pseudo(r, ms) {
+    var tr = ms ? "transition:" + ["left", "top", "width", "height"].map(function (p) { return p + " " + ms + "ms cubic-bezier(.2,.7,.3,1)"; }).join(",") + ";" : "";
     st.textContent =
       "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;border-radius:12px;" +
       "left:" + r[0] + "px;top:" + r[1] + "px;width:" + r[2] + "px;height:" + r[3] + "px;" +
-      "background:url(\"" + h.src + "\") " + h.pos + "/" + h.fit + " no-repeat," + h.bg + ";" +
-      (ms ? "transition:" + ["left", "top", "width", "height"].map(function (p) { return p + " " + ms + "ms cubic-bezier(.2,.7,.3,1)"; }).join(",") + ";" : "") + "}" +
+      "background:" + bgCss(h.src, h.pos) + "," + h.bg + ";" + tr + "}" +
+      /* the tall art on top, cross-fading in on the same clock as the home */
+      (h.tall ? "html::after{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;border-radius:12px;" +
+        "left:" + r[0] + "px;top:" + r[1] + "px;width:" + r[2] + "px;height:" + r[3] + "px;" +
+        "background:" + bgCss(h.tall) + ";opacity:" + (ms ? 1 : xf(Date.now() - h.t0)) + ";" + tr.replace(/;$/, "") +
+        (ms ? (tr ? "," : "transition:") + "opacity " + Math.round(Math.max(0, D * XF - (Date.now() - h.t0))) + "ms linear" : "") + "}" : "") +
       /* the loading marks would sit under the picture: the picture is the loading state now */
       ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader,body::after{visibility:hidden!important}";
   }
@@ -188,7 +210,7 @@
     if (tgt) tgt.style.opacity = "";
     ms = ms || 240;
     if (g) { g.style.transition = "opacity " + ms + "ms ease"; g.style.opacity = "0"; }
-    else st.textContent = st.textContent.replace("html::before{", "html::before{opacity:0;transition:opacity " + ms + "ms ease;");
+    else st.textContent = st.textContent.replace(/html::(before|after)\{/g, "html::$1{opacity:0!important;transition:opacity " + ms + "ms ease!important;");
     setTimeout(function () { st.remove(); g && g.remove(); }, ms + 40);
   }
   function maybeEnd() { if (flown && isReady) finish(); }
@@ -211,11 +233,12 @@
     g = document.createElement("div");
     g.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;isolation:isolate;border-radius:12px;" +
       "background:" + (el.style.background || h.bg) + ";left:" + at[0] + "px;top:" + at[1] + "px;width:" + at[2] + "px;height:" + at[3] + "px";
-    g.appendChild(layer(h.src, h.pos, h.fit));
-    var bsrc = ti && (ti.currentSrc || ti.src), B = null;
-    if (bsrc) { B = layer(bsrc, tcs.objectPosition, fit); B.style.opacity = "0"; g.appendChild(B); }
+    g.appendChild(bgLayer(h.src, h.pos, 1));
+    /* the frame's own picture: when it is the tall art already fading in, it carries on from where that fade is */
+    var bsrc = ti && (ti.currentSrc || ti.src), B = null, v0 = h.tall ? xf(Date.now() - h.t0) : 0;
+    if (bsrc) { B = fit === "contain" || h.tall ? bgLayer(bsrc, fit === "contain" ? tcs.objectPosition : "50% 50%", v0) : layer(bsrc, tcs.objectPosition, fit); B.style.opacity = String(v0); g.appendChild(B); }
     document.body.appendChild(g);
-    st.textContent = st.textContent.replace(/html::before\{[^}]*\}/, "");
+    st.textContent = st.textContent.replace(/html::(before|after)\{[^}]*\}/g, "");
     g.getBoundingClientRect();
     var left = Math.max(260, h.d - (Date.now() - h.t0)), t0 = performance.now(), last = "";
     function aim() {
@@ -226,7 +249,7 @@
       g.style.left = q.left + "px"; g.style.top = q.top + "px"; g.style.width = q.width + "px"; g.style.height = q.height + "px";
     }
     aim();
-    if (B) { B.style.transition = "opacity " + Math.round(Math.min(left, 360)) + "ms ease"; B.style.opacity = "1"; }
+    if (B) { B.style.transition = "opacity " + Math.round(h.tall ? Math.max(120, D * XF - (Date.now() - h.t0)) : Math.min(left, 360)) + "ms " + (h.tall ? "linear" : "ease"); B.style.opacity = "1"; }
     (function follow() { if (performance.now() - t0 < left + 80 && !ended) { aim(); requestAnimationFrame(follow); } })();
     setTimeout(function () { flown = true; maybeEnd(); }, left + 30);
   }
