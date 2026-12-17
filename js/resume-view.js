@@ -105,9 +105,7 @@
     '.ag-rv-md .u{color:#7a7a7a}',
     '.ag-rv-md .msg{padding:24px 0;color:#a3a3a3}',
     '.ag-rv-md .msg a{color:#fff}',
-    '@keyframes ag-rv-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
-    '.ag-rv-enter{animation:ag-rv-in .24s cubic-bezier(.2,0,0,1) both}',
-    '@media (prefers-reduced-motion:reduce){.ag-rv-enter{animation:none}.ag-rv-thumb{transition:none}}',
+    '@media (prefers-reduced-motion:reduce){.ag-rv-thumb{transition:none}}',
     // phones: toggle full width on top, actions docked to the bottom edge
     '@media (max-width:600px){' +
       '.ag-rv-seg{display:flex;flex:1 1 auto}.ag-rv-seg button' + W + '{flex:1 1 0;padding:0 8px}' +
@@ -213,7 +211,12 @@
       if (o.remember) try { sessionStorage.setItem('agAiView', ai ? 'ai' : 'h'); } catch (e) {}
       if (ai) load();
       var el = ai ? md : sheet;
-      if (animate) { el.classList.remove('ag-rv-enter'); void el.offsetWidth; el.classList.add('ag-rv-enter'); }
+      // on the sheet only its text fades in: an animation on the sheet itself makes it a stacking context, and the
+      // paper pile drawn behind it (its ::before/::after at z-index -1/-2) would then paint in front of it
+      var fx = ai ? md : (sheet.querySelector('.notion-callout__content') || sheet.firstElementChild);
+      if (animate && fx && fx.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        fx.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' });
+      }
       // switching while scrolled down: bring the top of the new view up to the row
       var rr = row.getBoundingClientRect();
       if (animate && row.classList.contains('ag-rv-stuck')) {
