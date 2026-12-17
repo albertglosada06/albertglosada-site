@@ -57,7 +57,7 @@
     (CARD ? "" : G + ":not(#agpwm) .agpwm-media{aspect-ratio:" + RATIO + ";width:100%;height:auto;max-height:calc(100svh - 52px - 48px);margin:24px 0}") +
     "}" +
     "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm){--agpwm-tc:410px}" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
-    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
+    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:var(--surface-subtle,#f5f5f3);isolation:isolate}" +
     /* Safari does not clip a playing video with the parent's radius: the video gets its own */
     G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
     G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
