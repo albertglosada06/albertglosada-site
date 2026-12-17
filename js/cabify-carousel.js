@@ -20,7 +20,7 @@
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
     "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
     "main.page__index.page__index.page__index.page__index .cc-track{-webkit-user-select:none;user-select:none}main.page__index .cc-track.cc-dragging,main.page__index .cc-track.cc-dragging *{cursor:grabbing!important}" +
-    "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:none;margin:0!important}" +
     /* Snap points live on untransformed markers, not on the cards: the hover shrink (scale .98) changes a card's snap
        area, so the track re-snapped to its left edge and every card moved. */
@@ -58,7 +58,7 @@
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-next::before{-webkit-mask-image:var(--ag-i-chevron-right);mask-image:var(--ag-i-chevron-right)}" +
     "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next):not([disabled]):hover{background:rgba(0,0,0,.06)}}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next)[disabled]{opacity:.3;cursor:default}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px);border-radius:999px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-n{display:none}" +
     /* touch screens: no arrows, people swipe; the dots stay (Albert, 15 Dec 2026) */
     "@media (hover:none) and (pointer:coarse){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next){display:none}}" +
@@ -73,12 +73,12 @@
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-next{left:calc(var(--cc-l) + var(--cc-card) - 56px)}" +
     "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:hover{background:rgba(1,1,1,.55)}}" +
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:active{transform:translateY(-50%) scale(.96)}" +
-    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov[disabled]{opacity:0;pointer-events:none}" +
     "@media (max-width:640px){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{display:none}}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.cc-peek.cc-peek:hover{transform:none!important}" +
       "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
-    "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-n{margin-left:8px;font-size:14px;line-height:20px;color:#a3a3a3;font-variant-numeric:tabular-nums;white-space:nowrap}" +
     "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
     "main.page__index.page__index.page__index.page__index .cc-bar i{display:block;height:100%;width:0;background:#111}" +
