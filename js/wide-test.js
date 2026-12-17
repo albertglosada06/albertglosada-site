@@ -42,13 +42,13 @@
       // Home modules: the project gallery sets the column; the Cabify carousel,
       // the company headers and the Snippets carousel measure it in JS.
       css +=
-        "@media (min-width:1181px){main.page__index.page__index .notion-collection-gallery:not(.notion-callout *){width:var(--wt-w)!important;max-width:none!important;margin-left:calc(50% - var(--wt-w) / 2)!important}}";
+        "@media (min-width:1181px){main.page__index.page__index:not(#ag-w) .notion-collection-gallery:not(.notion-callout *){width:var(--wt-w)!important;max-width:none!important;margin-left:calc(50% - var(--wt-w) / 2)!important}}";
     }
     if (level === 3) {
       // Cards keep the 1200px proportions (about 2.67:1) as they grow, capped by
       // the window height so a whole card stays in view.
       css +=
-        "@media (min-width:1181px){main.page__index.page__index.page__index .notion-collection-gallery:not(.notion-callout *) > .notion-collection-card.notion-collection-card{height:clamp(460px,min(calc(var(--wt-w) / 2.67),calc((100vh - 64px) * .8)),100000px)!important}}";
+        "@media (min-width:1181px){main.page__index.page__index.page__index:not(#ag-w) .notion-collection-gallery:not(.notion-callout *) > .notion-collection-card.notion-collection-card{height:clamp(460px,min(calc(var(--wt-w) / 2.67),calc((100vh - 64px) * .8)),100000px)!important}}";
     }
 
     var st = document.createElement("style");
