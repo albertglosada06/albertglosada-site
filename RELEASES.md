@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/site-head.min.js (site HEAD) + Super site style | a94ccf0ccb5c974653711a70a32ece26aae0f011 | Case first load: the site style ("CASE NAVBAR HOLD", mirrored in css/site-inline.css) keeps the navbar hidden with the article until the hero hold ends; the hold now marks html.ag-case-shown. No more navbar, then loader, then navbar. Was 8ebefbf2 (= main). |
 | 2026-12-17 | dist/wide-layout.min.js (site BODY) + Super site style | 830ad6bd8e573b56b7f2e7faee3daf107c6015d1 | The navbar rule is also in the Super site style (block "WIDE LAYOUT (17 Dec 2026)", mirrored in css/site-inline.css), so pages no longer show the narrow navbar for a few seconds before the body script runs (Albert saw it on the cases). ?wide=0 now sets html.ag-wide-off. |
 | 2026-12-17 | dist/wide-layout.min.js (site BODY) | 9b60eaf88b81ebd6e85890e0942ecdbc4eb8653e | Fix: the Cabify carousel track is also a Notion gallery and got the column width/margin (first card pushed right and narrowed). Excluded with :not(.cc-track). |
 | 2026-12-17 | dist/wide-layout.min.js (site BODY) | bb59a57d1bf7be6986fe26becec853fab2260cf6 | Wider layout on desktop: navbar and the footer strip span the window, home project cards, Cabify carousel and Snippets grow up to 1440px. 24px side margin measured to what you see (logo mark, E-mail arrow, card edges); E-mail hover pill balanced (10px right padding). ?wide=0 turns it off in the tab. Replaces the ?wide= test (wide-test.min.js @84eae39d..4b5f4269). |
