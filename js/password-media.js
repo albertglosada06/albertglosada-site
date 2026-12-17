@@ -16,7 +16,28 @@
   } catch (e) { if (q === "0") return; }
 
   var slug = (location.pathname.match(/^\/work\/([^/?#]+)/) || [])[1];
-  if (!slug) return;
+  if (!slug) {
+    /* home: the card you press hands its pictures to the case page (same tab), so the gate does not have to fetch the
+       whole home page before it can show them (17 Dec: on a phone the texts came first and the picture seconds later) */
+    if (location.pathname === "/") {
+      var keep = function (e) {
+        var card = e.target && e.target.closest && e.target.closest(".notion-collection-card");
+        var a = card && (card.matches("a[href]") ? card : card.querySelector('a[href^="/work/"]'));
+        var s = a && ((a.getAttribute("href") || "").match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
+        if (!s) return;
+        var img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover"),
+          t = card.querySelector(".property-7c473e4c img");
+        var o = {
+          cover: img ? (img.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1200") : "",
+          tall: t ? (t.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1600") : ""
+        };
+        try { o.cover && !/file\.notion|amazonaws/.test(o.cover + o.tall) && sessionStorage.setItem("agPwmCard:" + s, JSON.stringify(o)); } catch (err) {}
+      };
+      addEventListener("pointerdown", keep, true);
+      addEventListener("click", keep, true);
+    }
+    return;
+  }
 
   /* home cards that play a loop (same files and framing as js/home-head.js CARDS) */
   var CDN = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@";
@@ -44,6 +65,7 @@
   var root = document.documentElement;
   root.classList.add("agpwm-hold");
   function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
+  var holdTimer = 0;
   /* the frame is ready: it fades in, or, coming from a home card (js/password-transition.js, test ?pwt=1), the card's
      picture flies into it and the texts start halfway through the flight */
   function reveal(fig) {
@@ -52,7 +74,6 @@
     if (T && T.land(fig)) return setTimeout(release, T.d * .5);
     fig.classList.add("agpwm-in"); release();
   }
-  setTimeout(release, 2500);
 
   var G = "html.agpw-m .super-password-protection";
   var CSS =
@@ -108,6 +129,8 @@
       return o;
     }).catch(function () { return { cover: "", tall: "" }; }));
   }
+  /* start reading the home card now, not once the gate is built */
+  try { cardFor(slug); } catch (e) {}
   function stem(u) { return ((u.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "")); }
 
   /* Tall frame without cropping the artwork: when the card's top and/or bottom edge is one flat colour, the image keeps its
@@ -226,6 +249,13 @@
   function mount(g, nar) {
     var K = nar ? ".agpwm-media.agpwm-mob" : ".agpwm-media:not(.agpwm-mob)";
     if (g.querySelector(K)) return;
+    /* the texts wait for the picture, at most 2.5s from here (the gate is built) */
+    if (!holdTimer) holdTimer = setTimeout(release, 2500);
+    /* the two-column / picture-on-top layout from the start, so the texts never move when the picture arrives */
+    if (!document.getElementById("agpwm-style")) {
+      var st0 = document.createElement("style"); st0.id = "agpwm-style"; st0.textContent = CSS; document.head.appendChild(st0);
+    }
+    document.documentElement.classList.add("agpw-m");
     var card = CARD || nar;
     var loop, own, tall;
     var p = card && LOOPS[slug] ? Promise.resolve(LOOPS[slug][0] + "-poster.webp") : cardFor(slug).then(function (o) {
@@ -239,7 +269,7 @@
     if (card && LOOPS[slug]) loop = LOOPS[slug];
     p.then(function (src) {
       if (!loop && LOOPS[slug] && !own) loop = LOOPS[slug];
-      if (!src) return release();
+      if (!src) { document.documentElement.classList.remove("agpw-m"); return release(); }
       if (!document.contains(g) || g.querySelector(K)) return;
       if (!document.getElementById("agpwm-style")) {
         var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);

@@ -59,6 +59,26 @@
   /* ---------- case page: remember whether this browser has the case unlocked ---------- */
   var slug = (location.pathname.match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
   if (!slug) return;
+  /* A case this browser has unlocked before still arrives as the gate: Super checks the stored password in the browser and
+     only then swaps in the case (seconds on a phone). Albert saw a white page with the navbar, then the loader without it,
+     then the case (17 Dec). Here the loader mark shows from the first paint, exactly as CASE HERO HOLD (js/site-head.js)
+     draws it, and hands over to that hold when the case arrives, so it reads as one loading state. If the gate is still
+     there after 5s (password changed or forgotten) it lets go and the gate shows as usual. */
+  if (opened()[slug]) {
+    var hs = document.createElement("style"); hs.id = "agpwt-open-hold";
+    hs.textContent = ".super-password-protection{visibility:hidden!important}" +
+      ".super-navbar{opacity:0!important;visibility:hidden!important}" +
+      "body::after{--agl-size:clamp(32px,3vw,44px);content:'';position:fixed;z-index:60;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;pointer-events:none;opacity:0;animation:ag-hold-in .2s ease .15s forwards}" +
+      "html.theme-dark body::after{filter:invert(1)}@keyframes ag-hold-in{to{opacity:1}}";
+    (document.head || document.documentElement).appendChild(hs);
+    var hold0 = Date.now();
+    (function letGo() {
+      /* the case is in: CASE HERO HOLD has added its own identical hold (or the hero was already loaded) */
+      if (document.querySelector("article.notion-root")) return requestAnimationFrame(function () { hs.remove(); });
+      if (Date.now() - hold0 > 5000) return hs.remove();
+      setTimeout(letGo, 50);
+    })();
+  }
   (function watch() {
     /* the content wins: an unlocked page can keep the gate's markup around */
     var gate = document.querySelector(".super-password-protection"), art = document.querySelector("article.notion-root");
