@@ -147,7 +147,7 @@
         '<button type="button" role="tab" id="' + uid + '-th" aria-controls="' + sheet.id + '" data-v="h">' + esc(names[0] || 'For humans') + '</button>' +
         '<button type="button" role="tab" id="' + uid + '-ta" aria-controls="' + uid + '-md" data-v="ai">' + esc(names[1] || 'For AI') + '</button></div>' +
       '<div class="ag-rv-acts" role="group" aria-label="Resume actions">' +
-        (o.pdf ? '<a class="ag-rv-a ag-btn-dark" data-for="h" href="' + esc(o.pdf.href) + '" target="_blank" rel="noopener">' + '<span class="lb">' + esc(cfg.pdf || o.pdf.label || 'Download PDF') + '</span>' + svg(ICON.down) + '</a>' : '') +
+        (o.pdf ? '<a class="ag-rv-a ag-btn-dark" data-for="h" href="' + esc(o.pdf.href) + '" target="_blank" rel="noopener">' + svg(ICON.down) + '<span class="lb">' + esc(cfg.pdf || o.pdf.label || 'Download PDF') + '</span></a>' : '') +
         '<button type="button" class="ag-rv-a ag-rv-white" data-for="ai" data-a="copy">' + svg(ICON.copy) + '<span class="lb">' + esc(cp[0]) + '</span></button>' +
         '<button type="button" class="ag-rv-a ag-btn-dark" data-for="ai" data-a="down">' + svg(ICON.down) + '<span class="lb">' + esc(dl) + '</span></button>' +
       '</div>';
