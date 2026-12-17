@@ -55,9 +55,10 @@
   var ICON = {
     copy: 'M314.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h429.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H314.7Zm0-79.22h429.82v-549.82H314.7v549.82ZM175.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-589.43q0-16.71 11.51-28.16 11.5-11.45 28.56-11.45 17.07 0 28.39 11.45 11.33 11.45 11.33 28.16v589.43h469.43q16.71 0 28.16 11.5 11.45 11.51 11.45 28.57 0 17.06-11.45 28.39-11.45 11.33-28.16 11.33H175.48ZM314.7-274.7v-549.82 549.82Z',
     check: 'm378-346.7 355.65-355.08q11.83-11.83 28.57-11.83 16.74 0 28.56 11.83 11.83 11.82 11.83 28.56t-11.83 28.57L406.35-260.78q-11.83 11.82-28.35 11.82-16.52 0-28.35-11.82L168.78-441.65q-11.82-11.83-11.61-28.57.22-16.74 12.05-28.56 11.82-11.83 28.56-11.83t28.57 11.83L378-346.7Z',
-    down: 'M440.39-297.18v-477.34q0-16.89 11.33-28.53Q463.04-814.7 480-814.7t28.28 11.65q11.33 11.64 11.33 28.53v477.34l210.61-210.6q11.82-11.83 28.16-12.16 16.34-.32 28.31 11.55 12.05 11.87 11.77 28.29-.29 16.42-12.11 28.45l-278 278q-6.23 6.08-13.5 9.23-7.28 3.16-14.91 3.16-7.64 0-14.87-3.16-7.23-3.15-13.42-9.23l-278-278.57q-12.39-12.67-12.39-28.49 0-15.81 12.52-27.64 11.87-11.82 27.74-11.82t27.7 11.82l211.17 211.17Z'
+    // the same Material "download" (rounded) the Download PDF button already uses (Resume page style)
+    down: 'M11.625 15.5125C11.5083 15.4708 11.4 15.4 11.3 15.3L7.7 11.7C7.5 11.5 7.40417 11.2667 7.4125 11C7.42083 10.7333 7.51667 10.5 7.7 10.3C7.9 10.1 8.1375 9.99583 8.4125 9.9875C8.6875 9.97917 8.925 10.075 9.125 10.275L11 12.15V5C11 4.71667 11.0958 4.47917 11.2875 4.2875C11.4792 4.09583 11.7167 4 12 4C12.2833 4 12.5208 4.09583 12.7125 4.2875C12.9042 4.47917 13 4.71667 13 5V12.15L14.875 10.275C15.075 10.075 15.3125 9.97917 15.5875 9.9875C15.8625 9.99583 16.1 10.1 16.3 10.3C16.4833 10.5 16.5792 10.7333 16.5875 11C16.5958 11.2667 16.5 11.5 16.3 11.7L12.7 15.3C12.6 15.4 12.4917 15.4708 12.375 15.5125C12.2583 15.5542 12.1333 15.575 12 15.575C11.8667 15.575 11.7417 15.5542 11.625 15.5125ZM6 20C5.45 20 4.97917 19.8042 4.5875 19.4125C4.19583 19.0208 4 18.55 4 18V16C4 15.7167 4.09583 15.4792 4.2875 15.2875C4.47917 15.0958 4.71667 15 5 15C5.28333 15 5.52083 15.0958 5.7125 15.2875C5.90417 15.4792 6 15.7167 6 16V18H18V16C18 15.7167 18.0958 15.4792 18.2875 15.2875C18.4792 15.0958 18.7167 15 19 15C19.2833 15 19.5208 15.0958 19.7125 15.2875C19.9042 15.4792 20 15.7167 20 16V18C20 18.55 19.8042 19.0208 19.4125 19.4125C19.0208 19.8042 18.55 20 18 20H6Z'
   };
-  var svg = function (d) { return '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var svg = function (d) { return '<svg viewBox="' + (d === ICON.down ? '0 0 24 24" class="dl' : '0 -960 960 960') + '" aria-hidden="true"><path d="' + d + '"/></svg>'; };
 
   var MONO = '"AG Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace';
   var W = ':not(#a):not(#b)'; // beats the page and modal rules on callouts and buttons
@@ -79,7 +80,11 @@
     // actions: site buttons (.ag-btn-dark / .ag-btn-light give fill, light and relief)
     '.ag-rv-acts{display:flex;gap:8px}',
     '.ag-rv-a' + W + '{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 18px;border:0;border-radius:8px;box-sizing:border-box;font:inherit;font-size:16px;line-height:20px;font-weight:500;letter-spacing:0;white-space:nowrap;cursor:pointer;text-decoration:none!important;-webkit-tap-highlight-color:transparent;transition:scale .15s var(--ease-out,ease-out)}',
+    // Copy = the white control of the close button (white, 1px line, no shadow, hover surface-subtle)
+    '.ag-rv-a.ag-rv-white' + W + '{background:#fff;color:var(--ink,#111);box-shadow:inset 0 0 0 1px var(--line-strong,rgba(0,0,0,.12));transition:background-color .15s ease-out,scale .15s ease-out}',
+    '@media (hover:hover){.ag-rv-a.ag-rv-white' + W + ':hover{background:var(--surface-subtle,#f5f5f3)}}',
     '.ag-rv-a svg{position:relative;z-index:1;width:20px;height:20px;flex:0 0 20px;fill:currentColor}',
+    '.ag-rv-a svg.dl{width:18px;height:18px;flex-basis:18px}', // as on the page's Download PDF
     '.ag-rv-a .lb{position:relative;z-index:1}',
     '.ag-rv-a:active{scale:.96}',
     '.ag-rv-a:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111)!important;outline-offset:var(--focus-offset,2px)}',
@@ -144,7 +149,7 @@
         '<button type="button" role="tab" id="' + uid + '-ta" aria-controls="' + uid + '-md" data-v="ai">' + esc(names[1] || 'For AI') + '</button></div>' +
       '<div class="ag-rv-acts" role="group" aria-label="Resume actions">' +
         (o.pdf ? '<a class="ag-rv-a ag-btn-dark" data-for="h" href="' + esc(o.pdf.href) + '" target="_blank" rel="noopener">' + '<span class="lb">' + esc(cfg.pdf || o.pdf.label || 'Download PDF') + '</span>' + svg(ICON.down) + '</a>' : '') +
-        '<button type="button" class="ag-rv-a ag-btn-light" data-for="ai" data-a="copy">' + svg(ICON.copy) + '<span class="lb">' + esc(cp[0]) + '</span></button>' +
+        '<button type="button" class="ag-rv-a ag-rv-white" data-for="ai" data-a="copy">' + svg(ICON.copy) + '<span class="lb">' + esc(cp[0]) + '</span></button>' +
         '<button type="button" class="ag-rv-a ag-btn-dark" data-for="ai" data-a="down">' + svg(ICON.down) + '<span class="lb">' + esc(dl) + '</span></button>' +
       '</div>';
     sheet.parentNode.insertBefore(row, sheet);
