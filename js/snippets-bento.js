@@ -326,7 +326,7 @@
   /* ---------- ?snb=2: full window width, justified rows (17 Dec 2026, after Albert's note on Breno) ----------
      Every piece keeps its own shape (no crop): rows are filled left to right and each row is scaled so it
      touches both sides of the window (16px margins), like brenofrias.com/cases. Target row height by window:
-     190 desktop, 150 tablet, 92 phone (?snh=NNN forces one). Files are 600px tall = 2x up to 300px rows.
+     270 desktop, 210 tablet, 120 phone with the BEST 19 (190/150/92 with all=1; ?snh=NNN forces one). Files are 600px tall = 2x up to 300px rows.
      f = file in img/snippets-bento/ (Figma section "Bento ancho" and "piezas del portfolio antiguo"), a =
      width/height. k = Notion snippet it comes from: tags + viewer come from Notion. Pieces with no Notion row
      yet (old portfolio PDF, 2020) carry their tags here and open their own view-NN file: if this direction
@@ -374,6 +374,13 @@
     ["19-fontvella-merch", 973, "snippet-09-fontvella"]
   ];
 
+  /* 17 Dec 19:51 Albert: too many pieces, keep the best and show them bigger. ?snb=2 shows these 19 in
+     this order; ?snb=2&all=1 shows all 40. */
+  var BEST = ["01-donettes-grafica", "28-eagle-range", "05-donuts-ad", "04-lavuelta-logo", "32-qe-range",
+    "video", "24-weikis-packs", "20-donettes-web-phones", "34-yoggi-range", "13-lavuelta-poster",
+    "03-fontvella-logos", "40-jackdaniels-display", "35-milkana-discos", "12-nescafe-pos", "22-donettes-challenges",
+    "gif", "30-bimbo-range", "38-bimbo-artesano-mupi", "19-fontvella-merch"];
+
   var cssWide =
     P + " .ht-snips.snb-on>.ht-sn-wrap," + P + " .ht-snips.snb-on>.ht-ctl{display:none!important}" +
     P + " .snw{position:relative;box-sizing:border-box}" +
@@ -389,7 +396,10 @@
     document.head.appendChild(st);
 
     var items = [];
-    WIDE.forEach(function (w) {
+    var pool = /[?&]all=1\b/.test(location.search) ? WIDE : BEST.map(function (id) {
+      return WIDE.filter(function (w) { return w[0] === id; })[0];
+    }).filter(Boolean);
+    pool.forEach(function (w) {
       var s = w[2] ? list.filter(function (x) { return x.key.indexOf(w[2]) === 0; })[0] : null;
       if (w[2] && !s) return;
       var it = { a: w[1] / 600, s: s };
@@ -457,7 +467,7 @@
       var vw = document.documentElement.clientWidth;
       var side = 16, W = vw - 2 * side;
       var gap = vw < 600 ? 6 : 12;
-      var H = forced || (vw >= 1200 ? 190 : vw >= 768 ? 150 : 92);
+      var H = forced || (pool === WIDE ? (vw >= 1200 ? 190 : vw >= 768 ? 150 : 92) : (vw >= 1200 ? 270 : vw >= 768 ? 210 : 120));
       // Full bleed: the band may sit inside a padded column, so move the box to the window's edge.
       box.style.width = W + "px";
       box.style.marginLeft = "0";
@@ -467,7 +477,7 @@
       if (W === lastW) return;
       lastW = W;
       // Rows: add pieces until the row at height h is wider than W, then scale it to fit exactly. The
-      // target height is nudged (±15%) to the value whose last row comes out closest to full, so the
+      // target height is nudged (±10%) to the value whose last row comes out closest to full, so the
       // band ends on a row like the others; if it still falls short it joins the row before.
       function pack(h) {
         var rows = [], row = [], sum = 0;
@@ -479,7 +489,7 @@
         return { rows: rows, last: row, fill: fill };
       }
       var best = null;
-      for (var t = 0.85; t <= 1.151; t += 0.01) {
+      for (var t = 0.9; t <= 1.101; t += 0.01) {
         var pk = pack(H * t);
         var sc = Math.abs(1 - pk.fill) + Math.abs(1 - t) * 0.5;
         if (!best || sc < best.sc) { best = pk; best.sc = sc; }
