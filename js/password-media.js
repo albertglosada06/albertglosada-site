@@ -29,7 +29,7 @@
   var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
   /* TEST ONLY: Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
      browser never matched the video's colours, so loop and background are one video, made from the card loop) */
-  var TALL = { "noa-evidence": [CDN + "cccbc60ab8676ff9edf9661c7505610497422d9b/media/password/noa-evidence-4x5", "50% 50%"] };
+  var TALL = { "noa-evidence": [CDN + "ec013b23a382b1f178cd40fc2ea25a2c733b8ee5/media/password/noa-evidence-4x5", "50% 50%"] };
   /* TEST ONLY: loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
   var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
