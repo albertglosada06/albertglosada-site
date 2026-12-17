@@ -180,7 +180,10 @@
   /* the media above the text is as wide as the text block (the gate sizes that block to its headline from 769px) */
   function sizeMob(g) {
     var f = g.querySelector(".agpwm-mob"), w = g.querySelector(".super-password-protection__wrapper");
-    if (f && w) f.style.width = w.getBoundingClientRect().width + "px";
+    if (!f || !w) return;
+    var cs = getComputedStyle(w);
+    /* the text's own width (the wrapper has side padding), so image and text share both edges */
+    f.style.width = (w.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) + "px";
   }
   addEventListener("resize", function () { var g = document.querySelector(".super-password-protection"); g && sizeMob(g); });
 
