@@ -266,6 +266,8 @@
         });
         ready(fig, z, true);
       }
+      /* the layout rules apply from here on, before the frame is shown (or measured by the transition) */
+      document.documentElement.classList.add("agpw-m");
       if (nar) {
         g.insertBefore(fig, g.firstChild); sizeMob(g);
         /* the gate sizes its text block after fonts load and the headline is measured: follow it */
@@ -278,7 +280,6 @@
         var go = function () { reveal(fig); };
         img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
       }
-      document.documentElement.classList.add("agpw-m");
     });
   }
 

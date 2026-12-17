@@ -102,18 +102,30 @@
     land: function (fig) {
       if (done || !st.isConnected) return false;
       done = true;
-      var r = fig.getBoundingClientRect();
-      if (!r.width) { done = false; out(200); return false; }
       var wide = innerWidth >= 1024, D = wide ? 640 : 520;
       this.d = D;
       fig.style.opacity = "0";
-      box.ms = D; box.x = r.left; box.y = r.top; box.w = r.width; box.h = r.height; box.r = "12px"; draw();
-      /* landed: the real frame (its own crop, loop or 4:5 art) takes over under the picture, which fades away */
-      setTimeout(function () {
-        fig.style.opacity = "";
-        box.fade = 220; box.o = 0; draw();
-        setTimeout(function () { st.remove(); }, 270);
-      }, D);
+      /* measured after layout settles (two frames), and followed while it flies: the gate can still resize its text block */
+      var t0 = 0, last = "";
+      function aim() {
+        var r = fig.getBoundingClientRect();
+        if (!r.width) return;
+        var k = [r.left, r.top, r.width, r.height].map(Math.round).join();
+        if (k === last) return;
+        last = k;
+        box.ms = t0 ? Math.max(120, D - (performance.now() - t0)) : D;
+        box.x = r.left; box.y = r.top; box.w = r.width; box.h = r.height; box.r = "12px"; draw();
+      }
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        aim(); t0 = performance.now();
+        (function follow() { if (performance.now() - t0 < D) { aim(); requestAnimationFrame(follow); } })();
+        /* landed: the real frame (its own crop, loop or 4:5 art) takes over under the picture, which fades away */
+        setTimeout(function () {
+          fig.style.opacity = "";
+          box.fade = 220; box.o = 0; draw();
+          setTimeout(function () { st.remove(); }, 270);
+        }, D);
+      }); });
       return true;
     }
   };
@@ -123,5 +135,5 @@
     if (!document.querySelector(".super-password-protection") && document.querySelector("article.notion-root")) out(250);
   }
   addEventListener("load", function () { setTimeout(check, 300); setTimeout(check, 1200); });
-  setTimeout(function () { out(250); }, 7000);
+  setTimeout(function () { if (st.isConnected && !box.ms) { done = false; out(250); } }, 7000);
 })();
