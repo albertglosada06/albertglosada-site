@@ -152,7 +152,7 @@
     }
   };
   /* find the target as soon as it is laid out: the gate's media frame, or the hero of an unlocked case */
-  var t00 = Date.now();
+  var t00 = Date.now(), noHero = 0;
   (function seek() {
     if (flying || ended) return;
     var wide = innerWidth >= 1024;
@@ -161,6 +161,7 @@
     else if (!document.querySelector(".super-password-protection")) {
       var hero = document.querySelector("article.notion-root .notion-callout.bg-green-light .notion-image img");
       if (hero) fly(hero, "hero");
+      else if (document.querySelector("article.notion-root")) { noHero = noHero || Date.now(); if (Date.now() - noHero > 400) return finish(); }
     }
     if (flying) return;
     if (Date.now() - t00 > 6000) return finish();
