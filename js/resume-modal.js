@@ -60,6 +60,8 @@
        The dialog's own full-screen scroller takes every wheel and touch and keeps it (overscroll-behavior:contain). */
     "dialog.agr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit;outline:none}",
     "dialog.agr::backdrop{background:transparent}",
+    /* the phone menu closes underneath the sheet without its own animation showing */
+    "html.agr-menuhide .super-navbar__menu,html.agr-menuhide .pf-mcta{opacity:0!important;transition:none!important;animation:none!important}",
     /* phones, full mode: one white page from edge to edge, no card, no pile behind; the name sits level with the close button */
     "@media (max-width:600px){.agr-full .agr-page.agr-page:not(#x){padding:0!important;margin:0!important}" +
       ".agr-full .agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding:0!important;margin:0!important;max-width:none!important;width:100%!important}" +
@@ -84,41 +86,41 @@
     ".agr-fold{position:absolute;z-index:4;pointer-events:none}",
     ".agr-flap{position:absolute;left:0;right:0;transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none}",
     ".agr-flap-front,.agr-flap-back{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}",
-    ".agr-flap-back{transform:rotateX(180deg);background:linear-gradient(#f4f4f2,#fbfbfa);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px -16px rgba(0,0,0,.25)}",
+    ".agr-flap-back{transform:rotateX(180deg);background:linear-gradient(#f4f4f2,#fbfbfa);box-shadow:0 0 0 1px var(--line-soft,rgba(0,0,0,.06)),0 18px 40px -16px rgba(0,0,0,.25)}",
     ".agr-flap-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.08))}",
     ".agr-flap-front .agr-sheet::before,.agr-flap-front .agr-sheet::after{display:none!important}",
     ".agr-crease{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.14),rgba(0,0,0,0) 45%)}",
-    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);transform-origin:50% 100%;will-change:left,top,width,height,transform}",
+    ".agr-ghost{position:fixed;z-index:40;background:#fff;border-radius:2px;overflow:hidden;pointer-events:none;box-shadow:inset 0 0 0 1px var(--line-soft,rgba(0,0,0,.06)),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14);transform-origin:50% 100%;will-change:left,top,width,height,transform}",
     ".agr-ghost-lines{position:absolute;inset:0}.agr-ghost-lines svg{display:block;width:100%;height:100%}",
     ".agr-x:focus:not(:focus-visible){outline:none}",
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
     ".agr-skel svg{display:block;width:100%;height:100%}",
     /* close button */
     /* same family as the site's white controls (home Snippets buttons): white, 1px #e0e0e0 border, no shadow, 8px radius like the 44px site buttons, hover #f5f5f5 */
-    ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
+    ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid var(--line-strong,rgba(0,0,0,.12));border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
     ".agr-x::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:currentColor;-webkit-mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat}",
     "@media (hover:hover){.agr-x:hover{background:#f5f5f5}}",
     /* action bar (?rbar=1): a white tray holding both buttons; it carries notion-root so the page's Download PDF rules still reach the button */
-    ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;grid-template-columns:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
+    ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;grid-template-columns:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px var(--line-soft,rgba(0,0,0,.06)),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
     ".agr-page .agr-bar.agr-bar > a.notion-file:not(#a):not(#b):not(#c):not(#d){position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;flex:none;width:auto!important;max-width:none!important;z-index:0!important;isolation:isolate!important}",
-    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:#0f0f0f;font-family:inherit;font-size:16px;line-height:20px;font-weight:500;gap:4px;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
+    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:var(--ink,#111);font-family:inherit;font-size:16px;line-height:20px;font-weight:500;gap:4px;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
     "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
     /* the Notion label's text arrow sits high: swap it for the site's outward arrow icon (Material Symbols Rounded 600), centred on the x-height */
     ".agr-ai-ic{flex:0 0 16px;width:16px;height:16px;background:currentColor;transform:translateY(1px);-webkit-mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat}",
-    ".agr-page .agr-bar .agr-ai:focus-visible{outline:2px solid #0f0f0f;outline-offset:2px}",
+    ".agr-page .agr-bar .agr-ai:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}",
     "@media (max-width:600px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:0!important;right:0!important;bottom:0!important;transform:none!important;border-radius:0!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -8px 24px rgba(0,0,0,.06)!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
     /* scroll header (?rhead=1) */
     ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
     ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
-    ".agr-head button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:500 16px/24px inherit;font-family:inherit;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 88px)}",
-    ".agr-head button span{font-weight:400;color:#8a8a8a}",
-    ".agr-head button:focus-visible{outline:2px solid #111;outline-offset:4px;border-radius:4px}",
+    ".agr-head button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:500 16px/24px inherit;font-family:inherit;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 88px)}",
+    ".agr-head button span{font-weight:400;color:var(--muted,#6b6b6b)}",
+    ".agr-head button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px);border-radius:4px}",
     ".agr-x{transition:background-color .15s ease-out,scale .15s ease-out,top .26s cubic-bezier(.22,1,.36,1)}",
     ".agr.agr-headon .agr-x:not(#ag){top:10px}",
     "@media (max-width:720px){.agr-head{height:60px}.agr.agr-headon .agr-x:not(#ag){top:8px}}",
     "@media (prefers-reduced-motion:reduce){.agr-head{transform:none!important;transition:opacity .15s}.agr-x{transition:none}}",
-    ".agr-x:active{scale:.94}",
-    ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
+    ".agr-x:active{scale:.96}",
+    ".agr-x:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}",
     "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
     /* download pill: the page's own button; on click the arrow drops into the tray, then a check and \"Downloaded\" for a moment */
     ".agr-page.agr-page .notion-root>a.notion-file.agr-go:not(#x)::before{animation:agr-drop .2s cubic-bezier(.55,0,1,.45) forwards}",
@@ -415,7 +417,21 @@
     return a.finished.then(end, end);
   }
 
-  function openModal(fromMini, fromRect) {
+  /* phone menu: the modal opens straight from the link inside the open menu; once the sheet covers the screen, the menu is closed
+     underneath without being seen (its scroll lock froze the modal on iPhone). The close then shrinks the sheet into the menu icon. */
+  var fromMenu = false;
+  function menuToggle() { return document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__menu-open") || document.querySelector(".super-navbar__button"); }
+  function hideMenu() {
+    if (!document.querySelector(".super-navbar__menu")) return;
+    var de = document.documentElement, b = menuToggle(), t0 = Date.now();
+    de.classList.add("agr-menuhide");
+    if (b) b.click();
+    (function wait() {
+      if (document.querySelector(".super-navbar__menu") && Date.now() - t0 < 1500) return setTimeout(wait, 50);
+      setTimeout(function () { de.classList.remove("agr-menuhide"); }, 100);
+    })();
+  }
+  function openModal(fromMini, fromRect, viaMenu) {
     if (open || busy) return;
     load().then(function () {
       build();
@@ -434,7 +450,8 @@
       /* from the navbar (or phone menu) the small sheet starts just under the link that was pressed */
       origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.top + fromRect.height / 2 - 17, w: 24, h: 34 } : null;
       showChrome(rm, ANIM === "card" ? (mini ? 600 : origin ? 640 : 300) : 300, !!origin);
-      var done = function () { busy = false; sheet.classList.add("agr-landed"); };
+      fromMenu = !!viaMenu;
+      var done = function () { busy = false; sheet.classList.add("agr-landed"); if (fromMenu) hideMenu(); };
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
 
@@ -498,6 +515,11 @@
     if (head) head.animate([{ opacity: getComputedStyle(head).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     if (bar || pill) (bar || pill).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
     var a;
+    if (fromMenu && origin) {
+      /* the link it came from is gone with the menu: go back into the menu icon instead */
+      var mb = menuToggle(), mr = mb && mb.getBoundingClientRect();
+      if (mr && mr.width) origin = { l: mr.left + mr.width / 2 - 12, t: mr.top + mr.height / 2 - 17, w: 24, h: 34 };
+    }
     var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
@@ -548,15 +570,7 @@
     var inMenu = a.closest(".super-navbar__menu");
     var rect = a.getBoundingClientRect();
     if (inMenu) {
-      /* close the phone menu first: Super's toggle is the same .super-navbar__menu-open div (no close button). Left open, the menu's
-         scroll lock kept the modal from scrolling on iPhone. Open once the menu has left the page (or after 700ms at most). */
-      var btn = document.querySelector(".super-navbar__menu-close") || document.querySelector(".super-navbar__menu-open") || document.querySelector(".super-navbar__button");
-      if (btn) btn.click();
-      var t0 = Date.now();
-      (function wait() {
-        if (document.querySelector(".super-navbar__menu") && Date.now() - t0 < 700) return setTimeout(wait, 50);
-        setTimeout(function () { openModal(null, rect); }, 60);
-      })();
+      openModal(null, rect, true);
       return;
     }
     openModal(fromMini, fromMini ? null : rect);

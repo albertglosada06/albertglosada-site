@@ -19,7 +19,8 @@
     "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
     "main.page__index.page__index.page__index.page__index .cc-track::-webkit-scrollbar{display:none}" +
-    "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-track{-webkit-user-select:none;user-select:none}main.page__index .cc-track.cc-dragging,main.page__index .cc-track.cc-dragging *{cursor:grabbing!important}" +
+    "main.page__index.page__index.page__index.page__index .cc-track:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-track > .notion-collection-card{flex:0 0 auto!important;scroll-snap-align:none;margin:0!important}" +
     /* Snap points live on untransformed markers, not on the cards: the hover shrink (scale .98) changes a card's snap
        area, so the track re-snapped to its left edge and every card moved. */
@@ -45,9 +46,9 @@
     "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl{justify-content:center;gap:0}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-st{display:flex;align-items:center;gap:2px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-st{display:flex;align-items:center;gap:0}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot{height:32px;padding:0 3px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot{height:44px;margin:-6px 0;padding:0 4px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span{position:relative;display:block;width:6px;height:6px;border-radius:3px;background:rgba(0,0,0,.16);overflow:hidden;transition:background-color .2s ease}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span i{position:absolute;inset:0;background:#111;border-radius:3px;opacity:0}" +
     "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot:not([aria-current=true]):hover span{background:rgba(0,0,0,.32)}}" +
@@ -57,8 +58,10 @@
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-next::before{-webkit-mask-image:var(--ag-i-chevron-right);mask-image:var(--ag-i-chevron-right)}" +
     "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next):not([disabled]):hover{background:rgba(0,0,0,.06)}}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next)[disabled]{opacity:.3;cursor:default}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:999px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px);border-radius:999px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-n{display:none}" +
+    /* touch screens: no arrows, people swipe; the dots stay (Albert, 15 Dec 2026) */
+    "@media (hover:none) and (pointer:coarse){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl :is(.cc-prev,.cc-next){display:none}}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-s .cc-prev{margin-left:0;margin-right:6px}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-s .cc-next{margin-left:6px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l{position:relative}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l .cc-aw{position:absolute;left:-6px;top:50%;transform:translateY(-50%);display:flex;gap:2px}" + "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl.cc-ca-l .cc-prev{margin-left:0}" +
     "main.page__index.page__index.page__index.page__index .cc-d{position:relative}" +
@@ -69,13 +72,13 @@
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-prev{left:calc(var(--cc-l) + 12px)}" +
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-next{left:calc(var(--cc-l) + var(--cc-card) - 56px)}" +
     "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:hover{background:rgba(1,1,1,.55)}}" +
-    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:active{transform:translateY(-50%) scale(.94)}" +
-    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:active{transform:translateY(-50%) scale(.96)}" +
+    "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov:focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov[disabled]{opacity:0;pointer-events:none}" +
     "@media (max-width:640px){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{display:none}}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.cc-peek.cc-peek:hover{transform:none!important}" +
       "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
-    "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-n{margin-left:8px;font-size:14px;line-height:20px;color:#a3a3a3;font-variant-numeric:tabular-nums;white-space:nowrap}" +
     "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
     "main.page__index.page__index.page__index.page__index .cc-bar i{display:block;height:100%;width:0;background:#111}" +
@@ -174,7 +177,7 @@
       /* window capture: the site's NAVIGATION script listens on document in capture and ignores defaultPrevented */
       addEventListener("click", function (e) {
         var c = e.target && e.target.closest && e.target.closest(".cc-peek"), i = cards.indexOf(c);
-        if (i < 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (i < 0 || Date.now() - (tr._ccEat || 0) < 400 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault(); e.stopImmediatePropagation(); stop(); to(i);
       }, true);
       addEventListener("mousemove", function (e) { /* runs after the home's pill listener, so it wins */
@@ -203,6 +206,42 @@
       if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(ix + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(ix - 1); }
     });
+
+    /* mouse drag, like the Snippets carousel (16 Dec 2026). Touch keeps native swipe. A press that moves
+       more than 6px is a drag: on release the track settles on the nearest card (or the next one in the
+       drag direction after 40px) and the click that follows is swallowed, so the card link does not open.
+       A press that does not move is a normal click. ?ccdrag=0 = off. */
+    if (!/[?&]ccdrag=0\b/.test(q)) (function () {
+      var dg = null, eat = 0;
+      tr.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      tr.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        dg = { x: e.clientX, l: tr.scrollLeft, m: false };
+      });
+      addEventListener("pointermove", function (e) {
+        if (!dg) return;
+        var dx = e.clientX - dg.x;
+        if (!dg.m && Math.abs(dx) > 6) { dg.m = true; tr.style.scrollSnapType = "none"; tr.style.scrollBehavior = "auto"; tr.classList.add("cc-dragging"); stop(); }
+        if (dg.m) { tr.scrollLeft = dg.l - dx; e.preventDefault(); }
+      });
+      addEventListener("pointerup", function (e) {
+        if (!dg) return;
+        var d = dg; dg = null;
+        if (!d.m) return;
+        eat = tr._ccEat = Date.now();
+        tr.classList.remove("cc-dragging");
+        var dx = e.clientX - d.x, f = tr.scrollLeft / (step() || 1), i = Math.round(f);
+        if (Math.abs(dx) > 40) { if (dx < 0 && i <= f) i = Math.ceil(f); if (dx > 0 && i >= f) i = Math.floor(f); }
+        tr.style.scrollBehavior = "";
+        to(i);
+        setTimeout(function () { tr.style.scrollSnapType = ""; }, 500);
+      });
+      /* window capture, before the site's navigation listener on document */
+      addEventListener("click", function (e) {
+        if (Date.now() - eat > 400 || !e.target || !e.target.closest || !tr.contains(e.target)) return;
+        e.preventDefault(); e.stopImmediatePropagation(); eat = 0;
+      }, true);
+    })();
 
     /* autoplay (c only) */
     var bar = ctl.querySelector(".cc-bar i"), pb = ctl.querySelector(".cc-pause");

@@ -44,10 +44,10 @@
       TRAY + '{position:fixed;z-index:49;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);height:60px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12);pointer-events:none}',
       BOX + '{display:block!important;position:fixed!important;z-index:50!important;left:calc(50% + 4px)!important;right:auto!important;bottom:' + B + '!important;transform:none!important;margin:0!important;padding:0!important;width:max-content!important;max-width:none!important;min-height:0!important;text-align:center!important}',
       BOX + ' .notion-text__content{display:block!important;padding:0!important;margin:0!important}',
-      LINK + ',' + LINK + ' *{font-size:16px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important;color:#0f0f0f!important;text-decoration:none!important;border:0!important}',
+      LINK + ',' + LINK + ' *{font-size:16px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important;color:var(--ink,#111)!important;text-decoration:none!important;border:0!important}',
       LINK + '{display:inline-flex!important;align-items:center;justify-content:center;height:44px;padding:0 22px!important;border-radius:8px!important;background:#f1f1f1!important;white-space:nowrap;box-shadow:none!important;transition:background-color .15s ease}',
       '@media (hover:hover){' + LINK + ':hover{background:#e5e5e5!important}}',
-      LINK + ':focus-visible{outline:2px solid #0f0f0f!important;outline-offset:2px}',
+      LINK + ':focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111)!important;outline-offset:var(--focus-offset,2px)}',
       PDF + '{left:auto!important;right:calc(50% + 4px)!important;bottom:' + B + '!important;transform:none!important;box-shadow:none!important}',
       // phones (up to 600px): no floating card, a bar docked to the bottom edge, full width, a hairline on top; buttons half each.
       // Tablets and up keep the floating tray (Albert, 15 Dec 2026).
