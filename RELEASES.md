@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | fcb2c00fac322a7cab71d49816482c307a97ff88 | LIVE (Albert OK): password frame gets the case images' 1px inside line (var(--line)). |
 | 2026-12-17 | dist/password-media.min.js | 92c9dff36e44ee09470e8275e9bbc09094b0cf6c | LIVE (Albert OK): slow picture -> after 600ms the frame shows empty (#f5f5f3), texts come in, picture fades in inside it. |
 | 2026-12-17 | dist/password-media.min.js + dist/password-transition.min.js | 0d7954202b677152a7b15a5d20cb5af4d53ff7ea | LIVE (Albert OK): home card hands its pictures to the case (no home fetch), layout from the start (texts never move), hold measured from the gate. Transition test (?pwt=1, head): no flight, white fade on locked cards; unlocked cases show the loader from the first paint. |
 | 2026-12-17 | dist/password-media.min.js | 00dc93fbccce61d2af75bdd28e78b8155865a563 | LIVE (Albert OK): frame picture requested at its final size and kept out of the sharp-images upgrade (it vanished mid-fade). |
