@@ -164,15 +164,11 @@
         /* carry a row a little inside the loop: a video's outermost rows are often darker (encoder edge) */
         var e = Math.max(1, Math.round(vh * .04));
         cx.drawImage(cv, 0, top + e, W, 1, 0, 0, W, top + e); cx.drawImage(cv, 0, top + vh - e, W, 1, 0, top + vh - e, W, H - top - vh + e);
+        /* only blurred: a sharp copy of that row drew vertical streaks wherever the photo's top edge has objects (17 Dec,
+           Albert saw them on Notes); the photo's own soft top (mask) melts into this */
         var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
-        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
-        var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
+        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(120 * d) + "px)"; bx.drawImage(cv, 0, 0);
         cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
-        sx.globalCompositeOperation = "destination-in";
-        var gr = sx.createLinearGradient(0, 0, 0, H);
-        gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
-        sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
-        cx.drawImage(sh, 0, 0);
       }
       try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
       done && done(); done = null;
