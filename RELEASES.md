@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | d677d06629ed1551149449b1f48a207c8dacd11e | LIVE for everyone (Albert's OK): case password gate with the case's media (two columns from 1024px, media above the text on phones/tablets). ?pwm=0 turns it off. Site body line "PASSWORD MEDIA". |
 | 2026-12-17 | dist/password-media.min.js | 822ab44bf703a07b56a043141b47743e45521704 | TEST ?pwm=1: Noa Evidence 4:5 loop with a seamless background (slope carried on). |
 | 2026-12-17 | dist/password-media.min.js | 622f66370e62adbd65c2f943ca2b016d6bc4068e | TEST ?pwm=1: reading-order load (media first, gate texts wait, max 2.5s); phones 16px sides, top-aligned. |
 | 2026-12-17 | dist/password-media.min.js | 4969b66f483e622957b506965f63b95e48d51802 | TEST ?pwm=1: phone/tablet media as wide as the text. |
