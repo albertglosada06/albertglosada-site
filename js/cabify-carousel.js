@@ -46,9 +46,9 @@
     "main.page__index.page__index.page__index.page__index .cc-ctl button{font:500 14px/1 inherit;font-family:inherit;height:36px;min-width:36px;padding:0 12px;border:0;background:#fff;color:#111;border-radius:8px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04)}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl :is(.cc-prev,.cc-next){width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl{justify-content:center;gap:0}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-st{display:flex;align-items:center;gap:2px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-st{display:flex;align-items:center;gap:0}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
-    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot{height:32px;padding:0 3px}" +
+    "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot{height:44px;margin:-6px 0;padding:0 4px}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span{position:relative;display:block;width:6px;height:6px;border-radius:3px;background:rgba(0,0,0,.16);overflow:hidden;transition:background-color .2s ease}" +
     "main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot span i{position:absolute;inset:0;background:#111;border-radius:3px;opacity:0}" +
     "@media (hover:hover){main.page__index:not(#cc-x):not(#cc-y) .cc-e .cc-ctl .cc-dot:not([aria-current=true]):hover span{background:rgba(0,0,0,.32)}}" +

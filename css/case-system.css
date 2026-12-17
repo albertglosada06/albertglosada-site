@@ -128,7 +128,7 @@ h1,h2{margin-bottom:0rem!important}
 .compare-grip{position:absolute;top:0;bottom:0;width:0;pointer-events:none}
 .compare-knob{position:absolute;top:50%;left:50%;width:36px;height:36px;transform:translate(-50%,-50%)!important;display:grid;place-items:center;border-radius:50%;background:var(--compare-surface);color:var(--compare-ink);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);box-shadow:0 2px 12px rgba(23,24,26,.25);pointer-events:auto;scale:1!important;transition:background-color 100ms ease!important}
 @media(hover:hover){.portfolio-compare .compare-knob:hover{background:rgba(1,1,1,.55)}}
-.compare-chip{position:absolute;top:16px;left:16px;padding:5px 12px;border-radius:var(--radius-full,999px);background:var(--compare-surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--compare-ink);font:500 13px/20px var(--font-reading,sans-serif);pointer-events:none}
+.compare-chip{position:absolute;top:16px;left:16px;padding:5px 12px;border-radius:var(--radius-full,999px);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink,#111);font:500 13px/20px var(--font-reading,sans-serif);pointer-events:none}
 .compare-chip-after{left:auto;right:16px}
 
 /* ---------- ORANGE: dark stats band ---------- */

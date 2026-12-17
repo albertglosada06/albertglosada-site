@@ -946,7 +946,7 @@ try {
 try {
   !function() {
     var b = !1, K = [ [ "DonutsPocket", "Donuts", "Brand identity" ], [ "DONUTS_POCKET", "Donuts", "Advertising|Packaging" ], [ "TazaRoja", "Nescaf\xe9", "Brand identity" ], [ "Nescafe", "Nescaf\xe9", "Point of sale" ], [ "3D_DONETTES", "Donettes", "Out of home" ], [ "LaVuelta_Present", "La Vuelta", "Brand identity" ], [ "LaVuelta", "La Vuelta", "Brand identity" ], [ "DONETTES_MUPI", "Donettes", "Out of home" ], [ "FontVella", "Font Vella", "Brand identity" ], [ "Milkana", "Milkana", "Packaging" ] ], s = document.createElement("style");
-    s.textContent = ".ht-snips .ht-sn{position:relative}.ht-sn-tags{position:absolute;top:16px;left:16px;right:16px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.ht-sn-tag{padding:5px 12px;border-radius:999px;background:rgba(1,1,1,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 13px/20px var(--font-reading,sans-serif);letter-spacing:0;white-space:nowrap;pointer-events:none}@media (max-width:768px){.ht-sn-tags{top:12px;left:12px;right:12px}}";
+    s.textContent = ".ht-snips .ht-sn{position:relative}.ht-sn-tags{position:absolute;top:16px;left:16px;right:16px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.ht-sn-tag{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink,#111);font:500 13px/20px var(--font-reading,sans-serif);letter-spacing:0;white-space:nowrap;pointer-events:none}@media (max-width:768px){.ht-sn-tags{top:12px;left:12px;right:12px}}";
     document.head.appendChild(s);
     function f(c) {
       var i = c.querySelector("img"), u = "";
@@ -1150,7 +1150,9 @@ try {
       if (HOVER) {
         card.addEventListener("mouseenter", play);
         card.addEventListener("mouseleave", stop);
-      } else {
+      } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Touch screens: the loop starts by itself when the card is 60% visible. With "reduce motion" on it stays on the poster
+        // (16 Dec 2026 a11y audit; moved here from js/a11y-fixes.js on 17 Dec).
         new IntersectionObserver(function(es) {
           es[0].isIntersecting ? play() : stop();
         }, { threshold: .6 }).observe(host);
