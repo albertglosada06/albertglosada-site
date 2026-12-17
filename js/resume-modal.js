@@ -565,8 +565,12 @@
       var mb = menuToggle(), mr = mb && mb.getBoundingClientRect();
       if (mr && mr.width) origin = { l: mr.left + mr.width / 2 - 12, t: mr.top + mr.height / 2 - 17, w: 24, h: 34 };
     }
-    var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
-    if (miniOk) {
+    /* ?ai=1 test: on the agents view the sheet is hidden, so the dark file leaves the way the sheet does when it can't fold back */
+    var aiOn = rv && root.classList.contains("ag-rv-ai");
+    var miniOk = !aiOn && !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
+    if (aiOn) {
+      a = rv.md.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    } else if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
       var R = sheetBox(), to = mini ? miniBox(mini) : origin;
       var g = ghost(mini || document.createElement("i"), !!mini);
@@ -590,7 +594,7 @@
       finish();
       if (skel) { skel.remove(); skel = null; }
       sheet.getAnimations().forEach(function (x) { x.cancel(); });
-      [bg, xbtn, pill, head, bar].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
+      [bg, xbtn, pill, head, bar, rv && rv.md].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
     }, finish);
   }
 
