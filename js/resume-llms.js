@@ -4,14 +4,23 @@
    Then both buttons sit in one floating action bar (white tray, same as the resume modal's): Download PDF (dark) left, AI agents (light) right.
    Phones (up to 600px): the bar is docked to the bottom edge, full width. */
 (function () {
+  var ME = document.currentScript && document.currentScript.src;
   try {
     // ?llms=0 leaves the page as it was (for comparing)
     if (new URLSearchParams(location.search).get('llms') === '0') return;
     document.documentElement.classList.add('ag-llms');
     if (document.getElementById('ag-llms-css')) return;
 
+    // FOR HUMANS / FOR AI toggle test (see the block at the end): ?ai=1 on, ?ai=0 off, remembered per tab
+    var aq = new URLSearchParams(location.search).get('ai');
+    if (aq === '1') sessionStorage.setItem('agAi', '1');
+    if (aq === '0') sessionStorage.removeItem('agAi');
+    var AIV = sessionStorage.getItem('agAi') === '1';
+    if (AIV) document.documentElement.classList.add('ag-aiv');
+
     var P = 'html.ag-llms body .page__about-resume.page__about-resume .notion-root';
     var BOX = P + '>.notion-text:has(a[href*="llms.txt"]):not(#x):not(#y):not(#z)';
+    var ALONE = 'html.ag-llms.ag-aiv body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y):not(#z):not(#w)';
     var LINK = BOX + ' a[href*="llms.txt"]';
     var PDF = P + '>a.notion-file.notion-file:not(#x):not(#y):not(#z)';
     var TRAY = 'html.ag-llms body .ag-llms-tray.ag-llms-tray';
@@ -35,6 +44,8 @@
         LINK + '{display:flex!important;width:100%;padding:0 12px!important}' +
         PDF + '{left:16px!important;right:calc(50% + 4px)!important;bottom:' + BP + '!important;padding:0 12px!important}' +
       '}',
+      'html.ag-llms.ag-aiv ' + BOX.slice(13) + '{display:none!important}',
+      ALONE + '{display:none!important}',
       '@media print{' + BOX + ',' + TRAY + '{display:none!important}}'
     ].join('\n');
     var s = document.createElement('style');
@@ -52,7 +63,8 @@
       var ai = document.querySelector('.page__about-resume .notion-root>.notion-text a[href*="llms.txt"]');
       // the grey button joins the site's light button family (css/site-buttons.css .ag-btn-light: wash + rim light, relief shared with the other light buttons)
       if (ai && !ai.classList.contains('ag-btn-light')) ai.classList.add('ag-btn-light');
-      if (!pdf || !ai) { tray.style.display = 'none'; return; }
+      var solo = document.documentElement.classList.contains('ag-aiv');
+      if (solo || !pdf || !ai) { tray.style.display = 'none'; return; }
       tray.style.display = '';
       if (innerWidth <= 600) { tray.style.width = tray.style.left = tray.style.transform = ''; return; }
       var a = pdf.getBoundingClientRect(), b = ai.getBoundingClientRect();
@@ -66,5 +78,37 @@
     addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     setTimeout(fit, 800);
+
+
+    /* FOR HUMANS / FOR AI (17 Dec 2026, TEST behind ?ai=1, sessionStorage agAi; ?ai=0 off).
+       The toggle, the actions and the dark llms.txt view live in js/resume-view.js (shared with the resume modal),
+       loaded from the same commit as this file only when the test is on. Texts: purple callout on the Resume page in Notion.
+       In this mode the floating action bar is not used: Download PDF sits on the right of the toggle row. */
+    if (!AIV) return;
+    var root = document.querySelector('.page__about-resume .notion-root');
+    var sheet = root && root.querySelector(':scope>.notion-callout:not(.bg-blue-light):not(.bg-purple-light)');
+    var off = function () { document.documentElement.classList.remove('ag-aiv'); fit(); };
+    var go = function () {
+      var cfg = window.AGResumeView && AGResumeView.readConfig(root);
+      if (!cfg) return off();
+      var pdf = root.querySelector(':scope>a.notion-file');
+      var ai = root.querySelector(':scope>.notion-text a[href*="llms.txt"]');
+      var nav = document.querySelector('.super-navbar');
+      AGResumeView.mount({
+        root: root, sheet: sheet, cfg: cfg, remember: true,
+        src: ai ? ai.href : 'https://raw.githubusercontent.com/albertglosada06/albertglosada-site/main/llms.txt',
+        pdf: pdf ? { href: pdf.href } : null,
+        // the row sticks under the navbar when the navbar stays on screen
+        top: function () { var p = nav && getComputedStyle(nav).position; return p === 'fixed' || p === 'sticky' ? Math.round(nav.getBoundingClientRect().bottom) : 0; }
+      });
+    };
+    if (!root || !sheet) return off();
+    if (window.AGResumeView) return go();
+    if (!ME) return off();
+    var sc = document.createElement('script');
+    sc.src = ME.replace(/resume-llms(\.min)?\.js(\?.*)?$/, 'resume-view$1.js');
+    sc.onload = go;
+    sc.onerror = off;
+    document.head.appendChild(sc);
   } catch (e) {}
 })();
