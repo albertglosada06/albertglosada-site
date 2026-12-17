@@ -1869,6 +1869,7 @@ html:not(.ht-in) main.page__index article.notion-root,main.page__about:not(.at-r
 /* WIDE LAYOUT (17 Dec 2026) · navbar spans the window from the first paint (24px visible margin: logo mark 4px inside its box, E-mail arrow 14px inside its link). The home modules and the ?wide= / ?wg= options live in js/wide-layout.js (site body); ?wide=0 adds html.ag-wide-off. */
 @media (min-width:769px){html:not(.ag-wide-off) body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:calc(var(--wt-g,24px) - 4px)!important;padding-right:calc(var(--wt-g,24px) - 14px)!important;box-sizing:border-box!important}html:not(.ag-wide-off) body .super-navbar .super-navbar__item-list a.super-navbar__item[href^="mailto:"]{padding-right:10px!important}}
 
-/* CASE NAVBAR HOLD (17 Dec 2026) · on a case's first load the navbar stays hidden with the article until the hero hold
-   (js/site-head.js) ends and marks html.ag-case-shown, so it no longer shows navbar, then the loader, then the navbar. Shown anyway after 3s. */
-html:not(.ag-case-shown):has(:is(.page__work-noa-notes,.page__work-noa-evidence,.page__work-barca-culers,.page__work-cabify-design-ops,.page__work-cabify-hubs,.page__work-cabify-offer,.page__work-cabify-super-app,.page__work-digital-health,.page__work-smart-personalization-preview) article.notion-root) .super-navbar{visibility:hidden;animation:ag-case-hold 0s 3s forwards}
+/* CASE NAVBAR HOLD (17 Dec 2026) · on a case's first load the navbar stays hidden until either the password gate is drawn
+   (html.agpw-on, password-page.js) or the hero hold (js/site-head.js) ends and marks html.ag-case-shown. Cases are
+   password pages and the navbar is parsed before main, so js/site-head.js marks html.ag-case-load on /work/<case> before the body. Shown anyway after 3s. */
+html.ag-case-load:not(.ag-case-shown):not(.agpw-on) .super-navbar{visibility:hidden;animation:ag-case-hold 0s 3s forwards}
