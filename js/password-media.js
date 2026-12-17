@@ -29,7 +29,7 @@
   var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
   /* TEST ONLY: Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
      browser never matched the video's colours, so loop and background are one video, made from the card loop) */
-  var TALL = { "noa-evidence": [CDN + "bad5f40d205522aee5cf6f9c15ee3898091a6d38/media/password/noa-evidence-4x5", "50% 50%"] };
+  var TALL = { "noa-evidence": [CDN + "cccbc60ab8676ff9edf9661c7505610497422d9b/media/password/noa-evidence-4x5", "50% 50%"] };
   /* TEST ONLY: loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
   var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
@@ -57,6 +57,13 @@
     G + " .agpwm-media>video.is-on{opacity:1}" +
     G + " .agpwm-media.agpwm-wait{opacity:0}" +
     G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both;animation-delay:200ms}" +
+    /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
+    "@media (max-width:1023px){" +
+    G + ":not(#agpwm){flex-direction:column;justify-content:center;align-items:center}" +
+    G + ":not(#agpwm) .agpwm-mob{display:block;max-width:100%;aspect-ratio:3/2;margin:0 0 32px;flex:none}" +
+    "}" +
+    "@media (max-width:768px){" + G + ":not(#agpwm) .agpwm-mob{aspect-ratio:358/250;margin-bottom:28px}}" +
+    "@media (min-width:1024px){" + G + " .agpwm-mob{display:none!important}}" +
     "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
 
   var cache = {};
@@ -170,22 +177,32 @@
     setTimeout(function () { if (!shown) { img.style.visibility = ""; fromPoster(); } }, 4000);
   }
 
-  function mount(g) {
-    if (g.querySelector(".agpwm-media")) return;
-    var loop = (!CARD && TALL[slug]) || LOOPS[slug];
-    var own = !CARD && OWN[slug];
+  /* the media above the text is as wide as the text block (the gate sizes that block to its headline from 769px) */
+  function sizeMob(g) {
+    var f = g.querySelector(".agpwm-mob"), w = g.querySelector(".super-password-protection__wrapper");
+    if (f && w) f.style.width = w.getBoundingClientRect().width + "px";
+  }
+  addEventListener("resize", function () { var g = document.querySelector(".super-password-protection"); g && sizeMob(g); });
+
+  /* nar = phones and tablets (under 1024px): the home card's own media (same crop and loop as the card), low, above the text */
+  function mount(g, nar) {
+    var K = nar ? ".agpwm-media.agpwm-mob" : ".agpwm-media:not(.agpwm-mob)";
+    if (g.querySelector(K)) return;
+    var card = CARD || nar;
+    var loop = (!card && TALL[slug]) || LOOPS[slug];
+    var own = !card && OWN[slug];
     var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
     p.then(function (src) {
-      if (!src || !document.contains(g) || g.querySelector(".agpwm-media")) return;
+      if (!src || !document.contains(g) || g.querySelector(K)) return;
       if (!document.getElementById("agpwm-style")) {
         var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
       }
       var fig = document.createElement("figure");
-      fig.className = "agpwm-media agpwm-in";
+      fig.className = "agpwm-media agpwm-in" + (nar ? " agpwm-mob" : "");
       fig.setAttribute("aria-hidden", "true");
       var img = new Image();
       img.alt = ""; img.decoding = "async";
-      if (!loop && !own && !CARD && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
+      if (!loop && !own && !card && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
       img.src = src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
@@ -195,13 +212,13 @@
         v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
         v.style.objectPosition = loop[1];
         /* MP4 first: iPhone stalls on the VP9 WebM */
-        (TALL[slug] && !CARD ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
+        (TALL[slug] && !card ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
         v.addEventListener("playing", function () { v.classList.add("is-on"); });
         fig.appendChild(v);
         var pl = v.play(); pl && pl.catch(function () {});
       }
-      if (loop && TALL[slug] && !CARD) ready(fig);
-      if (loop && LOOSE[slug] && !CARD) {
+      if (loop && TALL[slug] && !card) ready(fig);
+      if (loop && LOOSE[slug] && !card) {
         /* a little less zoom than "cover": its top and bottom edges fade into its own first frame carried on (see extendBehind) */
         var z = LOOSE[slug];
         [img, fig.querySelector("video")].forEach(function (m) {
@@ -212,7 +229,7 @@
         });
         ready(fig, z, true);
       }
-      g.appendChild(fig);
+      if (nar) { g.insertBefore(fig, g.firstChild); sizeMob(g); } else g.appendChild(fig);
       document.documentElement.classList.add("agpw-m");
     });
   }
@@ -221,7 +238,7 @@
     var g = document.querySelector(".super-password-protection");
     var ready = g && g.querySelector(".super-password-protection__wrapper[data-agpw]");
     if (!g) { document.documentElement.classList.remove("agpw-m"); return; }
-    if (ready && WIDE.matches) mount(g);
+    if (ready) mount(g, !WIDE.matches);
   }
   new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
   WIDE.addEventListener && WIDE.addEventListener("change", tick);
