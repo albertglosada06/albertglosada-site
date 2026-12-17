@@ -38,11 +38,12 @@
     var cap = level === 2 ? "1440px" : "100000px";
     var css =
       ":root{--wt-g:" + G + ";--wt-w:min(" + cap + ",calc(100vw - var(--wt-sb,0px) - 2 * var(--wt-g)))}" +
-      // Navbar: content box spans the window. The logo mark sits 8px inside its box
-      // and the last link has 14px padding, so both are taken off the margin to
+      // Navbar: content box spans the window. The logo mark sits 4px inside its box
+      // and the E-mail arrow ends 18px inside its link (14px padding + the icon's own
+      // whitespace), so both are taken off the margin to
       // put what you see exactly at --wt-g. The footer strip
       // (footer-lego.js) measures the navbar links, so it follows.
-      "@media (min-width:769px){html body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:calc(var(--wt-g) - 8px)!important;padding-right:calc(var(--wt-g) - 14px)!important;box-sizing:border-box!important}}";
+      "@media (min-width:769px){html body .super-navbar .super-navbar__content{max-width:none!important;width:100%!important;margin:0!important;padding-left:calc(var(--wt-g) - 4px)!important;padding-right:calc(var(--wt-g) - 18px)!important;box-sizing:border-box!important}}";
 
     if (level >= 2) {
       // Home modules: the project gallery sets the column; the Cabify carousel,
