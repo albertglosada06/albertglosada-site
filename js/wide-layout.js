@@ -54,10 +54,11 @@
       "html body .super-navbar .super-navbar__item-list a.super-navbar__item[href^='mailto:']{padding-right:10px!important}}";
 
     if (level >= 2) {
-      // Home modules: the project gallery sets the column; the Cabify carousel,
+      // Home modules: the project gallery sets the column (not the Cabify track,
+      // which is also a Notion gallery and lays itself out); the Cabify carousel,
       // the company headers and the Snippets carousel measure it in JS.
       css +=
-        "@media (min-width:1181px){main.page__index.page__index:not(#ag-w) .notion-collection-gallery:not(.notion-callout *){width:var(--wt-w)!important;max-width:none!important;margin-left:calc(50% - var(--wt-w) / 2)!important}}";
+        "@media (min-width:1181px){main.page__index.page__index:not(#ag-w) .notion-collection-gallery:not(.notion-callout *):not(.cc-track){width:var(--wt-w)!important;max-width:none!important;margin-left:calc(50% - var(--wt-w) / 2)!important}}";
     }
     if (level === 3) {
       // Cards keep the 1200px proportions (about 2.67:1) as they grow, capped by
