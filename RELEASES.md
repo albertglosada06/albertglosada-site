@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | 4969b66f483e622957b506965f63b95e48d51802 | TEST ?pwm=1: phone/tablet media as wide as the text. |
 | 2026-12-17 | dist/password-media.min.js | 9872cb00d5458b2ce8d7e7aa358992c729737fff | TEST ?pwm=1: phones/tablets get the home card media above the text (3:2, phones 358:250); Evidence 4:5 loop without streaks. |
 | 2026-12-17 | dist/password-media.min.js | bdc88a3bd0ccbdbca62649a0dc4e0a304de86dbb | TEST ?pwm=1: Noa Evidence own 4:5 loop (media/password, background and loop in one video); media appears only once its loop plays; Make your Offer 4:5 art with the phone running off the top. |
 | 2026-12-16 | dist/password-media.min.js | 5a11c2bf06af564c1594994656f040d1bd050036 | TEST ?pwm=1: Noa Notes zoomed out (loop 130% wide, anchored to the bottom, its top carried on upward). |
