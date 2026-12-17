@@ -169,6 +169,14 @@
         var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
         var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(120 * d) + "px)"; bx.drawImage(cv, 0, 0);
         cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
+        /* and the blur runs on into the first third of the photo underneath, fading out, so the loop's soft top melts into
+           a blur instead of meeting a sharp edge */
+        var k = Math.round(vh * .35), fx = document.createElement("canvas"); fx.width = W; fx.height = k;
+        var fc = fx.getContext("2d"); fc.drawImage(b2, 0, top, W, k, 0, 0, W, k);
+        fc.globalCompositeOperation = "destination-in";
+        var fg = fc.createLinearGradient(0, 0, 0, k); fg.addColorStop(0, "#000"); fg.addColorStop(1, "rgba(0,0,0,0)");
+        fc.fillStyle = fg; fc.fillRect(0, 0, W, k);
+        cx.drawImage(fx, 0, top);
       }
       try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
       done && done(); done = null;
@@ -258,7 +266,7 @@
           if (!m) return;
           /* sits on the bottom edge (the recorder stays whole); the soft top of the photo carries on upwards */
           m.style.cssText += ";inset:auto;left:50%;bottom:0;width:" + (z * 100) + "%;height:auto;aspect-ratio:800/612;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;clip-path:none;border-radius:0;" +
-            "-webkit-mask-image:linear-gradient(transparent 4%,#000 12%);mask-image:linear-gradient(transparent 4%,#000 12%)";
+            "-webkit-mask-image:linear-gradient(transparent 2%,#000 26%);mask-image:linear-gradient(transparent 2%,#000 26%)";
         });
         ready(fig, z, true);
       }
