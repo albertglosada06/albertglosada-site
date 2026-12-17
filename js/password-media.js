@@ -247,10 +247,14 @@
       var fig = document.createElement("figure");
       fig.className = "agpwm-media agpwm-in" + (nar ? " agpwm-mob" : "");
       fig.setAttribute("aria-hidden", "true");
+      /* site-body's sharp-images upgrade must not swap the src while the frame fades in (17 Dec: Albert saw the Super App
+         picture vanish for a moment and come back): the frame asks for its final size itself */
+      fig.setAttribute("data-no-hq", "");
       var img = new Image();
       img.alt = ""; img.decoding = "async";
       if (!loop && !own && !card) { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
-      img.src = src;
+      /* 2x of the 4:5 frame (up to ~650px wide) and of the phone slot */
+      img.src = /assets\.super\.so\//.test(src) ? src.replace(/([?&])width=\d+/, "$1width=1600") : src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
       if (loop && !CALM.matches) {
