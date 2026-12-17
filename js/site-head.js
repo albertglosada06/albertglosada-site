@@ -547,7 +547,7 @@ var NX=(function(){
   if(me){var grp=list.filter(function(x){return x.g===me.g}),k=grp.indexOf(me);if(grp.length>1)return grp[(k+1)%grp.length]}
   return c[0]||null}
  // Card = a black shape (.agn-bg, clipped) with the content on top; the shadow is a drop-shadow on the link, so it follows the clip.
- var SH="drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16))";
+ var SH="var(--shadow-float-drop,drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16)))";
  var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s var(--ease-in-out,cubic-bezier(.65,0,.35,1)),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
  +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s,filter .2s ease}"
  +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:filter .2s ease}"

@@ -29,7 +29,7 @@ html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray 
 @media (hover:hover){html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark):hover{background:#272727!important}}
 
 /* ---------- light (white) ---------- */
-html body :is(main .at-split.at-split, main .ht-split.ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light){background:#f1f1f1!important;color:var(--ink,#111)!important}
+html body :is(main .at-split.at-split, main .ht-split.ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link.notion-link, .ag-btn-light.ag-btn-light){background:var(--surface-sunken,#f0f0f0)!important;color:var(--ink,#111)!important}
 html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).at-btn,html body :is(main .at-split, main .ht-split) :is(.at-btn, .ht-btn).ht-btn{background:transparent!important;color:var(--ink,#111)!important}
 html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-light)::after{background:linear-gradient(rgba(255,255,255,.29),rgba(255,255,255,.266) 18%,rgba(255,255,255,.212) 36%,rgba(255,255,255,.126) 55%,rgba(255,255,255,.048) 73%,rgba(255,255,255,0) 100%)}
 /* relief (15 Dec 2026, Albert): every family = lit top edge + shaded bottom edge (same light from above).

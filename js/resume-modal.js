@@ -5,6 +5,7 @@
    From the About button, the small skeleton sheet grows into the real sheet; from anywhere else the sheet rises from below.
    Close: X (top right), Esc, or a click on the blurred background. The "Download PDF" pill stays where the page has it. */
 (function () {
+  var ME = document.currentScript && document.currentScript.src;
   try {
     var q = location.search, K = "agResume";
     var m0 = /[?&]resume=([01])\b/.exec(q);
@@ -41,6 +42,24 @@
     if (fq) sessionStorage.setItem("agrFull", fq[1]);
     FULL = sessionStorage.getItem("agrFull") !== "0";
   } catch (e) {}
+  /* ?ai=1 (TEST, 17 Dec 2026, same flag as the Resume page): "For humans / For AI" toggle row on the sheet's margins,
+     actions on its right (Download PDF, or Copy + Download for the AI view); no floating bar. The view lives in js/resume-view.js. */
+  var AIV = false;
+  try {
+    var aq = /[?&]ai=([01])\b/.exec(location.search);
+    if (aq) { if (aq[1] === "1") sessionStorage.setItem("agAi", "1"); else sessionStorage.removeItem("agAi"); }
+    AIV = sessionStorage.getItem("agAi") === "1" && !!ME;
+  } catch (e) {}
+  var rv = null;
+  var viewScript = function () {
+    if (window.AGResumeView) return Promise.resolve();
+    return new Promise(function (ok) {
+      var sc = document.createElement("script");
+      sc.src = ME.replace(/resume-modal(\.min)?\.js(\?.*)?$/, "resume-view$1.js");
+      sc.onload = sc.onerror = function () { ok(); };
+      document.head.appendChild(sc);
+    });
+  };
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
@@ -95,15 +114,21 @@
     ".agr-x:focus:not(:focus-visible){outline:none}",
     ".agr-skel{position:absolute;left:0;top:0;z-index:5;background:#fff;pointer-events:none;border-radius:2px;overflow:hidden}",
     ".agr-skel svg{display:block;width:100%;height:100%}",
+    /* ?ai=1 toggle row: its middle level with the close button (row 20 + 44 + 20 from the top), sheet below it */
+    ".agr-page.agr-page .notion-root.agr-root.agr-rv:not(#x):not(#y){padding-top:0!important}",
+    ".agr-rv>.ag-rv-row{--ag-rv-pad:20px}",
+    "@media (max-width:720px){.agr-rv>.ag-rv-row{--ag-rv-pad:16px}}",
+    "@media (max-width:600px){.agr-full .agr-rv>.ag-rv-row:not(#a):not(#b){margin:0!important;padding-left:16px;padding-right:16px;background:#fff}.agr-full .agr-rv>.ag-rv-md:not(#a):not(#b){border-radius:0;box-shadow:none;min-height:100dvh}}",
+    "@media (min-width:721px){.agr-rv>.ag-rv-row{--ag-rv-pad:20px}}",
     /* close button */
     /* same family as the site's white controls (home Snippets buttons): white, 1px #e0e0e0 border, no shadow, 8px radius like the 44px site buttons, hover #f5f5f5 */
     ".agr-x{position:fixed;top:16px;right:16px;z-index:60;width:44px;height:44px;padding:0;border:1px solid var(--line-strong,rgba(0,0,0,.12));border-radius:8px;background:#fff;color:#111;cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out,scale .15s ease-out;-webkit-tap-highlight-color:transparent}",
     ".agr-x::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:currentColor;-webkit-mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(CLOSE, "0 -960 960 960") + " center/contain no-repeat}",
-    "@media (hover:hover){.agr-x:hover{background:#f5f5f5}}",
+    "@media (hover:hover){.agr-x:hover{background:var(--surface-subtle,#f5f5f3)}}",
     /* action bar (?rbar=1): a white tray holding both buttons; it carries notion-root so the page's Download PDF rules still reach the button */
-    ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;grid-template-columns:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px var(--line-soft,rgba(0,0,0,.06)),0 2px 6px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
+    ".agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;grid-template-columns:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--shadow-sheet,0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04),0 4px 8px -2px rgba(0,0,0,.05),0 12px 24px -6px rgba(0,0,0,.08),0 32px 64px -16px rgba(0,0,0,.16))!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;top:auto!important;right:auto!important}",
     ".agr-page .agr-bar.agr-bar > a.notion-file:not(#a):not(#b):not(#c):not(#d){position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;flex:none;width:auto!important;max-width:none!important;z-index:0!important;isolation:isolate!important}",
-    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:#f1f1f1;color:var(--ink,#111);font-family:inherit;font-size:16px;line-height:20px;font-weight:500;gap:4px;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
+    ".agr-page .agr-bar .agr-ai:not(#a):not(#b){position:relative;margin:0;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:8px;background:var(--surface-sunken,#f0f0f0);color:var(--ink,#111);font-family:inherit;font-size:16px;line-height:20px;font-weight:500;gap:4px;letter-spacing:0;text-decoration:none;white-space:nowrap;border:0;box-sizing:border-box;transition:background-color .15s ease}",
     "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
     /* the Notion label's text arrow sits high: swap it for the site's outward arrow icon (Material Symbols Rounded 600), centred on the x-height */
     ".agr-ai-ic{flex:0 0 16px;width:16px;height:16px;background:currentColor;transform:translateY(1px);-webkit-mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat}",
@@ -159,9 +184,10 @@
       var tp = (d.title || "").split(/\s+[•|·–-]\s+/);
       /* "For AI agents": a Notion text block on the Resume page linking to /llms.txt (label in Notion) */
       var ai = art.querySelector('.notion-text a[href*="llms.txt"]');
-      data = { ai: ai ? { href: ai.getAttribute("href"), text: ai.textContent.trim() } : null, call: call, file: file, css: css, label: tp.length > 1 ? tp[0] : "Resume", name: tp.length > 1 ? tp[tp.length - 1] : "" };
+      data = { purple: art.querySelector(".notion-callout.bg-purple-light"), ai: ai ? { href: ai.getAttribute("href"), text: ai.textContent.trim() } : null, call: call, file: file, css: css, label: tp.length > 1 ? tp[0] : "Resume", name: tp.length > 1 ? tp[tp.length - 1] : "" };
       /* the Download PDF look (YouTube-style dark button, 44px) lives in the site buttons stylesheet, scoped to the Resume page:
          take those rules from the same file the site loads and re-scope them to the modal */
+      if (AIV) { var dv = data; return viewScript().then(function () { return dv; }); }
       var link = document.querySelector('link[rel="stylesheet"][href*="site-buttons"]');
       if (!link || !window.CSSStyleSheet || !CSSStyleSheet.prototype.replaceSync) return data;
       return fetch(link.href).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
@@ -206,7 +232,8 @@
     page.className = "super-content agr-page parent-page__about";
     root = document.createElement("div");
     root.className = "notion-root agr-root";
-    if (data.file) {
+    var rcfg = AIV && window.AGResumeView && AGResumeView.readConfig(data.purple);
+    if (data.file && !rcfg) {
       pill = document.importNode(data.file, true);
       pill.removeAttribute("id");
       pill.setAttribute("aria-label", "Download PDF");
@@ -245,11 +272,20 @@
     dlg.appendChild(xbtn);
     if (HEAD) buildHead();
     document.body.appendChild(dlg);
+    if (rcfg) {
+      root.classList.add("agr-rv");
+      rv = AGResumeView.mount({
+        root: root, sheet: sheet, cfg: rcfg, scroller: scroller, top: 0, xbtn: xbtn,
+        src: data.ai ? new URL(data.ai.href, location.href).href : "https://raw.githubusercontent.com/albertglosada06/albertglosada-site/main/llms.txt",
+        pdf: data.file ? { href: new URL(data.file.getAttribute("href"), location.href).href } : null
+      });
+      bar = rv.row; /* fades in and out with the rest of the chrome */
+    }
 
     xbtn.addEventListener("click", close);
     dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
     scroller.addEventListener("click", function (e) {
-      if (!sheet.contains(e.target) && !(pill && pill.contains(e.target)) && !(bar && bar.contains(e.target))) close();
+      if (!sheet.contains(e.target) && !(pill && pill.contains(e.target)) && !(bar && bar.contains(e.target)) && !(rv && rv.contains(e.target))) close();
     });
     if (pill && window.matchMedia && matchMedia("(hover:hover)").matches) {
       /* pointer light, as js/site-buttons.js does for the page's own button */
@@ -442,6 +478,7 @@
       de.classList.add("agr-lock");
       dlg.showModal();
       scroller.scrollTop = 0;
+      if (rv) { rv.set("h", false); rv.layout(); }
       if (head) { dlg.classList.remove("agr-headon"); head._check(); }
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;

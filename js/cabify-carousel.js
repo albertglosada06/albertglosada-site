@@ -77,7 +77,7 @@
     "main.page__index.page__index.page__index.page__index .cc-d > .cc-ov[disabled]{opacity:0;pointer-events:none}" +
     "@media (max-width:640px){main.page__index.page__index.page__index.page__index .cc-d > .cc-ov{display:none}}" +
     "main.page__index.page__index.page__index.page__index .cc-b .cc-track > .notion-collection-card.cc-peek.cc-peek:hover{transform:none!important}" +
-      "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:#f5f5f5}}" +
+      "@media (hover:hover){main.page__index.page__index.page__index.page__index .cc-ctl button:hover{background:var(--surface-subtle,#f5f5f3)}}" +
     "main.page__index.page__index.page__index.page__index .cc-ctl button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     "main.page__index.page__index.page__index.page__index .cc-n{margin-left:8px;font-size:14px;line-height:20px;color:#a3a3a3;font-variant-numeric:tabular-nums;white-space:nowrap}" +
     "main.page__index.page__index.page__index.page__index .cc-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;margin:0 8px}" +
