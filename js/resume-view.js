@@ -70,10 +70,10 @@
     // (a spread shadow, not a 100vw box: shadows never add sideways scroll)
     '.ag-rv-row::before{content:"";position:absolute;z-index:-1;inset:0;background:rgba(255,255,255,.96);box-shadow:0 0 0 100vmax rgba(255,255,255,.96),0 1px 0 100vmax var(--line-soft,rgba(0,0,0,.06));clip-path:inset(0 -100vmax -1px);opacity:0;transition:opacity .2s ease-out;pointer-events:none}',
     '.ag-rv-row.ag-rv-stuck::before{opacity:1}',
-    // toggle: a segmented control
-    '.ag-rv-seg{position:relative;display:inline-flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}',
-    '.ag-rv-thumb{position:absolute;top:4px;bottom:4px;left:0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04);transition:transform .28s cubic-bezier(.2,0,0,1),width .28s cubic-bezier(.2,0,0,1)}',
-    '.ag-rv-seg button' + W + '{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:36px;margin:0;padding:0 16px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--muted,#6b6b6b);cursor:pointer;white-space:nowrap;transition:color .2s ease;-webkit-tap-highlight-color:transparent}',
+    // toggle: a segmented control, outer corner = the 44px buttons beside it (8px), thumb concentric (8 - 4px inset = 4px)
+    '.ag-rv-seg{position:relative;display:inline-flex;padding:4px;border-radius:var(--radius-btn,8px);background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}',
+    '.ag-rv-thumb{position:absolute;top:4px;bottom:4px;left:0;border-radius:var(--radius-sm,4px);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04);transition:transform .28s cubic-bezier(.2,0,0,1),width .28s cubic-bezier(.2,0,0,1)}',
+    '.ag-rv-seg button' + W + '{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:36px;margin:0;padding:0 16px;border:0;border-radius:var(--radius-sm,4px);background:none;font:inherit;font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--muted,#6b6b6b);cursor:pointer;white-space:nowrap;transition:color .2s ease;-webkit-tap-highlight-color:transparent}',
     '.ag-rv-seg button[aria-selected="true"]' + W + '{color:var(--ink,#111)}',
     '@media (hover:hover){.ag-rv-seg button[aria-selected="false"]' + W + ':hover{color:var(--ink,#111)}}',
     '.ag-rv-seg button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}',
