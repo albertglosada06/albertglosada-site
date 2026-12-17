@@ -1871,5 +1871,5 @@ html:not(.ht-in) main.page__index article.notion-root,main.page__about:not(.at-r
 
 /* CASE NAVBAR HOLD (17 Dec 2026) · on a case's first load the navbar stays hidden until either the password gate is drawn
    (html.agpw-on, password-page.js) or the hero hold (js/site-head.js) ends and marks html.ag-case-shown. Cases are
-   password pages, so the server HTML has the gate and no article: keyed on the page class. Shown anyway after 3s. */
-html:not(.ag-case-shown):not(.agpw-on):has(main:is(.page__work-noa-notes,.page__work-noa-evidence,.page__work-barca-culers,.page__work-cabify-design-ops,.page__work-cabify-hubs,.page__work-cabify-offer,.page__work-cabify-super-app,.page__work-digital-health,.page__work-smart-personalization-preview)) .super-navbar{visibility:hidden;animation:ag-case-hold 0s 3s forwards}
+   password pages and the navbar is parsed before main, so js/site-head.js marks html.ag-case-load on /work/<case> before the body. Shown anyway after 3s. */
+html.ag-case-load:not(.ag-case-shown):not(.agpw-on) .super-navbar{visibility:hidden;animation:ag-case-hold 0s 3s forwards}

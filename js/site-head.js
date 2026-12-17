@@ -24,6 +24,9 @@ function agReady(retry) {
 try{
 (function(){
  var MAX=2500,st=null,root=null,timer=0;
+ /* First load of a case: mark html before the body is parsed (the navbar comes before main, so CSS can't key on the page
+    class in time). The site style hides the navbar while html.ag-case-load has neither .ag-case-shown nor .agpw-on. */
+ if(/^\/work\/[^/]+\/?$/.test(location.pathname))document.documentElement.classList.add("ag-case-load");
  var CSS=":root body article.notion-root.notion-root.notion-root{visibility:hidden!important}"
   +".super-navbar{opacity:0!important;visibility:hidden!important}"
   +"body::after{--agl-size:clamp(32px,3vw,44px);content:'';position:fixed;z-index:60;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;pointer-events:none;opacity:0;animation:ag-hold-in .2s ease .15s forwards}"
