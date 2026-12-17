@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | c23fef4154fa8c0d6be7646ead7054cef621b0c6 | LIVE: tall 4:5 art now comes from Notion (Content Database files property "Password image", read from the home card); a loop whose name matches the file (noa-evidence-4x5) still plays from the repo. Same look as d677d066. |
 | 2026-12-17 | dist/password-media.min.js | d677d06629ed1551149449b1f48a207c8dacd11e | LIVE for everyone (Albert's OK): case password gate with the case's media (two columns from 1024px, media above the text on phones/tablets). ?pwm=0 turns it off. Site body line "PASSWORD MEDIA". |
 | 2026-12-17 | dist/password-media.min.js | 822ab44bf703a07b56a043141b47743e45521704 | TEST ?pwm=1: Noa Evidence 4:5 loop with a seamless background (slope carried on). |
 | 2026-12-17 | dist/password-media.min.js | 622f66370e62adbd65c2f943ca2b016d6bc4068e | TEST ?pwm=1: reading-order load (media first, gate texts wait, max 2.5s); phones 16px sides, top-aligned. |
