@@ -18,7 +18,9 @@ function agReady(retry) {
    so the case showed its text and an empty band, and the picture landed seconds later. Now, on /work pages, the case
    stays hidden behind the same mark until the hero image has loaded and decoded (at most 2.5s), and that image is
    requested first (eager, high priority). Works for the first load, after the password and on in-site navigation.
-   Only a <style> in the head is switched (no class on <html>), so React's markup is never touched. */
+   Only a <style> in the head is switched, so React's markup is never touched. When the hold ends, html gets
+    .ag-case-shown: the site style keeps the navbar hidden on a case until then (17 Dec 2026), so a first load no longer
+    shows navbar, then the loader, then the navbar again. */
 try{
 (function(){
  var MAX=2500,st=null,root=null,timer=0;
@@ -29,7 +31,7 @@ try{
   +"@keyframes ag-hold-in{to{opacity:1}}";
  function hold(on){
   if(on){if(!st){st=document.createElement("style");st.id="ag-hero-hold";st.textContent=CSS}if(!st.isConnected)document.head.appendChild(st)}
-  else if(st&&st.isConnected)st.remove()}
+  else{if(st&&st.isConnected)st.remove();document.documentElement.classList.add("ag-case-shown")}}
  function release(r){if(r!==root)return;clearTimeout(timer);hold(false)}
  function check(){
   var a=document.querySelector("article.notion-root");if(!a||a===root)return;root=a;clearTimeout(timer);
