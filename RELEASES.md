@@ -4,6 +4,9 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | 92c9dff36e44ee09470e8275e9bbc09094b0cf6c | LIVE (Albert OK): slow picture -> after 600ms the frame shows empty (#f5f5f3), texts come in, picture fades in inside it. |
+| 2026-12-17 | dist/password-media.min.js + dist/password-transition.min.js | 0d7954202b677152a7b15a5d20cb5af4d53ff7ea | LIVE (Albert OK): home card hands its pictures to the case (no home fetch), layout from the start (texts never move), hold measured from the gate. Transition test (?pwt=1, head): no flight, white fade on locked cards; unlocked cases show the loader from the first paint. |
+| 2026-12-17 | dist/password-media.min.js | 00dc93fbccce61d2af75bdd28e78b8155865a563 | LIVE (Albert OK): frame picture requested at its final size and kept out of the sharp-images upgrade (it vanished mid-fade). |
 | 2026-12-17 | dist/password-media.min.js + dist/password-transition.min.js | 0204446f5e15137eeefec41b27d6244c65d7d9ef | LIVE (Albert OK): Notes backdrop blur by downscaling (canvas filter is a no-op in Safari). Transition test (?pwt=1): flies only once the target box holds still. |
 | 2026-12-17 | dist/password-media.min.js | 9274047b1c267e9263a0d3e8dca7117f015d2be8 | LIVE (Albert OK): Noa Notes desktop backdrop above the loop only blurred (no streaks), blur runs into the top of the photo, longer soft mask. Also the hook for the ?pwt=1 transition test (inert without it). |
 | 2026-12-17 | dist/password-transition.min.js | bf8c60507818503f0b61b73e617ae78ed089b45e | TEST ?pwt=1 (site head line "PASSWORD TRANSITION TEST"): home card picture flies into the password gate frame or the hero of an unlocked case. |
