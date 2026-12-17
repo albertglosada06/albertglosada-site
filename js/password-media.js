@@ -65,10 +65,14 @@
   var root = document.documentElement;
   root.classList.add("agpwm-hold");
   function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
-  var holdTimer = 0;
+  var holdTimer = 0, slow = false;
+  /* hide the frame until its picture is ready; once the picture is slow (see mount), keep the frame showing as a placeholder */
+  function hide(fig) { fig.classList.remove("agpwm-in"); fig.classList.add(slow ? "agpwm-ph" : "agpwm-wait"); }
   /* the frame is ready: it fades in, or, coming from a home card (js/password-transition.js, test ?pwt=1), the card's
      picture flies into it and the texts start halfway through the flight */
   function reveal(fig) {
+    /* the frame is already showing as a placeholder (slow picture): the picture just fades in inside it */
+    if (fig.classList.contains("agpwm-ph")) { fig.classList.remove("agpwm-ph", "agpwm-wait"); return; }
     fig.classList.remove("agpwm-wait");
     var T = window.__agPwT;
     if (T && T.land(fig)) return setTimeout(release, T.d * .5);
@@ -92,6 +96,9 @@
     G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
     G + " .agpwm-media>video.is-on{opacity:1}" +
     G + " .agpwm-media.agpwm-wait{opacity:0}" +
+    /* slow picture (18 Dec, Albert): the frame shows empty in the cards' grey and the picture fades in inside it */
+    G + " .agpwm-media>img{transition:opacity 400ms ease}" +
+    G + " .agpwm-media.agpwm-ph>img," + G + " .agpwm-media.agpwm-ph>video{opacity:0!important}" +
     G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both}" +
     /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
     "@media (max-width:1023px){" +
@@ -219,7 +226,7 @@
      Reduced motion or a slow video: the poster. */
   function ready(fig, z, low) {
     var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
-    fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+    fig.dataset.r = "1"; hide(fig);
     function show() { if (shown) return; shown = true; reveal(fig); }
     function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
     if (!v) return fromPoster();
@@ -251,6 +258,18 @@
     if (g.querySelector(K)) return;
     /* the texts wait for the picture, at most 2.5s from here (the gate is built) */
     if (!holdTimer) holdTimer = setTimeout(release, 2500);
+    /* the picture is slow (direct link, slow phone): after 600ms the frame shows empty, in its place, and the texts come in;
+       the picture fades in inside it when it arrives (Albert, 17 Dec: no blank page, nothing moves) */
+    setTimeout(function () {
+      if (slow || !document.documentElement.classList.contains("agpw-m") || !document.contains(g)) return;
+      slow = true; release();
+      var f = g.querySelector(K);
+      if (f) { if (f.classList.contains("agpwm-wait")) { f.classList.remove("agpwm-wait"); f.classList.add("agpwm-ph", "agpwm-in"); } return; }
+      var ph = document.createElement("figure");
+      ph.className = "agpwm-media agpwm-ph agpwm-in" + (nar ? " agpwm-mob" : "");
+      ph.setAttribute("aria-hidden", "true"); ph.setAttribute("data-ph", "");
+      if (nar) { g.insertBefore(ph, g.firstChild); sizeMob(g); } else g.appendChild(ph);
+    }, 600);
     /* the two-column / picture-on-top layout from the start, so the texts never move when the picture arrives */
     if (!document.getElementById("agpwm-style")) {
       var st0 = document.createElement("style"); st0.id = "agpwm-style"; st0.textContent = CSS; document.head.appendChild(st0);
@@ -270,7 +289,8 @@
     p.then(function (src) {
       if (!loop && LOOPS[slug] && !own) loop = LOOPS[slug];
       if (!src) { document.documentElement.classList.remove("agpw-m"); return release(); }
-      if (!document.contains(g) || g.querySelector(K)) return;
+      var old = g.querySelector(K);
+      if (!document.contains(g) || (old && !old.hasAttribute("data-ph"))) return;
       if (!document.getElementById("agpwm-style")) {
         var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
       }
@@ -312,15 +332,16 @@
       }
       /* the layout rules apply from here on, before the frame is shown (or measured by the transition) */
       document.documentElement.classList.add("agpw-m");
+      if (old) { hide(fig); old.replaceWith(fig); nar && sizeMob(g); }
       if (nar) {
-        g.insertBefore(fig, g.firstChild); sizeMob(g);
+        old || g.insertBefore(fig, g.firstChild); sizeMob(g);
         /* the gate sizes its text block after fonts load and the headline is measured: follow it */
         var wr = g.querySelector(".super-password-protection__wrapper");
         window.ResizeObserver && wr && new ResizeObserver(function () { sizeMob(g); }).observe(wr);
-      } else g.appendChild(fig);
+      } else if (!old) g.appendChild(fig);
       /* a still image shows as soon as it has loaded; loops wait in ready() */
-      if (!fig.classList.contains("agpwm-wait")) {
-        fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
+      if (!fig.dataset.r) {
+        hide(fig);
         var go = function () { reveal(fig); };
         img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
       }
