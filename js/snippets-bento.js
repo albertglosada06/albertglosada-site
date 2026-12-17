@@ -24,11 +24,11 @@
     { k: "snippet-08-donettes-grafica", c: 1, w: 8, r: 1, h: 4, m: "w" },
     { k: "snippet-07-lavuelta", c: 9, w: 4, r: 1, h: 4, m: "s", crop: [779, 80, 402, 500] },
     { k: "snippet-04-nescafe", c: 1, w: 5, r: 5, h: 3, m: "w", crop: [391, 80, 789, 500] },
-    { k: "snippet-06-lavuelta-logo", c: 6, w: 3, r: 5, h: 3, m: "s", crop: [600, 0, 1200, 1200] },
+    { k: "snippet-07-lavuelta", c: 6, w: 3, r: 5, h: 3, m: "s", crop: [1372, 84, 500, 500] },
     { k: "snippet-02-donuts-pocket-ad", c: 9, w: 4, r: 5, h: 6, m: "t", crop: [846, 60, 700, 1060] },
     { k: "snippet-11-donettes-3d", c: 1, w: 3, r: 8, h: 3, m: "s", crop: [540, 0, 1080, 1080], video: 1 },
     { k: "snippet-09-fontvella", c: 4, w: 5, r: 8, h: 3, m: "w", crop: [386, 86, 787, 488] },
-    { k: "snippet-05-donettes-mupi", c: 1, w: 4, r: 11, h: 6, m: "t", crop: [1570, 0, 792, 1200] },
+    { k: "snippet-05-donettes-mupi", c: 1, w: 4, r: 11, h: 6, m: "t", crop: [1144, 0, 792, 1200] },
     { k: "snippet-04-nescafe", c: 5, w: 5, r: 11, h: 3, m: "s", crop: [391, 620, 789, 500] },
     { k: "snippet-10-milkana", c: 10, w: 3, r: 11, h: 3, m: "s", crop: [703, 106, 1060, 1060] },
     { k: "snippet-07-lavuelta", c: 5, w: 5, r: 14, h: 3, m: "w", crop: [1220, 620, 799, 500] },
@@ -51,7 +51,7 @@
     "@media (hover:hover){" + P + " .snb-t:hover>img," + P + " .snb-t:hover>video{transform:scale(1.03)}" + P + " .snb-t:hover .snb-tags{opacity:1;transform:none}}" +
     P + " .snb-t:focus-visible{box-shadow:0 0 0 2px #f5f5f3,0 0 0 4px var(--ink,#111)}" +
     P + " .snb-t:focus-visible .snb-tags{opacity:1;transform:none}" +
-    "@container (max-width:599px){" + P + " .snb-g{gap:" + GAP_S + "px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:calc((100cqi - " + GAP_S + "px)/4);grid-auto-flow:row dense}" +
+    "@container (max-width:599px){" + P + " .snb-g{gap:" + GAP_S + "px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:calc((100cqi - " + (3 * GAP_S) + "px)/4);grid-auto-flow:row dense}" +
     P + " .snb-g>.snb-t{grid-column:auto!important;grid-row:auto!important}" +
     P + " .snb-g>.snb-m-w{grid-column:span 2!important;grid-row:span 2!important}" +
     P + " .snb-g>.snb-m-s{grid-row:span 2!important}" +
