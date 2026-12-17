@@ -4,9 +4,13 @@
    wide screens, the slot above the text on phones and tablets). Then the gate's texts come in, in reading order.
    The site opens cases with a full page load (js/site-body.js NAVIGATION), so the picture is handed over in sessionStorage
    (agPwtHand: slug, picture, position, rect) and drawn on the new page before its first paint.
-   On the case page the picture is html::before, driven only by a <style> in the head (no element and no class added to the
-   markup React hydrates, same rule as CASE HERO HOLD). js/password-media.js calls window.__agPwT.land(fig) when its frame
-   is ready. Direct visits, reloads, reduced motion and unlocked cases: no handover, the page loads as before.
+   On the case page the picture is first html::before, driven only by a <style> in the head (no element in the markup React
+   hydrates, same rule as CASE HERO HOLD). As soon as its target is laid out it becomes a real element and flies there,
+   decelerating, while it cross-fades into the target's own picture: the gate's media frame (js/password-media.js adds it)
+   or, when the case is already unlocked in this browser, the case's hero image. The target shows once it is ready and the
+   flight is over (password-media calls window.__agPwT.land(fig) when its frame is ready). v2 17 Dec: Albert found v1 abrupt
+   (picture waited, then jumped; it cross-faded only after landing; unlocked cases just faded it away).
+   Direct visits, reloads and reduced motion: no handover, the page loads as before.
    Loaded with a plain <script src> in the Super SITE head (no defer), so it runs before the first paint. */
 (function () {
   try {
@@ -74,66 +78,94 @@
   try { h = JSON.parse(sessionStorage.getItem(HAND) || "null"); sessionStorage.removeItem(HAND); } catch (e) {}
   if (!h || h.slug !== slug || Date.now() - h.t > 5000) return;
 
+  var EASE2 = "cubic-bezier(.32,.72,0,1)"; /* flight: quick start, long soft landing */
   var st = document.createElement("style");
   st.id = "agpwt";
-  var box = { x: h.rect[0], y: h.rect[1], w: h.rect[2], h: h.rect[3], r: h.rad, o: 1, ms: 0, fade: 0 };
-  function draw() {
-    st.textContent =
-      "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;box-sizing:border-box;" +
-      "left:" + box.x + "px;top:" + box.y + "px;width:" + box.w + "px;height:" + box.h + "px;border-radius:" + box.r + ";opacity:" + box.o + ";" +
-      "background:#f5f5f3 url(\"" + h.src + "\") " + h.pos + "/cover no-repeat;" +
-      "transition:left " + box.ms + "ms " + EASE + ",top " + box.ms + "ms " + EASE + ",width " + box.ms + "ms " + EASE + ",height " + box.ms + "ms " + EASE +
-      ",border-radius " + box.ms + "ms " + EASE + ",opacity " + box.fade + "ms ease}" +
-      /* the gate's own loading mark would sit under the picture: the picture is the loading state now */
-      ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader{visibility:hidden!important}";
-  }
-  draw();
+  var R = h.rect;
+  st.textContent =
+    "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;" +
+    "border-radius:" + h.rad + ";background:#f5f5f3 url(\"" + h.src + "\") " + h.pos + "/cover no-repeat}" +
+    /* the loading marks would sit under the picture: the picture is the loading state now */
+    ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader,body::after{visibility:hidden!important}";
   (document.head || document.documentElement).appendChild(st);
 
-  var done = false;
-  function out(ms) {
-    if (done) return; done = true;
-    box.fade = ms; box.o = 0; draw();
-    setTimeout(function () { st.remove(); }, ms + 50);
+  var g = null, A = null, B = null, tgt = null, kind = "", flying = false, flown = false, isReady = false, ended = false, D = 0;
+  function finish() {
+    if (ended) return; ended = true;
+    if (tgt) tgt.style.opacity = "";
+    var kill = function () { st.remove(); g && g.remove(); };
+    if (g) { g.style.transition = "opacity 240ms ease"; g.style.opacity = "0"; setTimeout(kill, 280); }
+    else { st.textContent = st.textContent.replace("html::before{", "html::before{opacity:0;transition:opacity 240ms ease;"); setTimeout(kill, 280); }
+  }
+  function maybeEnd() { if (flown && isReady) finish(); }
+  function layer(src, pos, fit) {
+    var i = new Image(); i.alt = ""; i.decoding = "sync"; i.src = src;
+    i.style.cssText = "position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:" + (fit || "cover") + ";object-position:" + (pos || "50% 50%");
+    return i;
+  }
+  function rectOf(el) { var r = el.getBoundingClientRect(); return r.width && r.height ? r : null; }
+  function fly(el, k) {
+    if (flying || ended) return;
+    var r = rectOf(el); if (!r) return;
+    flying = true; tgt = el; kind = k;
+    var wide = innerWidth >= 1024; D = wide ? 760 : 620;
+    window.__agPwT.d = D;
+    if (k === "fig") el.style.opacity = "0";
+    /* the head picture becomes an element with two layers: the card's picture and the target's own */
+    var ti = k === "fig" ? el.querySelector("img") : el, tcs = ti && getComputedStyle(ti);
+    g = document.createElement("div");
+    g.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;isolation:isolate;background:#f5f5f3;" +
+      "left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;border-radius:" + h.rad;
+    A = layer(h.src, h.pos); g.appendChild(A);
+    if (ti && (ti.currentSrc || ti.src)) {
+      B = layer(ti.currentSrc || ti.src, tcs.objectPosition, tcs.objectFit === "contain" ? "cover" : tcs.objectFit);
+      B.style.opacity = "0"; g.appendChild(B);
+    }
+    document.body.appendChild(g);
+    st.textContent = st.textContent.replace(/html::before\{[^}]*\}/, "");
+    var rad = (tcs && tcs.borderRadius && tcs.borderRadius !== "0px") ? tcs.borderRadius : "12px";
+    g.getBoundingClientRect();
+    var t0 = performance.now(), last = "";
+    function aim() {
+      var q = rectOf(el); if (!q) return;
+      var key = [q.left, q.top, q.width, q.height].map(Math.round).join(); if (key === last) return; last = key;
+      var left = Math.max(160, D - (performance.now() - t0));
+      g.style.transition = ["left", "top", "width", "height", "border-radius"].map(function (p) { return p + " " + left + "ms " + EASE2; }).join(",");
+      g.style.left = q.left + "px"; g.style.top = q.top + "px"; g.style.width = q.width + "px"; g.style.height = q.height + "px"; g.style.borderRadius = rad;
+    }
+    aim();
+    if (B) { B.style.transition = "opacity " + Math.round(D * .55) + "ms ease " + Math.round(D * .2) + "ms"; B.style.opacity = "1"; }
+    (function follow() { if (performance.now() - t0 < D + 100 && !ended) { aim(); requestAnimationFrame(follow); } })();
+    setTimeout(function () { flown = true; maybeEnd(); }, D + 40);
+    /* the hero: ready when the case shows (CASE HERO HOLD in site-head lets go once the picture has decoded) */
+    if (k === "hero") (function wait() { if (ended) return; if (!document.getElementById("ag-hero-hold") && el.complete) { isReady = true; maybeEnd(); } else setTimeout(wait, 60); })();
   }
   window.__agPwT = {
-    d: 0,
-    /* fig = the gate's media frame, laid out and ready to show. Returns false when there is nothing to land. */
+    d: 600,
+    /* password-media: its frame is ready to show (it leaves the showing to us). Returns false when not ours. */
     land: function (fig) {
-      if (done || !st.isConnected) return false;
-      done = true;
-      var wide = innerWidth >= 1024, D = wide ? 640 : 520;
-      this.d = D;
-      fig.style.opacity = "0";
-      /* measured after layout settles (two frames), and followed while it flies: the gate can still resize its text block */
-      var t0 = 0, last = "";
-      function aim() {
-        var r = fig.getBoundingClientRect();
-        if (!r.width) return;
-        var k = [r.left, r.top, r.width, r.height].map(Math.round).join();
-        if (k === last) return;
-        last = k;
-        box.ms = t0 ? Math.max(120, D - (performance.now() - t0)) : D;
-        box.x = r.left; box.y = r.top; box.w = r.width; box.h = r.height; box.r = "12px"; draw();
-      }
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        aim(); t0 = performance.now();
-        (function follow() { if (performance.now() - t0 < D) { aim(); requestAnimationFrame(follow); } })();
-        /* landed: the real frame (its own crop, loop or 4:5 art) takes over under the picture, which fades away */
-        setTimeout(function () {
-          fig.style.opacity = "";
-          box.fade = 220; box.o = 0; draw();
-          setTimeout(function () { st.remove(); }, 270);
-        }, D);
-      }); });
+      if (ended) return false;
+      if (!flying) fly(fig, "fig");
+      if (tgt !== fig) return false;
+      isReady = true; maybeEnd();
       return true;
     }
   };
-  /* nothing to land on (the case is already unlocked in this browser, or the media never came): fade out */
-  function check() {
-    if (done) return;
-    if (!document.querySelector(".super-password-protection") && document.querySelector("article.notion-root")) out(250);
-  }
-  addEventListener("load", function () { setTimeout(check, 300); setTimeout(check, 1200); });
-  setTimeout(function () { if (st.isConnected && !box.ms) { done = false; out(250); } }, 7000);
+  /* find the target as soon as it is laid out: the gate's media frame, or the hero of an unlocked case */
+  var t00 = Date.now();
+  (function seek() {
+    if (flying || ended) return;
+    var wide = innerWidth >= 1024;
+    var fig = document.documentElement.classList.contains("agpw-m") && document.querySelector(".super-password-protection .agpwm-media" + (wide ? ":not(.agpwm-mob)" : ".agpwm-mob"));
+    if (fig) fly(fig, "fig");
+    else if (!document.querySelector(".super-password-protection")) {
+      var hero = document.querySelector("article.notion-root .notion-callout.bg-green-light .notion-image img");
+      if (hero) fly(hero, "hero");
+    }
+    if (flying) return;
+    if (Date.now() - t00 > 6000) return finish();
+    requestAnimationFrame(seek);
+  })();
+  /* safety: never leave the picture on screen */
+  setTimeout(function () { if (!ended) finish(); }, 9000);
 })();
