@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js + dist/password-transition.min.js | 0204446f5e15137eeefec41b27d6244c65d7d9ef | LIVE (Albert OK): Notes backdrop blur by downscaling (canvas filter is a no-op in Safari). Transition test (?pwt=1): flies only once the target box holds still. |
 | 2026-12-17 | dist/password-media.min.js | 9274047b1c267e9263a0d3e8dca7117f015d2be8 | LIVE (Albert OK): Noa Notes desktop backdrop above the loop only blurred (no streaks), blur runs into the top of the photo, longer soft mask. Also the hook for the ?pwt=1 transition test (inert without it). |
 | 2026-12-17 | dist/password-transition.min.js | bf8c60507818503f0b61b73e617ae78ed089b45e | TEST ?pwt=1 (site head line "PASSWORD TRANSITION TEST"): home card picture flies into the password gate frame or the hero of an unlocked case. |
 | 2026-12-17 | dist/password-media.min.js | c23fef4154fa8c0d6be7646ead7054cef621b0c6 | LIVE: tall 4:5 art now comes from Notion (Content Database files property "Password image", read from the home card); a loop whose name matches the file (noa-evidence-4x5) still plays from the repo. Same look as d677d066. |
