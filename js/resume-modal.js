@@ -359,6 +359,8 @@
     /* ?ai=1 test: on the agents view the dark file stands where the sheet was, so the move starts from it */
     var S = (rv && root.classList.contains("ag-rv-ai") ? rv.md : sheet).getBoundingClientRect();
     var h = Math.min(S.height, Math.max(120, window.innerHeight - S.top));
+    /* ?ai=1 test: scrolled down, the card starts from the part of the sheet on screen (it used to fall back to a fade) */
+    if (AIV && S.top < 0) { var t = 0; return { l: S.left, t: t, w: S.width, h: Math.max(120, Math.min(S.bottom, window.innerHeight) - t) }; }
     return { l: S.left, t: S.top, w: S.width, h: h };
   }
   /* the small sheet in the button, unrotated size around its centre */
@@ -568,7 +570,7 @@
     }
     /* ?ai=1 test: on the agents view the same close plays from the dark file (the paper card fades in over it, then folds back) */
     var face = rv && root.classList.contains("ag-rv-ai") ? rv.md : sheet;
-    var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
+    var miniOk = !rm && (AIV || scroller.scrollTop < 400) && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
       var R = sheetBox(), to = mini ? miniBox(mini) : origin;
