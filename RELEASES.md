@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/wide-layout.min.js (site BODY) | 9b60eaf88b81ebd6e85890e0942ecdbc4eb8653e | Fix: the Cabify carousel track is also a Notion gallery and got the column width/margin (first card pushed right and narrowed). Excluded with :not(.cc-track). |
 | 2026-12-17 | dist/wide-layout.min.js (site BODY) | bb59a57d1bf7be6986fe26becec853fab2260cf6 | Wider layout on desktop: navbar and the footer strip span the window, home project cards, Cabify carousel and Snippets grow up to 1440px. 24px side margin measured to what you see (logo mark, E-mail arrow, card edges); E-mail hover pill balanced (10px right padding). ?wide=0 turns it off in the tab. Replaces the ?wide= test (wide-test.min.js @84eae39d..4b5f4269). |
 | 2026-12-17 | dist/site-body.min.js (site BODY) | 844cd7b964d96ce61722e07a62990bbec607d21e | Case carousels start at the first slide: an untouched carousel that scrolls while off screen goes back to slide 1 (late case CSS made Chrome re-snap video-first carousels to slide 2: Evidence Explored, Notes x2). Was 4d890307. Verified live on Notes. |
 | 2026-12-17 | dist/case-system.min.css (5 cases) | d2903285f9bb30b3e43e2f497f2203483fca03c6 | Case h3 sub-heads keep -0.02em: the rule needs two :not(#id) to beat the site style's 7-class h2/h3 rule (the hero subtitle h3 after the green h1 is excluded). |
