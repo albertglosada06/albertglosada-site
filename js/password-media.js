@@ -1,20 +1,19 @@
-/* PASSWORD PAGE MEDIA (16 Dec 2026) · TEST, only with ?pwm=1 (kept for the tab in sessionStorage; ?pwm=0 turns it off).
-   Two columns on wide screens: the gate (eyebrow, headline, field, contact line) on the left, and on the right the same
-   image or loop the case uses on its home card, rounded on all four corners. From 1024px up. The text column (500px, 410px up to 1180) keeps the headline on three lines and the media takes the rest, 4:5 (?pwr=11 / 34),
-   capped at the window height (cover, so the card is zoomed in a little); ?pwc=11 gives back equal halves;
-   ?pwh=0 keeps the card's own 800x612 format. ?pwc=57 tries a 5/7 split instead of halves.
-   ?pwf=cover zooms every card to fill, even flat-background ones.
-   The image comes from the home page itself (the card's cover, which lives in Notion), so nothing is copied here; the two
-   Noa cards that play a loop on the home play the same files. Narrow screens, and cases with no home card, keep the
-   centred one-column gate. Works on top of js/password-page.js, which builds the gate. */
+/* PASSWORD PAGE MEDIA (live for everyone 17 Dec 2026; tested from 16 Dec behind ?pwm=1). ?pwm=0 turns it off for the tab.
+   Wide screens (1024px+): two columns, the gate (eyebrow, headline, field, contact line) on the left in a 500px column
+   (410px up to 1180) that keeps the headline on three lines, and on the right the case's media in a 4:5 frame rounded on
+   all corners, capped at the window height. Phones and tablets: the home card's own media, low, above the text.
+   The image is the case's home card cover, read from the home page (it lives in Notion), so nothing is copied here; the
+   Noa cards play their home loops. A few cases have art made for the tall frame (OWN, TALL below). Cases with no home
+   card keep the one-column gate. On load the media shows first, then the texts in reading order.
+   Works on top of js/password-page.js, which builds the gate. */
 (function () {
-  var KEY = "agPwm";
+  var KEY = "agPwmOff";
   var q = (location.search.match(/[?&]pwm=([^&]*)/) || [])[1];
   try {
-    if (q === "0") sessionStorage.removeItem(KEY);
-    else if (q != null) sessionStorage.setItem(KEY, "1");
-    if (sessionStorage.getItem(KEY) !== "1") return;
-  } catch (e) { if (q == null || q === "0") return; }
+    if (q === "0") sessionStorage.setItem(KEY, "1");
+    else if (q != null) sessionStorage.removeItem(KEY);
+    if (sessionStorage.getItem(KEY) === "1") return;
+  } catch (e) { if (q === "0") return; }
 
   var slug = (location.pathname.match(/^\/work\/([^/?#]+)/) || [])[1];
   if (!slug) return;
@@ -25,18 +24,17 @@
     "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
-  /* TEST ONLY: 4:5 art made for this page (Figma 746:2006). Going live, this moves to a Notion property of the case. */
+  /* 4:5 art made for this page (Figma 746:2006, page 04 · Home, PASSWORD column) */
   var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
-  /* TEST ONLY: Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
+  /* Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
      browser never matched the video's colours, so loop and background are one video, made from the card loop) */
   var TALL = { "noa-evidence": [CDN + "ec013b23a382b1f178cd40fc2ea25a2c733b8ee5/media/password/noa-evidence-4x5", "50% 50%"] };
-  /* TEST ONLY: loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
+  /* loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
   var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
-  var sp = function (k) { return (location.search.match(new RegExp("[?&]" + k + "=([^&]*)")) || [])[1]; };
-  var CARD = sp("pwh") === "0", COLS = sp("pwc") === "57" ? "minmax(0,5fr) minmax(0,7fr)" : sp("pwc") === "11" ? "minmax(0,1fr) minmax(0,1fr)" : "var(--agpwm-tc,500px) minmax(0,1fr)";
-  /* frame shape: 4:5 by default (?pwr=11 square, ?pwr=34 = 3:4); never taller than the window under the navbar */
-  var RATIO = { "45": "4/5", "34": "3/4", "11": "1/1" }[sp("pwr")] || "4/5";
+  var CARD = false, COLS = "var(--agpwm-tc,500px) minmax(0,1fr)";
+  /* frame shape 4:5, never taller than the window under the navbar */
+  var RATIO = "4/5";
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
 
   /* Reading order on load (17 Dec): the media first, then eyebrow, headline, field and contact line. The gate's texts
@@ -217,7 +215,7 @@
       fig.setAttribute("aria-hidden", "true");
       var img = new Image();
       img.alt = ""; img.decoding = "async";
-      if (!loop && !own && !card && sp("pwf") !== "cover") { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
+      if (!loop && !own && !card) { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
       img.src = src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
