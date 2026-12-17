@@ -1,16 +1,16 @@
 /* PASSWORD TRANSITION (TEST 17 Dec 2026, only with ?pwt=1; sessionStorage agPwt, ?pwt=0 off).
-   Home card -> case password page as one movement: the card's picture stays where it was while the home fades to white,
-   the case page opens with that same picture in the same place, and it flies into its frame on the gate (the 4:5 frame on
-   wide screens, the slot above the text on phones and tablets). Then the gate's texts come in, in reading order.
-   The site opens cases with a full page load (js/site-body.js NAVIGATION), so the picture is handed over in sessionStorage
-   (agPwtHand: slug, picture, position, rect) and drawn on the new page before its first paint.
-   On the case page the picture is first html::before, driven only by a <style> in the head (no element in the markup React
-   hydrates, same rule as CASE HERO HOLD). As soon as its target is laid out it becomes a real element and flies there,
-   decelerating, while it cross-fades into the target's own picture: the gate's media frame (js/password-media.js adds it)
-   or, when the case is already unlocked in this browser, the case's hero image. The target shows once it is ready and the
-   flight is over (password-media calls window.__agPwT.land(fig) when its frame is ready). v2 17 Dec: Albert found v1 abrupt
-   (picture waited, then jumped; it cross-faded only after landing; unlocked cases just faded it away).
-   Direct visits, reloads and reduced motion: no handover, the page loads as before.
+   Home card -> case password page as one movement: the card's picture leaves the card the moment you click and flies
+   towards where the gate's media frame will be, while the home fades to white; the case page opens with the picture where
+   the flight has got to, finishes the flight into the real frame and cross-fades into the frame's own picture. Then the
+   gate's texts come in, in reading order.
+   v3 (Albert, 17 Dec): no pause after the click (v1/v2 waited for the new page before moving, it read as lag); no zoom
+   (the picture keeps the frame's fit: an illustration on a flat colour is shown whole over that colour); 12px on all
+   corners; no animation into cases this browser has already unlocked (the click just opens the case, as before).
+   The site opens cases with a full page load (js/site-body.js NAVIGATION), so the flight is handed over in
+   sessionStorage (agPwtHand) and the new page carries on from the right point in time, before its first paint, as
+   html::before driven by a <style> in the head (no element in the markup React hydrates, as CASE HERO HOLD). Once the
+   frame (js/password-media.js) is laid out the picture becomes an element; password-media calls window.__agPwT.land(fig)
+   when the frame is ready to show. Unlocked cases are remembered in localStorage agPwtOpen when a case shows its content.
    Loaded with a plain <script src> in the Super SITE head (no defer), so it runs before the first paint. */
 (function () {
   try {
@@ -21,168 +21,239 @@
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   } catch (e) { return; }
 
-  var HAND = "agPwtHand";
-  var EASE = "cubic-bezier(.65,0,.35,1)";
-  var VEIL_MS = 200;
-  var Z = 39; /* under the navbar (z 40), which stays on screen through the whole change */
+  var HAND = "agPwtHand", OPEN = "agPwtOpen";
+  var D = 680;                                   /* the whole flight, from the click */
+  var EASE = [.32, .72, 0, 1];                   /* quick start, long soft landing */
+  var CSS_EASE = "cubic-bezier(" + EASE.join(",") + ")";
+  var Z = 39;                                    /* under the navbar (z 40), which stays on screen throughout */
+  var NAV = 52;                                  /* navbar height */
 
-  /* ---------- home: hand the clicked card's picture over ---------- */
+  function opened() { try { return JSON.parse(localStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; } }
+  function setOpen(slug, on) {
+    try { var o = opened(); if (!!o[slug] === on) return; if (on) o[slug] = 1; else delete o[slug]; localStorage.setItem(OPEN, JSON.stringify(o)); } catch (e) {}
+  }
+  /* y of a cubic-bezier at time x (Newton on x(t)) */
+  function ease(x) {
+    var p1 = EASE[0], q1 = EASE[1], p2 = EASE[2], q2 = EASE[3], t = x;
+    for (var i = 0; i < 8; i++) {
+      var xt = 3 * p1 * t * (1 - t) * (1 - t) + 3 * p2 * t * t * (1 - t) + t * t * t - x;
+      var dx = 3 * p1 * (1 - t) * (1 - t) + 6 * (p2 - p1) * t * (1 - t) + 3 * (1 - p2) * t * t;
+      if (Math.abs(xt) < 1e-4 || !dx) break;
+      t = Math.min(1, Math.max(0, t - xt / dx));
+    }
+    return 3 * q1 * t * (1 - t) * (1 - t) + 3 * q2 * t * t * (1 - t) + t * t * t;
+  }
+  function lerp(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
+
+  /* ---------- home ---------- */
   if (location.pathname === "/") {
-    var down = null;
-    addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e.clientY }; }, true);
-    addEventListener("click", function (e) {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
-      if (down && Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) return; /* a drag, not a click */
-      var t = e.target;
+    /* where the gate will put the media frame (same numbers as js/password-media.js); the case page corrects the rest */
+    var predict = function () {
+      var vw = document.documentElement.clientWidth, vh = innerHeight;
+      if (innerWidth >= 1024) {
+        var gw = Math.min(1200, vw), tc = innerWidth <= 1180 ? 410 : 500, gap = Math.min(56, Math.max(40, innerWidth * .04));
+        var w = gw - tc - gap, h = Math.min(w * 5 / 4, vh - NAV - 48);
+        return [(vw - gw) / 2 + tc + gap, NAV + 24 + Math.max(0, (vh - NAV - 48 - h) / 2), w, h];
+      }
+      var mw = Math.min(vw - 32, 700), mh = mw * (innerWidth <= 768 ? 250 / 358 : 2 / 3);
+      return [(vw - mw) / 2, innerWidth <= 768 ? 64 : Math.max(64, (vh - mh) / 2 - 140), mw, mh];
+    };
+    /* the card pictures that are an illustration on a flat colour (flat top or bottom row) are shown whole in the tall
+       frame, the colour carried on (password-media extend()): learn that here, so the flight does the same from the start */
+    var FITS = {};
+    var rowColour = function (d, w, y) {
+      var r = 0, g = 0, b = 0, mn = [255, 255, 255], mx = [0, 0, 0];
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4, c = [d[i], d[i + 1], d[i + 2]];
+        for (var k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], c[k]); mx[k] = Math.max(mx[k], c[k]); }
+        r += c[0]; g += c[1]; b += c[2];
+      }
+      return mx[0] - mn[0] < 8 && mx[1] - mn[1] < 8 && mx[2] - mn[2] < 8 ? "rgb(" + Math.round(r / w) + "," + Math.round(g / w) + "," + Math.round(b / w) + ")" : "";
+    };
+    var learn = function (slug, src) {
+      if (FITS[slug] || !src) return;
+      FITS[slug] = { fit: "cover" };
+      var im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function () {
+        try {
+          var W = 120, H = Math.max(2, Math.round(W * im.naturalHeight / im.naturalWidth)), cv = document.createElement("canvas");
+          cv.width = W; cv.height = H; var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, W, H);
+          var d = cx.getImageData(0, 0, W, H).data, top = rowColour(d, W, 1), bot = rowColour(d, W, H - 2);
+          if (top || bot) FITS[slug] = { fit: "contain", bg: "linear-gradient(" + (top || bot) + " 50%," + (bot || top) + " 50%)", pos: top && bot ? "50% 50%" : top ? "50% 100%" : "50% 0%" };
+        } catch (e) {}
+      };
+      im.src = src;
+    };
+    var cardOf = function (t) {
       var card = t && t.closest && t.closest(".page__index .notion-collection-gallery > .notion-collection-card");
-      if (!card || card.closest(".notion-callout") || card.classList.contains("cc-peek") || card.classList.contains("ht-sn")) return;
-      if (t.closest("button, [role=button], .ht-tip, [data-tip]")) return;
+      if (!card || card.closest(".notion-callout") || card.classList.contains("cc-peek") || card.classList.contains("ht-sn")) return null;
       var a = card.matches("a[href]") ? card : card.querySelector('a[href^="/work/"]');
       var href = a && a.getAttribute("href"), slug = (href && href.match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
       var img = card.querySelector("img.notion-collection-card__cover, .notion-collection-card__cover img");
-      if (!slug || !img) return;
-      var v = card.querySelector("video"), shown = v && v.offsetWidth ? v : img;
-      var r = img.getBoundingClientRect();
+      return slug && img ? { card: card, href: href, slug: slug, img: img, video: card.querySelector("video") } : null;
+    };
+    var srcOf = function (c) { return (c.video && c.video.poster) || c.img.currentSrc || c.img.src; };
+    /* learn every card's fit once the home has settled; start loading the case as soon as the pointer is on its card */
+    addEventListener("load", function () {
+      setTimeout(function () {
+        [].forEach.call(document.querySelectorAll(".page__index .notion-collection-gallery > .notion-collection-card"), function (el) {
+          var c = cardOf(el); c && learn(c.slug, srcOf(c));
+        });
+      }, 1200);
+    });
+    var fetched = {};
+    var warm = function (e) {
+      var c = cardOf(e.target); if (!c || fetched[c.href] || opened()[c.slug]) return;
+      fetched[c.href] = 1;
+      var l = document.createElement("link"); l.rel = "prefetch"; l.href = c.href; document.head.appendChild(l);
+    };
+    addEventListener("pointerover", warm, true);
+
+    var down = null;
+    addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e.clientY }; warm(e); }, true);
+    addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      if (down && Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) return; /* a drag, not a click */
+      if (e.target.closest && e.target.closest("button, [role=button], .ht-tip, [data-tip]")) return;
+      var c = cardOf(e.target);
+      if (!c || opened()[c.slug]) return; /* already unlocked here: the case opens as before, no animation */
+      var r = c.img.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
-      var cs = getComputedStyle(img);
+      var from = [r.left, r.top, r.width, r.height], to = predict();
+      var wide = innerWidth >= 1024, f = wide && FITS[c.slug] && FITS[c.slug].fit === "contain" ? FITS[c.slug] : null;
       var hand = {
-        slug: slug,
-        src: (v && v.poster) || img.currentSrc || img.src,
-        pos: getComputedStyle(shown).objectPosition || "50% 50%",
-        rect: [r.left, r.top, r.width, r.height],
-        rad: "12px", /* all four corners: the card image is only rounded on top because the card text sits under it (Albert, 17 Dec) */
-        t: Date.now()
+        slug: c.slug, src: srcOf(c),
+        pos: f ? f.pos : getComputedStyle(c.video && c.video.offsetWidth ? c.video : c.img).objectPosition || "50% 50%",
+        fit: f ? "contain" : "cover", bg: f ? f.bg : "#f5f5f3",
+        from: from, to: to, t0: Date.now(), d: D
       };
       try { sessionStorage.setItem(HAND, JSON.stringify(hand)); } catch (err) { return; }
       e.preventDefault(); e.stopImmediatePropagation();
 
-      /* the home fades to white around the picture, which stays put; the new page opens with the same picture there */
-      var veil = document.createElement("div"), ghost = document.createElement("div");
-      veil.className = "agpwt-veil"; ghost.className = "agpwt-ghost";
-      veil.style.cssText = "position:fixed;inset:0;z-index:" + Z + ";background:#fff;opacity:0;transition:opacity " + VEIL_MS + "ms ease;pointer-events:none";
-      ghost.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;background:#f5f5f3 url(\"" + hand.src + "\") " + hand.pos + "/cover no-repeat;" +
-        "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;border-radius:" + hand.rad;
+      var veil = document.createElement("div"), ghost = document.createElement("div"), pic = new Image();
+      veil.style.cssText = "position:fixed;inset:0;z-index:" + Z + ";background:#fff;opacity:0;transition:opacity 240ms ease;pointer-events:none";
+      ghost.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;border-radius:12px;background:" + hand.bg + ";" +
+        "left:" + from[0] + "px;top:" + from[1] + "px;width:" + from[2] + "px;height:" + from[3] + "px";
+      pic.src = hand.src; pic.alt = "";
+      pic.style.cssText = "position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:" + hand.fit + ";object-position:" + hand.pos;
+      ghost.appendChild(pic);
       document.body.appendChild(veil); document.body.appendChild(ghost);
-      veil.getBoundingClientRect(); veil.style.opacity = "1";
-      setTimeout(function () { location.assign(href); }, VEIL_MS);
-      /* back from the case (page restored from the cache): the home as it was */
-      addEventListener("pageshow", function f(ev) { if (!ev.persisted) return; veil.remove(); ghost.remove(); removeEventListener("pageshow", f); });
+      ghost.getBoundingClientRect();
+      veil.style.opacity = "1";
+      ghost.style.transition = ["left", "top", "width", "height"].map(function (p) { return p + " " + D + "ms " + CSS_EASE; }).join(",");
+      ghost.style.left = to[0] + "px"; ghost.style.top = to[1] + "px"; ghost.style.width = to[2] + "px"; ghost.style.height = to[3] + "px";
+      /* the case starts loading at once (the picture keeps flying on this page until the new one takes over) */
+      requestAnimationFrame(function () { location.assign(c.href); });
+      addEventListener("pageshow", function back(ev) { if (!ev.persisted) return; veil.remove(); ghost.remove(); removeEventListener("pageshow", back); });
     }, true);
     return;
   }
 
-  /* ---------- case page: the picture arrives where it left, then flies into the gate ---------- */
+  /* ---------- case page ---------- */
   var slug = (location.pathname.match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
   if (!slug) return;
+  /* remember whether this browser has the case unlocked (content shown) or not (gate shown) */
+  (function watch() {
+    var gate = document.querySelector(".super-password-protection"), art = document.querySelector("article.notion-root");
+    if (gate) setOpen(slug, false);
+    else if (art) setOpen(slug, true);
+    setTimeout(watch, 500);
+  })();
+
   var h = null;
   try { h = JSON.parse(sessionStorage.getItem(HAND) || "null"); sessionStorage.removeItem(HAND); } catch (e) {}
-  if (!h || h.slug !== slug || Date.now() - h.t > 5000) return;
+  if (!h || h.slug !== slug || Date.now() - h.t0 > 6000) return;
 
-  var EASE2 = "cubic-bezier(.32,.72,0,1)"; /* flight: quick start, long soft landing */
-  var st = document.createElement("style");
-  st.id = "agpwt";
-  var R = h.rect;
-  st.textContent =
-    "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;" +
-    "border-radius:12px;background:#f5f5f3 url(\"" + h.src + "\") " + h.pos + "/cover no-repeat}" +
-    /* the loading marks would sit under the picture: the picture is the loading state now */
-    ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader,body::after{visibility:hidden!important}";
+  /* carry on the flight from where it has got to by now */
+  var k0 = Math.min(1, (Date.now() - h.t0) / h.d), now = lerp(h.from, h.to, ease(k0)), rest = Math.max(0, h.d - (Date.now() - h.t0));
+  var st = document.createElement("style"); st.id = "agpwt";
+  var g = null, tgt = null, flown = false, isReady = false, ended = false;
+  function pseudo(r, ms) {
+    st.textContent =
+      "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;border-radius:12px;" +
+      "left:" + r[0] + "px;top:" + r[1] + "px;width:" + r[2] + "px;height:" + r[3] + "px;" +
+      "background:url(\"" + h.src + "\") " + h.pos + "/" + h.fit + " no-repeat," + h.bg + ";" +
+      (ms ? "transition:" + ["left", "top", "width", "height"].map(function (p) { return p + " " + ms + "ms cubic-bezier(.2,.7,.3,1)"; }).join(",") + ";" : "") + "}" +
+      /* the loading marks would sit under the picture: the picture is the loading state now */
+      ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader,body::after{visibility:hidden!important}";
+  }
+  pseudo(now, 0);
   (document.head || document.documentElement).appendChild(st);
+  if (rest > 30) requestAnimationFrame(function () { requestAnimationFrame(function () { if (!g && !ended) pseudo(h.to, rest); }); });
 
-  var g = null, A = null, B = null, tgt = null, kind = "", flying = false, flown = false, isReady = false, ended = false, D = 0;
-  function finish() {
+  function finish(ms) {
     if (ended) return; ended = true;
     if (tgt) tgt.style.opacity = "";
-    var kill = function () { st.remove(); g && g.remove(); };
-    if (g) { g.style.transition = "opacity 240ms ease"; g.style.opacity = "0"; setTimeout(kill, 280); }
-    else { st.textContent = st.textContent.replace("html::before{", "html::before{opacity:0;transition:opacity 240ms ease;"); setTimeout(kill, 280); }
+    ms = ms || 240;
+    if (g) { g.style.transition = "opacity " + ms + "ms ease"; g.style.opacity = "0"; }
+    else st.textContent = st.textContent.replace("html::before{", "html::before{opacity:0;transition:opacity " + ms + "ms ease;");
+    setTimeout(function () { st.remove(); g && g.remove(); }, ms + 40);
   }
   function maybeEnd() { if (flown && isReady) finish(); }
   function layer(src, pos, fit) {
     var i = new Image(); i.alt = ""; i.decoding = "sync"; i.src = src;
-    i.style.cssText = "position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:" + (fit || "cover") + ";object-position:" + (pos || "50% 50%");
+    i.style.cssText = "position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:" + fit + ";object-position:" + (pos || "50% 50%");
     return i;
   }
   function rectOf(el) { var r = el.getBoundingClientRect(); return r.width && r.height ? r : null; }
-  function fly(el, k) {
-    if (flying || ended) return;
+  /* the frame is laid out: the picture becomes an element and lands on it */
+  function land(el) {
+    if (g || ended) return;
     var r = rectOf(el); if (!r) return;
-    flying = true; tgt = el; kind = k;
-    var wide = innerWidth >= 1024; D = wide ? 760 : 620;
-    window.__agPwT.d = D;
-    if (k === "fig") el.style.opacity = "0";
-    /* the head picture becomes an element with two layers: the card's picture and the target's own */
-    var ti = k === "fig" ? el.querySelector("img") : el, tcs = ti && getComputedStyle(ti);
-    /* the picture never zooms past its final size: when the frame shows its picture whole ("contain", with the card's flat
-       colour carried on above and below), the card picture in flight does the same over that colour (Albert, 17 Dec) */
+    tgt = el; el.style.opacity = "0";
+    var b = getComputedStyle(document.documentElement, "::before");
+    var at = [parseFloat(b.left), parseFloat(b.top), parseFloat(b.width), parseFloat(b.height)];
+    if (at.some(isNaN)) at = h.to;
+    var ti = el.querySelector("img"), tcs = ti && getComputedStyle(ti);
     var fit = tcs && tcs.objectFit === "contain" ? "contain" : "cover";
-    var fbg = k === "fig" && el.style.background;
     g = document.createElement("div");
-    g.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;isolation:isolate;background:#f5f5f3;" +
-      "left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;border-radius:12px";
-    if (fbg) g.style.background = fbg;
-    A = layer(h.src, fit === "contain" ? tcs.objectPosition : h.pos, fit); g.appendChild(A);
-    var bsrc = ti && (ti.currentSrc || ti.src), other = bsrc && bsrc.split("?")[0] !== h.src.split("?")[0];
-    if (bsrc) {
-      B = layer(bsrc, tcs.objectPosition, fit);
-      B.style.opacity = "0"; g.appendChild(B);
-    }
+    g.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;isolation:isolate;border-radius:12px;" +
+      "background:" + (el.style.background || h.bg) + ";left:" + at[0] + "px;top:" + at[1] + "px;width:" + at[2] + "px;height:" + at[3] + "px";
+    g.appendChild(layer(h.src, h.pos, h.fit));
+    var bsrc = ti && (ti.currentSrc || ti.src), B = null;
+    if (bsrc) { B = layer(bsrc, tcs.objectPosition, fit); B.style.opacity = "0"; g.appendChild(B); }
     document.body.appendChild(g);
     st.textContent = st.textContent.replace(/html::before\{[^}]*\}/, "");
-    var rad = (tcs && tcs.borderRadius && tcs.borderRadius !== "0px") ? tcs.borderRadius : "12px";
     g.getBoundingClientRect();
-    var t0 = performance.now(), last = "";
+    var left = Math.max(260, h.d - (Date.now() - h.t0)), t0 = performance.now(), last = "";
     function aim() {
       var q = rectOf(el); if (!q) return;
       var key = [q.left, q.top, q.width, q.height].map(Math.round).join(); if (key === last) return; last = key;
-      var left = Math.max(160, D - (performance.now() - t0));
-      g.style.transition = ["left", "top", "width", "height", "border-radius"].map(function (p) { return p + " " + left + "ms " + EASE2; }).join(",");
-      g.style.left = q.left + "px"; g.style.top = q.top + "px"; g.style.width = q.width + "px"; g.style.height = q.height + "px"; g.style.borderRadius = rad;
+      var ms = Math.max(160, left - (performance.now() - t0));
+      g.style.transition = ["left", "top", "width", "height"].map(function (p) { return p + " " + ms + "ms cubic-bezier(.2,.7,.3,1)"; }).join(",");
+      g.style.left = q.left + "px"; g.style.top = q.top + "px"; g.style.width = q.width + "px"; g.style.height = q.height + "px";
     }
     aim();
-    /* a different picture (art made for the frame) takes over early, before the card picture has been stretched far */
-    if (B) { B.style.transition = other ? "opacity " + Math.round(D * .4) + "ms ease" : "opacity " + Math.round(D * .55) + "ms ease " + Math.round(D * .2) + "ms"; B.style.opacity = "1"; }
-    (function follow() { if (performance.now() - t0 < D + 100 && !ended) { aim(); requestAnimationFrame(follow); } })();
-    setTimeout(function () { flown = true; maybeEnd(); }, D + 40);
-    /* the hero: ready when the case shows (CASE HERO HOLD in site-head lets go once the picture has decoded) */
-    if (k === "hero") (function wait() { if (ended) return; if (!document.getElementById("ag-hero-hold") && el.complete) { isReady = true; maybeEnd(); } else setTimeout(wait, 60); })();
+    if (B) { B.style.transition = "opacity " + Math.round(Math.min(left, 360)) + "ms ease"; B.style.opacity = "1"; }
+    (function follow() { if (performance.now() - t0 < left + 80 && !ended) { aim(); requestAnimationFrame(follow); } })();
+    setTimeout(function () { flown = true; maybeEnd(); }, left + 30);
   }
   window.__agPwT = {
-    d: 600,
+    d: 400,
     /* password-media: its frame is ready to show (it leaves the showing to us). Returns false when not ours. */
     land: function (fig) {
       if (ended) return false;
-      if (!flying) fly(fig, "fig");
+      if (!g) land(fig);
       if (tgt !== fig) return false;
       isReady = true; maybeEnd();
       return true;
     }
   };
-  /* find the target as soon as it is laid out, and wait until its box holds still for a few frames: the first boxes can be
-     far too big (the hero is a square until the case CSS gives it its 3:1 shape; the frame before the gate grid applies),
-     and flying there first made the picture grow huge, then shrink (Albert, 17 Dec) */
-  var t00 = Date.now(), noHero = 0, prev = "", still = 0;
-  function steady(el, hero) {
-    var r = rectOf(el); if (!r) { still = 0; return false; }
-    if (hero && (r.width / r.height < 2 || !(el.naturalWidth > 0))) { still = 0; return false; }
-    var k = [r.left, r.top, r.width, r.height].map(Math.round).join();
-    still = k === prev ? still + 1 : 0; prev = k;
-    return still >= 3;
-  }
+  var t00 = Date.now(), prev = "", still = 0;
   (function seek() {
-    if (flying || ended) return;
+    if (g || ended) return;
     var wide = innerWidth >= 1024;
     var fig = document.documentElement.classList.contains("agpw-m") && document.querySelector(".super-password-protection .agpwm-media" + (wide ? ":not(.agpwm-mob)" : ".agpwm-mob"));
-    if (fig) { var fi = fig.querySelector("img"); if (fi && fi.complete && fi.naturalWidth && steady(fig)) fly(fig, "fig"); }
-    else if (!document.querySelector(".super-password-protection")) {
-      var hero = document.querySelector("article.notion-root .notion-callout.bg-green-light .notion-image img");
-      if (hero) { if (steady(hero, true)) fly(hero, "hero"); }
-      else if (document.querySelector("article.notion-root")) { noHero = noHero || Date.now(); if (Date.now() - noHero > 400) return finish(); }
+    if (fig) {
+      var r = rectOf(fig), fi = fig.querySelector("img");
+      var key = r ? [r.left, r.top, r.width, r.height].map(Math.round).join() : "";
+      still = key && key === prev ? still + 1 : 0; prev = key;
+      if (fi && fi.complete && fi.naturalWidth && still >= 2) return land(fig);
+    } else if (!document.querySelector(".super-password-protection") && document.querySelector("article.notion-root")) {
+      return finish(180); /* unlocked after all (now remembered): the picture just goes */
     }
-    if (flying) return;
     if (Date.now() - t00 > 6000) return finish();
     requestAnimationFrame(seek);
   })();
-  /* safety: never leave the picture on screen */
   setTimeout(function () { if (!ended) finish(); }, 9000);
 })();
