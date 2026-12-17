@@ -154,9 +154,11 @@
   if (!slug) return;
   /* remember whether this browser has the case unlocked (content shown) or not (gate shown) */
   (function watch() {
+    /* the case's content wins: an unlocked page can keep the gate's markup around after it shows the case (17 Dec: Albert's
+       unlocked cases were never remembered) */
     var gate = document.querySelector(".super-password-protection"), art = document.querySelector("article.notion-root");
-    if (gate) setOpen(slug, false);
-    else if (art) setOpen(slug, true);
+    if (art) setOpen(slug, true);
+    else if (gate && gate.querySelector("input[type=password]") && gate.getBoundingClientRect().height) setOpen(slug, false);
     setTimeout(watch, 500);
   })();
 
@@ -249,7 +251,7 @@
       var key = r ? [r.left, r.top, r.width, r.height].map(Math.round).join() : "";
       still = key && key === prev ? still + 1 : 0; prev = key;
       if (fi && fi.complete && fi.naturalWidth && still >= 2) return land(fig);
-    } else if (!document.querySelector(".super-password-protection") && document.querySelector("article.notion-root")) {
+    } else if (document.querySelector("article.notion-root")) {
       return finish(180); /* unlocked after all (now remembered): the picture just goes */
     }
     if (Date.now() - t00 > 6000) return finish();
