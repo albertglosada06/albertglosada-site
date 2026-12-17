@@ -98,6 +98,8 @@
     G + " .agpwm-media.agpwm-wait{opacity:0}" +
     /* slow picture (18 Dec, Albert): the frame shows empty in the cards' grey and the picture fades in inside it */
     G + " .agpwm-media>img{transition:opacity 400ms ease}" +
+    /* the same 1px line inside the edge as every case image (case-system A10, --line), on top of picture and video */
+    G + " .agpwm-media::after{content:'';position:absolute;inset:0;z-index:2;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}" +
     G + " .agpwm-media.agpwm-ph>img," + G + " .agpwm-media.agpwm-ph>video{opacity:0!important}" +
     G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both}" +
     /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
