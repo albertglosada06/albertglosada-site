@@ -151,16 +151,25 @@
       return true;
     }
   };
-  /* find the target as soon as it is laid out: the gate's media frame, or the hero of an unlocked case */
-  var t00 = Date.now(), noHero = 0;
+  /* find the target as soon as it is laid out, and wait until its box holds still for a few frames: the first boxes can be
+     far too big (the hero is a square until the case CSS gives it its 3:1 shape; the frame before the gate grid applies),
+     and flying there first made the picture grow huge, then shrink (Albert, 17 Dec) */
+  var t00 = Date.now(), noHero = 0, prev = "", still = 0;
+  function steady(el, hero) {
+    var r = rectOf(el); if (!r) { still = 0; return false; }
+    if (hero && (r.width / r.height < 2 || !(el.naturalWidth > 0))) { still = 0; return false; }
+    var k = [r.left, r.top, r.width, r.height].map(Math.round).join();
+    still = k === prev ? still + 1 : 0; prev = k;
+    return still >= 3;
+  }
   (function seek() {
     if (flying || ended) return;
     var wide = innerWidth >= 1024;
     var fig = document.documentElement.classList.contains("agpw-m") && document.querySelector(".super-password-protection .agpwm-media" + (wide ? ":not(.agpwm-mob)" : ".agpwm-mob"));
-    if (fig) fly(fig, "fig");
+    if (fig) { if (steady(fig)) fly(fig, "fig"); }
     else if (!document.querySelector(".super-password-protection")) {
       var hero = document.querySelector("article.notion-root .notion-callout.bg-green-light .notion-image img");
-      if (hero) fly(hero, "hero");
+      if (hero) { if (steady(hero, true)) fly(hero, "hero"); }
       else if (document.querySelector("article.notion-root")) { noHero = noHero || Date.now(); if (Date.now() - noHero > 400) return finish(); }
     }
     if (flying) return;

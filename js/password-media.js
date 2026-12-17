@@ -166,8 +166,14 @@
         cx.drawImage(cv, 0, top + e, W, 1, 0, 0, W, top + e); cx.drawImage(cv, 0, top + vh - e, W, 1, 0, top + vh - e, W, H - top - vh + e);
         /* only blurred: a sharp copy of that row drew vertical streaks wherever the photo's top edge has objects (17 Dec,
            Albert saw them on Notes); the photo's own soft top (mask) melts into this */
+        /* blur by shrinking and enlarging: canvas filter blur does nothing in Safari, which left the streaks sharp there */
+        var sw2 = Math.max(4, Math.round(W / 48)), sh2 = Math.max(4, Math.round(H / 48));
+        var sm = document.createElement("canvas"); sm.width = sw2; sm.height = sh2;
+        var smx = sm.getContext("2d"); smx.imageSmoothingEnabled = true; smx.imageSmoothingQuality = "high"; smx.drawImage(cv, 0, 0, sw2, sh2);
+        var md = document.createElement("canvas"); md.width = sw2 * 4; md.height = sh2 * 4;
+        var mdx = md.getContext("2d"); mdx.imageSmoothingEnabled = true; mdx.imageSmoothingQuality = "high"; mdx.drawImage(sm, 0, 0, md.width, md.height);
         var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
-        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(120 * d) + "px)"; bx.drawImage(cv, 0, 0);
+        var bx = b2.getContext("2d"); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high"; bx.drawImage(md, 0, 0, W, H);
         cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
         /* and the blur runs on into the first third of the photo underneath, fading out, so the loop's soft top melts into
            a blur instead of meeting a sharp edge */
