@@ -1,5 +1,8 @@
 /*
- * WIDE TEST (exploration, 17 Dec 2026)
+ * WIDE LAYOUT (live for everyone, 17 Dec 2026; was the ?wide= test)
+ * Albert picked level 2 with a 24px side margin. Defaults below; the test
+ * flags still work for comparison: ?wide=0 off (this tab), ?wide=1/3, ?wg=N.
+ * --- original notes ---
  * Uses more of the window width on desktop. Inert unless the URL carries ?wide=N
  * (kept for the tab in sessionStorage; ?wide=0 turns it off).
  *   ?wide=1  navbar (and the footer strip, which follows the navbar) span the window
@@ -14,13 +17,14 @@
  */
 (function () {
   try {
-    var KEY = "agWide";
+    var KEY = "agWideL";
     var m = location.search.match(/[?&]wide=(\d)/);
     if (m) {
-      if (m[1] === "0") sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, m[1]);
+      sessionStorage.setItem(KEY, m[1]);
     }
-    var level = +(sessionStorage.getItem(KEY) || 0);
+    var saved = sessionStorage.getItem(KEY);
+    var level = saved === null ? 2 : +saved;
+    if (m && m[1] === "0") level = 0;
     if (!level) return;
     if (level > 3) level = 3;
 
@@ -33,8 +37,8 @@
     setScrollbar();
 
     var wg = location.search.match(/[?&]wg=(\d{1,3})/);
-    if (wg) sessionStorage.setItem("agWideG", wg[1]);
-    var G = (+(sessionStorage.getItem("agWideG") || 32)) + "px";
+    if (wg) sessionStorage.setItem("agWideM", wg[1]);
+    var G = (+(sessionStorage.getItem("agWideM") || 24)) + "px";
     var cap = level === 2 ? "1440px" : "100000px";
     var css =
       ":root{--wt-g:" + G + ";--wt-w:min(" + cap + ",calc(100vw - var(--wt-sb,0px) - 2 * var(--wt-g)))}" +
@@ -63,7 +67,7 @@
     }
 
     var st = document.createElement("style");
-    st.id = "ag-wide-test";
+    st.id = "ag-wide";
     st.textContent = css;
     (document.head || root).appendChild(st);
 
