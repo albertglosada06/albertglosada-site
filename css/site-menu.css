@@ -15,16 +15,16 @@
 /* MENU · UNFOLD (3 Dec 2026): the phone menu unfolds from the top (white panel wipes down over the page),
    links drop in with a small stagger, the "Email me" bar comes last. The page is hidden only once the panel covers it. */
 @media (max-width:768px) and (prefers-reduced-motion:no-preference){
-.super-navbar .super-navbar__menu{min-height:calc(100lvh - 48px)!important;isolation:isolate}.super-navbar__menu::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;pointer-events:none;transform-origin:50% 0;will-change:transform;animation:ag-sheet-open 380ms cubic-bezier(.65,0,.35,1) both}
+.super-navbar .super-navbar__menu{min-height:calc(100lvh - 48px)!important;isolation:isolate}.super-navbar__menu::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;pointer-events:none;transform-origin:50% 0;will-change:transform;animation:ag-sheet-open 380ms var(--ease-in-out,cubic-bezier(.65,0,.35,1)) both}
 .super-navbar__menu{background:transparent!important;box-shadow:none!important;animation:none!important;transform:none!important;transition:none!important}
 .super-navbar__menu :is(.super-navigation-menu__item,.super-navigation-menu__item-content,.super-navigation-menu__item-title){transition-property:color,background-color!important}
-.super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 160ms both}
+.super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 160ms both}
 .super-navbar__menu .super-navigation-menu__item:nth-child(2){animation-delay:190ms}
 .super-navbar__menu .super-navigation-menu__item:nth-child(3){animation-delay:220ms}
 .super-navbar__menu .super-navigation-menu__item:nth-child(n+4){animation-delay:250ms}
 html:has(.super-navbar__menu a[href^="mailto:"]) :is(main.super-content,.site-footer,.super-footer){transition:opacity 0s linear 800ms,visibility 0s linear 800ms}
 html:has(.super-navbar__menu-wrapper) .super-navbar{z-index:2147482000!important}
-.pf-mcta{animation:ag-menu-item 320ms cubic-bezier(.32,.72,0,1) 220ms both}
+.pf-mcta{animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 220ms both}
 }
 @keyframes ag-menu-item{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 
@@ -55,8 +55,8 @@ html body .super-navbar__menu a[href^="mailto:"] .super-navigation-menu__item-ti
 /* MENU · FOLD BACK (3 Dec 2026): closing plays the opening in reverse (links lift and fade, then the white sheet wipes up),
    inside the 250ms Super keeps the menu mounted (.exit/.exit-active). The page shows again under the sheet as it leaves. */
 @media (max-width:768px) and (prefers-reduced-motion:no-preference){
-.super-navbar__menu-wrapper:is(.exit,.exit-active) .super-navbar__menu::before{animation:ag-sheet-close 250ms cubic-bezier(.65,0,.35,1) both!important}
-.super-navbar__menu-wrapper:is(.exit,.exit-active) .super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item-out 150ms cubic-bezier(1,0,.68,.28) both!important}
+.super-navbar__menu-wrapper:is(.exit,.exit-active) .super-navbar__menu::before{animation:ag-sheet-close 250ms var(--ease-in-out,cubic-bezier(.65,0,.35,1)) both!important}
+.super-navbar__menu-wrapper:is(.exit,.exit-active) .super-navbar__menu .super-navigation-menu__item{animation:ag-menu-item-out 150ms var(--ease-in,cubic-bezier(.55,0,1,.45)) both!important}
 html:has(.super-navbar__menu-wrapper:is(.exit,.exit-active)) body :is(main.super-content,.site-footer,.super-footer){opacity:1!important;visibility:visible!important;transition:none!important}
 }
 @media (max-width:768px) and (prefers-reduced-motion:reduce){.super-navbar .super-navbar__menu-wrapper:is(.exit,.exit-active){visibility:hidden!important}}

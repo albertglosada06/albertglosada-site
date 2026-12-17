@@ -507,7 +507,7 @@ function off(){if(!S)return;if(S.stop)S.stop();S.nodes.forEach(function(n){n.rem
 function list(items){var ol=document.createElement("ol");items.forEach(function(it,i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+it.id;
  a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
 var NX=(function(){
- var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="cubic-bezier(.32,.72,0,1)";
+ var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="var(--ease-out,cubic-bezier(.22,1,.36,1))";
  // On for everyone since 12 Dec 2026. ?next=reset forgets the cases this browser has seen (for checks).
  try{if(/[?&]next=reset/.test(Q))ls.removeItem("agSeen")}catch(e){}
  var on=true;
@@ -546,7 +546,7 @@ var NX=(function(){
   return c[0]||null}
  // Card = a black shape (.agn-bg, clipped) with the content on top; the shadow is a drop-shadow on the link, so it follows the clip.
  var SH="drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16))";
- var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
+ var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s var(--ease-in-out,cubic-bezier(.65,0,.35,1)),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
  +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s,filter .2s ease}"
  +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:filter .2s ease}"
  // No shadow while the card and the pill morph: Chrome animates the clip-path on the compositor and drew the drop-shadow

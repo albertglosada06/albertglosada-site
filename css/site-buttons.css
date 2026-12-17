@@ -54,7 +54,7 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::befo
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag) .ag-lt{inset:-1px}
 .ag-lt i{position:absolute;left:0;top:0;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;filter:blur(32px);opacity:0;
   background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}
-@media (prefers-reduced-motion:no-preference){.ag-lt i{transition:opacity .3s,width .15s cubic-bezier(.25,1,.5,1),height .15s cubic-bezier(.25,1,.5,1)}}
+@media (prefers-reduced-motion:no-preference){.ag-lt i{transition:opacity .3s,width .15s var(--ease-out,cubic-bezier(.22,1,.36,1)),height .15s var(--ease-out,cubic-bezier(.22,1,.36,1))}}
 @media (hover:hover){.ag-lt-on:hover>.ag-lt i{opacity:.2;width:100px;height:100px}.ag-lt-on:active>.ag-lt i{opacity:.35;transition-duration:40ms}}
 
 /* ---------- Resume "Download PDF" (floating pill) ----------

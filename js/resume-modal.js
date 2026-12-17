@@ -119,7 +119,7 @@
     ".agr.agr-headon .agr-x:not(#ag){top:10px}",
     "@media (max-width:720px){.agr-head{height:60px}.agr.agr-headon .agr-x:not(#ag){top:8px}}",
     "@media (prefers-reduced-motion:reduce){.agr-head{transform:none!important;transition:opacity .15s}.agr-x{transition:none}}",
-    ".agr-x:active{scale:.94}",
+    ".agr-x:active{scale:.96}",
     ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
     "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
     /* download pill: the page's own button; on click the arrow drops into the tray, then a check and \"Downloaded\" for a moment */

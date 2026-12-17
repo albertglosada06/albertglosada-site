@@ -43,7 +43,7 @@
     P + " .super-password-protection__wrapper{max-width:none!important;width:min(700px,100%);margin:0 auto;padding-bottom:0!important;text-align:left}" +
     /* desktop: the column shrinks to the headline's longest line, so the whole block sits centred on the page */
     "@media (min-width:769px){" + P + " .super-password-protection__wrapper{box-sizing:content-box!important;width:min(var(--agpw-w,700px),700px)}}" +
-    P + " .agpw-in{animation:agpwIn 400ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}" +
+    P + " .agpw-in{animation:agpwIn 400ms var(--ease-out,cubic-bezier(.22,1,.36,1)) both;animation-delay:var(--d,0ms)}" +
     "@media (prefers-reduced-motion:reduce){" + P + " .agpw-in{animation:none}}" +
     P + " .agpw-eye{display:flex;align-items:center;gap:8px;margin:0 0 20px;font-size:14px;line-height:20px;font-weight:450;color:var(--muted,#6b6b6b)}" +
     P + " .agpw-eye svg{width:16px;height:16px;flex:none}" +
@@ -58,7 +58,7 @@
     P + " .agpw-btn{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:999px!important;cursor:pointer;font:inherit;transition:background-color 150ms ease-out,scale 150ms ease-out}" +
     P + " .agpw-btn:active{scale:.96}" +
     P + " .agpw-btn:focus-visible{outline:2px solid #111;outline-offset:2px}" +
-    P + " .agpw-btn .agpw-arrow,.agpw-btn .agpw-spin{transition-property:opacity,scale,filter;transition-duration:300ms;transition-timing-function:cubic-bezier(.2,0,0,1)}" +
+    P + " .agpw-btn .agpw-arrow,.agpw-btn .agpw-spin{transition-property:opacity,scale,filter;transition-duration:300ms;transition-timing-function:var(--ease-out,cubic-bezier(.22,1,.36,1))}" +
     P + " .agpw-btn .agpw-arrow{width:20px;height:20px}" +
     P + " .agpw-btn .agpw-spin{position:absolute;inset:0;margin:auto;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:0;scale:.25;filter:blur(4px);animation:agpwSpin 700ms linear infinite}" +
     P + " .agpw-field.is-loading .agpw-arrow{opacity:0;scale:.25;filter:blur(4px)}" +

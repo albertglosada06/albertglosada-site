@@ -4,7 +4,7 @@
 /* DESIGN TOKENS (16 Dec 2026) · step 3 of the design system plan. One ink for text, dark buttons and dark floating UI
    (was #000, #0f0f0f and #171717 side by side). Always read with a fallback, var(--ink,#111), so a page that misses this
    file still renders the same. More tokens (greys, radii, curves) join this block as they get unified. */
-:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--soft:#8c8c8c;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--line-soft:rgba(0,0,0,.06);--radius-sm:4px;--radius-btn:8px;--radius-card:12px;--radius-tray:16px;--radius-full:999px}
+:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--soft:#8c8c8c;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--line-soft:rgba(0,0,0,.06);--radius-sm:4px;--radius-btn:8px;--radius-card:12px;--radius-tray:16px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,1,.45);--ease-in-out:cubic-bezier(.65,0,.35,1)}
 /* Radii (16 Dec 2026): 4 small tags, 8 buttons and tooltips, 12 cards, media, sheets and fields, 16 a tray holding 8px buttons with 8px padding (concentric), 999 pills, dots and round arrows.
    Intentional exceptions: the resume sheet (2px, paper), its mini thumbnail (4px), the Lego pieces (3 and 6px). */
 /* Lines (16 Dec 2026): --line for dividers, table frames and image edges; --line-strong for the border of white buttons and controls;
@@ -318,7 +318,7 @@
 
 .portfolio-carousel-btn{background:rgba(1,1,1,.4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;border:0;box-shadow:none;transition:background-color 100ms ease, opacity .2s ease, transform 100ms ease;}
 @media (hover:hover){.portfolio-carousel-btn:hover{background:rgba(1,1,1,.55);}}
-.portfolio-carousel-btn:active{transform:translateY(-50%) scale(.94);}
+.portfolio-carousel-btn:active{transform:translateY(-50%) scale(.96);}
 .portfolio-carousel-btn:focus-visible{outline:2px solid #fff;outline-offset:3px;}
 .portfolio-carousel-btn--prev{left:calc((var(--pc-peek) - 44px) / 2 + 4px);}
 .portfolio-carousel-btn--next{right:calc((var(--pc-peek) - 44px) / 2 + 4px);}
