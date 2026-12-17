@@ -145,10 +145,10 @@
     var css3 = [
       "@font-face{font-family:'AG Geist Mono';src:url(https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}",
       // toggle: a segmented control above the sheet, right-aligned (phones: full width, halves)
-      T + '{display:flex;justify-content:flex-end;margin:0 0 20px}',
+      T + '{display:flex;justify-content:flex-end;margin:0 0 24px}',
       T + ' .ag-seg{position:relative;display:inline-flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}',
       T + ' .ag-thumb{position:absolute;top:4px;bottom:4px;left:0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04);transition:transform .28s cubic-bezier(.2,0,0,1),width .28s cubic-bezier(.2,0,0,1)}',
-      T + ' button{position:relative;z-index:1;height:36px;padding:0 16px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--muted,#6b6b6b);cursor:pointer;white-space:nowrap;transition:color .2s ease}',
+      T + ' button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;height:36px;padding:0 16px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--muted,#6b6b6b);cursor:pointer;white-space:nowrap;transition:color .2s ease}',
       T + ' button[aria-selected="true"]{color:var(--ink,#111)}',
       '@media (hover:hover){' + T + ' button[aria-selected="false"]:hover{color:var(--ink,#111)}}',
       T + ' button:focus-visible{outline:2px solid #0f0f0f;outline-offset:2px}',
