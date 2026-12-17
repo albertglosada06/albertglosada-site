@@ -107,20 +107,20 @@
     "@media (hover:hover){.agr-page .agr-bar .agr-ai:not(#a):not(#b):hover{background:#e5e5e5}}",
     /* the Notion label's text arrow sits high: swap it for the site's outward arrow icon (Material Symbols Rounded 600), centred on the x-height */
     ".agr-ai-ic{flex:0 0 16px;width:16px;height:16px;background:currentColor;transform:translateY(1px);-webkit-mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat;mask:" + ICON(OUTWARD, "0 -960 960 960") + " center/contain no-repeat}",
-    ".agr-page .agr-bar .agr-ai:focus-visible{outline:2px solid var(--ink,#111);outline-offset:2px}",
+    ".agr-page .agr-bar .agr-ai:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}",
     "@media (max-width:600px){.agr-page .agr-bar.agr-bar:not(#a):not(#b):not(#c):not(#d){left:0!important;right:0!important;bottom:0!important;transform:none!important;border-radius:0!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -8px 24px rgba(0,0,0,.06)!important}.agr-page .agr-bar.agr-bar > *:not(#a):not(#b):not(#c):not(#d){flex:1 1 0!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important;justify-content:center!important}}",
     /* scroll header (?rhead=1) */
     ".agr-head{position:fixed;left:0;right:0;top:0;z-index:55;height:64px;display:flex;align-items:center;box-sizing:border-box;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.08);opacity:0;transform:translateY(-100%);transition:opacity .2s ease-out,transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none}",
     ".agr.agr-headon .agr-head{opacity:1;transform:none;pointer-events:auto}",
     ".agr-head button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:500 16px/24px inherit;font-family:inherit;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 88px)}",
     ".agr-head button span{font-weight:400;color:var(--muted,#6b6b6b)}",
-    ".agr-head button:focus-visible{outline:2px solid #111;outline-offset:4px;border-radius:4px}",
+    ".agr-head button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px);border-radius:4px}",
     ".agr-x{transition:background-color .15s ease-out,scale .15s ease-out,top .26s cubic-bezier(.22,1,.36,1)}",
     ".agr.agr-headon .agr-x:not(#ag){top:10px}",
     "@media (max-width:720px){.agr-head{height:60px}.agr.agr-headon .agr-x:not(#ag){top:8px}}",
     "@media (prefers-reduced-motion:reduce){.agr-head{transform:none!important;transition:opacity .15s}.agr-x{transition:none}}",
     ".agr-x:active{scale:.96}",
-    ".agr-x:focus-visible{outline:2px solid #111;outline-offset:3px}",
+    ".agr-x:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}",
     "@media (min-width:721px){.agr-x{top:20px;right:20px}}",
     /* download pill: the page's own button; on click the arrow drops into the tray, then a check and \"Downloaded\" for a moment */
     ".agr-page.agr-page .notion-root>a.notion-file.agr-go:not(#x)::before{animation:agr-drop .2s cubic-bezier(.55,0,1,.45) forwards}",

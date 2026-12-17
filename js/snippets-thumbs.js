@@ -25,7 +25,7 @@
     P + " .sn-th button::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);pointer-events:none}" +
     P + " .sn-th button[aria-current=true]{opacity:1;filter:none;transform:scale(1.12)}" +
     "@media (hover:hover){" + P + " .sn-th button:hover{opacity:.85;filter:none}}" +
-    P + " .sn-th button:focus-visible{outline:2px solid #111;outline-offset:2px}" +
+    P + " .sn-th button:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     P + " .sn-th button i{position:absolute;left:0;bottom:0;height:2px;width:0;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2);pointer-events:none}" +
     "@media (max-width:768px){" + P + " .sn-th{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:4px 2px}" + P + " .sn-th::-webkit-scrollbar{display:none}" + P + " .sn-th button{width:40px;height:28px}" + P + " .ht-snips .ht-ctl .ht-pause{position:static;transform:none;margin-left:8px;flex:none}}";
 
@@ -68,7 +68,7 @@
       
       P + " .sn-d .pp{flex:none;width:32px;height:32px;margin-left:8px;padding:0;border:0;border-radius:99px;background:none;color:#111;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:20px;transition:background-color .2s ease-out}" +
       "@media (hover:hover){" + Q + " .ht-snips .ht-ctl .sn-d .pp.pp:hover{background-color:rgba(0,0,0,.06)!important}}" +
-      P + " .sn-d :is(.d,.pp):focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:99px}" +
+      P + " .sn-d :is(.d,.pp):focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px);border-radius:99px}" +
       P + " .sn-d .pp .ag-i{--ag-i-play:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z'/%3E%3C/svg%3E\");--ag-i-pause:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z'/%3E%3C/svg%3E\")}" +
       P + " .sn-d .pp .ag-i{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--ag-i) center/contain no-repeat;mask:var(--ag-i) center/contain no-repeat}" +
       P + " .sn-d .pp .ag-i--pause{--ag-i:var(--ag-i-pause)}" + P + " .sn-d .pp .ag-i--play{--ag-i:var(--ag-i-play)}" +

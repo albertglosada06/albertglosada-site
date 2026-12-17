@@ -3,9 +3,9 @@
    - a soft white wash from the top (a gradient pixel-matched to YouTube's blurred band, so no overflow:hidden is needed)
    - a 0.5px rim light that fades out by 35% of the height (YouTube fades at 75%; with square-ish corners that read as a frame)
    Three families. Existing buttons are listed by class; new buttons only need one of the reusable classes:
-   - dark   .ag-btn-dark   : --ink #111, text #f1f1f1, hover #272727              (About "View resume", case closing "Let's chat!", Resume "Download PDF")
+   - dark   .ag-btn-dark   : --ink #111, text --on-dark #fff, hover #272727              (About "View resume", case closing "Let's chat!", Resume "Download PDF")
    - light  .ag-btn-light  : #f1f1f1, text --ink #111, hover +5% black           (Email me + copy, home and About closings; button links on dark bands)
-   - tonal  .ag-btn-tonal  : white 10% on dark, text #f1f1f1, hover white 15% (LinkedIn, home and About closings)
+   - tonal  .ag-btn-tonal  : white 10% on dark, text --on-dark #fff, hover white 15% (LinkedIn, home and About closings)
    The pointer light on hover lives in js/site-buttons.js (dark and tonal only: white light does not show on white).
    Selectors start with "html body main" so they beat the page scripts' own rules, which are injected later. */
 
@@ -23,7 +23,7 @@ html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray 
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::after,html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag)::before{inset:-1px}
 
 /* ---------- dark ---------- */
-html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark){background:var(--ink,#111)!important;color:#f1f1f1!important}
+html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark){background:var(--ink,#111)!important;color:var(--on-dark,#fff)!important}
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}
 html body :is(main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark)::before{background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5))}
 @media (hover:hover){html body :is(main a.at-peek.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark.ag-btn-dark):hover{background:#272727!important}}
@@ -44,7 +44,7 @@ html body :is(main .at-split, main .ht-split, main .portfolio-dark-copy .highlig
 }
 
 /* ---------- tonal (grey on dark) ---------- */
-html body :is(main .at-btn.at-ghost.at-ghost, main .ht-btn.ht-ghost.ht-ghost, .ag-btn-tonal.ag-btn-tonal){background:rgba(255,255,255,.1)!important;border-color:transparent!important;color:#f1f1f1!important}
+html body :is(main .at-btn.at-ghost.at-ghost, main .ht-btn.ht-ghost.ht-ghost, .ag-btn-tonal.ag-btn-tonal){background:rgba(255,255,255,.1)!important;border-color:transparent!important;color:var(--on-dark,#fff)!important}
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::after{background:linear-gradient(rgba(255,255,255,.048),rgba(255,255,255,.044) 18%,rgba(255,255,255,.035) 36%,rgba(255,255,255,.021) 55%,rgba(255,255,255,.008) 73%,rgba(255,255,255,0) 100%)}
 html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, .ag-btn-tonal)::before{background:linear-gradient(rgba(255,255,255,.1),transparent 40%,transparent 80%,rgba(0,0,0,.35))}
 @media (hover:hover){html body :is(main .at-btn.at-ghost.at-ghost, main .ht-btn.ht-ghost.ht-ghost, .ag-btn-tonal.ag-btn-tonal):hover{background:rgba(255,255,255,.15)!important;border-color:transparent!important}}
@@ -60,7 +60,7 @@ html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost):not(#ag) .ag-lt{inse
 /* ---------- Resume "Download PDF" (floating pill) ----------
    Its ::before (icon) and ::after (label) are taken, so the light is drawn with background layers instead:
    wash + base inside, a 0.5px transparent border that shows the rim gradient over the base. */
-html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){color:#f1f1f1!important;border:.5px solid transparent!important;
+html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){color:var(--on-dark,#fff)!important;border:.5px solid transparent!important;
   background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%) padding-box,
     linear-gradient(var(--ag-pdf,var(--ink,#111)),var(--ag-pdf,var(--ink,#111))) padding-box,
     linear-gradient(rgba(255,255,255,.14),transparent 35%) border-box,
@@ -69,8 +69,8 @@ html body .page__about-resume.page__about-resume .notion-root>a.notion-file.noti
 /* Same size as the other site buttons (Albert, 7 Dec 2026): 44px tall, label 16px weight 500, padding 0 22px, 8px gap, 20px icon box (8 Dec: 16px drew a 10px glyph, smaller than the 12px capitals; 20px = 1.25x the label, ~12.5px glyph),
    on desktop and phones (phones keep the full-width bar). Was 36px / 14px 600 on desktop and 48px on phones. */
 html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){height:44px!important;padding:0 22px!important;gap:8px!important}
-html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)::after{font-size:16px!important;line-height:20px!important;font-weight:500!important;color:#f1f1f1!important}
-html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)::before{flex:0 0 20px!important;width:20px!important;height:20px!important;background:#f1f1f1!important}
+html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)::after{font-size:16px!important;line-height:20px!important;font-weight:500!important;color:var(--on-dark,#fff)!important}
+html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)::before{flex:0 0 20px!important;width:20px!important;height:20px!important;background:var(--on-dark,#fff)!important}
 @media (max-width:768px){html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y){height:44px!important;padding:0 22px!important}}
 /* the page hides every child of this link; keep the pointer light layer */
 html body .page__about-resume.page__about-resume .notion-root>a.notion-file.notion-file:not(#x):not(#y)>.ag-lt{display:block!important;inset:-.5px}
@@ -110,9 +110,9 @@ html body main:not(#ag-a):not(#ag-b):not(#ag-c) :is(.at-split,.ht-split) :is(.at
    the missing ring on the Snippets track. Transparent outline is kept wherever box-shadow draws the ring
    so Windows forced colours still shows one. */
 /* light surfaces: buttons and controls */
-html body :is(.super-navbar__logo, main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark, .ag-btn-light, .page__about-resume .notion-root>a.notion-file, main .cc-dot, main .cc-prev, main .cc-next, main .ht-snips button, main .ht-sn-track, main .agl-word, .agpw-btn):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid var(--ink,#111)!important;outline-offset:2px!important}
+html body :is(.super-navbar__logo, main a.at-peek, main .notion-text .highlighted-background.bg-gray a.notion-link:not(.portfolio-dark-copy *), .ag-btn-dark, .ag-btn-light, .page__about-resume .notion-root>a.notion-file, main .cc-dot, main .cc-prev, main .cc-next, main .ht-snips button, main .ht-sn-track, main .agl-word, .agpw-btn):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111)!important;outline-offset:var(--focus-offset,2px)!important}
 /* dark bands: ghost buttons (LinkedIn) and button links */
-html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-tonal):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+html body :is(main .at-btn.at-ghost, main .ht-btn.ht-ghost, main .portfolio-dark-copy .highlighted-background a.notion-link, .ag-btn-tonal):not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff)!important;outline-offset:var(--focus-offset,2px)!important}
 /* navbar items: the item list clips anything outside the pill, so the ring goes inside it */
 html body .super-navbar__item:not(#ag-a):not(#ag-b):not(#ag-c):focus-visible{outline:2px solid transparent!important;outline-offset:0!important;box-shadow:inset 0 0 0 2px var(--ink,#111)!important}
 /* project cards: the card clips its children; the full-card link draws the ring inside the edge, dark then white so it reads on any image */
@@ -120,4 +120,4 @@ html body .notion-collection-card>a.notion-collection-card__anchor:not(#ag-a):no
 /* text links (body copy, About roles, password page note): same ink, tighter. Buttons above win with !important */
 html body main :is(a.notion-link, .agpw-note a):focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
 /* Password field (16 Dec 2026): the ring goes round the whole rounded field, not the bare input inside it (it drew a square box inside the field). */
-html body .super-password-protection .agpw-field:has(.agpw-input:focus-visible):not(#ag-a):not(#ag-b):not(#ag-c){outline:2px solid var(--ink,#111)!important;outline-offset:2px!important}
+html body .super-password-protection .agpw-field:has(.agpw-input:focus-visible):not(#ag-a):not(#ag-b):not(#ag-c){outline:var(--focus-width,2px) solid var(--focus-color,#111)!important;outline-offset:var(--focus-offset,2px)!important}

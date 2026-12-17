@@ -565,7 +565,7 @@ var NX=(function(){
   +".ag-next,.ag-next *{letter-spacing:0!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
  +".ag-toc-pill.agn-fade>*{opacity:0;transition:opacity .12s ease}.ag-toc-pill>*{transition:opacity .18s ease}"
  +".ag-next.agn-snap,.ag-next.agn-snap *,.ag-toc-pill.agn-snap,.ag-toc-pill.agn-snap>*{transition:none!important}"
- +".ag-next:focus-visible{outline:2px solid var(--ink,#111);outline-offset:3px}"
+ +".ag-next:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}"
  /* same fill, relief and hover as the index pill and the dark buttons (.ag-btn-dark in site-buttons.css), 16 Dec 2026: the pill morphs into this card */
  +".ag-next .agn-bg{background-color:var(--ink,#111)}"
  +".ag-next .agn-bg::before,.ag-next .agn-bg::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}"

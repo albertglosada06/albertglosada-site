@@ -17,7 +17,7 @@
     '.ag-st button.is-on span{width:28px}'+
     '.ag-st button.is-on span i{opacity:1}'+
     '.ag-st button:not(.is-on):hover span{background:rgba(0,0,0,.32)}'+
-    '.ag-st button:focus-visible span{outline:2px solid var(--ink,#111);outline-offset:3px}'+
+    '.ag-st button:focus-visible span{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}'+
     '.ag-st-in > .ag-st{position:absolute;margin:0;z-index:2}'+
     'html body .notion-callout.ag-st-in:not(#ag1):not(#ag2) .notion-caption{margin-top:45px !important}'+
     '@media (prefers-reduced-motion:reduce){.ag-st button span,.ag-st button span i{transition:none}}';
