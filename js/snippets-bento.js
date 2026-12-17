@@ -1,4 +1,5 @@
-/* SNIPPETS BENTO (home, EXPLORATION 2026-12-17, only with ?snb=1)
+/* SNIPPETS BENTO (home, EXPLORATION 2026-12-17, only with ?snb=1 or ?snb=2)
+   ?snb=2 = full window width, justified rows, ~40 pieces (see WIDE below). ?snb=1 = the column bento.
    Instead of the Snippets carousel, one bento grid with many pieces at once. The 2:1 snippets that are
    really several pieces (Nescafé, La Vuelta, Font Vella) are split into their single pieces, and the
    other ones get a crop that fits their tile. Nothing new is uploaded: every tile reads the same Notion
@@ -12,7 +13,8 @@
    The carousel stays in the page, hidden, so ?snb=0 or no flag = the site as it is.
    Tiles without f show the Notion media (GIF, video) framed by crop, in the source's pixels. */
 (function () {
-  if (!/[?&]snb=1\b/.test(location.search)) return;
+  var MODE = (location.search.match(/[?&]snb=([12])\b/) || [])[1];
+  if (!MODE) return;
 
   var P = "main.page__index.page__index.page__index";
   var GAP = 12, GAP_S = 8;
@@ -64,9 +66,9 @@
     /* viewer */
     ".snb-v{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:rgba(245,245,243,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s ease-out}" +
     ".snb-v.snb-in{opacity:1}" +
-    ".snb-v-f{position:relative;width:min(100%,calc((100vh - 140px)*2),1200px);aspect-ratio:2/1;border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 20px 60px rgba(0,0,0,.12)}" +
+    ".snb-v-f{position:relative;width:min(100%,calc((100vh - 140px)*var(--r,2)),var(--mw,1200px));aspect-ratio:var(--r,2);border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 20px 60px rgba(0,0,0,.12)}" +
     ".snb-v-f img,.snb-v-f video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;margin:0!important;border-radius:0!important}" +
-    ".snb-v-b{display:flex;align-items:center;gap:12px;width:min(100%,calc((100vh - 140px)*2),1200px)}" +
+    ".snb-v-b{display:flex;align-items:center;gap:12px;width:max(min(100%,calc((100vh - 140px)*var(--r,2)),var(--mw,1200px)),min(100%,560px))}" +
     ".snb-v-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}" +
     ".snb-v-tags span{background:rgba(1,1,1,.55)}" +
     ".snb-v-n{font:500 14px/20px var(--font-reading,sans-serif);color:var(--muted,#6b6b6b);font-variant-numeric:tabular-nums;white-space:nowrap}" +
@@ -127,6 +129,10 @@
   }
 
   function build(snips, list) {
+    var V = Viewer(list.map(function (s) {
+      return { src: big(s.src), video: s.video, tags: s.tags, r: 2, mw: 1200 };
+    }));
+    function open(i) { V.open(i); }
     var st = document.createElement("style");
     st.id = "snb-css";
     st.textContent = css;
@@ -236,7 +242,12 @@
       tiles.forEach(function (r) { if (r.m.tagName === "VIDEO") io.observe(r.el); });
     }
 
-    /* Viewer: the whole snippet, in Notion order. */
+  }
+
+  /* Viewer (both modes): items = [{ src, video, tags, r: width/height, mw: max CSS width }], arrows go
+     through them in order. Notion snippets open at 2:1 up to 1200px; old-portfolio pieces open their own
+     larger file (view-NN, up to 2400x1400) at half its pixels so they stay sharp. */
+  function Viewer(items) {
     var vw, cur, back;
     function open(i) {
       back = document.activeElement;
@@ -268,25 +279,27 @@
       vw.querySelector(".snb-v-c").focus();
     }
     function show(i) {
-      cur = (i + list.length) % list.length;
-      var s = list[cur], f = vw.querySelector(".snb-v-f");
+      cur = (i + items.length) % items.length;
+      var s = items[cur], f = vw.querySelector(".snb-v-f");
+      vw.style.setProperty("--r", s.r);
+      vw.style.setProperty("--mw", s.mw + "px");
       f.textContent = "";
       var m;
       if (s.video && !RM.matches) {
         m = document.createElement("video");
         m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
         m.setAttribute("muted", ""); m.setAttribute("playsinline", "");
-        m.poster = big(s.src); m.src = s.video;
+        m.poster = s.src; m.src = s.video;
       } else {
         m = document.createElement("img");
-        m.src = big(s.src);
+        m.src = s.src;
         m.alt = s.tags.join(", ") || "Snippet";
       }
       f.appendChild(m);
       var g = vw.querySelector(".snb-v-tags");
       g.textContent = "";
       s.tags.forEach(function (x) { var p = document.createElement("span"); p.textContent = x; g.appendChild(p); });
-      vw.querySelector(".snb-v-n").textContent = (cur + 1) + " of " + list.length;
+      vw.querySelector(".snb-v-n").textContent = (cur + 1) + " of " + items.length;
     }
     function key(e) {
       if (e.key === "Escape") close();
@@ -307,6 +320,206 @@
       setTimeout(function () { v.remove(); }, RM.matches ? 0 : 200);
       if (back && back.focus) back.focus();
     }
+    return { open: open };
+  }
+
+  /* ---------- ?snb=2: full window width, justified rows (17 Dec 2026, after Albert's note on Breno) ----------
+     Every piece keeps its own shape (no crop): rows are filled left to right and each row is scaled so it
+     touches both sides of the window (16px margins), like brenofrias.com/cases. Target row height by window:
+     190 desktop, 150 tablet, 92 phone (?snh=NNN forces one). Files are 600px tall = 2x up to 300px rows.
+     f = file in img/snippets-bento/ (Figma section "Bento ancho" and "piezas del portfolio antiguo"), a =
+     width/height. k = Notion snippet it comes from: tags + viewer come from Notion. Pieces with no Notion row
+     yet (old portfolio PDF, 2020) carry their tags here and open their own view-NN file: if this direction
+     is chosen they become Notion rows (content rule) and this list goes away. */
+  var WIDE = [
+    ["01-donettes-grafica", 1200, "snippet-08-donettes-grafica"],
+    ["27-eagle-logo", 1152, 0, "Brand identity", 1885, 982],
+    ["05-donuts-ad", 396, "snippet-02-donuts-pocket-ad"],
+    ["13-lavuelta-poster", 960, "snippet-07-lavuelta"],
+    ["32-qe-range", 1772, 0, "Packaging", 2400, 813],
+    ["10-milkana", 600, "snippet-10-milkana"],
+    ["video", 1200, "snippet-11-donettes-3d"],
+    ["24-weikis-packs", 1178, 0, "Packaging", 2400, 1222],
+    ["20-donettes-web-phones", 366, 0, "Web design", 854, 1400],
+    ["34-yoggi-range", 1661, 0, "Packaging", 2400, 867],
+    ["02-nescafe-box", 947, "snippet-04-nescafe"],
+    ["03-fontvella-logos", 971, "snippet-09-fontvella"],
+    ["29-bimbo-logo", 1035, 0, "Brand identity", 2400, 1392],
+    ["25-weikis-web", 418, 0, "Web design", 974, 1400],
+    ["40-jackdaniels-display", 1089, 0, "Point of sale", 1910, 1052],
+    ["09-lavuelta-banners", 960, "snippet-07-lavuelta"],
+    ["35-milkana-discos", 1220, 0, "Packaging", 2034, 1000],
+    ["28-eagle-range", 1376, 0, "Packaging", 2400, 1046],
+    ["07-donettes-mupi", 396, "snippet-05-donettes-mupi"],
+    ["06-nescafe-posters", 947, "snippet-04-nescafe"],
+    ["31-qe-logo", 801, 0, "Brand identity", 1687, 1263],
+    ["38-bimbo-artesano-mupi", 1035, 0, "Out of home", 2400, 1391],
+    ["15-fontvella-colours", 972, "snippet-09-fontvella"],
+    ["gif", 946, "cba_design_tazaroja"],
+    ["22-donettes-challenges", 1162, 0, "Brand identity", 2400, 1239],
+    ["33-yoggi-logo", 739, 0, "Brand identity", 1513, 1228],
+    ["26-weikis-landing", 849, 0, "Web design", 1980, 1400],
+    ["14-donuts-pocket", 600, "snippet-01-donuts-pocket"],
+    ["12-nescafe-pos", 947, "snippet-04-nescafe"],
+    ["30-bimbo-range", 988, 0, "Packaging", 2306, 1400],
+    ["04-lavuelta-logo", 900, "snippet-06-lavuelta-logo"],
+    ["21-donettes-web-screens", 799, 0, "Web design", 1864, 1400],
+    ["08-fontvella-bottles", 809, "snippet-09-fontvella"],
+    ["37-bimbo-artesano-frames", 1123, 0, "Advertising", 2232, 1193],
+    ["36-milkana-character", 952, 0, "Packaging", 2222, 1400],
+    ["23-donettes-challenge-packs", 415, 0, "Packaging", 968, 1400],
+    ["18-nescafe-magazine", 947, "snippet-04-nescafe"],
+    ["17-lavuelta-guidelines", 960, "snippet-07-lavuelta"],
+    ["39-bimbo-artesano-busstop", 1035, 0, "Out of home", 2400, 1391],
+    ["19-fontvella-merch", 973, "snippet-09-fontvella"]
+  ];
+
+  var cssWide =
+    P + " .ht-snips.snb-on>.ht-sn-wrap," + P + " .ht-snips.snb-on>.ht-ctl{display:none!important}" +
+    P + " .snw{position:relative;box-sizing:border-box}" +
+    P + " .snw>.snb-t{position:absolute}" +
+    P + " .snw>.snb-t>img," + P + " .snw>.snb-t>video{inset:0;width:100%!important;height:100%!important;object-fit:cover;transform-origin:50% 50%}" +
+    P + " .snw.snw-s>.snb-t{border-radius:8px}" +
+    P + " .snw.snw-s .snb-tags{display:none}";
+
+  function buildWide(snips, list) {
+    var st = document.createElement("style");
+    st.id = "snb-css";
+    st.textContent = css + cssWide;
+    document.head.appendChild(st);
+
+    var items = [];
+    WIDE.forEach(function (w) {
+      var s = w[2] ? list.filter(function (x) { return x.key.indexOf(w[2]) === 0; })[0] : null;
+      if (w[2] && !s) return;
+      var it = { a: w[1] / 600, s: s };
+      if (w[0] === "video") {
+        it.a = 2; it.video = s.video; it.src = big(s.src);
+      } else if (w[0] === "gif") {
+        it.a = 2112 / 1340; it.src = big(s.src);
+      } else it.src = BASE + "wide-" + w[0] + ".webp";
+      it.tags = s ? s.tags : [w[3]];
+      it.view = s ? { src: big(s.src), video: s.video, tags: s.tags, r: 2, mw: 1200 }
+                  : { src: BASE + "view-" + w[0] + ".webp", tags: [w[3]], r: w[4] / w[5], mw: Math.round(w[4] / 2) };
+      items.push(it);
+    });
+    var V = Viewer(items.map(function (i) { return i.view; }));
+
+    var box = document.createElement("div");
+    box.className = "snw";
+    box.setAttribute("role", "list");
+    box.setAttribute("aria-label", "Snippets");
+    items.forEach(function (it, i) {
+      var el = document.createElement("div");
+      el.className = "snb-t";
+      el.setAttribute("role", "listitem");
+      el.tabIndex = 0;
+      var label = it.tags.join(", ") || "Snippet";
+      el.setAttribute("aria-label", label + ". Open");
+      var m;
+      if (it.video && !RM.matches) {
+        m = document.createElement("video");
+        m.muted = true; m.loop = true; m.playsInline = true; m.preload = "metadata";
+        m.setAttribute("muted", ""); m.setAttribute("playsinline", "");
+        m.poster = it.src; m.src = it.video;
+        m.setAttribute("aria-hidden", "true");
+      } else {
+        m = document.createElement("img");
+        m.alt = label; m.decoding = "async"; m.loading = "lazy";
+        m.src = it.src;
+      }
+      function shown() { m.classList.add("snb-in"); }
+      m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", shown);
+      if (m.complete && m.naturalWidth) shown();
+      el.appendChild(m);
+      if (it.tags.length) {
+        var g = document.createElement("span");
+        g.className = "snb-tags";
+        g.setAttribute("aria-hidden", "true");
+        it.tags.forEach(function (x) { var p = document.createElement("span"); p.textContent = x; g.appendChild(p); });
+        el.appendChild(g);
+      }
+      el.addEventListener("click", function () { V.open(i); });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); V.open(i); }
+      });
+      box.appendChild(el);
+      it.el = el;
+    });
+
+    var head = snips.querySelector(".ht-rh");
+    head ? head.insertAdjacentElement("afterend", box) : snips.prepend(box);
+    snips.classList.add("snb-on");
+
+    var forced = +((location.search.match(/[?&]snh=(\d+)/) || [])[1] || 0);
+    var lastW = 0;
+    function layout() {
+      var vw = document.documentElement.clientWidth;
+      var side = 16, W = vw - 2 * side;
+      var gap = vw < 600 ? 6 : 12;
+      var H = forced || (vw >= 1200 ? 190 : vw >= 768 ? 150 : 92);
+      // Full bleed: the band may sit inside a padded column, so move the box to the window's edge.
+      box.style.width = W + "px";
+      box.style.marginLeft = "0";
+      var left = box.getBoundingClientRect().left;
+      box.style.marginLeft = (side - left) + "px";
+      box.classList.toggle("snw-s", vw < 600);
+      if (W === lastW) return;
+      lastW = W;
+      // Rows: add pieces until the row at height h is wider than W, then scale it to fit exactly. The
+      // target height is nudged (±15%) to the value whose last row comes out closest to full, so the
+      // band ends on a row like the others; if it still falls short it joins the row before.
+      function pack(h) {
+        var rows = [], row = [], sum = 0;
+        items.forEach(function (it) {
+          row.push(it); sum += it.a;
+          if (sum * h + (row.length - 1) * gap >= W) { rows.push(row); row = []; sum = 0; }
+        });
+        var fill = row.length ? (sum * h + (row.length - 1) * gap) / W : 1;
+        return { rows: rows, last: row, fill: fill };
+      }
+      var best = null;
+      for (var t = 0.85; t <= 1.151; t += 0.01) {
+        var pk = pack(H * t);
+        var sc = Math.abs(1 - pk.fill) + Math.abs(1 - t) * 0.5;
+        if (!best || sc < best.sc) { best = pk; best.sc = sc; }
+      }
+      var rows = best.rows;
+      if (best.last.length) {
+        if (best.fill < 0.85 && rows.length) rows[rows.length - 1] = rows[rows.length - 1].concat(best.last);
+        else rows.push(best.last);
+      }
+      var y = 0;
+      rows.forEach(function (r) {
+        var a = r.reduce(function (t, it) { return t + it.a; }, 0);
+        var h = (W - (r.length - 1) * gap) / a;
+        var x = 0;
+        r.forEach(function (it, j) {
+          var w = j === r.length - 1 ? W - x : Math.round(it.a * h);
+          var s = it.el.style;
+          s.left = x + "px"; s.top = Math.round(y) + "px";
+          s.width = w + "px"; s.height = Math.round(h) + "px";
+          x += w + gap;
+        });
+        y += Math.round(h) + gap;
+      });
+      box.style.height = (y - gap) + "px";
+    }
+    layout();
+    addEventListener("resize", layout);
+    if (window.ResizeObserver) new ResizeObserver(function () { lastW = 0; layout(); }).observe(snips);
+
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target.querySelector("video");
+          if (!v) return;
+          if (e.isIntersecting && !RM.matches) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          else v.pause();
+        });
+      }, { threshold: 0.35 });
+      items.forEach(function (it) { if (it.el.querySelector("video")) io.observe(it.el); });
+    }
   }
 
   /* home-head builds the carousel and snippets-tags fills the labels a moment later: wait for both. */
@@ -319,7 +532,7 @@
     var tagged = snips.querySelectorAll(".ht-sn .ht-sn-tags[data-snt]").length;
     if (cards.length && (tagged >= cards.length - 1 || n > 20)) {
       clearInterval(iv);
-      try { build(snips, readSnippets(snips)); } catch (e) { if (window.console) console.warn("snippets-bento", e); }
+      try { (MODE === "2" ? buildWide : build)(snips, readSnippets(snips)); } catch (e) { if (window.console) console.warn("snippets-bento", e); }
     }
     if (n > 60) clearInterval(iv);
   }, 250);
