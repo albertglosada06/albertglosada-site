@@ -50,7 +50,7 @@
         src: (v && v.poster) || img.currentSrc || img.src,
         pos: getComputedStyle(shown).objectPosition || "50% 50%",
         rect: [r.left, r.top, r.width, r.height],
-        rad: cs.borderRadius && cs.borderRadius !== "0px" ? cs.borderRadius : "12px 12px 0 0",
+        rad: "12px", /* all four corners: the card image is only rounded on top because the card text sits under it (Albert, 17 Dec) */
         t: Date.now()
       };
       try { sessionStorage.setItem(HAND, JSON.stringify(hand)); } catch (err) { return; }
@@ -84,7 +84,7 @@
   var R = h.rect;
   st.textContent =
     "html::before{content:'';position:fixed;z-index:" + Z + ";pointer-events:none;left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;" +
-    "border-radius:" + h.rad + ";background:#f5f5f3 url(\"" + h.src + "\") " + h.pos + "/cover no-repeat}" +
+    "border-radius:12px;background:#f5f5f3 url(\"" + h.src + "\") " + h.pos + "/cover no-repeat}" +
     /* the loading marks would sit under the picture: the picture is the loading state now */
     ".super-password-protection__wrapper>svg.super-loader__spinner,.super-page-loader,body::after{visibility:hidden!important}";
   (document.head || document.documentElement).appendChild(st);
@@ -113,12 +113,18 @@
     if (k === "fig") el.style.opacity = "0";
     /* the head picture becomes an element with two layers: the card's picture and the target's own */
     var ti = k === "fig" ? el.querySelector("img") : el, tcs = ti && getComputedStyle(ti);
+    /* the picture never zooms past its final size: when the frame shows its picture whole ("contain", with the card's flat
+       colour carried on above and below), the card picture in flight does the same over that colour (Albert, 17 Dec) */
+    var fit = tcs && tcs.objectFit === "contain" ? "contain" : "cover";
+    var fbg = k === "fig" && el.style.background;
     g = document.createElement("div");
     g.style.cssText = "position:fixed;z-index:" + Z + ";pointer-events:none;overflow:hidden;isolation:isolate;background:#f5f5f3;" +
-      "left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;border-radius:" + h.rad;
-    A = layer(h.src, h.pos); g.appendChild(A);
-    if (ti && (ti.currentSrc || ti.src)) {
-      B = layer(ti.currentSrc || ti.src, tcs.objectPosition, tcs.objectFit === "contain" ? "cover" : tcs.objectFit);
+      "left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px;border-radius:12px";
+    if (fbg) g.style.background = fbg;
+    A = layer(h.src, fit === "contain" ? tcs.objectPosition : h.pos, fit); g.appendChild(A);
+    var bsrc = ti && (ti.currentSrc || ti.src), other = bsrc && bsrc.split("?")[0] !== h.src.split("?")[0];
+    if (bsrc) {
+      B = layer(bsrc, tcs.objectPosition, fit);
       B.style.opacity = "0"; g.appendChild(B);
     }
     document.body.appendChild(g);
@@ -134,7 +140,8 @@
       g.style.left = q.left + "px"; g.style.top = q.top + "px"; g.style.width = q.width + "px"; g.style.height = q.height + "px"; g.style.borderRadius = rad;
     }
     aim();
-    if (B) { B.style.transition = "opacity " + Math.round(D * .55) + "ms ease " + Math.round(D * .2) + "ms"; B.style.opacity = "1"; }
+    /* a different picture (art made for the frame) takes over early, before the card picture has been stretched far */
+    if (B) { B.style.transition = other ? "opacity " + Math.round(D * .4) + "ms ease" : "opacity " + Math.round(D * .55) + "ms ease " + Math.round(D * .2) + "ms"; B.style.opacity = "1"; }
     (function follow() { if (performance.now() - t0 < D + 100 && !ended) { aim(); requestAnimationFrame(follow); } })();
     setTimeout(function () { flown = true; maybeEnd(); }, D + 40);
     /* the hero: ready when the case shows (CASE HERO HOLD in site-head lets go once the picture has decoded) */
@@ -166,7 +173,7 @@
     if (flying || ended) return;
     var wide = innerWidth >= 1024;
     var fig = document.documentElement.classList.contains("agpw-m") && document.querySelector(".super-password-protection .agpwm-media" + (wide ? ":not(.agpwm-mob)" : ".agpwm-mob"));
-    if (fig) { if (steady(fig)) fly(fig, "fig"); }
+    if (fig) { var fi = fig.querySelector("img"); if (fi && fi.complete && fi.naturalWidth && steady(fig)) fly(fig, "fig"); }
     else if (!document.querySelector(".super-password-protection")) {
       var hero = document.querySelector("article.notion-root .notion-callout.bg-green-light .notion-image img");
       if (hero) { if (steady(hero, true)) fly(hero, "hero"); }
