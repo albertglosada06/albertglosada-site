@@ -86,8 +86,8 @@ h1,h2{margin-bottom:0rem!important}
 .super-content .notion-root .notion-callout.bg-brown-light:has(.notion-video video)>.notion-callout__content{padding-left:var(--pc-start)!important;padding-right:calc(var(--pc-gap) + var(--pc-peek))!important}
 .super-content .notion-root .notion-callout.bg-brown-light>.notion-callout__content>.notion-video{scroll-snap-align:start!important}
 }
-.super-content .notion-root .notion-callout.bg-brown-light .notion-video figcaption{text-align:left!important;font-style:normal!important;font-size:15px!important;line-height:1.5!important;margin:12px 0 0!important;padding:0 4px!important;color:var(--color-text-gray,#6b7476)!important}
-.super-content .notion-root .notion-callout.bg-brown-light .notion-video figcaption :is(b,strong){font-size:16px!important;color:var(--color-text-default,#1f2a2c)!important;font-weight:600!important}
+.super-content .notion-root .notion-callout.bg-brown-light .notion-video figcaption{text-align:left!important;font-style:normal!important;font-size:14px!important;line-height:22px!important;margin:12px 0 0!important;padding:0 4px!important;color:var(--color-text-gray,#6b7476)!important}
+.super-content .notion-root .notion-callout.bg-brown-light .notion-video figcaption :is(b,strong){font-size:inherit!important;color:var(--ink,#111)!important;font-weight:500!important}
 .super-content .notion-callout.bg-brown-light .notion-image img{aspect-ratio:auto 16 / 10!important;height:auto!important}
 .super-content .notion-callout.bg-brown-light{margin-bottom:16px!important}
 
@@ -196,7 +196,7 @@ h1,h2{margin-bottom:0rem!important}
 .super-content .notion-root .notion-callout.bg-red-light:not(:has(.notion-column-list))>.notion-callout__content>p:not(.notion-text):not(:has(*:not(br))):empty{display:none!important}
 
 /* ---------- CAPTIONS: a grey italic paragraph reads as a media caption ---------- */
-.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))),.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))) *{font-size:14px!important;line-height:22.4px!important;font-weight:400!important;font-style:normal!important;letter-spacing:0!important;text-align:center!important}
+.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))),.super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))) *{font-size:14px!important;line-height:22px!important;font-weight:400!important;font-style:normal!important;letter-spacing:0!important;text-align:center!important}
 .super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))){margin-top:0!important;padding-top:10px!important}
 .super-content.super-content.super-content.super-content.super-content .notion-root>:has(+ p.notion-text>em:first-child .color-gray){margin-bottom:0!important}
 .super-content.super-content.super-content.super-content.super-content.super-content .notion-root>p.notion-text:has(>em .color-gray):not(:has(>:not(em,a))) a{text-decoration:underline!important;text-underline-offset:3px!important}
@@ -279,3 +279,6 @@ h1,h2{margin-bottom:0rem!important}
    has no size, so until the file arrived the image took a square and pushed the title a screen down, then the page jumped.
    Every case hero is a 3:1 banner: reserve 3:1, and the real ratio of the file takes over once it has loaded. */
 .notion-callout.bg-green-light .notion-image img{aspect-ratio:auto 3/1}
+
+/* Type scale (17 Dec 2026): case h3 sub-heads keep their own -0.02em; the site style gives h2/h3 inner spans -0.03em, which made "HOW a note is written" tighter than "Four decisions shaped it". */
+.super-content.super-content.super-content.super-content.parent-page__work .notion-root h3.notion-heading :is(span,b,strong,a){letter-spacing:-.02em!important}
