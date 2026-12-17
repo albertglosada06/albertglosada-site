@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-17 | dist/password-media.min.js | bdc88a3bd0ccbdbca62649a0dc4e0a304de86dbb | TEST ?pwm=1: Noa Evidence own 4:5 loop (media/password, background and loop in one video); media appears only once its loop plays; Make your Offer 4:5 art with the phone running off the top. |
 | 2026-12-16 | dist/password-media.min.js | 5a11c2bf06af564c1594994656f040d1bd050036 | TEST ?pwm=1: Noa Notes zoomed out (loop 130% wide, anchored to the bottom, its top carried on upward). |
 | 2026-12-16 | dist/password-media.min.js | 3af518f62f0573453aa0048c1072606181d18ccd | TEST ?pwm=1: Make your Offer art with more air; Noa Evidence loop unzoomed on its own background. |
 | 2026-12-16 | dist/password-media.min.js | 815d5e401035fd5d3df5eb76d4db5dff5b153c2f | TEST ?pwm=1: 4:5 frame, 500px text column (410 up to 1180), Make your Offer own 4:5 art (media/password, test only). |
