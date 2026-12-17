@@ -10,7 +10,7 @@
    - The Donettes 3D tile plays the same MP4 as the carousel (muted loop, only on screen, never with
      reduced motion).
    The carousel stays in the page, hidden, so ?snb=0 or no flag = the site as it is.
-   Crops are written in the pixels of each source (2400x1200 exports, GIF 2112x1340, video 2160x1080). */
+   Tiles without f show the Notion media (GIF, video) framed by crop, in the source's pixels. */
 (function () {
   if (!/[?&]snb=1\b/.test(location.search)) return;
 
@@ -18,24 +18,27 @@
   var GAP = 12, GAP_S = 8;
 
   /* Tiles. k = start of the image file name. c/w = first column / columns, r/h = first row / rows (desktop).
+     f = crop exported from Figma at 2x the desktop tile (file "Portfolio · Case study images", Snippets ·
+     Explorations page, section "Bento · recortes 2x"), served from img/snippets-bento/ in this repo. The
+     first cuts were CSS crops of the 2400px Notion images and looked soft on retina (17 Dec 2026).
      m = phone shape: w wide (2 cols, 2:1), s square, t tall (1:2); the order is chosen so the 2 columns pack
      without holes. Phones show no tags on the tiles (no hover); the viewer shows them. crop = [x, y, w, h] in source pixels. */
   var LAYOUT = [
-    { k: "snippet-08-donettes-grafica", c: 1, w: 8, r: 1, h: 4, m: "w" },
-    { k: "snippet-07-lavuelta", c: 9, w: 4, r: 1, h: 4, m: "s", crop: [779, 80, 402, 500] },
-    { k: "snippet-04-nescafe", c: 1, w: 5, r: 5, h: 3, m: "w", crop: [391, 80, 789, 500] },
-    { k: "snippet-07-lavuelta", c: 6, w: 3, r: 5, h: 3, m: "s", crop: [1372, 84, 500, 500] },
-    { k: "snippet-02-donuts-pocket-ad", c: 9, w: 4, r: 5, h: 6, m: "t", crop: [846, 60, 700, 1060] },
+    { k: "snippet-08-donettes-grafica", f: "bento-01-donettes-grafica", c: 1, w: 8, r: 1, h: 4, m: "w" },
+    { k: "snippet-06-lavuelta-logo", f: "bento-02-lavuelta-logo", c: 9, w: 4, r: 1, h: 4, m: "s" },
+    { k: "snippet-04-nescafe", f: "bento-03-nescafe-box", c: 1, w: 4, r: 5, h: 3, m: "w" },
+    { k: "snippet-07-lavuelta", f: "bento-04-lavuelta-poster", c: 5, w: 4, r: 5, h: 3, m: "s" },
+    { k: "snippet-02-donuts-pocket-ad", f: "bento-05-donuts-ad", c: 9, w: 4, r: 5, h: 6, m: "t" },
     { k: "snippet-11-donettes-3d", c: 1, w: 3, r: 8, h: 3, m: "s", crop: [540, 0, 1080, 1080], video: 1 },
-    { k: "snippet-09-fontvella", c: 4, w: 5, r: 8, h: 3, m: "w", crop: [386, 86, 787, 488] },
-    { k: "snippet-05-donettes-mupi", c: 1, w: 4, r: 11, h: 6, m: "t", crop: [1144, 0, 792, 1200] },
-    { k: "snippet-04-nescafe", c: 5, w: 5, r: 11, h: 3, m: "s", crop: [391, 620, 789, 500] },
-    { k: "snippet-10-milkana", c: 10, w: 3, r: 11, h: 3, m: "s", crop: [703, 106, 1060, 1060] },
-    { k: "snippet-07-lavuelta", c: 5, w: 5, r: 14, h: 3, m: "w", crop: [1220, 620, 799, 500] },
-    { k: "snippet-01-donuts-pocket", c: 10, w: 3, r: 14, h: 3, m: "s", crop: [600, 0, 1200, 1200] },
+    { k: "snippet-09-fontvella", f: "bento-07-fontvella-logos", c: 4, w: 5, r: 8, h: 3, m: "w" },
+    { k: "snippet-05-donettes-mupi", f: "bento-08-donettes-mupi", c: 1, w: 4, r: 11, h: 6, m: "t" },
+    { k: "snippet-04-nescafe", f: "bento-09-nescafe-pos", c: 5, w: 4, r: 11, h: 3, m: "s" },
+    { k: "snippet-09-fontvella", f: "bento-10-fontvella-bottles", c: 9, w: 4, r: 11, h: 3, m: "s" },
+    { k: "snippet-07-lavuelta", f: "bento-11-lavuelta-banners", c: 5, w: 5, r: 14, h: 3, m: "w" },
+    { k: "snippet-01-donuts-pocket", f: "bento-12-donuts-pocket", c: 10, w: 3, r: 14, h: 3, m: "s" },
     { k: "cba_design_tazaroja", c: 1, w: 5, r: 17, h: 3, m: "w" },
-    { k: "snippet-09-fontvella", c: 6, w: 3, r: 17, h: 3, m: "s", crop: [387, 627, 786, 486] },
-    { k: "snippet-04-nescafe", c: 9, w: 4, r: 17, h: 3, m: "s", crop: [1220, 620, 789, 500] }
+    { k: "snippet-10-milkana", f: "bento-14-milkana", c: 6, w: 3, r: 17, h: 3, m: "s" },
+    { k: "snippet-04-nescafe", f: "bento-15-nescafe-posters", c: 9, w: 4, r: 17, h: 3, m: "s" }
   ];
 
   var css =
@@ -61,9 +64,9 @@
     /* viewer */
     ".snb-v{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:rgba(245,245,243,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s ease-out}" +
     ".snb-v.snb-in{opacity:1}" +
-    ".snb-v-f{position:relative;width:min(100%,calc((100vh - 140px)*2),1600px);aspect-ratio:2/1;border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 20px 60px rgba(0,0,0,.12)}" +
+    ".snb-v-f{position:relative;width:min(100%,calc((100vh - 140px)*2),1200px);aspect-ratio:2/1;border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 20px 60px rgba(0,0,0,.12)}" +
     ".snb-v-f img,.snb-v-f video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;margin:0!important;border-radius:0!important}" +
-    ".snb-v-b{display:flex;align-items:center;gap:12px;width:min(100%,calc((100vh - 140px)*2),1600px)}" +
+    ".snb-v-b{display:flex;align-items:center;gap:12px;width:min(100%,calc((100vh - 140px)*2),1200px)}" +
     ".snb-v-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}" +
     ".snb-v-tags span{background:rgba(1,1,1,.55)}" +
     ".snb-v-n{font:500 14px/20px var(--font-reading,sans-serif);color:var(--muted,#6b6b6b);font-variant-numeric:tabular-nums;white-space:nowrap}" +
@@ -78,6 +81,11 @@
     r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
+  var BASE = (function () {
+    if (window.__snbBase) return window.__snbBase;
+    var cs = document.currentScript && document.currentScript.src;
+    return cs ? cs.replace(/\/js\/snippets-bento\.js.*$/, "/img/snippets-bento/") : "";
+  })();
   var RM = matchMedia("(prefers-reduced-motion: reduce)");
 
   function stem(u) {
@@ -156,7 +164,7 @@
       el.style.gridRow = t.r + " / span " + t.h;
       var label = s.tags.length ? s.tags.join(", ") : "Snippet";
       el.setAttribute("aria-label", label + ". Open snippet");
-      var m;
+      var m, rec0 = 0;
       if (t.video && s.video && !RM.matches) {
         m = document.createElement("video");
         m.muted = true; m.loop = true; m.playsInline = true; m.preload = "metadata";
@@ -169,7 +177,8 @@
         m.alt = label;
         m.decoding = "async";
         m.loading = "lazy";
-        m.src = big(s.src);
+        m.src = t.f && BASE ? BASE + t.f + ".webp" : big(s.src);
+        if (t.f && BASE) rec0 = 1;
       }
       el.appendChild(m);
       if (s.tags.length) {
@@ -180,7 +189,7 @@
         el.appendChild(g);
       }
       grid.appendChild(el);
-      var rec = { el: el, m: m, t: t, s: s };
+      var rec = { el: el, m: m, t: t, s: s, own: rec0 };
       tiles.push(rec);
       function ready() {
         var nw = m.videoWidth || m.naturalWidth, nh = m.videoHeight || m.naturalHeight;
@@ -203,7 +212,7 @@
       if (!r.width) return;
       // Crops are written for the 2400px export; scale them when the browser got another size.
       var k = rec.nw / (rec.t.video ? 2160 : /tazaroja/.test(rec.t.k) ? 2112 : 2400);
-      var c = rec.t.crop && rec.t.crop.map(function (v) { return v * k; });
+      var c = !rec.own && rec.t.crop && rec.t.crop.map(function (v) { return v * k; });
       frame(rec.m, c, rec.nw, rec.nh, r.width, r.height);
     }
 
