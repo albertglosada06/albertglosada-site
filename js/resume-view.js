@@ -83,8 +83,7 @@
     // Copy = the white control of the close button (white, 1px line, no shadow, hover surface-subtle)
     '.ag-rv-a.ag-rv-white' + W + '{background:#fff;color:var(--ink,#111);box-shadow:inset 0 0 0 1px var(--line-strong,rgba(0,0,0,.12));transition:background-color .15s ease-out,scale .15s ease-out}',
     '@media (hover:hover){.ag-rv-a.ag-rv-white' + W + ':hover{background:var(--surface-subtle,#f5f5f3)}}',
-    '.ag-rv-a svg{position:relative;z-index:1;width:20px;height:20px;flex:0 0 20px;fill:currentColor}',
-    '.ag-rv-a svg.dl{width:18px;height:18px;flex-basis:18px}', // as on the page's Download PDF
+    '.ag-rv-a svg{position:relative;z-index:1;width:18px;height:18px;flex:0 0 18px;fill:currentColor}', // 18px like the site's other 44px buttons (Download PDF, copy email)
     '.ag-rv-a .lb{position:relative;z-index:1}',
     '.ag-rv-a:active{scale:.96}',
     '.ag-rv-a:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111)!important;outline-offset:var(--focus-offset,2px)}',
