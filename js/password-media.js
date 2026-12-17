@@ -3,7 +3,7 @@
    (410px up to 1180) that keeps the headline on three lines, and on the right the case's media in a 4:5 frame rounded on
    all corners, capped at the window height. Phones and tablets: the home card's own media, low, above the text.
    The image is the case's home card cover, read from the home page (it lives in Notion), so nothing is copied here; the
-   Noa cards play their home loops. A few cases have art made for the tall frame (OWN, TALL below). Cases with no home
+   Noa cards play their home loops. A few cases have art made for the tall frame (Notion "Password image", see REPO below). Cases with no home
    card keep the one-column gate. On load the media shows first, then the texts in reading order.
    Works on top of js/password-page.js, which builds the gate. */
 (function () {
@@ -24,11 +24,13 @@
     "noa-notes": [CDN + "30b6ed0b0c1e33aebdc3d44a292bc873ca967b92/media/home/noa-notes-card", "50% 92%"],
     "noa-evidence": [CDN + "4a827f6d2ac6fd75b3514359483968488319d021/media/home/noa-evidence-card", "50% 50%"]
   };
-  /* 4:5 art made for this page (Figma 746:2006, page 04 · Home, PASSWORD column) */
-  var OWN = { "cabify-offer": CDN + "d5bbee7941f1a2c06e987e5b3d5777ee27239d16/media/password/make-your-offer-4x5.webp" };
-  /* Evidence has its own 4:5 loop (16-17 Dec: Albert wanted it whole with air around; a background painted in the
-     browser never matched the video's colours, so loop and background are one video, made from the card loop) */
-  var TALL = { "noa-evidence": [CDN + "ec013b23a382b1f178cd40fc2ea25a2c733b8ee5/media/password/noa-evidence-4x5", "50% 50%"] };
+  /* Tall art for the 4:5 frame lives in Notion: the Content Database files property "Password image" (shown on the home
+     gallery view and hidden there by home-head's :has(img) rule), read from the home card like the cover. If its file
+     name matches a loop below, that loop plays over it (videos stay in the repo; 17 Dec, Albert picked "images to Notion,
+     videos in repo"). Evidence: loop and background are one video made from the card loop (a background painted in the
+     browser never matched the video's colours). */
+  var PWPROP = "property-7c473e4c";
+  var REPO = { "noa-evidence-4x5": [CDN + "ec013b23a382b1f178cd40fc2ea25a2c733b8ee5/media/password/noa-evidence-4x5", "50% 50%"] };
   /* loops that zoom a little less than "cover" (frame width x this); Notes: Albert wanted it to breathe (16 Dec) */
   var LOOSE = { "noa-notes": 1.3 };
   var WIDE = matchMedia("(min-width:1024px)");
@@ -76,23 +78,29 @@
     "@media (prefers-reduced-motion:reduce){" + G + " .agpwm-media.agpwm-in{animation:none}}";
 
   var cache = {};
-  function coverFor(s) {
+  /* the case's home card: cover (card image) and tall (Password image), from the home page HTML, kept for the tab */
+  function cardFor(s) {
     if (cache[s]) return cache[s];
-    try { var c = sessionStorage.getItem("agPwmCover:" + s); if (c) return (cache[s] = Promise.resolve(c)); } catch (e) {}
+    var K = "agPwmCard:" + s;
+    try { var c = JSON.parse(sessionStorage.getItem(K) || "null"); if (c) return (cache[s] = Promise.resolve(c)); } catch (e) {}
     return (cache[s] = fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) {
-      var d = new DOMParser().parseFromString(h, "text/html"), src = "";
+      var d = new DOMParser().parseFromString(h, "text/html"), o = { cover: "", tall: "" };
       [].some.call(d.querySelectorAll(".notion-collection-card a[href], a.notion-collection-card[href]"), function (a) {
         if (!new RegExp("^/work/" + s + "/?$").test(a.getAttribute("href") || "")) return false;
-        var card = a.closest(".notion-collection-card") || a, img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover, img");
-        src = img ? (img.getAttribute("src") || "") : "";
-        return !!src;
+        var card = a.closest(".notion-collection-card") || a,
+          img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover, img"),
+          t = card.querySelector("." + PWPROP + " img");
+        /* Super serves the Notion image resized: 2x the column (~570px) for the cover, 2x the 800px frame for the tall art */
+        o.cover = img ? (img.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1200") : "";
+        o.tall = t ? (t.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1600") : "";
+        return !!o.cover;
       });
-      /* Super serves the Notion image resized: ask for 2x the column (~570px) */
-      if (src) src = src.replace(/([?&])width=\d+/, "$1width=1200");
-      try { src && sessionStorage.setItem("agPwmCover:" + s, src); } catch (e) {}
-      return src;
-    }).catch(function () { return ""; }));
+      /* a Notion file URL that Super has not copied yet is signed and short-lived: use it, but don't keep it */
+      try { o.cover && !/file\.notion|amazonaws/.test(o.tall) && sessionStorage.setItem(K, JSON.stringify(o)); } catch (e) {}
+      return o;
+    }).catch(function () { return { cover: "", tall: "" }; }));
   }
+  function stem(u) { return ((u.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "")); }
 
   /* Tall frame without cropping the artwork: when the card's top and/or bottom edge is one flat colour, the image keeps its
      full width and that colour carries on above / below it (aligned to the edge that is not flat, e.g. a phone that touches
@@ -201,10 +209,18 @@
     var K = nar ? ".agpwm-media.agpwm-mob" : ".agpwm-media:not(.agpwm-mob)";
     if (g.querySelector(K)) return;
     var card = CARD || nar;
-    var loop = (!card && TALL[slug]) || LOOPS[slug];
-    var own = !card && OWN[slug];
-    var p = loop ? Promise.resolve(loop[0] + "-poster.webp") : own ? Promise.resolve(own) : coverFor(slug);
+    var loop, own, tall;
+    var p = card && LOOPS[slug] ? Promise.resolve(LOOPS[slug][0] + "-poster.webp") : cardFor(slug).then(function (o) {
+      if (!card && o.tall) {
+        if (REPO[stem(o.tall)]) { loop = REPO[stem(o.tall)]; tall = true; } else own = true;
+        return o.tall;
+      }
+      if (LOOPS[slug]) return LOOPS[slug][0] + "-poster.webp";
+      return o.cover;
+    });
+    if (card && LOOPS[slug]) loop = LOOPS[slug];
     p.then(function (src) {
+      if (!loop && LOOPS[slug] && !own) loop = LOOPS[slug];
       if (!src) return release();
       if (!document.contains(g) || g.querySelector(K)) return;
       if (!document.getElementById("agpwm-style")) {
@@ -225,13 +241,13 @@
         v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
         v.style.objectPosition = loop[1];
         /* MP4 first: iPhone stalls on the VP9 WebM */
-        (TALL[slug] && !card ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
+        (tall ? ["mp4"] : ["mp4", "webm"]).forEach(function (x) { var so = document.createElement("source"); so.src = loop[0] + "." + x; so.type = "video/" + x; v.appendChild(so); });
         v.addEventListener("playing", function () { v.classList.add("is-on"); });
         fig.appendChild(v);
         var pl = v.play(); pl && pl.catch(function () {});
       }
-      if (loop && TALL[slug] && !card) ready(fig);
-      if (loop && LOOSE[slug] && !card) {
+      if (tall) ready(fig);
+      if (loop && !tall && LOOSE[slug] && !card) {
         /* a little less zoom than "cover": its top and bottom edges fade into its own first frame carried on (see extendBehind) */
         var z = LOOSE[slug];
         [img, fig.querySelector("video")].forEach(function (m) {
