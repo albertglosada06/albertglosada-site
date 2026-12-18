@@ -11,11 +11,11 @@
     document.documentElement.classList.add('ag-llms');
     if (document.getElementById('ag-llms-css')) return;
 
-    // FOR HUMANS / FOR AI toggle test (see the block at the end): ?ai=1 on, ?ai=0 off, remembered per tab
+    // FOR HUMANS / FOR AGENTS toggle (see the block at the end): on by default since 18 Dec 2026; ?ai=0 = the old floating bar, remembered per tab (?ai=1 back)
     var aq = new URLSearchParams(location.search).get('ai');
-    if (aq === '1') sessionStorage.setItem('agAi', '1');
-    if (aq === '0') sessionStorage.removeItem('agAi');
-    var AIV = sessionStorage.getItem('agAi') === '1';
+    if (aq === '0') sessionStorage.setItem('agAiOff', '1');
+    if (aq === '1') sessionStorage.removeItem('agAiOff');
+    var AIV = sessionStorage.getItem('agAiOff') !== '1';
     if (AIV) document.documentElement.classList.add('ag-aiv');
 
     var P = 'html.ag-llms body .page__about-resume.page__about-resume .notion-root';
@@ -80,7 +80,7 @@
     setTimeout(fit, 800);
 
 
-    /* FOR HUMANS / FOR AI (17 Dec 2026, TEST behind ?ai=1, sessionStorage agAi; ?ai=0 off).
+    /* FOR HUMANS / FOR AGENTS (17 Dec 2026, default since 18 Dec; ?ai=0 off, sessionStorage agAiOff).
        The toggle, the actions and the dark llms.txt view live in js/resume-view.js (shared with the resume modal),
        loaded from the same commit as this file only when the test is on. Texts: purple callout on the Resume page in Notion.
        In this mode the floating action bar is not used: Download PDF sits on the right of the toggle row. */

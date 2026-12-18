@@ -42,13 +42,13 @@
     if (fq) sessionStorage.setItem("agrFull", fq[1]);
     FULL = sessionStorage.getItem("agrFull") !== "0";
   } catch (e) {}
-  /* ?ai=1 (TEST, 17 Dec 2026, same flag as the Resume page): "For humans / For AI" toggle row on the sheet's margins,
+  /* "For humans / For agents" toggle row (17 Dec 2026, default since 18 Dec; ?ai=0 = old floating bar, same flag as the Resume page) on the sheet's margins,
      actions on its right (Download PDF, or Copy + Download for the AI view); no floating bar. The view lives in js/resume-view.js. */
   var AIV = false;
   try {
     var aq = /[?&]ai=([01])\b/.exec(location.search);
-    if (aq) { if (aq[1] === "1") sessionStorage.setItem("agAi", "1"); else sessionStorage.removeItem("agAi"); }
-    AIV = sessionStorage.getItem("agAi") === "1" && !!ME;
+    if (aq) { if (aq[1] === "0") sessionStorage.setItem("agAiOff", "1"); else sessionStorage.removeItem("agAiOff"); }
+    AIV = sessionStorage.getItem("agAiOff") !== "1" && !!ME;
   } catch (e) {}
   var rv = null;
   var viewScript = function () {
@@ -356,8 +356,11 @@
 
   /* where the sheet is on screen, cut to what is visible (the card only needs to cover that) */
   function sheetBox() {
-    var S = sheet.getBoundingClientRect();
+    /* ?ai=1 test: on the agents view the dark file stands where the sheet was, so the move starts from it */
+    var S = (rv && root.classList.contains("ag-rv-ai") ? rv.md : sheet).getBoundingClientRect();
     var h = Math.min(S.height, Math.max(120, window.innerHeight - S.top));
+    /* ?ai=1 test: scrolled down, the card starts from the part of the sheet on screen (it used to fall back to a fade) */
+    if (AIV && S.top < 0) { var t = 0; return { l: S.left, t: t, w: S.width, h: Math.max(120, Math.min(S.bottom, window.innerHeight) - t) }; }
     return { l: S.left, t: S.top, w: S.width, h: h };
   }
   /* the small sheet in the button, unrotated size around its centre */
@@ -478,7 +481,15 @@
       de.classList.add("agr-lock");
       dlg.showModal();
       scroller.scrollTop = 0;
-      if (rv) { rv.set("h", false); rv.layout(); }
+      if (rv) {
+        rv.set("h", false);
+        /* the toggle row's middle level with the close button (the page wrapper adds its own top space) */
+        rv.row.style.marginTop = "";
+        var rr = rv.row.getBoundingClientRect(), xr = xbtn.getBoundingClientRect();
+        var dy = (rr.top + rr.bottom) / 2 - (xr.top + xr.bottom) / 2;
+        if (Math.abs(dy) > .5) rv.row.style.marginTop = (parseFloat(getComputedStyle(rv.row).marginTop) || 0) - dy + "px";
+        rv.layout();
+      }
       if (head) { dlg.classList.remove("agr-headon"); head._check(); }
       try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }
       var rm = RM.matches;
@@ -557,7 +568,9 @@
       var mb = menuToggle(), mr = mb && mb.getBoundingClientRect();
       if (mr && mr.width) origin = { l: mr.left + mr.width / 2 - 12, t: mr.top + mr.height / 2 - 17, w: 24, h: 34 };
     }
-    var miniOk = !rm && scroller.scrollTop < 400 && ((mini && mini.getBoundingClientRect().width) || origin);
+    /* ?ai=1 test: on the agents view the same close plays from the dark file (the paper card fades in over it, then folds back) */
+    var face = rv && root.classList.contains("ag-rv-ai") ? rv.md : sheet;
+    var miniOk = !rm && (AIV || scroller.scrollTop < 400) && ((mini && mini.getBoundingClientRect().width) || origin);
     if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
       var R = sheetBox(), to = mini ? miniBox(mini) : origin;
@@ -567,7 +580,7 @@
       g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
       var lead = mini ? TXT_MS : 120;
       g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lead, easing: "ease-in" });
-      sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: lead, fill: "forwards" });
+      face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: lead, fill: "forwards" });
       a = g.animate([
         { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG },
         { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG }
@@ -576,13 +589,13 @@
       if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SK_MS, delay: lead + 600 - SK_MS, easing: "ease-in", fill: "forwards" });
       skel = g;
     } else {
-      a = sheet.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+      a = face.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: rm ? "none" : "translateY(32px)" }], { duration: ms, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     }
     a.finished.then(function () {
       finish();
       if (skel) { skel.remove(); skel = null; }
       sheet.getAnimations().forEach(function (x) { x.cancel(); });
-      [bg, xbtn, pill, head, bar].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
+      [bg, xbtn, pill, head, bar, rv && rv.md].forEach(function (el) { if (el) el.getAnimations().forEach(function (x) { x.cancel(); }); });
     }, finish);
   }
 
