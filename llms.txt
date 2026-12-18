@@ -4,13 +4,13 @@
 
 This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It is built automatically from the Resume page of albertglosada.com, so it says the same as the site.
 
-Last updated: 2026-12-15
+Last updated: 2026-12-18
 
 ## Contact
 
 - [Website](https://albertglosada.com): albertglosada.com
 - [Résumé](https://albertglosada.com/about/resume): albertglosada.com/about/resume
-- [Résumé PDF](https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
+- [Résumé PDF](https://files.super.so/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
 - [LinkedIn](https://www.linkedin.com/in/albertglosada/): in/albertglosada
 
 ## Profile
