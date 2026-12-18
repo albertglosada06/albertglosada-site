@@ -45,6 +45,47 @@
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  /* ---------- back to top (TEST behind ?btt=, Albert 12-18) ----------
+     ?btt=1 or ?btt=c: "Back to top" link on the right of the strip, the year moves next to the signature.
+     ?btt=a: centred in the strip (phones: arrow only). ?btt=b: round tonal button after the year.
+     Kept per tab in sessionStorage (agBtt); ?btt=0 turns it off. */
+  var BTT = (function () {
+    try {
+      var m = location.search.match(/[?&]btt=([^&#]*)/);
+      if (m) {
+        var v = m[1].toLowerCase(); if (v === "1") v = "c";
+        if (/^[abc]$/.test(v)) sessionStorage.setItem("agBtt", v); else sessionStorage.removeItem("agBtt");
+      }
+      return sessionStorage.getItem("agBtt") || "";
+    } catch (e) { return ""; }
+  })();
+  var UP = '<svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M440.39-662.82v477.34q0 16.89 11.33 28.53Q463.04-145.3 480-145.3t28.28-11.65q11.33-11.64 11.33-28.53v-477.34l210.61 210.6q11.82 11.83 28.16 12.16 16.34.32 28.31-11.55 12.05-11.87 11.77-28.29-.29-16.42-12.11-28.45l-278-278q-6.23-6.08-13.5-9.23-7.28-3.16-14.91-3.16-7.64 0-14.87 3.16-7.23 3.15-13.42 9.23l-278 278.57q-12.39 12.67-12.39 28.49 0 15.81 12.52 27.64 11.87 11.82 27.74 11.82t27.7-11.82l211.17-211.17Z"/></svg>';
+  function toTop() {
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+    // keyboard and screen reader users continue from the top of the page, not from the footer
+    var first = document.querySelector(".super-navbar a[href], .super-navbar button");
+    if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function backToTop(f, y) {
+    if (!BTT) return;
+    document.documentElement.classList.add("ag-btt", "ag-btt-" + BTT);
+    var b = f.querySelector(".ag-btt-btn");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "ag-btt-btn" + (BTT === "b" ? " ag-btn-tonal" : "");
+      b.setAttribute("aria-label", "Back to top");
+      b.innerHTML = (BTT === "b" ? "" : '<span class="ag-btt-label">Back to top</span>') + UP;
+      b.addEventListener("click", toTop);
+      f.appendChild(b);
+    }
+    // c: the year joins the signature, so the right side is free for the link
+    var c = f.querySelector(".site-footer__content");
+    if (BTT === "c" && c && y.parentNode !== c) c.appendChild(y);
+    if (BTT === "b" && y.nextSibling !== b) y.after(b);
+  }
+
   /* ---------- strip ---------- */
   function strip() {
     var f = document.querySelector(".super-content .site-footer");
@@ -54,6 +95,7 @@
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
     if (y.textContent !== t) y.textContent = t;
+    backToTop(f, y);
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
     var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
