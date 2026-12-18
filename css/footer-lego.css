@@ -58,7 +58,8 @@ html.ag-btt .site-footer.ag-strip .ag-btt-btn:focus-visible { outline: var(--foc
 @media (prefers-reduced-motion: reduce) { html.ag-btt .site-footer.ag-strip .ag-btt-btn svg { transition: none; transform: none !important; } }
 /* c: year next to the signature, link on the right */
 html.ag-btt-c .site-footer.ag-strip .ag-year { margin-left: 0; }
-html.ag-btt-c .site-footer.ag-strip .ag-year::before { content: "·"; margin: 0 8px 0 4px; color: #5a5a5a; }
+html.ag-btt-c .site-footer.ag-strip .ag-year::after { content: "·"; margin: 0 4px 0 8px; color: #5a5a5a; }
+html.ag-btt-c .site-footer.ag-strip .ag-by-off { display: none; }
 html.ag-btt-c .site-footer.ag-strip .ag-btt-btn { margin-left: auto; margin-right: -8px; color: var(--on-dark-text, rgba(255,255,255,.72)); }
 /* phones: the link gets its own line under the signature, like pchico.es (Albert 12-18) */
 @media (max-width: 600px) {

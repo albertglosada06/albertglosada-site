@@ -80,9 +80,16 @@
       b.addEventListener("click", toTop);
       f.appendChild(b);
     }
-    // c: the year joins the signature, so the right side is free for the link
+    // c: "© <year> <name> · Made with ♥" on the left (copyright goes with the name, Albert 12-18),
+    // the link on the right. The name is the navbar's, so it is never typed in code.
     var c = f.querySelector(".site-footer__content");
-    if (BTT === "c" && c && y.parentNode !== c) c.appendChild(y);
+    if (BTT === "c" && c) {
+      if (c.firstChild !== y) c.insertBefore(y, c.firstChild);
+      var nm = document.querySelector(".super-navbar__logo"), n = nm && nm.textContent.replace(/\s+/g, " ").trim();
+      var t = "© " + new Date().getFullYear() + (n ? " " + n : "");
+      if (y.textContent !== t) y.textContent = t;
+      [].forEach.call(c.children, function (el) { if (/^by\s/i.test(el.textContent.trim()) && !el.classList.contains("ag-by-off")) el.classList.add("ag-by-off"); });
+    }
     if (BTT === "b" && y.nextSibling !== b) y.after(b);
   }
 
@@ -94,7 +101,7 @@
     var y = f.querySelector(".ag-year");
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
-    if (y.textContent !== t) y.textContent = t;
+    if (BTT !== "c" && y.textContent !== t) y.textContent = t;
     backToTop(f, y);
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
