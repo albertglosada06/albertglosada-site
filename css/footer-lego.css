@@ -40,6 +40,34 @@ html.ag-lego-on .super-content .site-footer.ag-strip { position: relative !impor
 html.ag-lego-on .site-footer.ag-strip .ag-year { margin-left: auto; white-space: nowrap; }
 html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 0 !important; }
 
+/* ---------- back to top (live 18 Dec 2026; js adds html.ag-btt ag-btt-c, off with ?btt=0) ---------- */
+html.ag-btt .site-footer.ag-strip .ag-btt-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: -12px -8px; padding: 12px 8px; /* 44px tall hit area, same visual line */
+  border: 0; background: none; color: #8a8a8a;
+  font: inherit; white-space: nowrap; cursor: pointer;
+  border-radius: var(--radius-btn, 8px);
+  transition: color .15s var(--ease-out, ease-out);
+}
+html.ag-btt .site-footer.ag-strip .ag-btt-btn svg { display: block; flex: none; transition: transform .2s var(--ease-out, ease-out); }
+@media (hover: hover) {
+  html.ag-btt .site-footer.ag-strip .ag-btt-btn:hover { color: #fff; }
+  html.ag-btt .site-footer.ag-strip .ag-btt-btn:hover svg { transform: translateY(-2px); }
+}
+html.ag-btt .site-footer.ag-strip .ag-btt-btn:focus-visible { outline: var(--focus-width, 2px) solid var(--on-dark, #fff); outline-offset: var(--focus-offset, 2px); color: #fff; }
+@media (prefers-reduced-motion: reduce) { html.ag-btt .site-footer.ag-strip .ag-btt-btn svg { transition: none; transform: none !important; } }
+/* "© year name · Made with ♥" on the left, link on the right */
+html.ag-btt-c .site-footer.ag-strip .ag-year { margin-left: 0; }
+html.ag-btt-c .site-footer.ag-strip .ag-year::after { content: "·"; margin: 0 4px 0 8px; color: #5a5a5a; }
+html.ag-btt-c .site-footer.ag-strip .ag-by-off { display: none; }
+html.ag-btt-c .site-footer.ag-strip .ag-btt-btn { margin-left: auto; margin-right: -8px; color: var(--on-dark-text, rgba(255,255,255,.72)); }
+/* phones: the link gets its own line under the signature, like pchico.es (Albert 12-18) */
+@media (max-width: 600px) {
+  html.ag-btt-c .super-content .site-footer.ag-strip { flex-wrap: wrap !important; row-gap: 12px; }
+  html.ag-btt-c .site-footer.ag-strip .site-footer__content { flex-basis: 100%; }
+  html.ag-btt-c .site-footer.ag-strip .ag-btt-btn { margin: -12px auto -12px -8px; }
+}
+
 /* ---------- whole band as baseplate (desktop) ---------- */
 .ag-wall {
   position: absolute;

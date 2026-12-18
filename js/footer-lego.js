@@ -1,6 +1,7 @@
 /* Footer Lego · albertglosada.com (live for everyone since 15 Dec 2026)
-   1. Every page with the dark closing ends with a strip: "Made with ♥ by Albert" on the left, "© <year>" on the right,
-      spanning the navbar's content on wider screens. The year comes from the visitor's clock, so it never needs updating.
+   1. Every page with the dark closing ends with a strip: "© <year> <name> · Made with ♥" on the left, "Back to top ↑" on
+      the right (since 18 Dec 2026; phones: on its own line), spanning the navbar's content on wider screens. The year comes
+      from the visitor's clock and the name from the navbar, so neither is typed here.
    2. About gets a baseplate: the whole dark band is studs (from 740px) with a smooth tile under the copy, and loose bricks
       on the board below the buttons (8 pieces, 10 from 1200px, 12 from 1600px; phones 6), in small random groups.
       Press a brick, drag it, release: it lands on the nearest free studs, stacking up to 4 high.
@@ -45,6 +46,49 @@
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  /* ---------- back to top (live for everyone since 18 Dec 2026, Albert's pick C) ----------
+     Strip reads "© <year> <name> · Made with ♥" on the left and "Back to top ↑" on the right (phones: on its own
+     line under it). ?btt=0 turns it off in the tab for comparison (sessionStorage agBttOff), ?btt=1 back on. */
+  var BTT = (function () {
+    try {
+      var m = location.search.match(/[?&]btt=([^&#]*)/);
+      if (m) { if (m[1] === "0") sessionStorage.setItem("agBttOff", "1"); else sessionStorage.removeItem("agBttOff"); }
+      return sessionStorage.getItem("agBttOff") ? "" : "c";
+    } catch (e) { return "c"; }
+  })();
+  var UP = '<svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M440.39-662.82v477.34q0 16.89 11.33 28.53Q463.04-145.3 480-145.3t28.28-11.65q11.33-11.64 11.33-28.53v-477.34l210.61 210.6q11.82 11.83 28.16 12.16 16.34.32 28.31-11.55 12.05-11.87 11.77-28.29-.29-16.42-12.11-28.45l-278-278q-6.23-6.08-13.5-9.23-7.28-3.16-14.91-3.16-7.64 0-14.87 3.16-7.23 3.15-13.42 9.23l-278 278.57q-12.39 12.67-12.39 28.49 0 15.81 12.52 27.64 11.87 11.82 27.74 11.82t27.7-11.82l211.17-211.17Z"/></svg>';
+  function toTop() {
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+    // keyboard and screen reader users continue from the top of the page, not from the footer
+    var first = document.querySelector(".super-navbar a[href], .super-navbar button");
+    if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function backToTop(f, y) {
+    if (!BTT) return;
+    document.documentElement.classList.add("ag-btt", "ag-btt-" + BTT);
+    var b = f.querySelector(".ag-btt-btn");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "ag-btt-btn";
+      b.setAttribute("aria-label", "Back to top");
+      b.innerHTML = '<span class="ag-btt-label">Back to top</span>' + UP;
+      b.addEventListener("click", toTop);
+      f.appendChild(b);
+    }
+    // c: "© <year> <name> · Made with ♥" on the left (copyright goes with the name, Albert 12-18),
+    // the link on the right. The name is the navbar's, so it is never typed in code.
+    var c = f.querySelector(".site-footer__content");
+    if (c) {
+      if (c.firstChild !== y) c.insertBefore(y, c.firstChild);
+      var nm = document.querySelector(".super-navbar__logo"), n = nm && nm.textContent.replace(/\s+/g, " ").trim();
+      var t = "© " + new Date().getFullYear() + (n ? " " + n : "");
+      if (y.textContent !== t) y.textContent = t;
+      [].forEach.call(c.children, function (el) { if (/^by\s/i.test(el.textContent.trim()) && !el.classList.contains("ag-by-off")) el.classList.add("ag-by-off"); });
+    }
+  }
+
   /* ---------- strip ---------- */
   function strip() {
     var f = document.querySelector(".super-content .site-footer");
@@ -53,7 +97,8 @@
     var y = f.querySelector(".ag-year");
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
-    if (y.textContent !== t) y.textContent = t;
+    if (BTT !== "c" && y.textContent !== t) y.textContent = t;
+    backToTop(f, y);
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
     var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
