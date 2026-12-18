@@ -117,7 +117,7 @@
       '.ag-rv-a' + W + '{flex:1 1 0;padding:0 12px}' +
       '.ag-rv-md' + W + '{border-radius:10px}.ag-rv-md .bar{height:52px;padding:0 16px}.ag-rv-md .fn{font-size:13px}' +
       '.ag-rv-md .intro{padding:20px 16px 0;font-size:15px;line-height:22px}' +
-      '.ag-rv-md .code{padding:16px 16px 40px;font-size:12.5px;line-height:21px}.ag-rv-md .ln{column-gap:14px}' +
+      '.ag-rv-md .code{padding:16px 16px calc(100px + env(safe-area-inset-bottom));font-size:14px;line-height:24px}.ag-rv-md .ln{column-gap:12px}' +
     '}',
     '@media print{.ag-rv-row,.ag-rv-md{display:none!important}}'
   ].join('\n');
