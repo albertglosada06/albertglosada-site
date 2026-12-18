@@ -97,7 +97,7 @@
     '.ag-rv-md .fn::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#5c5c5c}',
     '.ag-rv-md .cnt{font-family:' + MONO + ';font-size:13px;line-height:20px;color:#6b6b6b;white-space:nowrap}',
     '.ag-rv-md .intro{margin:0;padding:24px 24px 4px;font-size:16px;line-height:24px;color:#a3a3a3;text-wrap:pretty}',
-    '.ag-rv-md .code{padding:20px 24px 48px;font-family:' + MONO + ';font-size:14px;line-height:24px;font-variant-ligatures:none}',
+    '.ag-rv-md .code{padding:20px 24px 48px;font-family:' + MONO + ';font-size:16px;line-height:28px;font-variant-ligatures:none}',
     '.ag-rv-md .ln{display:grid;grid-template-columns:3ch minmax(0,1fr);column-gap:24px}',
     '.ag-rv-md .n{text-align:right;color:#4d4d4d;user-select:none;-webkit-user-select:none}',
     '.ag-rv-md .t{white-space:pre-wrap;overflow-wrap:anywhere}',
