@@ -40,7 +40,7 @@
   };
   var line = function (raw) {
     var t = esc(raw).replace(/&quot;/g, '"'), m;
-    if ((m = t.match(/^(#{1,6})\s(.*)$/))) return MK(m[1]) + ' <span class="h">' + inline(m[2]) + '</span>';
+    if ((m = t.match(/^(#{1,6})\s(.*)$/))) return '<span class="mk hm">' + m[1] + '</span> <span class="h">' + inline(m[2]) + '</span>';
     if ((m = t.match(/^&gt;\s?(.*)$/))) return MK('&gt;') + ' <span class="q">' + inline(m[1]) + '</span>';
     if ((m = t.match(/^(\s*)([-*]|\d+\.)\s(.*)$/))) return m[1] + MK(m[2]) + ' ' + inline(m[3]);
     return inline(t);
@@ -90,9 +90,9 @@
     '.ag-rv-host:not(.ag-rv-ai) .ag-rv-row [data-for="ai"],.ag-rv-host.ag-rv-ai .ag-rv-row [data-for="h"]{display:none!important}',
     // For AI: the sheet steps out, the dark file steps in
     '.ag-rv-host.ag-rv-ai>.ag-rv-sheet' + W + '{display:none!important}',
-    '.ag-rv-md' + W + '{display:none;position:relative;margin:0;background:var(--ink,#111);border-radius:12px;color:#d6d6d6;text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.08),0 24px 48px -20px rgba(0,0,0,.28);overflow:hidden}',
+    '.ag-rv-md' + W + '{display:none;position:relative;margin:0;background:var(--ink,#111);border-radius:12px;color:#d6d6d6;text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.08),0 24px 48px -20px rgba(0,0,0,.28);overflow:clip}',
     '.ag-rv-host.ag-rv-ai>.ag-rv-md' + W + '{display:block}',
-    '.ag-rv-md .bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;border-bottom:1px solid rgba(255,255,255,.08)}',
+    '.ag-rv-md .bar{position:sticky;top:var(--ag-rv-bt,0px);z-index:2;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;background:var(--ink,#111);border-bottom:1px solid rgba(255,255,255,.08)}',
     '.ag-rv-md .fn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-family:' + MONO + ';font-size:14px;line-height:20px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.ag-rv-md .fn::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#5c5c5c}',
     '.ag-rv-md .cnt{font-family:' + MONO + ';font-size:13px;line-height:20px;color:#6b6b6b;white-space:nowrap}',
@@ -101,12 +101,12 @@
     '.ag-rv-md .ln{display:grid;grid-template-columns:3ch minmax(0,1fr);column-gap:24px}',
     '.ag-rv-md .n{text-align:right;color:#4d4d4d;user-select:none;-webkit-user-select:none}',
     '.ag-rv-md .t{white-space:pre-wrap;overflow-wrap:anywhere}',
-    '.ag-rv-md .mk{color:#6b6b6b}',
+    '.ag-rv-md .mk{color:#5c5c5c}','.ag-rv-md .hm{color:#7aa2f7}',
     '.ag-rv-md .h,.ag-rv-md b{color:#fff;font-weight:600}',
-    '.ag-rv-md .q{color:#a3a3a3}',
+    '.ag-rv-md .q{color:#a3a3a3;font-style:italic}',
     '.ag-rv-md i{font-style:italic;color:#bdbdbd}',
-    '.ag-rv-md .lk{color:#f2f2f2}',
-    '.ag-rv-md .u{color:#7a7a7a}',
+    '.ag-rv-md .lk{color:#9ab8f7}',
+    '.ag-rv-md .u{color:#666}',
     '.ag-rv-md .msg{padding:24px 0;color:#a3a3a3}',
     '.ag-rv-md .msg a{color:#fff}',
     '@media (prefers-reduced-motion:reduce){.ag-rv-thumb{transition:none}}',
@@ -192,6 +192,7 @@
     // stuck: something scrolls under the row. Close button: the row makes room for it where they would meet
     var layout = function () {
       row.style.setProperty('--ag-rv-top', topPx() + 'px');
+      md.style.setProperty('--ag-rv-bt', (topPx() + row.offsetHeight) + 'px'); // the file bar sticks right under the row
       if (o.xbtn) {
         row.style.paddingRight = '';
         var x = o.xbtn.getBoundingClientRect(), r = row.getBoundingClientRect();
