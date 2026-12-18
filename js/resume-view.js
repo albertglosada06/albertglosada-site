@@ -30,7 +30,7 @@
     return cfg.toggle ? cfg : null;
   }
 
-  // light Markdown colouring: markers dim, headings bright, links show the label and dim the URL
+  // light Markdown colouring, greys only (the site has no accent colour): markers dim, headings bright, link labels white + hairline underline, URLs dim
   var MK = function (t) { return '<span class="mk">' + t + '</span>'; };
   var inline = function (t) {
     return t
@@ -101,11 +101,11 @@
     '.ag-rv-md .ln{display:grid;grid-template-columns:3ch minmax(0,1fr);column-gap:24px}',
     '.ag-rv-md .n{text-align:right;color:#4d4d4d;user-select:none;-webkit-user-select:none}',
     '.ag-rv-md .t{white-space:pre-wrap;overflow-wrap:anywhere}',
-    '.ag-rv-md .mk{color:#5c5c5c}','.ag-rv-md .hm{color:#7aa2f7}',
+    '.ag-rv-md .mk{color:#5c5c5c}','.ag-rv-md .hm{color:#8a8a8a}',
     '.ag-rv-md .h,.ag-rv-md b{color:#fff;font-weight:600}',
     '.ag-rv-md .q{color:#a3a3a3;font-style:italic}',
     '.ag-rv-md i{font-style:italic;color:#bdbdbd}',
-    '.ag-rv-md .lk{color:#9ab8f7}',
+    '.ag-rv-md .lk{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-decoration-thickness:1px;text-underline-offset:4px}',
     '.ag-rv-md .u{color:#666}',
     '.ag-rv-md .msg{padding:24px 0;color:#a3a3a3}',
     '.ag-rv-md .msg a{color:#fff}',
