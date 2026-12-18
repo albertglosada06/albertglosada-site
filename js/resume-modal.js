@@ -42,13 +42,13 @@
     if (fq) sessionStorage.setItem("agrFull", fq[1]);
     FULL = sessionStorage.getItem("agrFull") !== "0";
   } catch (e) {}
-  /* ?ai=1 (TEST, 17 Dec 2026, same flag as the Resume page): "For humans / For AI" toggle row on the sheet's margins,
+  /* "For humans / For agents" toggle row (17 Dec 2026, default since 18 Dec; ?ai=0 = old floating bar, same flag as the Resume page) on the sheet's margins,
      actions on its right (Download PDF, or Copy + Download for the AI view); no floating bar. The view lives in js/resume-view.js. */
   var AIV = false;
   try {
     var aq = /[?&]ai=([01])\b/.exec(location.search);
-    if (aq) { if (aq[1] === "1") sessionStorage.setItem("agAi", "1"); else sessionStorage.removeItem("agAi"); }
-    AIV = sessionStorage.getItem("agAi") === "1" && !!ME;
+    if (aq) { if (aq[1] === "0") sessionStorage.setItem("agAiOff", "1"); else sessionStorage.removeItem("agAiOff"); }
+    AIV = sessionStorage.getItem("agAiOff") !== "1" && !!ME;
   } catch (e) {}
   var rv = null;
   var viewScript = function () {

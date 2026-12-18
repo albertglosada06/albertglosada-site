@@ -18,10 +18,15 @@ function agReady(retry) {
    so the case showed its text and an empty band, and the picture landed seconds later. Now, on /work pages, the case
    stays hidden behind the same mark until the hero image has loaded and decoded (at most 2.5s), and that image is
    requested first (eager, high priority). Works for the first load, after the password and on in-site navigation.
-   Only a <style> in the head is switched (no class on <html>), so React's markup is never touched. */
+   Only a <style> in the head is switched, so React's markup is never touched. When the hold ends, html gets
+    .ag-case-shown: the site style keeps the navbar hidden on a case until then (17 Dec 2026), so a first load no longer
+    shows navbar, then the loader, then the navbar again. */
 try{
 (function(){
  var MAX=2500,st=null,root=null,timer=0;
+ /* First load of a case: mark html before the body is parsed (the navbar comes before main, so CSS can't key on the page
+    class in time). The site style hides the navbar while html.ag-case-load has neither .ag-case-shown nor .agpw-on. */
+ if(/^\/work\/[^/]+\/?$/.test(location.pathname))document.documentElement.classList.add("ag-case-load");
  var CSS=":root body article.notion-root.notion-root.notion-root{visibility:hidden!important}"
   +".super-navbar{opacity:0!important;visibility:hidden!important}"
   +"body::after{--agl-size:clamp(32px,3vw,44px);content:'';position:fixed;z-index:60;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;pointer-events:none;opacity:0;animation:ag-hold-in .2s ease .15s forwards}"
@@ -29,7 +34,7 @@ try{
   +"@keyframes ag-hold-in{to{opacity:1}}";
  function hold(on){
   if(on){if(!st){st=document.createElement("style");st.id="ag-hero-hold";st.textContent=CSS}if(!st.isConnected)document.head.appendChild(st)}
-  else if(st&&st.isConnected)st.remove()}
+  else{if(st&&st.isConnected)st.remove();document.documentElement.classList.add("ag-case-shown")}}
  function release(r){if(r!==root)return;clearTimeout(timer);hold(false)}
  function check(){
   var a=document.querySelector("article.notion-root");if(!a||a===root)return;root=a;clearTimeout(timer);
@@ -545,7 +550,7 @@ var NX=(function(){
   if(me){var grp=list.filter(function(x){return x.g===me.g}),k=grp.indexOf(me);if(grp.length>1)return grp[(k+1)%grp.length]}
   return c[0]||null}
  // Card = a black shape (.agn-bg, clipped) with the content on top; the shadow is a drop-shadow on the link, so it follows the clip.
- var SH="drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16))";
+ var SH="var(--shadow-float-drop,drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16)))";
  var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s var(--ease-in-out,cubic-bezier(.65,0,.35,1)),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
  +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s,filter .2s ease}"
  +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:filter .2s ease}"

@@ -16,7 +16,28 @@
   } catch (e) { if (q === "0") return; }
 
   var slug = (location.pathname.match(/^\/work\/([^/?#]+)/) || [])[1];
-  if (!slug) return;
+  if (!slug) {
+    /* home: the card you press hands its pictures to the case page (same tab), so the gate does not have to fetch the
+       whole home page before it can show them (17 Dec: on a phone the texts came first and the picture seconds later) */
+    if (location.pathname === "/") {
+      var keep = function (e) {
+        var card = e.target && e.target.closest && e.target.closest(".notion-collection-card");
+        var a = card && (card.matches("a[href]") ? card : card.querySelector('a[href^="/work/"]'));
+        var s = a && ((a.getAttribute("href") || "").match(/^\/work\/([^/?#]+)\/?$/) || [])[1];
+        if (!s) return;
+        var img = card.querySelector(".notion-collection-card__cover img, img.notion-collection-card__cover"),
+          t = card.querySelector(".property-7c473e4c img");
+        var o = {
+          cover: img ? (img.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1200") : "",
+          tall: t ? (t.getAttribute("src") || "").replace(/([?&])width=\d+/, "$1width=1600") : ""
+        };
+        try { o.cover && !/file\.notion|amazonaws/.test(o.cover + o.tall) && sessionStorage.setItem("agPwmCard:" + s, JSON.stringify(o)); } catch (err) {}
+      };
+      addEventListener("pointerdown", keep, true);
+      addEventListener("click", keep, true);
+    }
+    return;
+  }
 
   /* home cards that play a loop (same files and framing as js/home-head.js CARDS) */
   var CDN = "https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@";
@@ -44,7 +65,19 @@
   var root = document.documentElement;
   root.classList.add("agpwm-hold");
   function release() { setTimeout(function () { root.classList.remove("agpwm-hold"); }, 120); }
-  setTimeout(release, 2500);
+  var holdTimer = 0, slow = false;
+  /* hide the frame until its picture is ready; once the picture is slow (see mount), keep the frame showing as a placeholder */
+  function hide(fig) { fig.classList.remove("agpwm-in"); fig.classList.add(slow ? "agpwm-ph" : "agpwm-wait"); }
+  /* the frame is ready: it fades in, or, coming from a home card (js/password-transition.js, test ?pwt=1), the card's
+     picture flies into it and the texts start halfway through the flight */
+  function reveal(fig) {
+    /* the frame is already showing as a placeholder (slow picture): the picture just fades in inside it */
+    if (fig.classList.contains("agpwm-ph")) { fig.classList.remove("agpwm-ph", "agpwm-wait"); return; }
+    fig.classList.remove("agpwm-wait");
+    var T = window.__agPwT;
+    if (T && T.land(fig)) return setTimeout(release, T.d * .5);
+    fig.classList.add("agpwm-in"); release();
+  }
 
   var G = "html.agpw-m .super-password-protection";
   var CSS =
@@ -57,12 +90,17 @@
     (CARD ? "" : G + ":not(#agpwm) .agpwm-media{aspect-ratio:" + RATIO + ";width:100%;height:auto;max-height:calc(100svh - 52px - 48px);margin:24px 0}") +
     "}" +
     "@media (min-width:1024px) and (max-width:1180px){" + G + ":not(#agpwm){--agpwm-tc:410px}" + G + ":not(#agpwm) .agpw-h{font-size:36px!important;line-height:42px!important}}" +
-    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:#f5f5f3;isolation:isolate}" +
+    G + " .agpwm-media{display:none;grid-column:2;grid-row:1;position:relative;margin:0;aspect-ratio:800/612;border-radius:12px;overflow:hidden;background:var(--surface-subtle,#f5f5f3);isolation:isolate}" +
     /* Safari does not clip a playing video with the parent's radius: the video gets its own */
     G + " .agpwm-media>img," + G + " .agpwm-media>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:12px;clip-path:inset(0 round 12px)}" +
     G + " .agpwm-media>video{opacity:0;transition:opacity 200ms ease}" +
     G + " .agpwm-media>video.is-on{opacity:1}" +
     G + " .agpwm-media.agpwm-wait{opacity:0}" +
+    /* slow picture (18 Dec, Albert): the frame shows empty in the cards' grey and the picture fades in inside it */
+    G + " .agpwm-media>img{transition:opacity 400ms ease}" +
+    /* the same 1px line inside the edge as every case image (case-system A10, --line), on top of picture and video */
+    G + " .agpwm-media::after{content:'';position:absolute;inset:0;z-index:2;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}" +
+    G + " .agpwm-media.agpwm-ph>img," + G + " .agpwm-media.agpwm-ph>video{opacity:0!important}" +
     G + " .agpwm-media.agpwm-in{animation:agpwIn 600ms cubic-bezier(.22,1,.36,1) both}" +
     /* phones and tablets: the gate stacks, the card's media first, low like a case hero (phones = the home card's phone crop) */
     "@media (max-width:1023px){" +
@@ -100,6 +138,8 @@
       return o;
     }).catch(function () { return { cover: "", tall: "" }; }));
   }
+  /* start reading the home card now, not once the gate is built */
+  try { cardFor(slug); } catch (e) {}
   function stem(u) { return ((u.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "")); }
 
   /* Tall frame without cropping the artwork: when the card's top and/or bottom edge is one flat colour, the image keeps its
@@ -156,15 +196,25 @@
         /* carry a row a little inside the loop: a video's outermost rows are often darker (encoder edge) */
         var e = Math.max(1, Math.round(vh * .04));
         cx.drawImage(cv, 0, top + e, W, 1, 0, 0, W, top + e); cx.drawImage(cv, 0, top + vh - e, W, 1, 0, top + vh - e, W, H - top - vh + e);
+        /* only blurred: a sharp copy of that row drew vertical streaks wherever the photo's top edge has objects (17 Dec,
+           Albert saw them on Notes); the photo's own soft top (mask) melts into this */
+        /* blur by shrinking and enlarging: canvas filter blur does nothing in Safari, which left the streaks sharp there */
+        var sw2 = Math.max(4, Math.round(W / 48)), sh2 = Math.max(4, Math.round(H / 48));
+        var sm = document.createElement("canvas"); sm.width = sw2; sm.height = sh2;
+        var smx = sm.getContext("2d"); smx.imageSmoothingEnabled = true; smx.imageSmoothingQuality = "high"; smx.drawImage(cv, 0, 0, sw2, sh2);
+        var md = document.createElement("canvas"); md.width = sw2 * 4; md.height = sh2 * 4;
+        var mdx = md.getContext("2d"); mdx.imageSmoothingEnabled = true; mdx.imageSmoothingQuality = "high"; mdx.drawImage(sm, 0, 0, md.width, md.height);
         var b2 = document.createElement("canvas"); b2.width = W; b2.height = H;
-        var bx = b2.getContext("2d"); bx.filter = "blur(" + Math.round(40 * d) + "px)"; bx.drawImage(cv, 0, 0);
-        var sh = document.createElement("canvas"); sh.width = W; sh.height = H; var sx = sh.getContext("2d"); sx.drawImage(cv, 0, 0);
+        var bx = b2.getContext("2d"); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high"; bx.drawImage(md, 0, 0, W, H);
         cx.drawImage(b2, 0, 0, W, top, 0, 0, W, top); cx.drawImage(b2, 0, top + vh, W, H - top - vh, 0, top + vh, W, H - top - vh);
-        sx.globalCompositeOperation = "destination-in";
-        var gr = sx.createLinearGradient(0, 0, 0, H);
-        gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(top / H, "#000"); gr.addColorStop((top + vh) / H, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
-        sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
-        cx.drawImage(sh, 0, 0);
+        /* and the blur runs on into the first third of the photo underneath, fading out, so the loop's soft top melts into
+           a blur instead of meeting a sharp edge */
+        var k = Math.round(vh * .35), fx = document.createElement("canvas"); fx.width = W; fx.height = k;
+        var fc = fx.getContext("2d"); fc.drawImage(b2, 0, top, W, k, 0, 0, W, k);
+        fc.globalCompositeOperation = "destination-in";
+        var fg = fc.createLinearGradient(0, 0, 0, k); fg.addColorStop(0, "#000"); fg.addColorStop(1, "rgba(0,0,0,0)");
+        fc.fillStyle = fg; fc.fillRect(0, 0, W, k);
+        cx.drawImage(fx, 0, top);
       }
       try { fig.style.background = "url(" + cv.toDataURL("image/jpeg", .92) + ") 0 0/100% 100%"; } catch (e) {}
       done && done(); done = null;
@@ -178,8 +228,8 @@
      Reduced motion or a slow video: the poster. */
   function ready(fig, z, low) {
     var v = fig.querySelector("video"), img = fig.querySelector("img"), shown = false;
-    fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
-    function show() { if (shown) return; shown = true; fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); }
+    fig.dataset.r = "1"; hide(fig);
+    function show() { if (shown) return; shown = true; reveal(fig); }
     function fromPoster() { if (shown) return; var go = function () { z ? extendBehind(fig, img.src, z, 1, low, show) : show(); }; img.complete && img.naturalWidth ? go() : img.addEventListener("load", go); }
     if (!v) return fromPoster();
     img.style.visibility = "hidden";
@@ -208,6 +258,25 @@
   function mount(g, nar) {
     var K = nar ? ".agpwm-media.agpwm-mob" : ".agpwm-media:not(.agpwm-mob)";
     if (g.querySelector(K)) return;
+    /* the texts wait for the picture, at most 2.5s from here (the gate is built) */
+    if (!holdTimer) holdTimer = setTimeout(release, 2500);
+    /* the picture is slow (direct link, slow phone): after 600ms the frame shows empty, in its place, and the texts come in;
+       the picture fades in inside it when it arrives (Albert, 17 Dec: no blank page, nothing moves) */
+    setTimeout(function () {
+      if (slow || !document.documentElement.classList.contains("agpw-m") || !document.contains(g)) return;
+      slow = true; release();
+      var f = g.querySelector(K);
+      if (f) { if (f.classList.contains("agpwm-wait")) { f.classList.remove("agpwm-wait"); f.classList.add("agpwm-ph", "agpwm-in"); } return; }
+      var ph = document.createElement("figure");
+      ph.className = "agpwm-media agpwm-ph agpwm-in" + (nar ? " agpwm-mob" : "");
+      ph.setAttribute("aria-hidden", "true"); ph.setAttribute("data-ph", "");
+      if (nar) { g.insertBefore(ph, g.firstChild); sizeMob(g); } else g.appendChild(ph);
+    }, 600);
+    /* the two-column / picture-on-top layout from the start, so the texts never move when the picture arrives */
+    if (!document.getElementById("agpwm-style")) {
+      var st0 = document.createElement("style"); st0.id = "agpwm-style"; st0.textContent = CSS; document.head.appendChild(st0);
+    }
+    document.documentElement.classList.add("agpw-m");
     var card = CARD || nar;
     var loop, own, tall;
     var p = card && LOOPS[slug] ? Promise.resolve(LOOPS[slug][0] + "-poster.webp") : cardFor(slug).then(function (o) {
@@ -221,18 +290,23 @@
     if (card && LOOPS[slug]) loop = LOOPS[slug];
     p.then(function (src) {
       if (!loop && LOOPS[slug] && !own) loop = LOOPS[slug];
-      if (!src) return release();
-      if (!document.contains(g) || g.querySelector(K)) return;
+      if (!src) { document.documentElement.classList.remove("agpw-m"); return release(); }
+      var old = g.querySelector(K);
+      if (!document.contains(g) || (old && !old.hasAttribute("data-ph"))) return;
       if (!document.getElementById("agpwm-style")) {
         var st = document.createElement("style"); st.id = "agpwm-style"; st.textContent = CSS; document.head.appendChild(st);
       }
       var fig = document.createElement("figure");
       fig.className = "agpwm-media agpwm-in" + (nar ? " agpwm-mob" : "");
       fig.setAttribute("aria-hidden", "true");
+      /* site-body's sharp-images upgrade must not swap the src while the frame fades in (17 Dec: Albert saw the Super App
+         picture vanish for a moment and come back): the frame asks for its final size itself */
+      fig.setAttribute("data-no-hq", "");
       var img = new Image();
       img.alt = ""; img.decoding = "async";
       if (!loop && !own && !card) { img.crossOrigin = "anonymous"; img.addEventListener("load", function () { extend(fig, img); }); }
-      img.src = src;
+      /* 2x of the 4:5 frame (up to ~650px wide) and of the phone slot */
+      img.src = /assets\.super\.so\//.test(src) ? src.replace(/([?&])width=\d+/, "$1width=1600") : src;
       if (loop) img.style.objectPosition = loop[1];
       fig.appendChild(img);
       if (loop && !CALM.matches) {
@@ -254,23 +328,25 @@
           if (!m) return;
           /* sits on the bottom edge (the recorder stays whole); the soft top of the photo carries on upwards */
           m.style.cssText += ";inset:auto;left:50%;bottom:0;width:" + (z * 100) + "%;height:auto;aspect-ratio:800/612;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;clip-path:none;border-radius:0;" +
-            "-webkit-mask-image:linear-gradient(transparent 4%,#000 12%);mask-image:linear-gradient(transparent 4%,#000 12%)";
+            "-webkit-mask-image:linear-gradient(transparent 2%,#000 26%);mask-image:linear-gradient(transparent 2%,#000 26%)";
         });
         ready(fig, z, true);
       }
+      /* the layout rules apply from here on, before the frame is shown (or measured by the transition) */
+      document.documentElement.classList.add("agpw-m");
+      if (old) { hide(fig); old.replaceWith(fig); nar && sizeMob(g); }
       if (nar) {
-        g.insertBefore(fig, g.firstChild); sizeMob(g);
+        old || g.insertBefore(fig, g.firstChild); sizeMob(g);
         /* the gate sizes its text block after fonts load and the headline is measured: follow it */
         var wr = g.querySelector(".super-password-protection__wrapper");
         window.ResizeObserver && wr && new ResizeObserver(function () { sizeMob(g); }).observe(wr);
-      } else g.appendChild(fig);
+      } else if (!old) g.appendChild(fig);
       /* a still image shows as soon as it has loaded; loops wait in ready() */
-      if (!fig.classList.contains("agpwm-wait")) {
-        fig.classList.remove("agpwm-in"); fig.classList.add("agpwm-wait");
-        var go = function () { fig.classList.remove("agpwm-wait"); fig.classList.add("agpwm-in"); release(); };
+      if (!fig.dataset.r) {
+        hide(fig);
+        var go = function () { reveal(fig); };
         img.complete && img.naturalWidth ? go() : (img.addEventListener("load", go), img.addEventListener("error", go));
       }
-      document.documentElement.classList.add("agpw-m");
     });
   }
 

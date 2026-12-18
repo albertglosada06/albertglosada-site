@@ -1,4 +1,4 @@
-/* Resume "For humans / For AI" view (17 Dec 2026, TEST behind ?ai=1, sessionStorage agAi). Shared by the Resume page
+/* Resume "For humans / For AI" view (17 Dec 2026, default since 18 Dec; ?ai=0 off, sessionStorage agAiOff). Shared by the Resume page
    (js/resume-llms.js) and the resume modal (js/resume-modal.js), which load this file only when the test is on.
 
    One row on the sheet's margins: the toggle on the left, the actions of the current view on the right
