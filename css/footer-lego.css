@@ -40,7 +40,7 @@ html.ag-lego-on .super-content .site-footer.ag-strip { position: relative !impor
 html.ag-lego-on .site-footer.ag-strip .ag-year { margin-left: auto; white-space: nowrap; }
 html.ag-lego-on.ag-has-board .super-content .site-footer.ag-strip { margin-top: 0 !important; }
 
-/* ---------- back to top (TEST behind ?btt=, js adds html.ag-btt-<variant>) ---------- */
+/* ---------- back to top (live 18 Dec 2026; js adds html.ag-btt ag-btt-c, off with ?btt=0) ---------- */
 html.ag-btt .site-footer.ag-strip .ag-btt-btn {
   display: inline-flex; align-items: center; gap: 6px;
   margin: -12px -8px; padding: 12px 8px; /* 44px tall hit area, same visual line */
@@ -56,7 +56,7 @@ html.ag-btt .site-footer.ag-strip .ag-btt-btn svg { display: block; flex: none; 
 }
 html.ag-btt .site-footer.ag-strip .ag-btt-btn:focus-visible { outline: var(--focus-width, 2px) solid var(--on-dark, #fff); outline-offset: var(--focus-offset, 2px); color: #fff; }
 @media (prefers-reduced-motion: reduce) { html.ag-btt .site-footer.ag-strip .ag-btt-btn svg { transition: none; transform: none !important; } }
-/* c: year next to the signature, link on the right */
+/* "© year name · Made with ♥" on the left, link on the right */
 html.ag-btt-c .site-footer.ag-strip .ag-year { margin-left: 0; }
 html.ag-btt-c .site-footer.ag-strip .ag-year::after { content: "·"; margin: 0 4px 0 8px; color: #5a5a5a; }
 html.ag-btt-c .site-footer.ag-strip .ag-by-off { display: none; }
@@ -67,11 +67,6 @@ html.ag-btt-c .site-footer.ag-strip .ag-btt-btn { margin-left: auto; margin-righ
   html.ag-btt-c .site-footer.ag-strip .site-footer__content { flex-basis: 100%; }
   html.ag-btt-c .site-footer.ag-strip .ag-btt-btn { margin: -12px auto -12px -8px; }
 }
-/* a: centred in the strip; phones keep the arrow only */
-html.ag-btt-a .site-footer.ag-strip .ag-btt-btn { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }
-@media (max-width: 600px) { html.ag-btt-a .site-footer.ag-strip .ag-btt-label { display: none; } }
-/* b: round tonal button after the year (site-buttons paints the tonal look) */
-html.ag-btt-b .site-footer.ag-strip .ag-btt-btn { width: 36px; height: 36px; margin: -4px 0 -4px 16px; padding: 0; justify-content: center; border-radius: var(--radius-full, 999px); color: var(--on-dark, #fff); }
 
 /* ---------- whole band as baseplate (desktop) ---------- */
 .ag-wall {
