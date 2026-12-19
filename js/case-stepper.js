@@ -6,11 +6,13 @@
  * on any manual interaction, never with reduced motion).
  * Each dot is a 14x44 hit area (like the home carousels); the row stays 20px tall.
  * Moved from the Smart Personalization page body test (2026-12-09 v3) on 17 Dec 2026.
+ * Spacing (18 Dec 2026, Albert): 16px image to dots (--space-4) and 12px dots to the caption line box
+ * (--space-3), about 20px to the letters.
  */
 (function(){
   if(window.__agCaseStepper)return; window.__agCaseStepper=1;
   var css=''+
-    '.ag-st{display:flex;justify-content:center;align-items:center;gap:0;height:20px;margin:-3px 0 8px;box-sizing:border-box}'+
+    '.ag-st{display:flex;justify-content:center;align-items:center;gap:0;height:20px;margin:-7px 0 0;box-sizing:border-box}'+
     '.ag-st button{all:unset;cursor:pointer;height:44px;margin:-12px 0;padding:0 4px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}'+
     '.ag-st button span{position:relative;display:block;width:6px;height:6px;border-radius:3px;background:rgba(0,0,0,.16);overflow:hidden;transition:background-color 200ms var(--ease-out,cubic-bezier(.22,1,.36,1))}'+
     '.ag-st button span i{position:absolute;inset:0;background:var(--ink,#111);border-radius:3px;transform:scaleX(0);transform-origin:left center;opacity:0;will-change:transform}'+
@@ -18,8 +20,10 @@
     '.ag-st button.is-on span i{opacity:1}'+
     '.ag-st button:not(.is-on):hover span{background:rgba(0,0,0,.32)}'+
     '.ag-st button:focus-visible span{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}'+
+    /* Carousels without per-slide captions: the article's own rule zeroes margin-bottom, so this one needs !important. -6px leaves about 20px from the dots to the letters of the next line. */
+    'html body .notion-root > .ag-st.ag-st:not(#ag1):not(#ag2){margin-bottom:-6px !important}'+
     '.ag-st-in > .ag-st{position:absolute;margin:0;z-index:2}'+
-    'html body .notion-callout.ag-st-in:not(#ag1):not(#ag2) .notion-caption{margin-top:45px !important}'+
+    'html body .notion-callout.ag-st-in:not(#ag1):not(#ag2) .notion-caption{margin-top:34px !important}'+
     '@media (prefers-reduced-motion:reduce){.ag-st button span,.ag-st button span i{transition:none}}';
   var st=document.createElement('style'); st.id='ag-case-stepper'; st.textContent=css; document.head.appendChild(st);
 
@@ -35,7 +39,7 @@
     var dots=sl.map(function(_,i){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Slide '+(i+1)+' of '+n); b.innerHTML='<span><i></i></span>'; b.addEventListener('click',function(){ manual(); go(i); }); row.appendChild(b); return b; });
     /* Order is always image, stepper, caption. Carousels with per-slide captions get the stepper inside the callout, right under the image, and the captions move down to make room. */
     var inC=sl.some(function(s){ return s.querySelector('.notion-caption'); }), im=sl[0].querySelector('img, video')||sl[0];
-    function align(){ var pad=parseFloat(getComputedStyle(ct).paddingLeft)||0, tr=ct.getBoundingClientRect(); row.style.width=Math.round(sl[0].offsetWidth)+'px'; if(inC){ var cr=c.getBoundingClientRect(); row.style.left=Math.round(tr.left-cr.left+pad)+'px'; row.style.top=Math.round(im.getBoundingClientRect().bottom-cr.top+13)+'px'; } else { var pr=row.parentElement.getBoundingClientRect(); row.style.marginLeft=Math.round(tr.left-pr.left+pad)+'px'; } }
+    function align(){ var pad=parseFloat(getComputedStyle(ct).paddingLeft)||0, tr=ct.getBoundingClientRect(); row.style.width=Math.round(sl[0].offsetWidth)+'px'; if(inC){ var cr=c.getBoundingClientRect(); row.style.left=Math.round(tr.left-cr.left+pad)+'px'; row.style.top=Math.round(im.getBoundingClientRect().bottom-cr.top+9)+'px'; } else { var pr=row.parentElement.getBoundingClientRect(); row.style.marginLeft=Math.round(tr.left-pr.left+pad)+'px'; } }
     if(inC){ c.classList.add('ag-st-in'); c.appendChild(row); } else c.after(row);
     align(); window.addEventListener('resize',align); if(window.ResizeObserver) new ResizeObserver(align).observe(im);
     function fill(i){ return dots[i].querySelector('i'); }
