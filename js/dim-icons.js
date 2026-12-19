@@ -1,5 +1,5 @@
 /* Dimensional icons TEST · albertglosada.com (/about "How I work" cards, ?how=1).
-   Inert unless the URL has ?dim=1 (kept for the tab in sessionStorage agDim; ?dim=0 turns it off).
+   Inert unless the URL has ?dim=1 (3D objects) or ?dim=line (line drawings); kept for the tab in sessionStorage agDim, ?dim=0 off.
    One 3D object per card, generated with one prompt and one style anchor (see img/dim-icons/README.md).
    Each object plays one rigid action when its card is hovered (fine pointers) or the icon is tapped:
    no squash and stretch, at most one overshoot, a contact shadow that stays on the floor.
@@ -12,8 +12,10 @@
     else if (q !== null) sessionStorage.setItem("agDim", q || "1");
     if (!sessionStorage.getItem("agDim")) return;
   } catch (e) {
-    if (!/[?&]dim=1/.test(location.search)) return;
+    if (!/[?&]dim=(1|line)/.test(location.search)) return;
   }
+  let MODE = "3d";
+  try { MODE = sessionStorage.getItem("agDim") === "line" ? "line" : "3d"; } catch (e) { if (/[?&]dim=line/.test(location.search)) MODE = "line"; }
 
   const me = document.currentScript && document.currentScript.src;
   const base = me && /\/(dist|js)\/[^/]+$/.test(me)
@@ -104,14 +106,38 @@
     });
   }
 
+  /* ?dim=line: Linear-style isometric line drawings instead of the 3D objects (line-illustrations skill by
+     Batuhan Karasakal; source geometry in img/line-illustrations/set.json, rendered with its renderer).
+     Each SVG is inlined so it takes the card's grey and draws itself once when the card comes into view. */
+  const LINE = { judgement: "01-judgement", systems: "02-systems", craft: "03-craft", agency: "04-agency", care: "05-care", learning: "06-learning" };
+  const lineBase = base.replace(/dim-icons\/$/, "line-illustrations/");
+  const lineCss = `.agline{display:block;height:96px;margin:-4px 0 12px;color:#4f4d4d}.agline svg{display:block;height:100%;width:auto;max-width:100%;overflow:visible}@media (max-width:768px){.agline{height:84px}}`;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    fetch(e.target.dataset.src).then(r => r.text()).then(t => { if (/^<svg[\s>]/.test(t.trim())) e.target.innerHTML = t; });
+  }), { rootMargin: "0px 0px -15% 0px" }) : null;
+  function buildLine(card) {
+    if (card.querySelector(".agline")) return;
+    const label = card.querySelector(".wbc-k");
+    const f = label && LINE[label.textContent.trim().toLowerCase()];
+    if (!f) return;
+    const el = document.createElement("span");
+    el.className = "agline";
+    el.setAttribute("aria-hidden", "true");
+    el.dataset.src = lineBase + f + ".svg";
+    label.before(el);
+    if (io) io.observe(el); else fetch(el.dataset.src).then(r => r.text()).then(t => { el.innerHTML = t; });
+  }
+
   function run() {
     if (!document.getElementById("agdim-css")) {
       const s = document.createElement("style");
       s.id = "agdim-css";
-      s.textContent = css;
+      s.textContent = MODE === "line" ? lineCss : css;
       document.head.appendChild(s);
     }
-    document.querySelectorAll(".wbc .wbc-c").forEach(build);
+    document.querySelectorAll(".wbc .wbc-c").forEach(MODE === "line" ? buildLine : build);
   }
 
   // The cards are built by another script and Super navigates client-side: keep watching.

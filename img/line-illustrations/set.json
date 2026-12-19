@@ -1,0 +1,459 @@
+[
+ {
+  "title": "Judgement",
+  "illustration": {
+   "view": "iso",
+   "subject": "A short list: one item kept, one item crossed out",
+   "parts": [
+    {
+     "rect": [
+      64,
+      30,
+      112,
+      120
+     ],
+     "h": 6
+    },
+    {
+     "check": [
+      80,
+      50,
+      26
+     ],
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       118,
+       66
+      ],
+      [
+       156,
+       66
+      ]
+     ],
+     "z": 6
+    },
+    {
+     "cross": [
+      93,
+      110,
+      22
+     ],
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       118,
+       110
+      ],
+      [
+       150,
+       110
+      ]
+     ],
+     "tone": "secondary",
+     "z": 6
+    }
+   ]
+  }
+ },
+ {
+  "title": "Systems",
+  "illustration": {
+   "view": "iso",
+   "subject": "Three linked nodes on a board: a change in one reaches the others",
+   "parts": [
+    {
+     "rect": [
+      40,
+      36,
+      160,
+      108
+     ],
+     "h": 8
+    },
+    {
+     "line": [
+      [
+       78,
+       66
+      ],
+      [
+       160,
+       66
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       78,
+       66
+      ],
+      [
+       120,
+       116
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       160,
+       66
+      ],
+      [
+       120,
+       116
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "circle": [
+      78,
+      66,
+      12
+     ],
+     "h": 6,
+     "z": 8
+    },
+    {
+     "circle": [
+      160,
+      66,
+      12
+     ],
+     "h": 6,
+     "z": 8
+    },
+    {
+     "circle": [
+      120,
+      116,
+      14
+     ],
+     "h": 14,
+     "z": 8
+    },
+    {
+     "matrix": [
+      111,
+      112,
+      4,
+      2
+     ],
+     "mode": "twinkle",
+     "pitch": 5,
+     "r": 1.1,
+     "z": 22
+    }
+   ]
+  }
+ },
+ {
+  "title": "Craft",
+  "illustration": {
+   "view": "iso",
+   "subject": "A canvas window with one panel being aligned by a pointer",
+   "parts": [
+    {
+     "rect": [
+      44,
+      34,
+      152,
+      108
+     ],
+     "h": 12
+    },
+    {
+     "line": [
+      [
+       44,
+       58
+      ],
+      [
+       196,
+       58
+      ]
+     ],
+     "tone": "secondary",
+     "z": 12
+    },
+    {
+     "line": [
+      [
+       64,
+       96
+      ],
+      [
+       176,
+       96
+      ]
+     ],
+     "tone": "secondary",
+     "z": 12
+    },
+    {
+     "rect": [
+      82,
+      76,
+      56,
+      40
+     ],
+     "r": 4,
+     "h": 8,
+     "z": 12
+    },
+    {
+     "line": [
+      [
+       150,
+       98
+      ],
+      [
+       150,
+       126
+      ],
+      [
+       157,
+       119
+      ],
+      [
+       162,
+       130
+      ],
+      [
+       167,
+       127
+      ],
+      [
+       162,
+       116
+      ],
+      [
+       172,
+       116
+      ]
+     ],
+     "closed": true,
+     "r": 1.5,
+     "h": 5,
+     "z": 12
+    }
+   ]
+  }
+ },
+ {
+  "title": "Agency",
+  "illustration": {
+   "view": "iso",
+   "subject": "A shipped box with a done badge",
+   "parts": [
+    {
+     "rect": [
+      60,
+      44,
+      92,
+      92
+     ],
+     "r": 4,
+     "h": 70
+    },
+    {
+     "line": [
+      [
+       106,
+       44
+      ],
+      [
+       106,
+       136
+      ]
+     ],
+     "tone": "secondary",
+     "z": 70
+    },
+    {
+     "circle": [
+      168,
+      124,
+      28
+     ],
+     "h": 6
+    },
+    {
+     "check": [
+      155,
+      113,
+      26
+     ],
+     "z": 6
+    }
+   ]
+  }
+ },
+ {
+  "title": "Care",
+  "illustration": {
+   "view": "iso",
+   "subject": "Two speech bubbles in conversation, one giving feedback",
+   "parts": [
+    {
+     "line": [
+      [
+       40,
+       32
+      ],
+      [
+       136,
+       32
+      ],
+      [
+       136,
+       92
+      ],
+      [
+       64,
+       92
+      ],
+      [
+       56,
+       108
+      ],
+      [
+       56,
+       92
+      ],
+      [
+       40,
+       92
+      ]
+     ],
+     "closed": true,
+     "r": 6,
+     "h": 8
+    },
+    {
+     "line": [
+      [
+       58,
+       52
+      ],
+      [
+       112,
+       52
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       104,
+       84
+      ],
+      [
+       200,
+       84
+      ],
+      [
+       200,
+       144
+      ],
+      [
+       176,
+       144
+      ],
+      [
+       180,
+       164
+      ],
+      [
+       160,
+       144
+      ],
+      [
+       104,
+       144
+      ]
+     ],
+     "closed": true,
+     "r": 8,
+     "h": 8,
+     "z": 10
+    },
+    {
+     "check": [
+      136,
+      100,
+      30
+     ],
+     "z": 18
+    }
+   ]
+  }
+ },
+ {
+  "title": "Learning",
+  "illustration": {
+   "view": "iso",
+   "subject": "A laptop prototyping an idea, thinking",
+   "parts": [
+    {
+     "rect": [
+      40,
+      56,
+      140,
+      4
+     ],
+     "r": 2,
+     "h": 74,
+     "z": 6
+    },
+    {
+     "rect": [
+      40,
+      60,
+      140,
+      92
+     ],
+     "h": 6
+    },
+    {
+     "rect": [
+      92,
+      118,
+      36,
+      20
+     ],
+     "r": 2,
+     "z": 6
+    },
+    {
+     "matrix": [
+      86,
+      34,
+      7,
+      3
+     ],
+     "mode": "wave",
+     "pitch": 8,
+     "r": 1.8,
+     "plane": "xz",
+     "at": 60,
+     "z": 80
+    }
+   ]
+  }
+ }
+]
