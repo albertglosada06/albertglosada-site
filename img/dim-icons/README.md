@@ -16,5 +16,4 @@ one rigid action per object). Generated with Figma's image generator (gpt-image-
 | padlock.png | Padlock | (password gate, not wired) | rattle |
 
 256 x 256 PNG with alpha, 10% padding, centred at the same optical size (shown at 80px = 3x).
-Cut out on a light background: on dark pages the contact shading reads as a pale rim; re-cut before
-using them on dark. Runtime: `js/dim-icons.js` (inert unless `?dim=1`).
+Cut out on a light background (19 Dec v2: the model's pale contact patch under each object is now turned into a faint shadow instead of staying opaque white; the CSS contact shadow does the rest).

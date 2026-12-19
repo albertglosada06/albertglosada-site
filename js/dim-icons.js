@@ -24,11 +24,11 @@
   const MAP = {
     // floor = where the object stands, as a fraction of the icon from the bottom (measured from the PNG).
     judgement: { src: "scale", motion: "rock", floor: .195 },
-    systems: { src: "bricks", motion: "hop", floor: .168 },
-    craft: { src: "plane", motion: "press", floor: .152 },
+    systems: { src: "bricks", motion: "hop", floor: .172 },
+    craft: { src: "plane", motion: "press", floor: .148 },
     agency: { src: "camera", motion: "press", floor: .184 },
-    care: { src: "wateringcan", motion: "pour", floor: .152 },
-    learning: { src: "lamp", motion: "float", glow: true, floor: .109 }
+    care: { src: "wateringcan", motion: "pour", floor: .156 },
+    learning: { src: "lamp", motion: "float", glow: true, floor: .113 }
   };
 
   // Keyframes: [offset, translateY (% of icon), scale, rotate (deg)]. Timings from the skill
