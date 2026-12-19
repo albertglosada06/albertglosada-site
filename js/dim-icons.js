@@ -114,7 +114,7 @@
     ? { judgement: "v2-judgement", systems: "02-systems", craft: "v2-craft", agency: "v2-agency", care: "v2-care", learning: "v2-learning" }
     : { judgement: "01-judgement", systems: "02-systems", craft: "03-craft", agency: "04-agency", care: "05-care", learning: "06-learning" };
   const lineBase = base.replace(/dim-icons\/$/, "line-illustrations/");
-  const lineCss = `.agline{display:flex;align-items:flex-end;height:84px;margin:-4px 0 12px;color:#4f4d4d;--k:1}.agline svg{display:block;height:calc(var(--h) * var(--k));width:auto;max-width:100%;overflow:visible}@media (max-width:768px){.agline{height:76px;--k:.9}}`;
+  const lineCss = `.agline{display:flex;align-items:flex-end;height:84px;margin:-4px 0 12px;color:#4f4d4d;--k:1}.agline svg{display:block;height:calc(var(--h) * var(--k));width:auto;max-width:100%;max-height:100%;overflow:visible}@media (max-width:768px){.agline{height:76px;--k:.9}}`;
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
