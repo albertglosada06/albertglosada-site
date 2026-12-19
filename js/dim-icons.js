@@ -111,12 +111,19 @@
      Each SVG is inlined so it takes the card's grey and draws itself once when the card comes into view. */
   const LINE = { judgement: "01-judgement", systems: "02-systems", craft: "03-craft", agency: "04-agency", care: "05-care", learning: "06-learning" };
   const lineBase = base.replace(/dim-icons\/$/, "line-illustrations/");
-  const lineCss = `.agline{display:block;height:96px;margin:-4px 0 12px;color:#4f4d4d}.agline svg{display:block;height:100%;width:auto;max-width:100%;overflow:visible}@media (max-width:768px){.agline{height:84px}}`;
+  const lineCss = `.agline{display:flex;align-items:flex-end;height:84px;margin:-4px 0 12px;color:#4f4d4d;--k:1}.agline svg{display:block;height:calc(var(--h) * var(--k));width:auto;max-width:100%;overflow:visible}@media (max-width:768px){.agline{height:76px;--k:.9}}`;
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
-    fetch(e.target.dataset.src).then(r => r.text()).then(t => { if (/^<svg[\s>]/.test(t.trim())) e.target.innerHTML = t; });
+    fetch(e.target.dataset.src).then(r => r.text()).then(t => { if (/^<svg[\s>]/.test(t.trim())) place(e.target, t); });
   }), { rootMargin: "0px 0px -15% 0px" }) : null;
+  // Same visual weight for every drawing: wide slabs come out shorter, upright ones taller
+  // (height = 78px x aspect^-0.35, so a 1.85:1 slab is ~63px tall and a 0.9:1 box ~81px).
+  function place(el, t) {
+    el.innerHTML = t;
+    const svg = el.querySelector("svg"), v = svg && svg.viewBox.baseVal;
+    if (v && v.width && v.height) svg.style.setProperty("--h", Math.round(78 * Math.pow(v.width / v.height, -0.35)) + "px");
+  }
   function buildLine(card) {
     if (card.querySelector(".agline")) return;
     const label = card.querySelector(".wbc-k");
@@ -127,7 +134,7 @@
     el.setAttribute("aria-hidden", "true");
     el.dataset.src = lineBase + f + ".svg";
     label.before(el);
-    if (io) io.observe(el); else fetch(el.dataset.src).then(r => r.text()).then(t => { el.innerHTML = t; });
+    if (io) io.observe(el); else fetch(el.dataset.src).then(r => r.text()).then(t => place(el, t));
   }
 
   function run() {
