@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-19 | dist/site-components.min.css (site HEAD) | b67ee4843f593d0d64c340193f3a0b51d6007eb4 | Case dark closing uses the 700px case column on desktop where the page column is narrower (Make your Offer, Design Ops: 508px), so the 64px headline sits on 2 lines (was 4). Margins compute to 0 on 700px columns. Was a307d334. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | a307d3340c5306c2c6c10dfa0998b76efa92a1aa | Case closing headline (dark closing, h1.portfolio-dark-copy on /work/*) = home closing size: 64/68 450 -0.04em, phones (<=768) 40/42 (was 44/50 -0.03em, 32/38 from the case section-title rule). Albert's ask. Was dbef2a9e. |
 | 2026-12-19 | dist/intro.min.js | 3bb7b5ea2c2058580f482e9358e050cf7ba50eeb | Home intro phone lines are now static blocks (inline on desktop): an untyped line has no height and the caret moves to the next line when typing reaches it. 00b45cd0 (toggled block spans) still joined the lines on iPhone. |
 | 2026-12-19 | dist/intro.min.js | 00b45cd053ce16b81734955a81817710befa2be1 | Home intro on iPhone: phone line breaks are empty spans that turn into blocks only when typing reaches them (iOS Safari ignored display on <br>, so the caret started a line low and later lines joined as "Albert,a" / "designerf"). Was bd5fb36e. |
