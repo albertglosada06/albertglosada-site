@@ -349,3 +349,20 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
 }
 .site-footer__heart-base:not(:has(svg)){width:18px;height:18px;}
 .site-footer__floating-heart:not(:has(svg)){width:10px;height:10px;}
+
+/* Case closing headline = home closing size (Albert 19 Dec 2026): 64/68 450 -0.04em, phones 40/42 (was 44/50 -0.03em, phones 32/38,
+   from the case section-title rule). Only cases (.parent-page__work); the ids in :not() out-rank case-system and the case page styles. */
+:root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b),
+:root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b) * {
+  font-size: var(--type-display, 64px) !important;
+  line-height: var(--type-display-lh, 68px) !important;
+  letter-spacing: var(--type-display-ls, -.04em) !important;
+  font-weight: 450 !important;
+}
+@media (max-width: 768px) {
+  :root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b),
+  :root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b) * {
+    font-size: 40px !important;
+    line-height: 42px !important;
+  }
+}
