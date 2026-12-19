@@ -35,9 +35,10 @@
     ".ag-intro.is-fading{background:transparent;transition:background-color .5s ease}" +
     ".ag-intro__sent{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(21px,2.8vw,36px);letter-spacing:-.015em;line-height:1.3;width:max-content;max-width:calc(100% - 32px);text-align:center}" +
     ".ag-intro__sent i{font-style:normal;display:none}.ag-intro__sent i.on{display:inline-block}.ag-intro__sent i.ag-sp.on{display:inline}" +
-    /* phone line breaks: an empty span that becomes a block only once typing reaches it (iOS Safari ignored display on <br>) */
-    ".ag-w{white-space:nowrap}.ag-br{display:none}" +
-    "@media(max-width:600px){.ag-br.on{display:block}.ag-intro__sent i.ag-nb{display:none!important}.ag-intro__sent{font-size:min(28px,7.2vw)}}" +
+    /* lines: inline on desktop (one sentence), stacked blocks on phones. A line with no typed letter has no height,
+       so the caret starts centred and drops to the next line only when typing reaches it. No toggled breaks: iOS Safari ignored them. */
+    ".ag-w{white-space:nowrap}.ag-line{display:inline}" +
+    "@media(max-width:600px){.ag-line{display:block}.ag-intro__sent i.ag-nb{display:none!important}.ag-intro__sent{font-size:min(28px,7.2vw)}}" +
     ".ag-intro.is-leaving .ag-intro__sent{opacity:0;filter:blur(8px);transition:opacity .3s ease,filter .3s ease}" +
     ".ag-caret{display:inline-block;width:0;height:1em;position:relative;vertical-align:-.12em}" +
     ".ag-caret::after{content:\"\";position:absolute;left:1px;top:0;bottom:0;width:2px;border-radius:1px;background:rgb(140,140,140)}" +
@@ -92,16 +93,16 @@
     ov.setAttribute("aria-hidden", "true");
 
     /* letters as hidden <i>, grouped in no-wrap words; on phones a line break after "Albert," and before "from" */
-    var tok = Array.from(TEXT), h = "", w = "";
+    var tok = Array.from(TEXT), h = '<span class="ag-line">', w = "";
     function flush() { if (w) h += '<span class="ag-w">' + w + "</span>"; w = ""; }
     tok.forEach(function (ch, i) {
       if (ch === " ") {
         flush();
-        h += tok[i - 1] === "," || TEXT.substr(i + 1, 5) === "from " ? '<span class="ag-br"></span><i class="ag-sp ag-nb"> </i>' : '<i class="ag-sp"> </i>';
+        h += tok[i - 1] === "," || TEXT.substr(i + 1, 5) === "from " ? '</span><i class="ag-sp ag-nb"> </i><span class="ag-line">' : '<i class="ag-sp"> </i>';
       } else w += "<i>" + ch + "</i>";
     });
     flush();
-    ov.innerHTML = '<div class="ag-intro__sent">' + h + "</div>";
+    ov.innerHTML = '<div class="ag-intro__sent">' + h + "</span></div>";
     document.body.appendChild(ov);
 
     /* React hydration drops nodes it did not render: put the overlay back whenever it is removed */
@@ -111,7 +112,7 @@
     var sent = ov.firstChild, chs = [].slice.call(sent.querySelectorAll("i"));
     var caret = document.createElement("span");
     caret.className = "ag-caret";
-    sent.insertBefore(caret, sent.firstChild);
+    sent.firstChild.insertBefore(caret, sent.firstChild.firstChild);
 
     var t = 600;
     chs.forEach(function (ch, i) {
@@ -119,9 +120,9 @@
       t += (pv === "," || pv === "!") ? 330 : 40 + (i * 37) % 25;
       later(function () {
         ch.classList.add("on");
-        /* a space that is a line break on phones switches its break on now, not before */
-        if (ch.classList.contains("ag-nb") && ch.previousElementSibling) ch.previousElementSibling.classList.add("on");
-        ch.parentNode.insertBefore(caret, ch.nextSibling);
+        /* the space between two lines moves the caret to the start of the next line */
+        if (ch.classList.contains("ag-nb")) ch.nextElementSibling.insertBefore(caret, ch.nextElementSibling.firstChild);
+        else ch.parentNode.insertBefore(caret, ch.nextSibling);
       }, t);
     });
     later(function () { caret.classList.add("blink"); }, t + 60);
