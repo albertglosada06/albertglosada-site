@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-19 | dist/site-components.min.css (site HEAD) | 4fa412474b921e90c41fac14457502f1d8e9cff1 | Case dark closing "Let's chat!" = the light 44px button of home/About (no Notion highlight box, no .7 dim); headline baseline -> button 32px optical on desktop (margin 11) like home/About. Was b67ee484. |
+| 2026-12-19 | Super home PAGE style (no repo file) | - | Home closing switches to the phone headline at <=768 (was 600) with line-height 42 (was 42.5), same as About and the cases. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | b67ee4843f593d0d64c340193f3a0b51d6007eb4 | Case dark closing uses the 700px case column on desktop where the page column is narrower (Make your Offer, Design Ops: 508px), so the 64px headline sits on 2 lines (was 4). Margins compute to 0 on 700px columns. Was a307d334. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | a307d3340c5306c2c6c10dfa0998b76efa92a1aa | Case closing headline (dark closing, h1.portfolio-dark-copy on /work/*) = home closing size: 64/68 450 -0.04em, phones (<=768) 40/42 (was 44/50 -0.03em, 32/38 from the case section-title rule). Albert's ask. Was dbef2a9e. |
 | 2026-12-19 | dist/intro.min.js | 3bb7b5ea2c2058580f482e9358e050cf7ba50eeb | Home intro phone lines are now static blocks (inline on desktop): an untyped line has no height and the caret moves to the next line when typing reaches it. 00b45cd0 (toggled block spans) still joined the lines on iPhone. |
