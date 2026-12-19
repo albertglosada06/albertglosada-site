@@ -378,3 +378,41 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
     max-width: none !important;
   }
 }
+
+/* Case dark closing "Let's chat!": the same light 44px button as the home and About closings on every case
+   (Make your Offer and Design Ops showed Notion's highlight boxes around it). Colour, light and rim come from site-buttons. */
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background:has(> a.notion-link):not(#ag-dc-a) {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background > a.notion-link:not(#ag-dc-a) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 0 22px !important;
+  border-radius: var(--radius-btn, 8px) !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  vertical-align: top !important;
+  opacity: 1 !important; /* the theme dims notion links to .7 */
+}
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background > a.notion-link:not(#ag-dc-a) * {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  text-decoration: none !important;
+}
+
+/* Case closing headline -> button: 32px optical from the headline baseline to the button top, like home and About
+   (was ~41 on desktop with the site-inline 20px margin; phones already read ~32 with 16px). */
+@media (min-width: 769px) {
+  :root .super-content.parent-page__work .notion-root .portfolio-dark-copy.notion-text:has(.highlighted-background .notion-link):not(#ag-dc-a) {
+    margin-top: 11px !important;
+  }
+}
