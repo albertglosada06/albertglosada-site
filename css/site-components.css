@@ -366,3 +366,15 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
     line-height: 42px !important;
   }
 }
+
+/* Case dark closing uses the 700px case column even where the page's text column is narrower
+   (Make your Offer, Design Ops: 508px), so the 64px headline sits on 2 lines like the other cases (Albert 19 Dec 2026).
+   On a 700px column the margins compute to 0. Desktop only. */
+@media (min-width: 769px) {
+  :root .super-content.parent-page__work .notion-root > .portfolio-dark-copy:not(#ag-dc-a) {
+    margin-left: min(0px, calc((100% - 700px) / 2)) !important;
+    margin-right: min(0px, calc((100% - 700px) / 2)) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
