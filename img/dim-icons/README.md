@@ -8,7 +8,7 @@ one rigid action per object). Generated with Figma's image generator (gpt-image-
 | File | Object | Card | Motion |
 | --- | --- | --- | --- |
 | scale.png | Balance scale | Judgement | rock |
-| bricks.png | Building bricks | Systems | hop |
+| bricks.png | Two building bricks (v2, Figma 791:3; v1 790:4 had impossible geometry) | Systems | hop |
 | plane.png | Hand plane | Craft | press |
 | camera.png | Instant camera (anchor) | Agency | press |
 | wateringcan.png | Watering can | Care | pour |
