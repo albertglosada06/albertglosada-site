@@ -1,0 +1,401 @@
+[
+ {
+  "title": "Judgement",
+  "illustration": {
+   "view": "iso",
+   "subject": "A plan with three rows: build it, later, leave it out",
+   "parts": [
+    {
+     "rect": [
+      64,
+      30,
+      112,
+      120
+     ],
+     "h": 6
+    },
+    {
+     "check": [
+      80,
+      44,
+      22
+     ],
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       116,
+       58
+      ],
+      [
+       156,
+       58
+      ]
+     ],
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       82,
+       90
+      ],
+      [
+       100,
+       90
+      ]
+     ],
+     "arrow": "end",
+     "arrowSize": 7,
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       116,
+       90
+      ],
+      [
+       150,
+       90
+      ]
+     ],
+     "tone": "secondary",
+     "z": 6
+    },
+    {
+     "cross": [
+      89,
+      122,
+      18
+     ],
+     "z": 6
+    },
+    {
+     "line": [
+      [
+       116,
+       122
+      ],
+      [
+       146,
+       122
+      ]
+     ],
+     "tone": "secondary",
+     "z": 6
+    }
+   ]
+  }
+ },
+ {
+  "title": "Craft",
+  "illustration": {
+   "view": "iso",
+   "subject": "A layout with a card squared against a set square",
+   "parts": [
+    {
+     "rect": [
+      40,
+      40,
+      152,
+      104
+     ],
+     "h": 8
+    },
+    {
+     "line": [
+      [
+       40,
+       110
+      ],
+      [
+       192,
+       110
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "rect": [
+      70,
+      58,
+      64,
+      42
+     ],
+     "r": 4,
+     "h": 8,
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       142,
+       58
+      ],
+      [
+       142,
+       128
+      ],
+      [
+       184,
+       128
+      ]
+     ],
+     "closed": true,
+     "r": 2,
+     "h": 3,
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       150,
+       80
+      ],
+      [
+       150,
+       120
+      ],
+      [
+       170,
+       120
+      ]
+     ],
+     "closed": true,
+     "r": 1,
+     "tone": "secondary",
+     "z": 11
+    }
+   ]
+  }
+ },
+ {
+  "title": "Agency",
+  "illustration": {
+   "view": "iso",
+   "subject": "A phone prototype with a button being pressed",
+   "parts": [
+    {
+     "rect": [
+      78,
+      24,
+      84,
+      140
+     ],
+     "r": 12,
+     "h": 8
+    },
+    {
+     "line": [
+      [
+       78,
+       46
+      ],
+      [
+       162,
+       46
+      ]
+     ],
+     "tone": "secondary",
+     "z": 8
+    },
+    {
+     "rect": [
+      94,
+      112,
+      52,
+      18
+     ],
+     "r": 4,
+     "h": 6,
+     "z": 8
+    },
+    {
+     "line": [
+      [
+       132,
+       120
+      ],
+      [
+       132,
+       152
+      ],
+      [
+       140,
+       144
+      ],
+      [
+       146,
+       156
+      ],
+      [
+       152,
+       153
+      ],
+      [
+       146,
+       141
+      ],
+      [
+       158,
+       141
+      ]
+     ],
+     "closed": true,
+     "r": 1.5,
+     "h": 5,
+     "z": 14
+    }
+   ]
+  }
+ },
+ {
+  "title": "Care",
+  "illustration": {
+   "view": "iso",
+   "subject": "A small plant in a pot, growing",
+   "parts": [
+    {
+     "circle": [
+      120,
+      110,
+      30
+     ],
+     "h": 34
+    },
+    {
+     "circle": [
+      120,
+      110,
+      22
+     ],
+     "tone": "secondary",
+     "z": 34
+    },
+    {
+     "path": "M120 36L120 -6",
+     "plane": "xz",
+     "at": 110,
+     "z": 70
+    },
+    {
+     "path": "M120 14C120 -6 138 -16 156 -12C156 8 138 16 120 14Z",
+     "plane": "xz",
+     "at": 110,
+     "z": 70
+    },
+    {
+     "path": "M120 2C120 -18 102 -28 84 -24C84 -4 102 4 120 2Z",
+     "plane": "xz",
+     "at": 110,
+     "z": 70
+    }
+   ]
+  }
+ },
+ {
+  "title": "Learning",
+  "illustration": {
+   "view": "iso",
+   "subject": "Two building bricks being stacked",
+   "parts": [
+    {
+     "rect": [
+      60,
+      64,
+      120,
+      60
+     ],
+     "r": 3,
+     "h": 28
+    },
+    {
+     "circle": [
+      80,
+      80,
+      9
+     ],
+     "h": 7,
+     "z": 28
+    },
+    {
+     "circle": [
+      106,
+      80,
+      9
+     ],
+     "h": 7,
+     "z": 28
+    },
+    {
+     "circle": [
+      80,
+      108,
+      9
+     ],
+     "h": 7,
+     "z": 28
+    },
+    {
+     "circle": [
+      106,
+      108,
+      9
+     ],
+     "h": 7,
+     "z": 28
+    },
+    {
+     "rect": [
+      124,
+      64,
+      56,
+      60
+     ],
+     "r": 3,
+     "h": 28,
+     "z": 46
+    },
+    {
+     "circle": [
+      140,
+      80,
+      9
+     ],
+     "h": 7,
+     "z": 74
+    },
+    {
+     "circle": [
+      164,
+      80,
+      9
+     ],
+     "h": 7,
+     "z": 74
+    },
+    {
+     "circle": [
+      140,
+      108,
+      9
+     ],
+     "h": 7,
+     "z": 74
+    },
+    {
+     "circle": [
+      164,
+      108,
+      9
+     ],
+     "h": 7,
+     "z": 74
+    }
+   ]
+  }
+ }
+]
