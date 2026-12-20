@@ -658,9 +658,9 @@ var NX=(function(){
  function upNext(sheet){if(!UN||!on)return;style();
   if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
   load(function(list){var n=choose(list,norm(location.pathname));if(!n||!sheet.isConnected||sheet.querySelector(".ag-un"))return;
-   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Up next: "+n.title);
+   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Next project: "+n.title);
    a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
-   a.querySelector(".un-k").textContent="Up next"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
+   a.querySelector(".un-k").textContent="Next project"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
    if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
    if(UN==="2"){var li=document.createElement("li");li.className="un-li";li.appendChild(a);sheet.querySelector("ol").appendChild(li)}else sheet.appendChild(a)})}
  return {make:make,upNext:upNext}
