@@ -641,7 +641,8 @@ var NX=(function(){
   return api}
  // UP NEXT in the index sheet (TEST 20 Dec 2026, Albert): a row pinned under the section list with the same next case as the card.
  // Only with ?upnext=1 (kept for the tab in sessionStorage agUpNext; ?upnext=0 off). Nobody else sees it.
- var UN=false;try{if(/[?&]upnext=1\b/.test(Q))ss.setItem("agUpNext","1");if(/[?&]upnext=0\b/.test(Q))ss.removeItem("agUpNext");UN=ss.getItem("agUpNext")==="1"}catch(e){}
+ // ?upnext=1 pinned under the list (always in view); ?upnext=2 last row of the list itself (scrolls with it, only in view near the end).
+ var UN="";try{var um=Q.match(/[?&]upnext=([012])\b/);if(um){if(um[1]==="0")ss.removeItem("agUpNext");else ss.setItem("agUpNext",um[1])}UN=ss.getItem("agUpNext")||""}catch(e){}
  var UCSS=".ag-toc-sheet a.ag-un{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:0;margin:0;padding:12px 20px;border-top:1px solid var(--toc-line)!important;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
  +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:56px;height:42px;border-radius:6px;overflow:hidden;position:relative;background:#e8e8e6}"
  +".ag-toc-sheet a.ag-un .un-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}"
@@ -652,6 +653,7 @@ var NX=(function(){
  +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
  +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
  +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
+ +".ag-toc-sheet li.un-li{margin-top:12px}.ag-toc-sheet li.un-li a.ag-un{margin:0 -12px;padding:10px 12px;border:0!important;border-radius:10px;gap:12px}.ag-toc-sheet li.un-li a.ag-un .un-th{width:48px;height:36px}.ag-toc-sheet li.un-li a.ag-un .un-t{font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag-toc-sheet li.un-li a.ag-un .un-k{font-size:13px;line-height:18px}"
  +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
  function upNext(sheet){if(!UN||!on)return;style();
   if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
@@ -660,7 +662,7 @@ var NX=(function(){
    a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
    a.querySelector(".un-k").textContent="Up next"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
    if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
-   sheet.appendChild(a)})}
+   if(UN==="2"){var li=document.createElement("li");li.className="un-li";li.appendChild(a);sheet.querySelector("ol").appendChild(li)}else sheet.appendChild(a)})}
  return {make:make,upNext:upNext}
 })();
 function mount(){
