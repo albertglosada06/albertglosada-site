@@ -44,13 +44,12 @@
 
     if (V === "a" || V === "c") {
       css +=
-        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important;transform:none!important}" +
+        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important}" +
         C + " > .ht-cardborder{display:none!important}" +
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
-        C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important;transition:transform .6s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}" +
-        "@media (hover:hover) and (pointer:fine){" + C + ":hover :is(.notion-collection-card__cover,video.ht-cv){transform:scale(1.03)!important}}" +
+        C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}" +
         C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:56px 56px 56px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
-        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:44px!important;line-height:50px!important;letter-spacing:-.035em!important;font-weight:450!important;color:#fff!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:52px!important;line-height:56px!important;letter-spacing:-.04em!important;font-weight:450!important;color:#fff!important}" +
         C + " .notion-property__title{margin:0!important;max-width:none!important}" +
         C + " .property-49655b40{margin-top:20px!important;max-width:420px!important}" +
         C + " .property-49655b40," + C + " .property-49655b40 *{color:rgba(255,255,255,.7)!important;font-size:16px!important;line-height:26px!important}" +
@@ -182,6 +181,12 @@
         }
       });
       window.dispatchEvent(new Event("resize"));
+      // home-head copies the card subtitle colour onto the section header greys: keep them muted.
+      if (V) setTimeout(function () {
+        [].forEach.call(document.querySelectorAll("main.page__index .ht-rh-b"), function (e) {
+          force(e, { color: "var(--muted,#6b6b6b)" });
+        });
+      }, 300);
     }
 
     var tries = 0;
