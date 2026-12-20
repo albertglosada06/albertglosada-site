@@ -12,10 +12,10 @@
     else if (q !== null) sessionStorage.setItem("agDim", q || "1");
     if (!sessionStorage.getItem("agDim")) return;
   } catch (e) {
-    if (!/[?&]dim=(1|line2?)/.test(location.search)) return;
+    if (!/[?&]dim=(1|line[23]?)/.test(location.search)) return;
   }
   let MODE = "3d";
-  try { const v = sessionStorage.getItem("agDim"); MODE = v === "line" || v === "line2" ? v : "3d"; } catch (e) { const m = location.search.match(/[?&]dim=(line2?)/); if (m) MODE = m[1]; }
+  try { const v = sessionStorage.getItem("agDim"); MODE = /^line[23]?$/.test(v || "") ? v : "3d"; } catch (e) { const m = location.search.match(/[?&]dim=(line[23]?)/); if (m) MODE = m[1]; }
 
   const me = document.currentScript && document.currentScript.src;
   const base = me && /\/(dist|js)\/[^/]+$/.test(me)
@@ -109,7 +109,10 @@
   /* ?dim=line: Linear-style isometric line drawings instead of the 3D objects (line-illustrations skill by
      Batuhan Karasakal; source geometry in img/line-illustrations/set.json, rendered with its renderer).
      Each SVG is inlined so it takes the card's grey and draws itself once when the card comes into view. */
-  const LINE = MODE === "line2"
+  const LINE = MODE === "line3"
+    // ?dim=line3: third pass (20 Dec 2026): v2 set with a paper sketch + pencil for Agency
+    ? { judgement: "v3-judgement", systems: "v3-systems", craft: "v3-craft", agency: "v3-agency", care: "v3-care", learning: "v3-learning" }
+    : MODE === "line2"
     // ?dim=line2: second pass, objects closer to each text (19 Dec 2026)
     ? { judgement: "v2-judgement", systems: "02-systems", craft: "v2-craft", agency: "v2-agency", care: "v2-care", learning: "v2-learning" }
     : { judgement: "01-judgement", systems: "02-systems", craft: "03-craft", agency: "04-agency", care: "05-care", learning: "06-learning" };
