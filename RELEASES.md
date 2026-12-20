@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-20 | dist/rag.min.js (site BODY, new line "PARAGRAPH RAG TEST") | c81e66225088a3ff9beb351261835a2b682fd767 | TEST behind ?rag=1 (kept per tab; ?rag=2 also glues a/an/the; ?rag=0 off): Good Rag rules on running text in main and the resume modal. Copy untouched: only some spaces become non-breaking (before ↗ →, short links, lone "I", number + unit, month + year, spaced dashes, last 2-3 words for widows/short last lines when the line above stays over 80%) + text-wrap:pretty on Chrome/Edge (not Safari). Measured home/About/Resume/SP at 375/768/1440: widows 58 -> 11, last lines under 25% 74 -> 28. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | 4fa412474b921e90c41fac14457502f1d8e9cff1 | Case dark closing "Let's chat!" = the light 44px button of home/About (no Notion highlight box, no .7 dim); headline baseline -> button 32px optical on desktop (margin 11) like home/About. Was b67ee484. |
 | 2026-12-19 | Super home PAGE style (no repo file) | - | Home closing switches to the phone headline at <=768 (was 600) with line-height 42 (was 42.5), same as About and the cases. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | b67ee4843f593d0d64c340193f3a0b51d6007eb4 | Case dark closing uses the 700px case column on desktop where the page column is narrower (Make your Offer, Design Ops: 508px), so the 64px headline sits on 2 lines (was 4). Margins compute to 0 on 700px columns. Was a307d334. |
