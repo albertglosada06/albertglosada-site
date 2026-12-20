@@ -62,8 +62,8 @@
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
         x: x, y: y,
-        r: s < 0.7 ? 0.4 + rand() * 0.25 : s < 0.96 ? 0.65 + rand() * 0.3 : 0.95 + rand() * 0.3,
-        a: (0.3 + rand() * 0.55) * topFade(y),
+        r: s < 0.72 ? 0.3 + rand() * 0.2 : s < 0.97 ? 0.5 + rand() * 0.25 : 0.8 + rand() * 0.2,
+        a: (0.28 + rand() * 0.5) * topFade(y),
         c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
         sp: 0.35 + rand() * 0.9, ph: rand() * 6.283
       };
@@ -128,13 +128,13 @@
       var ang = (14 + Math.random() * 20) * Math.PI / 180;      // 14-34° below the horizon
       var speed = (190 + Math.random() * 90) * Math.min(1, W / 900);  // px/s, shorter flights on narrow screens (slowed 20 Dec, Albert)
       var life = 1.2 + Math.random() * 0.6;                       // s
-      var len = (90 + Math.random() * 90) * Math.min(1, W / 700); // trail, px
+      var len = (120 + Math.random() * 100) * Math.min(1, W / 700); // trail, px
       var x0 = Math.random() * W, y0 = 16 + Math.random() * H * 0.8;
       var dx = Math.cos(ang) * dir, dy = Math.sin(ang), dist = speed * life;
       var x1 = x0 + dx * dist, y1 = y0 + dy * dist;
       if (x1 < 0 || x1 > W || y1 > H - 8) continue;
       if (crosses(x0 - dx * len, y0 - dy * len, x1, y1)) continue;
-      meteors.push({ x: x0, y: y0, dx: dx, dy: dy, sp: speed, life: life, len: len, t: now, w: 1 + Math.random() * 0.5 });
+      meteors.push({ x: x0, y: y0, dx: dx, dy: dy, sp: speed, life: life, len: len, t: now, w: 0.8 + Math.random() * 0.3 });
       return;
     }
   }
@@ -158,15 +158,18 @@
       var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1); // in fast, out slowly
       var L = me.len * (0.4 + 0.6 * Math.min(1, p / 0.35));       // the trail grows, then fades with the head
       var tx = hx - me.dx * L, ty = hy - me.dy * L;
+      // a hairline that tapers to nothing: a thin wedge from the head (width w) to a point at the tail
       var grad = ctx.createLinearGradient(hx, hy, tx, ty);
-      grad.addColorStop(0, "rgba(255,248,240," + (0.95 * a) + ")");
-      grad.addColorStop(0.25, "rgba(250,210,222," + (0.4 * a) + ")");
-      grad.addColorStop(1, "rgba(246,214,222,0)");
-      ctx.globalAlpha = 1; ctx.strokeStyle = grad; ctx.lineWidth = me.w;
-      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
-      var glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 4);
-      glow.addColorStop(0, "rgba(255,250,244," + (0.8 * a) + ")"); glow.addColorStop(1, "rgba(255,250,244,0)");
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 6.283); ctx.fill();
+      grad.addColorStop(0, "rgba(255,250,246," + (0.85 * a) + ")");
+      grad.addColorStop(0.3, "rgba(255,240,244," + (0.3 * a) + ")");
+      grad.addColorStop(1, "rgba(255,240,244,0)");
+      var nx = -me.dy * me.w / 2, ny = me.dx * me.w / 2;
+      ctx.globalAlpha = 1; ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.moveTo(hx + nx, hy + ny); ctx.lineTo(tx, ty); ctx.lineTo(hx - nx, hy - ny); ctx.closePath(); ctx.fill();
+      // a pin-point head with the faintest halo
+      var glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 2.2);
+      glow.addColorStop(0, "rgba(255,252,248," + (0.9 * a) + ")"); glow.addColorStop(0.35, "rgba(255,252,248," + (0.35 * a) + ")"); glow.addColorStop(1, "rgba(255,252,248,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 6.283); ctx.fill();
     }
     // nothing ever lands on a button: screen would print it there (Albert 20 Dec)
     // (cleared to the bare background colour, so the box itself never shows)
