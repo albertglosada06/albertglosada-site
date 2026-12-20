@@ -12,7 +12,7 @@ async function run(name, W, H, steps) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log(name, 'ERR', e.message));
   await p.goto('https://albertglosada.com/about?resume=0', { waitUntil: 'networkidle' });
-  await p.goto('https://albertglosada.com/about?rthumb=1', { waitUntil: 'networkidle' });
+  await p.goto('https://albertglosada.com/about?rthumb=' + (process.env.MODE || '1'), { waitUntil: 'networkidle' });
   await p.evaluate((h) => { localStorage.setItem('agResumeLast', 'h'); sessionStorage.setItem('agResume', '1');
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@' + h + '/dist/resume-modal.min.js'; document.body.appendChild(s); }, HASH);
   await p.waitForFunction(() => { const m = document.querySelector('.at-peek .at-mini'); return m && m.querySelector('.agr-snap'); }, null, { timeout: 30000 });
