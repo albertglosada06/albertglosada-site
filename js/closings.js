@@ -1,0 +1,185 @@
+/* CLOSINGS · one dark closing everywhere (TEST, 20 Dec 2026, Albert)
+   Every dark closing = headline + line under it + Email me (copy) · LinkedIn, same text styles, centred at every width.
+   Home and About keep their own headline. Cases show one of the pairs from the Notion page
+   /components/case-closings at random on each visit (never the same twice in a row).
+   Copy, labels and links live in that Notion page: nothing is typed here.
+   Inert unless ?closing=1 (kept per tab in sessionStorage agClosing; ?closing=0 turns it off). */
+(function () {
+  "use strict";
+  if (window.__agClosing) return;
+  window.__agClosing = 1;
+  var K = "agClosing";
+  try {
+    var q = /[?&]closing=([01])/.exec(location.search);
+    if (q) q[1] === "1" ? sessionStorage.setItem(K, "1") : sessionStorage.removeItem(K);
+    if (sessionStorage.getItem(K) !== "1") return;
+  } catch (e) { return; }
+
+  var SRC = "/components/case-closings", CACHE = "agClosingSrc", LAST = "agClosingLast";
+  var de = document.documentElement;
+  de.classList.add("ag-cl");
+  function onCase() { return /^\/work\//.test(location.pathname); }
+  if (onCase()) de.classList.add("ag-cl-wait");
+
+  /* ---------- styles ---------- */
+  var W = "html.ag-cl", NOT = ":not(#ag-cl-a):not(#ag-cl-b):not(#ag-cl-c)";
+  var HOME_H = "main.page__index" + NOT + " #block-3e80ae07b1dc8051a52ecdd235ab61a9 > strong.portfolio-footer-text";
+  var HOME_P = "main.page__index" + NOT + " #block-2ef54b4fc1a74555b9e10a2a175461f3";
+  var ABOUT_H = "main.page__about" + NOT + " .notion-root > h1.portfolio-dark-copy";
+  var ABOUT_P = "main.page__about" + NOT + " #block-3e90ae07b1dc80a7914cd72daadf67d1";
+  var CASE_H = "main.parent-page__work" + NOT + " .notion-root > h1.portfolio-dark-copy";
+  var CASE_P = "main.parent-page__work" + NOT + " .notion-root > p.ag-cl-p";
+  var C = "main .ag-cl-p";
+  var css = [
+    /* centred at every width (home and About were centred on desktop only) */
+    W + " " + HOME_H + "{display:block!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}",
+    W + " :is(" + HOME_H + "," + HOME_P + "," + ABOUT_H + "," + ABOUT_P + "," + CASE_H + "," + CASE_P + "),",
+    W + " :is(" + HOME_H + "," + HOME_P + "," + ABOUT_H + "," + ABOUT_P + "," + CASE_H + "," + CASE_P + ") *{text-align:center!important;text-wrap:balance}",
+    W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + "){margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important}",
+    W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + ") :is(.ht-cta,.at-cta){justify-content:center!important}",
+    /* one colour for the line under the headline (home .72 white, About #bdbdbd) */
+    W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + "),",
+    W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + ") *:not(.ht-cta):not(.ht-cta *):not(.at-cta):not(.at-cta *){color:var(--on-dark-text,rgba(255,255,255,.72))!important;-webkit-text-fill-color:currentColor}",
+    /* case line under the headline = About's (18/28, 32px optical gaps) */
+    W + " " + CASE_P + "," + W + " " + CASE_P + " *:not(.at-cta):not(.at-cta *){font-size:var(--type-lead,18px)!important;line-height:var(--type-lead-lh,28px)!important;font-weight:400!important;letter-spacing:normal!important}",
+    W + " " + CASE_P + "{margin-top:0!important;padding-top:0!important;padding-bottom:6px!important}",
+    "@media (max-width:768px){" + W + " " + CASE_P + "{padding-top:5px!important}}",
+    /* buttons: same markup as About (site-buttons.css gives them the light, relief and focus) */
+    C + " .at-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}",
+    C + " .at-split{display:inline-flex;border-radius:8px;overflow:hidden}",
+    C + " .at-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;font-family:inherit!important;font-size:16px!important;font-weight:500!important;line-height:1!important;text-decoration:none!important;border:0;border-bottom:0!important;cursor:pointer;transition-property:background-color,border-color,scale;transition-duration:150ms;transition-timing-function:ease-out;box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
+    C + " .at-btn:active{scale:.96}",
+    C + " .at-copy{padding:0 16px 0 14px;border-left:1px solid var(--line-strong,rgba(0,0,0,.12))!important}",
+    C + " .at-ghost{border-radius:8px!important}",
+    C + " .at-toast{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
+    C + " .at-cta a::after," + C + " .at-cta a::before{content:none!important}",
+    C + " .at-cta .at-btn," + C + " .at-cta .at-btn *{font-size:16px!important;line-height:1!important;font-weight:500!important}",
+    "main" + NOT + " .ag-cl-p .at-cta a.at-mail,main" + NOT + " .ag-cl-p .at-cta a.at-mail *{color:var(--ink,#111)!important;-webkit-text-fill-color:var(--ink,#111)!important;opacity:1!important}",
+    "main" + NOT + " .ag-cl-p .at-cta a.at-ghost{color:var(--on-dark,#fff)!important;-webkit-text-fill-color:var(--on-dark,#fff)!important}",
+    C + " .at-split.is-copied .at-copy{display:none!important}",
+    C + " .at-split.is-copied .at-mail{flex:1}",
+    C + " .at-split .at-mail svg{flex:none}",
+    /* the case headline waits for its phrase (never flashes the old one) */
+    W + ".ag-cl-wait main.parent-page__work .notion-root > :is(h1,p).portfolio-dark-copy{visibility:hidden!important}"
+  ].join("");
+  var st = document.createElement("style");
+  st.id = "ag-closings";
+  st.textContent = css;
+  (document.head || de).appendChild(st);
+
+  /* ---------- source (Notion page, cached; refreshed once per tab) ---------- */
+  var src = null, loading = null;
+  try { src = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch (e) {}
+  function parse(html) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var root = doc.querySelector(".notion-root");
+    if (!root) return null;
+    var pairs = [], links = {};
+    [].forEach.call(root.children, function (el) {
+      if (el.matches("h1.notion-heading")) {
+        var t = el.textContent.replace(/\s+/g, " ").trim(), s = "";
+        for (var n = el.nextElementSibling; n; n = n.nextElementSibling) {
+          if (n.matches("h1,h2,h3,.notion-divider")) break;
+          if (n.matches("p.notion-text") && n.textContent.trim() && !n.querySelector("a")) { s = n.textContent.replace(/\s+/g, " ").trim(); break; }
+        }
+        if (t) pairs.push([t, s]);
+      }
+    });
+    [].forEach.call(root.querySelectorAll("p.notion-text a[href]"), function (a) {
+      var h = a.getAttribute("href") || "";
+      if (/^mailto:/i.test(h)) links.mail = [a.textContent.trim(), decodeURIComponent(h.slice(7).split("?")[0])];
+      else if (/linkedin/i.test(h)) links.li = [a.textContent.trim(), h];
+    });
+    return pairs.length ? { pairs: pairs, links: links } : null;
+  }
+  function load() {
+    if (loading) return loading;
+    loading = fetch(SRC, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (h) {
+      var s = h && parse(h);
+      if (s) { src = s; try { localStorage.setItem(CACHE, JSON.stringify(s)); } catch (e) {} }
+      return src;
+    }).catch(function () { return src; });
+    return loading;
+  }
+  var fresh = false;
+  try { fresh = sessionStorage.getItem(CACHE) === "1"; } catch (e) {}
+  if (!fresh) load().then(function () { try { sessionStorage.setItem(CACHE, "1"); } catch (e) {} schedule(); });
+
+  /* ---------- build the case closing ---------- */
+  var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var COPY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pick(n) {
+    var last = -1;
+    try { last = +localStorage.getItem(LAST); } catch (e) {}
+    var i = Math.floor(Math.random() * n);
+    if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    try { localStorage.setItem(LAST, i); } catch (e) {}
+    return i;
+  }
+  function reveal() { de.classList.remove("ag-cl-wait"); }
+  function build() {
+    /* hydration can rewrite <html> and <head>: put the class and the styles back */
+    de.classList.add("ag-cl");
+    if (!st.isConnected) (document.head || de).appendChild(st);
+    if (!onCase()) { reveal(); return; }
+    var h = document.querySelector("main.parent-page__work .notion-root > h1.portfolio-dark-copy");
+    if (!h || h.dataset.agCl) return;
+    var p = h.nextElementSibling;
+    while (p && !(p.matches("p.notion-text") && p.querySelector("a"))) {
+      if (p.matches("h1,h2,h3,.notion-divider") || p.textContent.trim()) { p = null; break; }
+      p = p.nextElementSibling;
+    }
+    if (!src) { if (!loading) load().then(schedule); return; }
+    var L = src.links || {}, own = p && p.querySelector('a[href^="mailto:"]');
+    var mail = L.mail ? L.mail[1] : own ? decodeURIComponent(own.getAttribute("href").slice(7).split("?")[0]) : "";
+    if (!p || !mail || !L.li) { h.dataset.agCl = "skip"; reveal(); return; }
+    h.dataset.agCl = 1;
+    var pair = src.pairs[pick(src.pairs.length)];
+    h.textContent = pair[0];
+    p.classList.add("ag-cl-p");
+    p.innerHTML = "";
+    if (pair[1]) p.appendChild(document.createTextNode(pair[1]));
+    var label = L.mail ? L.mail[0] : "Email me";
+    var u = document.createElement("span");
+    u.className = "at-cta";
+    u.innerHTML = '<span class="at-split"><a class="at-btn at-mail" href="mailto:' + esc(mail) + '">' + esc(label) + '</a><button type="button" class="at-btn at-copy" aria-label="Copy email address" title="Copy ' + esc(mail) + '">' + COPY + '</button></span><a class="at-btn at-ghost" href="' + esc(L.li[1]) + '" target="_blank" rel="noopener">' + esc(L.li[0]) + '</a><span class="at-toast" role="status" aria-live="polite"></span>';
+    p.appendChild(u);
+    var b = u.querySelector(".at-copy"), t = u.querySelector(".at-toast"), sp = u.querySelector(".at-split"), m = u.querySelector(".at-mail");
+    function done() {
+      if (!sp.classList.contains("is-copied")) {
+        sp.style.width = sp.offsetWidth + "px";
+        sp.classList.add("is-copied");
+        m.innerHTML = CHECK + "<span>Copied</span>";
+        t.textContent = "Email copied";
+      }
+      clearTimeout(b._t);
+      b._t = setTimeout(function () { sp.classList.remove("is-copied"); m.textContent = label; sp.style.width = ""; t.textContent = ""; }, 2000);
+    }
+    function fallback() {
+      var a = document.createElement("textarea");
+      a.value = mail; a.style.position = "fixed"; a.style.opacity = "0";
+      document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      a.remove(); done();
+    }
+    b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail).then(done, fallback) : fallback(); };
+    reveal();
+    window.dispatchEvent(new Event("resize"));
+  }
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; try { build(); } catch (e) { reveal(); console.error("[closings]", e); } });
+  }
+  function start() {
+    if (onCase() && !document.querySelector("main.parent-page__work h1[data-ag-cl]")) de.classList.add("ag-cl-wait");
+    schedule();
+    setTimeout(reveal, 6000);
+  }
+  if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("routeChangeComplete", start);
+  addEventListener("popstate", start);
+})();
