@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-20 | dist/site-head.min.js (site HEAD) | 7015bdca20ed3164490ed310a6183a5fed67fc51 | Next project card (end of cases): pointer light under the cursor, same as the index pill and dark buttons (100px white circle, blur 32px, .2 hover / .35 pressed), clipped by the card; mouse only, no transition with reduced motion. Albert's ask. Was 850fe536. |
 | 2026-12-20 | dist/footer-sky.min.js (site BODY) | f3a01c6b9682d8d5842a21c48cdad603e34b4838 | First release for everyone: starry night (Noche) over the dark closing of the home and every case: fine tinted stars that twinkle, are born and fade, occasional glints, slow hairline shooting stars that never cross the copy; nothing drawn on buttons. About keeps its Lego (no stars). Reduced motion = still stars. ?sky=0 off in the tab, ?sky=a ink only. Tested behind ?sky= since fea2015a. |
 | 2026-12-19 | dist/site-components.min.css (site HEAD) | 4fa412474b921e90c41fac14457502f1d8e9cff1 | Case dark closing "Let's chat!" = the light 44px button of home/About (no Notion highlight box, no .7 dim); headline baseline -> button 32px optical on desktop (margin 11) like home/About. Was b67ee484. |
 | 2026-12-19 | Super home PAGE style (no repo file) | - | Home closing switches to the phone headline at <=768 (was 600) with line-height 42 (was 42.5), same as About and the cases. |
