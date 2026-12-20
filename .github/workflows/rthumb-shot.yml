@@ -1,0 +1,23 @@
+# TEMP (remove before merge): captures for the ?rthumb=1 resume thumbnail test
+name: rthumb-shot
+on:
+  push:
+    branches: [claude/project-thread-opcfzy]
+    paths: [scripts/shot-rthumb.cjs, .github/workflows/rthumb-shot.yml, .rthumb-hash]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: HASH=$(cat .rthumb-hash) node scripts/shot-rthumb.cjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/rthumb
+          git commit -m "rthumb captures (temp)" && git pull --rebase && git push || echo nothing
