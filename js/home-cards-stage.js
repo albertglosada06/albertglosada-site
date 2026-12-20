@@ -52,7 +52,7 @@
 
     if (V) {
       css +=
-        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;" + (DARK ? "box-shadow:none!important" : "background:var(--surface,#fff)!important") + "}" +
+        C + "{display:grid!important;grid-template-columns:5fr 7fr!important;height:clamp(460px,calc((100vh - 64px) * .66),540px)!important;min-height:0!important;border-radius:16px!important;overflow:hidden!important;" + (DARK ? "box-shadow:none!important" : "background:var(--surface,#fff)!important") + "}" +
         (DARK ? C + " > .ht-cardborder{display:none!important}" : C + " > .ht-cardborder{border-radius:16px!important}") +
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}" +
