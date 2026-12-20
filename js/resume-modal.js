@@ -494,6 +494,8 @@
     ".at-peek .at-mini.agr-mt svg{opacity:0}" +
     /* dark on a black button: a light hairline and a lifted grey keep the file apart from the button (Albert: it blended in) */
     ".at-peek .at-mini.agr-mt-ai{background:#1c1c1c;box-shadow:" + SH_MINI_AI + "}" +
+    /* the copy covers the inset ring, so the hairline is drawn again on top (thumbnail and the card that lands in it) */
+    ".at-peek .at-mini.agr-mt-ai::after,.agr-ghost.agr-ghost-ai::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);pointer-events:none}" +
     ".at-peek .at-mini.agr-mt-ai svg{opacity:0}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
