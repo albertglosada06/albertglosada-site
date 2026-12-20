@@ -1,10 +1,10 @@
-/* Footer sky · albertglosada.com (TEST, 20 Dec 2026)
+/* Footer sky · albertglosada.com (live for everyone since 20 Dec 2026, Albert's pick B)
    The dark closing band (home and cases) becomes a quiet night sky: tiny fixed stars (a few twinkle slowly) and, now and
    then, a shooting star that crosses and leaves a soft fading trail. Shooting stars never cross the closing copy.
-   Inert unless the URL carries ?sky=… (kept for the tab in sessionStorage agSky; ?sky=0 turns it off):
-     ?sky=a (or 1)  "Tinta": the band keeps the site ink (#111), stars only.
-     ?sky=b         "Noche": the band fades gently from ink to a deep blue-violet towards the bottom.
-   Home and every case with the dark closing (About keeps its Lego baseplate for now). Reduced motion = the same stars, still, no shooting stars. The canvas sleeps while the band is
+   Default "Noche" (b): the band fades gently from ink to a deep blue-violet towards the bottom. For comparison,
+   kept for the tab in sessionStorage agSky: ?sky=a (or 1) "Tinta" = the site ink (#111) with stars only;
+   ?sky=0 turns the sky off; ?sky=b back to the default.
+   Home and every case with the dark closing. About keeps its Lego baseplate, no stars (Albert 20 Dec). Reduced motion = the same stars, still, no shooting stars. The canvas sleeps while the band is
    off screen or the tab is hidden, draws at 30 fps, and at the screen's own density (capped at 2x). */
 (function () {
   "use strict";
@@ -12,9 +12,9 @@
   var V;
   try {
     var m = location.search.match(/[?&]sky=([^&#]*)/);
-    if (m) { if (m[1] === "0") sessionStorage.removeItem("agSky"); else sessionStorage.setItem("agSky", m[1] === "1" ? "a" : m[1]); }
-    V = sessionStorage.getItem("agSky");
-  } catch (e) { return; }
+    if (m) sessionStorage.setItem("agSky", m[1] === "1" ? "a" : m[1]);
+    V = sessionStorage.getItem("agSky") || "b";
+  } catch (e) { V = "b"; }
   if (!V || !/^[ab]$/.test(V)) return;
   window.__agSky = true;
 
