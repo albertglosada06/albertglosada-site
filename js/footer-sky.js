@@ -1,10 +1,10 @@
 /* Footer sky · albertglosada.com (TEST, 20 Dec 2026)
-   The home's dark closing band becomes a quiet night sky: tiny fixed stars (a few twinkle slowly) and, now and
+   The dark closing band (home and cases) becomes a quiet night sky: tiny fixed stars (a few twinkle slowly) and, now and
    then, a shooting star that crosses and leaves a soft fading trail. Shooting stars never cross the closing copy.
    Inert unless the URL carries ?sky=… (kept for the tab in sessionStorage agSky; ?sky=0 turns it off):
      ?sky=a (or 1)  "Tinta": the band keeps the site ink (#111), stars only.
      ?sky=b         "Noche": the band fades gently from ink to a deep blue-violet towards the bottom.
-   Home only. Reduced motion = the same stars, still, no shooting stars. The canvas sleeps while the band is
+   Home and every case with the dark closing (About keeps its Lego baseplate for now). Reduced motion = the same stars, still, no shooting stars. The canvas sleeps while the band is
    off screen or the tab is hidden, draws at 30 fps, and at the screen's own density (capped at 2x). */
 (function () {
   "use strict";
@@ -19,6 +19,7 @@
   window.__agSky = true;
 
   function isHome() { return (location.pathname.replace(/\/+$/, "") || "/") === "/"; }
+  function isAbout() { return /^\/about(\/|$)/.test(location.pathname); }
   var root = document.documentElement;
 
   /* On the home the dark band is not the shared backdrop: the closing H1 paints it from its --ag-split line down
@@ -33,13 +34,13 @@
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
 
   /* Star colours: mostly warm white, a few blush, peach and cool ones, like a real sky seen through warm air. */
-  var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [255, 247, 236], [246, 206, 214], [244, 214, 184], [222, 230, 255]];
+  var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [252, 200, 212], [252, 200, 212], [246, 208, 168], [214, 224, 255]];
 
   /* Seeded random, so a resize keeps the same sky instead of reshuffling it. */
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 
-  var main, band, h1, probe, foot, bd, cv, ctx, layer, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
-  var running = false, visible = false, raf = 0, last = 0, nextMeteor = 0, t0 = performance.now();
+  var io, ro, main, band, anchor, probe, foot, bd, cv, ctx, layer, lift, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
+  var tick = 0, running = false, visible = false, raf = 0, last = 0, nextMeteor = 0, t0 = performance.now();
   var still = matchMedia("(prefers-reduced-motion: reduce)");
 
   function topFade(y) { var k = Math.min(1, y / 160); return k * k * (3 - 2 * k); } // stars thin out near the band's top edge
@@ -53,14 +54,16 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     layer = layer || document.createElement("canvas");
     layer.width = cv.width; layer.height = cv.height;
-    var rand = rng(20261220), n = Math.round(W * H / (W < 700 ? 2300 : 2900));
+    lift = lift || document.createElement("canvas");
+    lift.width = cv.width; lift.height = cv.height;
+    var rand = rng(20261220), n = Math.round(W * H / (W < 700 ? 950 : 1150));
     stars = []; twinkle = [];
     for (var i = 0; i < n; i++) {
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
         x: x, y: y,
-        r: s < 0.75 ? 0.35 + rand() * 0.3 : s < 0.97 ? 0.6 + rand() * 0.3 : 0.9 + rand() * 0.25,
-        a: (0.22 + rand() * 0.5) * topFade(y),
+        r: s < 0.7 ? 0.4 + rand() * 0.25 : s < 0.96 ? 0.65 + rand() * 0.3 : 0.95 + rand() * 0.3,
+        a: (0.3 + rand() * 0.55) * topFade(y),
         c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
         sp: 0.35 + rand() * 0.9, ph: rand() * 6.283
       };
@@ -70,13 +73,15 @@
     cv.style.width = W + "px"; cv.style.left = "calc(50% - " + W / 2 + "px)";
     var g = layer.getContext("2d");
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+    var lc = lift.getContext("2d");
+    lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.clearRect(0, 0, W, H);
     if (LIFT) {
-      var lg = g.createLinearGradient(0, 0, 0, H);
+      var lg = lc.createLinearGradient(0, 0, 0, H);
       LIFT.forEach(function (s) { lg.addColorStop(s[0], s[1]); });
-      g.globalAlpha = 1; g.fillStyle = lg; g.fillRect(0, 0, W, H);
+      lc.fillStyle = lg; lc.fillRect(0, 0, W, H);
+      g.drawImage(lift, 0, 0, W, H);
     }
     measureAvoid();
-    stars = stars.filter(function (st) { return !onButton(st); }); twinkle = twinkle.filter(function (st) { return !onButton(st); });
     stars.forEach(function (st) { dot(g, st, st.a); });
     return true;
   }
@@ -88,9 +93,16 @@
   /* Boxes the shooting stars keep out of: the closing copy (headline, line, buttons) and the strip's text. */
   function measureAvoid() {
     var o = cv.getBoundingClientRect(); avoid = [];
-    document.querySelectorAll(".portfolio-footer-text, .portfolio-dark-copy.notion-text, .site-footer.ag-strip > *").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.width && r.height && (el.textContent || "").trim()) avoid.push({ l: r.left - o.left - 32, t: r.top - o.top - 24, r: r.right - o.left + 32, b: r.bottom - o.top + 24 });
+    // the lines of text themselves (an element's box can be much taller than its text)
+    var mx = W < 700 ? 12 : 32, my = W < 700 ? 12 : 24, rg = document.createRange();
+    document.querySelectorAll(".portfolio-footer-text, .portfolio-dark-copy:not(.portfolio-has-make-lines), .site-footer.ag-strip > *").forEach(function (el) {
+      if (!(el.textContent || "").trim()) return;
+      rg.selectNodeContents(el);
+      var rs = rg.getClientRects();
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i];
+        if (r.width && r.height) avoid.push({ l: r.left - o.left - mx, t: r.top - o.top - my, r: r.right - o.left + mx, b: r.bottom - o.top + my });
+      }
     });
     btns = [];
     document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button, .site-footer.ag-strip button, .site-footer.ag-strip a").forEach(function (el) {
@@ -98,16 +110,11 @@
       if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3 });
     });
   }
-  /* No stars on the dark buttons (LinkedIn, Back to top): screen would print them on the button. */
-  function onButton(st) {
-    for (var i = 0; i < btns.length; i++) { var b = btns[i]; if (st.x > b.l && st.x < b.r && st.y > b.t && st.y < b.b) return true; }
-    return false;
-  }
   function crosses(x0, y0, x1, y1) {
     for (var i = 0; i < avoid.length; i++) {
       var b = avoid[i];
-      for (var k = 0; k <= 12; k++) {
-        var x = x0 + (x1 - x0) * k / 12, y = y0 + (y1 - y0) * k / 12;
+      for (var k = 0; k <= 24; k++) {
+        var x = x0 + (x1 - x0) * k / 24, y = y0 + (y1 - y0) * k / 24;
         if (x > b.l && x < b.r && y > b.t && y < b.b) return true;
       }
     }
@@ -116,18 +123,18 @@
 
   function spawn(now) {
     measureAvoid();
-    for (var tries = 0; tries < 40; tries++) {
+    for (var tries = 0; tries < 60; tries++) {
       var dir = Math.random() < 0.5 ? -1 : 1;
       var ang = (14 + Math.random() * 20) * Math.PI / 180;      // 14-34° below the horizon
-      var speed = 380 + Math.random() * 200;                     // px/s
+      var speed = (380 + Math.random() * 200) * Math.min(1, W / 900); // px/s, shorter flights on narrow screens
       var life = 0.55 + Math.random() * 0.4;                      // s
-      var len = 70 + Math.random() * 90;                          // trail, px
-      var x0 = Math.random() * W, y0 = 24 + Math.random() * H * 0.6;
+      var len = (90 + Math.random() * 90) * Math.min(1, W / 700); // trail, px
+      var x0 = Math.random() * W, y0 = 16 + Math.random() * H * 0.8;
       var dx = Math.cos(ang) * dir, dy = Math.sin(ang), dist = speed * life;
       var x1 = x0 + dx * dist, y1 = y0 + dy * dist;
       if (x1 < 0 || x1 > W || y1 > H - 8) continue;
       if (crosses(x0 - dx * len, y0 - dy * len, x1, y1)) continue;
-      meteors.push({ x: x0, y: y0, dx: dx, dy: dy, sp: speed, life: life, len: len, t: now, w: 0.7 + Math.random() * 0.5 });
+      meteors.push({ x: x0, y: y0, dx: dx, dy: dy, sp: speed, life: life, len: len, t: now, w: 1 + Math.random() * 0.5 });
       return;
     }
   }
@@ -152,14 +159,22 @@
       var L = me.len * (0.4 + 0.6 * Math.min(1, p / 0.35));       // the trail grows, then fades with the head
       var tx = hx - me.dx * L, ty = hy - me.dy * L;
       var grad = ctx.createLinearGradient(hx, hy, tx, ty);
-      grad.addColorStop(0, "rgba(255,248,240," + (0.75 * a) + ")");
-      grad.addColorStop(0.25, "rgba(246,214,222," + (0.28 * a) + ")");
+      grad.addColorStop(0, "rgba(255,248,240," + (0.95 * a) + ")");
+      grad.addColorStop(0.25, "rgba(250,210,222," + (0.4 * a) + ")");
       grad.addColorStop(1, "rgba(246,214,222,0)");
       ctx.globalAlpha = 1; ctx.strokeStyle = grad; ctx.lineWidth = me.w;
       ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
       var glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 4);
-      glow.addColorStop(0, "rgba(255,250,244," + (0.55 * a) + ")"); glow.addColorStop(1, "rgba(255,250,244,0)");
+      glow.addColorStop(0, "rgba(255,250,244," + (0.8 * a) + ")"); glow.addColorStop(1, "rgba(255,250,244,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 6.283); ctx.fill();
+    }
+    // nothing ever lands on a button: screen would print it there (Albert 20 Dec)
+    // (cleared to the bare background colour, so the box itself never shows)
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    for (var q = 0; q < btns.length; q++) {
+      var bb = btns[q], x = Math.max(0, Math.floor(bb.l * DPR)), y = Math.max(0, Math.floor(bb.t * DPR)),
+          w = Math.min(cv.width, Math.ceil(bb.r * DPR)) - x, h = Math.min(cv.height, Math.ceil(bb.b * DPR)) - y;
+      if (w > 0 && h > 0) { ctx.clearRect(x, y, w, h); ctx.drawImage(lift, x, y, w, h, x, y, w, h); }
     }
   }
 
@@ -169,44 +184,52 @@
     raf = requestAnimationFrame(frame);
     if (now - last < 33) return;                                  // 30 fps is plenty for this
     last = now;
-    if (now >= nextMeteor) { spawn(now); nextMeteor = now + 5000 + Math.random() * 7000; }
+    if (++tick % 15 === 0) measureAvoid();
+    if (now >= nextMeteor) { spawn(now); nextMeteor = now + 4000 + Math.random() * 5000; }
     draw(now);
   }
   function update() {
     var go = visible && !document.hidden && !still.matches;
-    if (go && !running) { running = true; last = 0; if (!nextMeteor) nextMeteor = performance.now() + 1500 + Math.random() * 2500; raf = requestAnimationFrame(frame); }
+    if (go && !running) { running = true; last = 0; if (!nextMeteor) nextMeteor = performance.now() + 1200 + Math.random() * 1500; raf = requestAnimationFrame(frame); }
     if (!go && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
     if (!running && W) draw(performance.now());                   // reduced motion / paused: one still frame
   }
 
   function place() {
-    var mt = main.getBoundingClientRect(), hr = h1.getBoundingClientRect(), fr = foot.getBoundingClientRect();
-    var top = hr.top + probe.getBoundingClientRect().height - mt.top, bottom = fr.bottom + 4 - mt.top;
+    var mt = main.getBoundingClientRect(), hr = anchor.getBoundingClientRect(), fr = foot.getBoundingClientRect();
+    // home: the H1's split line; elsewhere: the top of the shared dark backdrop
+    var top = (probe ? hr.top + probe.getBoundingClientRect().height : hr.top) - mt.top, bottom = fr.bottom + 4 - mt.top;
     if (!(bottom - top > 40)) return false;
     band.style.top = Math.round(top) + "px"; band.style.height = Math.round(bottom - top) + "px";
     return true;
   }
   function refresh() { if (band && build()) { measureAvoid(); update(); } }
 
+  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V); visible = false; update(); }
   function mount() {
-    if (!isHome()) { root.classList.remove("ag-sky-on", "ag-sky-" + V); visible = false; update(); return; }
-    var m = document.querySelector("main.super-content.page__index"), h = m && m.querySelector("h1.portfolio-has-make-lines"),
-        f = m && m.querySelector(".site-footer.ag-strip");
-    if (!h || !f) return;
-    if (band && band.parentNode === m && h === h1) { refresh(); return; }
-    main = m; h1 = h; foot = f;
-    probe = document.createElement("i");
-    probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:var(--ag-split);visibility:hidden;pointer-events:none";
-    h1.appendChild(probe);
+    if (isAbout()) return off();
+    var m = document.querySelector("main.super-content"), f = m && m.querySelector(".site-footer.ag-strip"), a = null, home = false;
+    if (m && m.classList.contains("page__index")) { a = m.querySelector("h1.portfolio-has-make-lines"); home = true; }
+    else if (m) { a = m.querySelector(".portfolio-dark-backdrop"); if (a && getComputedStyle(a).display === "none") a = null; }
+    if (!a || !f) { if (!m || !m.querySelector(".ag-skyband")) off(); return; }
+    if (band && band.parentNode === m && a === anchor) { refresh(); return; }
+    if (band && band.parentNode) band.parentNode.removeChild(band);
+    if (io) io.disconnect(); if (ro) ro.disconnect();
+    main = m; anchor = a; foot = f; probe = null;
+    if (home) {
+      probe = document.createElement("i");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:var(--ag-split);visibility:hidden;pointer-events:none";
+      anchor.appendChild(probe);
+    }
     band = document.createElement("div"); band.className = "ag-skyband"; band.setAttribute("aria-hidden", "true");
     cv = document.createElement("canvas"); band.appendChild(cv); main.appendChild(band);
     bd = band; ctx = cv.getContext("2d"); W = H = 0;
     root.classList.add("ag-sky-on", "ag-sky-" + V);
     if (!build()) return;
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }).observe(band);
-    if (window.ResizeObserver) { var ro = new ResizeObserver(refresh); ro.observe(main); ro.observe(foot); }
-    addEventListener("resize", refresh);
+    io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }); io.observe(band);
+    if (window.ResizeObserver) { ro = new ResizeObserver(refresh); ro.observe(main); ro.observe(foot); }
+    if (!window.__agSkyRs) { window.__agSkyRs = 1; addEventListener("resize", function () { refresh(); }); }
     [500, 1500, 3500].forEach(function (t) { setTimeout(refresh, t); });
     update();
   }
