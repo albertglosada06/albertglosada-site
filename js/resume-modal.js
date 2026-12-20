@@ -386,6 +386,8 @@
   var SH_BIG = "inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)";
   /* the About thumbnail's own shadow, layer for layer (the ring is INSET, as on the thumbnail: an outside ring made the card land 1px bigger all round) */
   var SH_MINI = "inset 0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
+  /* ?rthumb=1, agents view: the dark thumbnail's edge, same layers so the card can blend into it */
+  var SH_MINI_AI = "inset 0 0 0 1px rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   function miniBox(m) {
     /* the thumbnail's own layout box (before its rotation): its parent's box + its offsets. Taking the centre of the rotated
        box was ~3px off, because the thumbnail turns around its bottom centre */
@@ -490,7 +492,8 @@
   var THUMB_CSS =
     /* the drawn skeleton steps aside once the miniature is there; on the agents view the thumbnail is the dark file */
     ".at-peek .at-mini.agr-mt svg{opacity:0}" +
-    ".at-peek .at-mini.agr-mt-ai{background:#111}" +
+    /* dark on a black button: a light hairline and a lifted grey keep the file apart from the button (Albert: it blended in) */
+    ".at-peek .at-mini.agr-mt-ai{background:#1c1c1c;box-shadow:" + SH_MINI_AI + "}" +
     ".at-peek .at-mini.agr-mt-ai svg{opacity:0}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
@@ -590,8 +593,8 @@
     face.style.opacity = "0";
     m.style.visibility = "hidden";
     var ga = g.animate([
-      { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: SH_MINI },
-      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG }
+      { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: sn.dark ? SH_MINI_AI : SH_MINI, backgroundColor: sn.dark ? "#1c1c1c" : "#fff" },
+      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG, backgroundColor: sn.dark ? "#111" : "#fff" }
     ], { duration: 600, easing: MINI_EASE, fill: "forwards" });
     sn.el.animate([{ transform: place(sn, from.w) }, { transform: place(sn, R.w, d) }], { duration: 600, easing: MINI_EASE, fill: "forwards" });
     var end = function () {
@@ -611,8 +614,8 @@
     face.style.opacity = "0";
     sn.el.animate([{ transform: place(sn, R.w, d) }, { transform: place(sn, to.w) }], { duration: 600, easing: MINI_EASE, fill: "forwards" });
     var a = g.animate([
-      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG },
-      { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: SH_MINI }
+      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG, backgroundColor: sn.dark ? "#111" : "#fff" },
+      { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: sn.dark ? SH_MINI_AI : SH_MINI, backgroundColor: sn.dark ? "#1c1c1c" : "#fff" }
     ], { duration: 600, easing: MINI_EASE, fill: "forwards" });
     a._g = g;
     a.finished.then(function () { face.style.opacity = ""; }, function () { face.style.opacity = ""; });
