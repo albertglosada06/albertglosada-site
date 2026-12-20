@@ -639,7 +639,29 @@ var NX=(function(){
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},
    stop:function(){clearTimeout(tm);el.remove()}};
   return api}
- return {make:make}
+ // UP NEXT in the index sheet (TEST 20 Dec 2026, Albert): a row pinned under the section list with the same next case as the card.
+ // Only with ?upnext=1 (kept for the tab in sessionStorage agUpNext; ?upnext=0 off). Nobody else sees it.
+ var UN=false;try{if(/[?&]upnext=1\b/.test(Q))ss.setItem("agUpNext","1");if(/[?&]upnext=0\b/.test(Q))ss.removeItem("agUpNext");UN=ss.getItem("agUpNext")==="1"}catch(e){}
+ var UCSS=".ag-toc-sheet a.ag-un{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:0;margin:0;padding:12px 20px;border-top:1px solid var(--toc-line)!important;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
+ +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:56px;height:42px;border-radius:6px;overflow:hidden;position:relative;background:#e8e8e6}"
+ +".ag-toc-sheet a.ag-un .un-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}"
+ +".ag-toc-sheet a.ag-un .un-th::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}"
+ +".ag-toc-sheet a.ag-un .un-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}"
+ +".ag-toc-sheet a.ag-un .un-k{font-size:14px;line-height:20px;color:var(--toc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+ +".ag-toc-sheet a.ag-un .un-t{font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;color:var(--toc-ink);text-wrap:pretty}"
+ +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
+ +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
+ +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
+ +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
+ function upNext(sheet){if(!UN||!on)return;style();
+  if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
+  load(function(list){var n=choose(list,norm(location.pathname));if(!n||!sheet.isConnected||sheet.querySelector(".ag-un"))return;
+   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Up next: "+n.title);
+   a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
+   a.querySelector(".un-k").textContent="Up next"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
+   if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
+   sheet.appendChild(a)})}
+ return {make:make,upNext:upNext}
 })();
 function mount(){
 if(!agReady(schedule))return;
@@ -659,7 +681,7 @@ if(!agReady(schedule))return;
  var sc=sheet.firstElementChild;
  function sbRepaint(){sc.style.overflowY="hidden";sc.offsetHeight;sc.style.overflowY=""}
  sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
- var N=NX.make(root,items[items.length-1].el);
+ var N=NX.make(root,items[items.length-1].el);NX.upNext(sheet);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
@@ -700,7 +722,7 @@ if(!agReady(schedule))return;
   if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
    pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
  function scroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
- sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
+ sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||links.indexOf(a)<0)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
  // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
  // (a short delay covers the gap between them). Touch keeps tap to open.
  var fine=matchMedia("(hover: hover) and (pointer: fine)"),hoverT=null;
