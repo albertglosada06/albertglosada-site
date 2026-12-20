@@ -166,6 +166,12 @@
       if (!document.getElementById("hcs-style")) document.head.appendChild(st);
       var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
       [].forEach.call(cards, function (c) {
+        // Safari doesn't clip a playing <video> with the parent's radius: give the media its own
+        // concentric clip (card 16 - inset 8 = 8; phones 16 - 6 = 10).
+        var r = phone.matches ? "10px" : "8px";
+        if (V) [].forEach.call(c.querySelectorAll(".notion-collection-card__cover, video.ht-cv"), function (m) {
+          force(m, { "border-radius": r, "clip-path": "inset(0 round " + r + ")" });
+        });
         if (DARK) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
           s.style.setProperty("color", on, "important");
         });
