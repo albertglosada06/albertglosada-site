@@ -1,19 +1,20 @@
-/* CLOSINGS · one dark closing everywhere (TEST, 20 Dec 2026, Albert)
+/* CLOSINGS · one dark closing everywhere (LIVE 20 Dec 2026, Albert)
    Every dark closing = headline + line under it + Email me (copy) · LinkedIn, same text styles, centred on desktop and left-aligned on phones.
    Home and About keep their own headline. Cases show one of the pairs from the Notion page
    /components/case-closings in turn: several cases in one visit show different phrases (shuffled, never the same twice in a row).
    Copy, labels and links live in that Notion page: nothing is typed here.
-   Inert unless ?closing=1 (kept per tab in sessionStorage agClosing; ?closing=0 turns it off). */
+   ?closing=0 shows the old closings in the tab, for comparison. */
 (function () {
   "use strict";
   if (window.__agClosing) return;
   window.__agClosing = 1;
-  var K = "agClosing";
+  /* LIVE for everyone since 20 Dec 2026 (Albert). ?closing=0 turns it off in the tab (sessionStorage agClosingOff), ?closing=1 back on. */
+  var K = "agClosingOff";
   try {
     var q = /[?&]closing=([01])/.exec(location.search);
-    if (q) q[1] === "1" ? sessionStorage.setItem(K, "1") : sessionStorage.removeItem(K);
-    if (sessionStorage.getItem(K) !== "1") return;
-  } catch (e) { return; }
+    if (q) q[1] === "0" ? sessionStorage.setItem(K, "1") : sessionStorage.removeItem(K);
+    if (sessionStorage.getItem(K) === "1") return;
+  } catch (e) {}
 
   var SRC = "/components/case-closings", CACHE = "agClosingSrc", LAST = "agClosingLast";
   var de = document.documentElement;
