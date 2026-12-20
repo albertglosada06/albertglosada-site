@@ -44,16 +44,16 @@
 
     if (V === "a" || V === "c") {
       css +=
-        C + "{display:grid!important;grid-template-columns:5fr 7fr!important;height:min(760px,82vh)!important;min-height:620px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important;transform:none!important}" +
+        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important;transform:none!important}" +
         C + " > .ht-cardborder{display:none!important}" +
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important;transition:transform .6s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}" +
         "@media (hover:hover) and (pointer:fine){" + C + ":hover :is(.notion-collection-card__cover,video.ht-cv){transform:scale(1.03)!important}}" +
-        C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:48px 48px 44px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
-        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:56px!important;line-height:60px!important;letter-spacing:-.04em!important;font-weight:450!important;color:#fff!important}" +
+        C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:56px 56px 56px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:44px!important;line-height:50px!important;letter-spacing:-.035em!important;font-weight:450!important;color:#fff!important}" +
         C + " .notion-property__title{margin:0!important;max-width:none!important}" +
-        C + " .property-49655b40{margin-top:20px!important;max-width:440px!important}" +
-        C + " .property-49655b40," + C + " .property-49655b40 *{color:rgba(255,255,255,.72)!important;font-size:17px!important;line-height:26px!important}" +
+        C + " .property-49655b40{margin-top:20px!important;max-width:420px!important}" +
+        C + " .property-49655b40," + C + " .property-49655b40 *{color:rgba(255,255,255,.7)!important;font-size:16px!important;line-height:26px!important}" +
         C + " :is(.ht-scope,.property-3d6c4355)," + C + " :is(.ht-scope,.property-3d6c4355) *{color:" + on + "!important;opacity:1!important}" +
         C + " :is(.ht-scope,.property-3d6c4355)::before{background-color:" + on + "!important}";
       Object.keys(TONES).forEach(function (k) {
@@ -74,10 +74,9 @@
         G + "{flex-direction:row!important;flex-wrap:wrap!important;column-gap:16px!important}" +
         G + " > :not([id^=block-work-cabify]){flex:0 0 100%!important;width:100%!important}" +
         CAB + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
-        CAB + " > span:first-of-type{order:2;flex:none!important;aspect-ratio:4/3;margin:0 8px 8px!important}" +
-        CAB + " .notion-collection-card__content{order:1;padding:32px 32px 28px!important;min-height:280px}" +
+        CAB + " > span:first-of-type{order:0;flex:none!important;aspect-ratio:4/3;margin:8px 8px 0!important}" +
+        CAB + " .notion-collection-card__content{order:1;flex:1 1 auto!important;padding:32px 32px 32px!important}" +
         CAB + " .notion-property__title," + CAB + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.03em!important}" +
-        CAB + " .property-49655b40{margin-top:12px!important}" +
         CAB + " .property-49655b40," + CAB + " .property-49655b40 *{font-size:15px!important;line-height:22px!important}}" +
         "@media (min-width:769px) and (max-width:1180px){" + CAB + "{flex:0 0 100%!important}}";
     }
@@ -90,10 +89,10 @@
         C + " .ht-scope{order:4!important;margin-top:24px!important}" +
         C + " .property-49655b40{order:2!important}" +
         C + " .notion-property__title{order:1!important}" +
-        C + " .hcs-num{display:block!important;font-size:80px!important;line-height:80px!important;letter-spacing:-.045em!important;font-weight:450!important;color:" + ink + "!important;font-variant-numeric:lining-nums!important;margin-bottom:8px!important}" +
+        C + " .hcs-num{display:block!important;font-size:48px!important;line-height:48px!important;letter-spacing:-.04em!important;font-weight:450!important;color:" + ink + "!important;font-variant-numeric:lining-nums!important;margin-bottom:8px!important}" +
         C + " .hcs-lab{display:block!important;color:" + lab + "!important;font-size:16px!important;line-height:24px!important}" +
-        CAB + " .hcs-num{font-size:" + (V === "c" ? "48px" : "80px") + "!important;line-height:" + (V === "c" ? "48px" : "80px") + "!important}" +
-        "@media (max-width:768px){" + C + " .hcs-num{font-size:56px!important;line-height:56px!important}}";
+        CAB + " .hcs-num{font-size:" + (V === "c" ? "32px" : "48px") + "!important;line-height:" + (V === "c" ? "32px" : "48px") + "!important}" +
+        "@media (max-width:768px){" + C + " .hcs-num{font-size:40px!important;line-height:40px!important}}";
       if (!V) css += C + " .notion-collection-card__content{display:flex!important;flex-direction:column!important}";
     }
 
@@ -125,19 +124,38 @@
       });
     }
     var phone = window.matchMedia("(max-width:768px)");
+    // Spacing is optical: title, subtitle and number are trimmed to cap height and baseline
+    // (text-box), so each gap below is measured letter to letter.
+    var TRIM = "trim-both cap alphabetic";
     function fixMetric(c) {
-      var cab = /^block-work-cabify/.test(c.id), big = phone.matches ? 56 : (V === "c" && cab ? 48 : 80);
+      var cab = /^block-work-cabify/.test(c.id), trio = V === "c" && cab && !phone.matches;
+      var big = phone.matches ? 40 : (trio ? 32 : 48);
+      var gapTS = phone.matches ? "16px" : (trio ? "16px" : "20px");   // title -> subtitle
+      var gapSM = trio ? "32px" : "40px";                               // subtitle -> number (minimum)
       var ink = V ? "#fff" : "var(--ink,#111)", lab = V ? on : "var(--muted,#6b6b6b)";
+      var t = c.querySelector(".notion-property__title");
+      // text-box only trims block containers: also trim the title's inner wrappers (Notion nests divs).
+      function trim(el) {
+        if (!el) return;
+        force(el, { "text-box": TRIM });
+        [].forEach.call(el.querySelectorAll("div,p"), function (d) { force(d, { "text-box": TRIM }); });
+      }
+      if (t && V) { trim(t); force(t, { display: "block" }); }
+      var box = c.querySelector(".notion-collection-card__content");
+      if (box && V) force(box, { gap: "0px", "row-gap": "0px" });
+      if (V) [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__file"), function (f) { force(f, { display: "none" }); });
       [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__text"), function (e) {
-        if (e.classList.contains("hcs-m")) force(e, { order: "3", "margin-top": "auto", display: "block" });
-        else if (!e.classList.contains("property-49655b40")) force(e, { order: "4", "margin-top": "24px" });
+        if (e.classList.contains("hcs-m")) force(e, { order: "3", "margin-top": "auto", "padding-top": gapSM, display: "block" });
+        else if (e.classList.contains("property-49655b40")) {
+          if (V) { force(e, { "margin-top": gapTS, "padding-top": "0px" }); trim(e); }
+        } else force(e, { display: "none" });   // scope line hidden while the number is big
       });
       [].forEach.call(c.querySelectorAll(".hcs-num"), function (e) {
-        force(e, { display: "block", "font-size": big + "px", "line-height": big + "px", "letter-spacing": "-0.045em",
-          "font-weight": "450", color: ink, "font-variant-numeric": "lining-nums", "margin-bottom": "8px" });
+        force(e, { display: "block", "font-size": big + "px", "line-height": big + "px", "letter-spacing": "-0.04em",
+          "font-weight": "450", color: ink, "font-variant-numeric": "lining-nums", "margin-bottom": "12px", "text-box": TRIM });
       });
       [].forEach.call(c.querySelectorAll(".hcs-lab"), function (e) {
-        force(e, { display: "block", "font-size": "16px", "line-height": "24px", color: lab });
+        force(e, { display: "block", "font-size": "16px", "line-height": "24px", color: lab, "text-box": TRIM });
       });
     }
 
