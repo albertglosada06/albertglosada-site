@@ -46,6 +46,13 @@
     W + " " + CASE_P + "," + W + " " + CASE_P + " *:not(.at-cta):not(.at-cta *){font-size:var(--type-lead,18px)!important;line-height:var(--type-lead-lh,28px)!important;font-weight:400!important;letter-spacing:normal!important}",
     W + " " + CASE_P + "{margin-top:0!important;padding-top:0!important;padding-bottom:6px!important}",
     "@media (max-width:768px){" + W + " " + CASE_P + "{padding-top:5px!important}}",
+    /* rhythm = home (Albert, 20 Dec 2026): 32px optical (--space-6) from the headline's last baseline to the line under it.
+       The 64/68 headline box ends 19px under its baseline once the subtitle's cap offset is counted, so padding = 32 - 19. */
+    W + " :is(" + ABOUT_H + "," + CASE_H + "){padding-bottom:calc(var(--space-6,32px) - 19px)!important}",
+    /* case module as tall as the home's: same air above the headline and under the buttons (home measured at 1440 and 390) */
+    W + " " + CASE_H + "{padding-top:calc(var(--space-8,64px) + var(--space-4,16px))!important}",
+    W + " " + CASE_P + "{padding-bottom:calc(var(--space-8,64px) + var(--space-7,48px))!important}",
+    "@media (max-width:768px){" + W + " " + CASE_H + "{padding-top:calc(var(--space-8,64px) * 2 + var(--space-6,32px))!important}}",
     /* buttons: same markup as About (site-buttons.css gives them the light, relief and focus) */
     C + " .at-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}",
     C + " .at-split{display:inline-flex;border-radius:8px;overflow:hidden}",
