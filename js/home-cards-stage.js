@@ -129,7 +129,7 @@
     function fixMetric(c) {
       var cab = /^block-work-cabify/.test(c.id), trio = V === "c" && cab && !phone.matches;
       var big = phone.matches ? 40 : (trio ? 32 : 48);
-      var gapTS = phone.matches ? "20px" : (trio ? "16px" : "20px");   // title -> subtitle
+      var gapTS = phone.matches ? "20px" : (trio ? "20px" : "28px");   // title -> subtitle
       var gapSM = trio ? "32px" : "40px";                               // subtitle -> number (minimum)
       var ink = V ? "#fff" : "var(--ink,#111)", lab = V ? on : "var(--muted,#6b6b6b)";
       var t = c.querySelector(".notion-property__title");
