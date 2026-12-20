@@ -126,8 +126,8 @@
     for (var tries = 0; tries < 60; tries++) {
       var dir = Math.random() < 0.5 ? -1 : 1;
       var ang = (14 + Math.random() * 20) * Math.PI / 180;      // 14-34° below the horizon
-      var speed = (380 + Math.random() * 200) * Math.min(1, W / 900); // px/s, shorter flights on narrow screens
-      var life = 0.55 + Math.random() * 0.4;                      // s
+      var speed = (190 + Math.random() * 90) * Math.min(1, W / 900);  // px/s, shorter flights on narrow screens (slowed 20 Dec, Albert)
+      var life = 1.2 + Math.random() * 0.6;                       // s
       var len = (90 + Math.random() * 90) * Math.min(1, W / 700); // trail, px
       var x0 = Math.random() * W, y0 = 16 + Math.random() * H * 0.8;
       var dx = Math.cos(ang) * dir, dy = Math.sin(ang), dist = speed * life;
