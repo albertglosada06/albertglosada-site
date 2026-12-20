@@ -53,7 +53,7 @@
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}" +
         C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:56px 56px 56px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
-        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:52px!important;line-height:56px!important;letter-spacing:-.04em!important;font-weight:450!important;color:" + tx + "!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:44px!important;line-height:50px!important;letter-spacing:-.03em!important;font-weight:450!important;color:" + tx + "!important}" +
         C + " .notion-property__title{margin:0!important;max-width:none!important}" +
         C + " .property-49655b40{margin-top:20px!important;max-width:420px!important}" +
         C + " .property-49655b40," + C + " .property-49655b40 *{color:" + sub + "!important;font-size:16px!important;line-height:26px!important}" +
@@ -132,8 +132,8 @@
     var TRIM = "trim-both cap alphabetic";
     function fixMetric(c) {
       var cab = /^block-work-cabify/.test(c.id), trio = TRIO && cab && !phone.matches;
-      var big = phone.matches ? 40 : (trio ? 32 : 48);
-      var gapTS = phone.matches ? "20px" : (trio ? "20px" : "28px");   // title -> subtitle
+      var big = phone.matches ? 32 : (trio ? 32 : 44);   // 44 = hero H1 and "Selected work"
+      var gapTS = phone.matches ? "20px" : (trio ? "20px" : "24px");   // title -> subtitle
       var gapSM = trio ? "32px" : "40px";                               // subtitle -> number (minimum)
       var ink = tx, lab = DARK ? on : "var(--muted,#6b6b6b)";
       var t = c.querySelector(".notion-property__title");
@@ -154,7 +154,7 @@
         } else force(e, { display: "none" });   // scope line hidden while the number is big
       });
       [].forEach.call(c.querySelectorAll(".hcs-num"), function (e) {
-        force(e, { display: "block", "font-size": big + "px", "line-height": big + "px", "letter-spacing": "-0.04em",
+        force(e, { display: "block", "font-size": big + "px", "line-height": big + "px", "letter-spacing": "-0.03em",
           "font-weight": "450", color: ink, "font-variant-numeric": "lining-nums", "margin-bottom": "12px", "text-box": TRIM });
       });
       [].forEach.call(c.querySelectorAll(".hcs-lab"), function (e) {
