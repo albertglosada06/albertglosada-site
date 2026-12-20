@@ -1,7 +1,7 @@
 /* CLOSINGS · one dark closing everywhere (TEST, 20 Dec 2026, Albert)
-   Every dark closing = headline + line under it + Email me (copy) · LinkedIn, same text styles, centred at every width.
+   Every dark closing = headline + line under it + Email me (copy) · LinkedIn, same text styles, centred on desktop and left-aligned on phones.
    Home and About keep their own headline. Cases show one of the pairs from the Notion page
-   /components/case-closings at random on each visit (never the same twice in a row).
+   /components/case-closings in turn: several cases in one visit show different phrases (shuffled, never the same twice in a row).
    Copy, labels and links live in that Notion page: nothing is typed here.
    Inert unless ?closing=1 (kept per tab in sessionStorage agClosing; ?closing=0 turns it off). */
 (function () {
@@ -31,12 +31,14 @@
   var CASE_P = "main.parent-page__work" + NOT + " .notion-root > p.ag-cl-p";
   var C = "main .ag-cl-p";
   var css = [
-    /* centred at every width (home and About were centred on desktop only) */
+    /* centred on desktop, left on phones, on every page (Albert, 20 Dec 2026) */
+    "@media (min-width:769px){",
     W + " " + HOME_H + "{display:block!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}",
     W + " :is(" + HOME_H + "," + HOME_P + "," + ABOUT_H + "," + ABOUT_P + "," + CASE_H + "," + CASE_P + "),",
     W + " :is(" + HOME_H + "," + HOME_P + "," + ABOUT_H + "," + ABOUT_P + "," + CASE_H + "," + CASE_P + ") *{text-align:center!important;text-wrap:balance}",
     W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + "){margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important}",
     W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + ") :is(.ht-cta,.at-cta){justify-content:center!important}",
+    "}",
     /* one colour for the line under the headline (home .72 white, About #bdbdbd) */
     W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + "),",
     W + " :is(" + HOME_P + "," + ABOUT_P + "," + CASE_P + ") *:not(.ht-cta):not(.ht-cta *):not(.at-cta):not(.at-cta *){color:var(--on-dark-text,rgba(255,255,255,.72))!important;-webkit-text-fill-color:currentColor}",
@@ -109,12 +111,21 @@
   var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var COPY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* rotation (Albert, 20 Dec 2026): reading several cases in one visit shows the phrases one after another.
+     A shuffled deck lives in sessionStorage; each case closing takes the next card; a new deck never
+     starts with the phrase just shown. The last phrase is remembered across visits too. */
   function pick(n) {
-    var last = -1;
-    try { last = +localStorage.getItem(LAST); } catch (e) {}
-    var i = Math.floor(Math.random() * n);
-    if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
-    try { localStorage.setItem(LAST, i); } catch (e) {}
+    var D = "agClosingDeck", last = -1, deck = null;
+    try { last = +localStorage.getItem(LAST); deck = JSON.parse(sessionStorage.getItem(D) || "null"); } catch (e) {}
+    if (!deck || deck.n !== n || !deck.order.length) {
+      var order = [];
+      for (var k = 0; k < n; k++) order.push(k);
+      for (k = n - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = order[k]; order[k] = order[j]; order[j] = t; }
+      if (n > 1 && order[0] === last) order.push(order.shift());
+      deck = { n: n, order: order };
+    }
+    var i = deck.order.shift();
+    try { sessionStorage.setItem(D, JSON.stringify(deck)); localStorage.setItem(LAST, i); } catch (e) {}
     return i;
   }
   function reveal() { de.classList.remove("ag-cl-wait"); }
