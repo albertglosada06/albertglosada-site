@@ -33,6 +33,63 @@
      so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
 
+  /* TEST (20 Dec 2026): the sky follows the visitor's own day. ?skyt=auto uses their clock and time zone (no location
+     asked: the zone gives a rough place, the sun's times are computed for it); ?skyt=dia|atardecer|noche forces a phase;
+     ?skyt=0 back to the live night sky. Kept for the tab in sessionStorage agSkyT.
+       day   (dia):       ink towards a deep slate blue, stars at ~40%, shooting stars rarer.
+       dusk  (atardecer): a faint rose-peach glow on the horizon (the bottom, by the footer strip), about an hour around
+                          sunset and sunrise, mixed with whatever day/night share that moment has.
+       night (noche):     the live sky.
+     Phases blend: a visitor watching at sunset sees it change slowly (re-checked every minute). */
+  var DAY = [[0, "rgba(0,0,0,0)"], [0.4, "rgb(1,2,4)"], [0.75, "rgb(3,8,15)"], [1, "rgb(7,18,33)"]];       // -> #182230 at the bottom
+  var DUSK = [[0, "rgba(0,0,0,0)"], [0.45, "rgb(3,1,3)"], [0.8, "rgb(15,6,7)"], [1, "rgb(36,16,15)"]];     // -> #33201f, warm
+  var T;
+  try {
+    var mt = location.search.match(/[?&]skyt=([^&#]*)/);
+    if (mt) { if (mt[1] === "0") sessionStorage.removeItem("agSkyT"); else sessionStorage.setItem("agSkyT", mt[1]); }
+    T = sessionStorage.getItem("agSkyT");
+  } catch (e) {}
+  if (!/^(auto|dia|atardecer|noche)$/.test(T || "")) T = null;
+  /* Rough [lat, lon] for common zones; others fall back to the UTC offset (15° a hour) at 40°N. */
+  var ZONES = { "Europe/Madrid": [40.4, -3.7], "Atlantic/Canary": [28.1, -15.4], "Europe/Lisbon": [38.7, -9.1], "Europe/London": [51.5, -0.1],
+    "Europe/Dublin": [53.3, -6.3], "Europe/Paris": [48.9, 2.4], "Europe/Brussels": [50.8, 4.4], "Europe/Amsterdam": [52.4, 4.9],
+    "Europe/Berlin": [52.5, 13.4], "Europe/Zurich": [47.4, 8.5], "Europe/Rome": [41.9, 12.5], "Europe/Stockholm": [59.3, 18.1],
+    "Europe/Copenhagen": [55.7, 12.6], "Europe/Oslo": [59.9, 10.8], "Europe/Helsinki": [60.2, 24.9], "Europe/Warsaw": [52.2, 21],
+    "Europe/Athens": [38, 23.7], "Europe/Istanbul": [41, 29], "America/New_York": [40.7, -74], "America/Toronto": [43.7, -79.4],
+    "America/Chicago": [41.9, -87.6], "America/Denver": [39.7, -105], "America/Los_Angeles": [34.1, -118.2], "America/Mexico_City": [19.4, -99.1],
+    "America/Bogota": [4.7, -74.1], "America/Lima": [-12, -77], "America/Santiago": [-33.4, -70.7], "America/Sao_Paulo": [-23.5, -46.6],
+    "America/Argentina/Buenos_Aires": [-34.6, -58.4], "Asia/Dubai": [25.2, 55.3], "Asia/Kolkata": [19.1, 72.9], "Asia/Singapore": [1.35, 103.8],
+    "Asia/Tokyo": [35.7, 139.7], "Asia/Shanghai": [31.2, 121.5], "Australia/Sydney": [-33.9, 151.2] };
+  function where() {
+    var z; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    return ZONES[z] || [40, -new Date().getTimezoneOffset() / 4];
+  }
+  /* Sunrise and sunset in minutes after 00:00 UTC (NOAA's short formula, good to a few minutes). */
+  function sunTimes(d, lat, lon) {
+    var n = Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var la = lat * Math.PI / 180, c = Math.cos(90.833 * Math.PI / 180) / (Math.cos(la) * Math.cos(de)) - Math.tan(la) * Math.tan(de);
+    if (c > 1) return null; if (c < -1) return null;                                     // polar night / day: no sunset that day
+    var ha = Math.acos(c) * 180 / Math.PI;
+    return [720 - 4 * (lon + ha) - eq, 720 - 4 * (lon - ha) - eq];
+  }
+  function ss(x, a, b) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
+  function phase() {
+    if (!T || T === "noche") return { night: 1, day: 0, dusk: 0 };
+    if (T === "dia") return { night: 0, day: 1, dusk: 0 };
+    if (T === "atardecer") return { night: 0.45, day: 0.55, dusk: 1 };
+    var d = new Date(), p = where(), st = sunTimes(d, p[0], p[1]);
+    if (!st) { var mo = d.getUTCMonth(), north = p[0] > 0, summer = (mo > 2 && mo < 9) === north; return { night: summer ? 0 : 1, day: summer ? 1 : 0, dusk: 0 }; }
+    var m = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+    function rel(a) { return ((m - a) % 1440 + 2160) % 1440 - 720; }                     // signed minutes from a, -720..720
+    var rr = rel(st[0]), rs = rel(st[1]);
+    var night = Math.min(ss(rs, -10, 60), ss(-rr, -10, 60));
+    var dusk = Math.min(1, Math.exp(-Math.pow(rs - 15, 2) / 2450) + Math.exp(-Math.pow(rr + 5, 2) / 2450));
+    return { night: night, day: 1 - night, dusk: dusk };
+  }
+  var PH = phase(), SB = 0.4 + 0.6 * PH.night;
+
   /* Star colours: mostly warm white, a few blush, peach and cool ones, like a real sky seen through warm air. */
   var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [252, 200, 212], [252, 200, 212], [246, 208, 168], [214, 224, 255]];
 
@@ -83,18 +140,33 @@
     cv.style.width = W + "px"; cv.style.left = "calc(50% - " + W / 2 + "px)";
     var g = layer.getContext("2d");
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
-    var lc = lift.getContext("2d");
-    lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.clearRect(0, 0, W, H);
-    if (LIFT) {
-      var lg = lc.createLinearGradient(0, 0, 0, H);
-      LIFT.forEach(function (s) { lg.addColorStop(s[0], s[1]); });
-      lc.fillStyle = lg; lc.fillRect(0, 0, W, H);
-      g.drawImage(lift, 0, 0, W, H);
-    }
+    paintLift();
     measureAvoid();
     stars.forEach(function (st) { dot(g, st, st.a); });
     return true;
   }
+  function paintLift() {
+    var lc = lift.getContext("2d");
+    lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1; lc.clearRect(0, 0, W, H);
+    if (!LIFT) return;
+    lc.globalCompositeOperation = "lighter";                                               // the phases add up
+    var k = 1 - 0.6 * PH.dusk;                                                             // the glow takes over the horizon
+    [[LIFT, PH.night * k], [DAY, PH.day * k], [DUSK, PH.dusk]].forEach(function (L) {
+      if (L[1] < 0.005) return;
+      var lg = lc.createLinearGradient(0, 0, 0, H);
+      L[0].forEach(function (s) { lg.addColorStop(s[0], s[1]); });
+      lc.globalAlpha = Math.min(1, L[1]); lc.fillStyle = lg; lc.fillRect(0, 0, W, H);
+    });
+    lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
+  }
+  var lastPhase = 0;
+  function rephase(now) {
+    if (now - lastPhase < 60000) return; lastPhase = now;
+    var p = phase();
+    if (Math.abs(p.night - PH.night) + Math.abs(p.dusk - PH.dusk) < 0.01) return;
+    PH = p; SB = 0.4 + 0.6 * PH.night; if (W) paintLift();
+  }
+  window.__agSkyPhase = function () { return { t: T, night: +PH.night.toFixed(3), day: +PH.day.toFixed(3), dusk: +PH.dusk.toFixed(3) }; }; // review aid
   function dot(g, st, a) {
     g.globalAlpha = a; g.fillStyle = st.c;
     g.beginPath(); g.arc(st.x, st.y, st.r, 0, 6.283); g.fill();
@@ -153,26 +225,27 @@
     var t = (now - t0) / 1000;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 1; ctx.drawImage(layer, 0, 0);
+    ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
+    ctx.globalAlpha = SB; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
       var st = twinkle[i], k = still.matches ? 0.8 : 0.5 + 0.5 * Math.sin(t * st.sp + st.ph);
-      dot(ctx, st, st.a * k);
+      dot(ctx, st, st.a * k * SB);
     }
     if (!still.matches) {
       for (var e = 0; e < born.length; e++) {
         var bs = born[e], u = (now - bs.t) / bs.life;
         if (u >= 1) { born[e] = newStar(now, false); continue; }
-        if (u > 0) dot(ctx, bs, bs.a * Math.pow(Math.sin(Math.PI * u), 2));
+        if (u > 0) dot(ctx, bs, bs.a * Math.pow(Math.sin(Math.PI * u), 2) * SB);
       }
       for (var g = glints.length - 1; g >= 0; g--) {
         var gl = glints[g], v = (now - gl.t) / 1500;
         if (v >= 1) { glints.splice(g, 1); continue; }
         var env = Math.pow(Math.sin(Math.PI * v), 2), gs = gl.st;
         var halo = ctx.createRadialGradient(gs.x, gs.y, 0, gs.x, gs.y, 3.2);
-        halo.addColorStop(0, "rgba(255,250,244," + (0.32 * env) + ")"); halo.addColorStop(1, "rgba(255,250,244,0)");
+        halo.addColorStop(0, "rgba(255,250,244," + (0.32 * env * SB) + ")"); halo.addColorStop(1, "rgba(255,250,244,0)");
         ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(gs.x, gs.y, 3.2, 0, 6.283); ctx.fill();
-        dot(ctx, gs, Math.min(1, gs.a + 0.5 * env));
+        dot(ctx, gs, Math.min(1, gs.a + 0.5 * env) * SB);
       }
     }
     ctx.lineCap = "round";
@@ -181,7 +254,7 @@
       if (p >= 1) { meteors.splice(j, 1); continue; }
       var e = 1 - Math.pow(1 - p, 2);                              // eases out: it slows a little as it burns
       var hx = me.x + me.dx * me.sp * me.life * e, hy = me.y + me.dy * me.sp * me.life * e;
-      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1); // in fast, out slowly
+      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1) * (0.6 + 0.4 * PH.night); // in fast, out slowly; softer by day
       var L = me.len * (0.4 + 0.6 * Math.min(1, p / 0.35));       // the trail grows, then fades with the head
       var tx = hx - me.dx * L, ty = hy - me.dy * L;
       // a hairline that tapers to nothing: a thin wedge from the head (width w) to a point at the tail
@@ -215,7 +288,8 @@
     last = now;
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
-    if (now >= nextMeteor) { spawn(now); nextMeteor = now + 4000 + Math.random() * 5000; }
+    rephase(now);
+    if (now >= nextMeteor) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
     draw(now);
   }
   function update() {
