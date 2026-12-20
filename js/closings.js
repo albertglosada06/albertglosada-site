@@ -155,7 +155,15 @@
     if (!p || !mail || !L.li) { h.dataset.agCl = "skip"; reveal(); return; }
     h.dataset.agCl = 1;
     var pair = src.pairs[pick(src.pairs.length)];
+    /* site-body finds the case closing by its original Notion text ("Let's create something meaningful…") every time it
+       re-measures the dark backdrop: keep that text in the heading, hidden (no box, not read out), or the backdrop stops short */
+    var orig = h.textContent;
     h.textContent = pair[0];
+    var keep = document.createElement("span");
+    keep.hidden = true;
+    keep.className = "ag-cl-orig";
+    keep.textContent = orig;
+    h.appendChild(keep);
     p.classList.add("ag-cl-p");
     p.innerHTML = "";
     if (pair[1]) p.appendChild(document.createTextNode(pair[1]));
@@ -187,7 +195,17 @@
     nudge();
     /* the dark backdrop, the Lego strip and the starry sky measure the closing on resize: tell them whenever it changes size */
     if (window.ResizeObserver) { var ro = new ResizeObserver(nudge); ro.observe(h); ro.observe(p); }
+    /* the scroll reveal moves the closing with transforms while it plays, and site-body measures the backdrop with
+       getBoundingClientRect: measure again once the reveal has settled (else the backdrop stops short of the strip) */
+    settle();
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) settle(); });
+      io.observe(p);
+    }
+    p.addEventListener("transitionend", nudge, true);
+    p.parentElement && p.parentElement.addEventListener("transitionend", nudge);
   }
+  function settle() { [150, 500, 1000, 1800, 3000].forEach(function (t) { setTimeout(nudge, t); }); }
   var nt = 0;
   function nudge() { clearTimeout(nt); nt = setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60); }
   /* hydration or another script can rewrite the <html> class list: keep ours on (it holds the closing's spacing) */
