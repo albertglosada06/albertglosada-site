@@ -7,6 +7,7 @@
  *           so the page reloads once with &cc=0)
  *   ?hcs=l  layout of c on white cards (today's colours)
  *   ?hcs=0  off
+ *   ?hts=40 card titles and big numbers at today's title size (40), default 44
  *   ?hm=1   big result number (works with or without ?hcs), ?hm=0 off
  * Card tones are hardcoded for the test only. If a direction is picked they become a
  * Notion property per case (site content lives in Notion). */
@@ -20,6 +21,9 @@
       return ss.getItem(key);
     }
     var V = flag("hcs", "agHcs", "[acl0]"), HM = flag("hm", "agHm", "[01]");
+    // ?hts=40 = today's card title size (40/44), default 44/50 = hero H1 and "Selected work".
+    var T40 = flag("hts", "agHts", "40|44|0") === "40";
+    var TFS = T40 ? 40 : 44, TLH = T40 ? 44 : 50, TLS = T40 ? "-.05em" : "-.03em";
     if (!V && !HM) return;
     if ((V === "c" || V === "l") && !/[?&]cc=0\b/.test(q)) {
       location.replace(location.pathname + (q ? q + "&" : "?") + "cc=0" + location.hash);
@@ -53,7 +57,7 @@
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}" +
         C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:56px 56px 56px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
-        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:44px!important;line-height:50px!important;letter-spacing:-.03em!important;font-weight:450!important;color:" + tx + "!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:" + TFS + "px!important;line-height:" + TLH + "px!important;letter-spacing:" + TLS + "!important;font-weight:450!important;color:" + tx + "!important}" +
         C + " .notion-property__title{margin:0!important;max-width:none!important}" +
         C + " .property-49655b40{margin-top:20px!important;max-width:420px!important}" +
         C + " .property-49655b40," + C + " .property-49655b40 *{color:" + sub + "!important;font-size:16px!important;line-height:26px!important}" +
@@ -132,7 +136,7 @@
     var TRIM = "trim-both cap alphabetic";
     function fixMetric(c) {
       var cab = /^block-work-cabify/.test(c.id), trio = TRIO && cab && !phone.matches;
-      var big = phone.matches ? 32 : (trio ? 32 : 44);   // 44 = hero H1 and "Selected work"
+      var big = phone.matches ? 32 : (trio ? 32 : TFS);   // 44 = hero H1 and "Selected work"
       var gapTS = phone.matches ? "20px" : (trio ? "20px" : "24px");   // title -> subtitle
       var gapSM = trio ? "32px" : "40px";                               // subtitle -> number (minimum)
       var ink = tx, lab = DARK ? on : "var(--muted,#6b6b6b)";
