@@ -529,9 +529,24 @@
     [].forEach.call(p.querySelectorAll("[style]"), function (n) { n.style.opacity = ""; n.style.visibility = ""; });
     out.appendChild(p);
     host.appendChild(out);
+    /* outside the modal the copy sits in the About page, whose rules reach it (its highlighted contact links turn into dark buttons there):
+       wherever the copy's look differs from the modal's own page, give it the modal's values */
+    if (!dlg.contains(host)) syncLook(pageEl, p);
     var face = view === "ai" && p.querySelector(".ag-rv-md") || p.querySelector(".agr-sheet");
     var o = offIn(face, out);
     return { el: out, face: face, ox: o.x, oy: o.y, w: face.offsetWidth || 1, r: getComputedStyle(face).borderTopLeftRadius, dark: view === "ai" && face.classList.contains("ag-rv-md") };
+  }
+  var LOOK = ["background-color", "background-image", "color", "box-shadow", "border-top-width", "border-bottom-width", "border-left-width", "border-right-width", "border-radius",
+    "padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-bottom", "font-size", "font-weight", "line-height", "letter-spacing", "text-decoration-line"];
+  function syncLook(a, b) {
+    if (!a || !b || a.nodeType !== 1) return;
+    var ca = getComputedStyle(a), cb = getComputedStyle(b);
+    for (var i = 0; i < LOOK.length; i++) {
+      var v = ca.getPropertyValue(LOOK[i]);
+      if (v !== cb.getPropertyValue(LOOK[i])) b.style.setProperty(LOOK[i], v, "important");
+    }
+    var x = a.children, y = b.children;
+    for (var j = 0; j < x.length && j < y.length; j++) syncLook(x[j], y[j]);
   }
   function place(sn, box, d) {
     var k = box / sn.w;
