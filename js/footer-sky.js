@@ -43,6 +43,14 @@
   var tick = 0, running = false, visible = false, raf = 0, last = 0, nextMeteor = 0, t0 = performance.now();
   var still = matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* Stars that are born and fade away (a few at a time, 5-10 s each), and now and then a star that glints:
+     brightens with a faint halo for ~1.5 s. Both keep the sky alive without anything ever popping (Albert 20 Dec). */
+  var born = [], glints = [], nextGlint = 0;
+  function newStar(now, spread) {
+    var c = TINTS[Math.floor(Math.random() * TINTS.length)], y = Math.random() * H, life = 5000 + Math.random() * 5000;
+    return { x: Math.random() * W, y: y, r: 0.35 + Math.random() * 0.35, a: (0.35 + Math.random() * 0.45) * topFade(y),
+             c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")", t: now - (spread ? Math.random() * life : 0), life: life };
+  }
   function topFade(y) { var k = Math.min(1, y / 160); return k * k * (3 - 2 * k); } // stars thin out near the band's top edge
 
   function build() {
@@ -57,7 +65,9 @@
     lift = lift || document.createElement("canvas");
     lift.width = cv.width; lift.height = cv.height;
     var rand = rng(20261220), n = Math.round(W * H / (W < 700 ? 950 : 1150));
-    stars = []; twinkle = [];
+    stars = []; twinkle = []; glints = [];
+    born = []; var nb = Math.round(n * 0.05), nw = performance.now();
+    for (var b = 0; b < nb; b++) born.push(newStar(nw, true));
     for (var i = 0; i < n; i++) {
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
@@ -146,8 +156,24 @@
     ctx.globalAlpha = 1; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
-      var st = twinkle[i], k = still.matches ? 0.8 : 0.55 + 0.45 * Math.sin(t * st.sp + st.ph);
+      var st = twinkle[i], k = still.matches ? 0.8 : 0.5 + 0.5 * Math.sin(t * st.sp + st.ph);
       dot(ctx, st, st.a * k);
+    }
+    if (!still.matches) {
+      for (var e = 0; e < born.length; e++) {
+        var bs = born[e], u = (now - bs.t) / bs.life;
+        if (u >= 1) { born[e] = newStar(now, false); continue; }
+        if (u > 0) dot(ctx, bs, bs.a * Math.pow(Math.sin(Math.PI * u), 2));
+      }
+      for (var g = glints.length - 1; g >= 0; g--) {
+        var gl = glints[g], v = (now - gl.t) / 1500;
+        if (v >= 1) { glints.splice(g, 1); continue; }
+        var env = Math.pow(Math.sin(Math.PI * v), 2), gs = gl.st;
+        var halo = ctx.createRadialGradient(gs.x, gs.y, 0, gs.x, gs.y, 3.2);
+        halo.addColorStop(0, "rgba(255,250,244," + (0.32 * env) + ")"); halo.addColorStop(1, "rgba(255,250,244,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(gs.x, gs.y, 3.2, 0, 6.283); ctx.fill();
+        dot(ctx, gs, Math.min(1, gs.a + 0.5 * env));
+      }
     }
     ctx.lineCap = "round";
     for (var j = meteors.length - 1; j >= 0; j--) {
@@ -188,6 +214,7 @@
     if (now - last < 33) return;                                  // 30 fps is plenty for this
     last = now;
     if (++tick % 15 === 0) measureAvoid();
+    if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
     if (now >= nextMeteor) { spawn(now); nextMeteor = now + 4000 + Math.random() * 5000; }
     draw(now);
   }
