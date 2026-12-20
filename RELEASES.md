@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-20 | dist/resume-modal.min.js (site BODY, line "RESUME MODAL") | 42d06594372a8ce3f6830f90bb02d0e74ba676d6 | TEST behind ?rthumb=1 (sessionStorage agrThumb, ?rthumb=0 off): the About "View resume" thumbnail is a real miniature of the resume and shows the view last closed on (white sheet or dark agents file, localStorage agResumeLast); opening from it starts on that view and grows from the miniature. Default behaviour unchanged. Was a90446e4. |
 | 2026-12-20 | dist/rag.min.js (site BODY, line "PARAGRAPH RAG") | c92eaeb970173ecc6a16a76b4aa14bdb877f0d3c | LIVE FOR EVERYONE again at 21:40 (Albert's OK after testing): fixed build, never touches text in links/buttons and starts after load + 1.2s. ?rag=0 off for the tab. Checked every page of the site with and without it. |
 | 2026-12-20 | dist/rag.min.js (site BODY) | 8942b8e8654b525377f32f624aae06850eb1f124 | Back to TEST behind ?rag=1 with the fix (20:13). |
 | 2026-12-20 | dist/rag.min.js (site BODY) | 20143cf448fef857d78168a7e4846de4122c4efc | INCIDENT: this build blanked /about from 20:00 to 20:06 (it turned "View resume →" spaces into non-breaking ones; about-body.js finds that button by its text, then hid .super-root). Line removed at 20:06. |
