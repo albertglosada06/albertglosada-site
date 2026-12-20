@@ -5,6 +5,7 @@
  *   ?hcs=a  dark stage on every card (the Cabify carousel stays)
  *   ?hcs=c  dark stage for Docplanner, Cabify as a row of three (needs the carousel off,
  *           so the page reloads once with &cc=0)
+ *   ?hcs=l  layout of c on white cards (today's colours)
  *   ?hcs=0  off
  *   ?hm=1   big result number (works with or without ?hcs), ?hm=0 off
  * Card tones are hardcoded for the test only. If a direction is picked they become a
@@ -18,9 +19,9 @@
       if (m) { if (m[1] === "0") ss.removeItem(key); else ss.setItem(key, m[1]); }
       return ss.getItem(key);
     }
-    var V = flag("hcs", "agHcs", "[ac0]"), HM = flag("hm", "agHm", "[01]");
+    var V = flag("hcs", "agHcs", "[acl0]"), HM = flag("hm", "agHm", "[01]");
     if (!V && !HM) return;
-    if (V === "c" && !/[?&]cc=0\b/.test(q)) {
+    if ((V === "c" || V === "l") && !/[?&]cc=0\b/.test(q)) {
       location.replace(location.pathname + (q ? q + "&" : "?") + "cc=0" + location.hash);
       return;
     }
@@ -39,23 +40,26 @@
       "cabify-hubs": "#24213f",
       "cabify-offer": "#0f3a31"
     };
-    var on = "rgba(255,255,255,.78)";
+    // ?hcs=l = layout of c on today's white cards (ink text, today's shadow and hairline).
+    var DARK = V === "a" || V === "c", TRIO = V === "c" || V === "l";
+    var on = DARK ? "rgba(255,255,255,.78)" : "var(--muted,#6b6b6b)";
+    var tx = DARK ? "#fff" : "#252525", sub = DARK ? "rgba(255,255,255,.7)" : "var(--text,#4a4a4a)";
     var css = "";
 
-    if (V === "a" || V === "c") {
+    if (V) {
       css +=
-        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important}" +
-        C + " > .ht-cardborder{display:none!important}" +
+        C + "{display:grid!important;grid-template-columns:1fr 1fr!important;height:min(620px,72vh)!important;min-height:540px!important;border-radius:16px!important;overflow:hidden!important;" + (DARK ? "box-shadow:none!important" : "background:var(--surface,#fff)!important") + "}" +
+        (DARK ? C + " > .ht-cardborder{display:none!important}" : C + " > .ht-cardborder{border-radius:16px!important}") +
         C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}" +
         C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:56px 56px 56px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
-        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:52px!important;line-height:56px!important;letter-spacing:-.04em!important;font-weight:450!important;color:#fff!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:52px!important;line-height:56px!important;letter-spacing:-.04em!important;font-weight:450!important;color:" + tx + "!important}" +
         C + " .notion-property__title{margin:0!important;max-width:none!important}" +
         C + " .property-49655b40{margin-top:20px!important;max-width:420px!important}" +
-        C + " .property-49655b40," + C + " .property-49655b40 *{color:rgba(255,255,255,.7)!important;font-size:16px!important;line-height:26px!important}" +
+        C + " .property-49655b40," + C + " .property-49655b40 *{color:" + sub + "!important;font-size:16px!important;line-height:26px!important}" +
         C + " :is(.ht-scope,.property-3d6c4355)," + C + " :is(.ht-scope,.property-3d6c4355) *{color:" + on + "!important;opacity:1!important}" +
         C + " :is(.ht-scope,.property-3d6c4355)::before{background-color:" + on + "!important}";
-      Object.keys(TONES).forEach(function (k) {
+      if (DARK) Object.keys(TONES).forEach(function (k) {
         css += C + "#block-work-" + k + "{background:" + TONES[k] + "!important}";
       });
       css += "@media (max-width:768px){" +
@@ -67,7 +71,7 @@
         C + " .property-49655b40," + C + " .property-49655b40 *{font-size:15px!important;line-height:22px!important}}";
     }
 
-    if (V === "c") {
+    if (TRIO) {
       css +=
         "@media (min-width:769px){" +
         G + "{flex-direction:row!important;flex-wrap:wrap!important;column-gap:16px!important}" +
@@ -81,7 +85,7 @@
     }
 
     if (HM) {
-      var ink = (V ? "#fff" : "var(--ink,#111)"), lab = (V ? on : "var(--muted,#6b6b6b)");
+      var ink = tx, lab = DARK ? on : "var(--muted,#6b6b6b)";
       css +=
         C + " .property-3d6c4355.hcs-m{order:3!important;margin-top:auto!important;display:block!important}" +
         C + " .property-3d6c4355.hcs-m::before{display:none!important}" +
@@ -90,7 +94,7 @@
         C + " .notion-property__title{order:1!important}" +
         C + " .hcs-num{display:block!important;font-size:48px!important;line-height:48px!important;letter-spacing:-.04em!important;font-weight:450!important;color:" + ink + "!important;font-variant-numeric:lining-nums!important;margin-bottom:8px!important}" +
         C + " .hcs-lab{display:block!important;color:" + lab + "!important;font-size:16px!important;line-height:24px!important}" +
-        CAB + " .hcs-num{font-size:" + (V === "c" ? "32px" : "48px") + "!important;line-height:" + (V === "c" ? "32px" : "48px") + "!important}" +
+        CAB + " .hcs-num{font-size:" + (TRIO ? "32px" : "48px") + "!important;line-height:" + (TRIO ? "32px" : "48px") + "!important}" +
         "@media (max-width:768px){" + C + " .hcs-num{font-size:40px!important;line-height:40px!important}}";
       if (!V) css += C + " .notion-collection-card__content{display:flex!important;flex-direction:column!important}";
     }
@@ -127,11 +131,11 @@
     // (text-box), so each gap below is measured letter to letter.
     var TRIM = "trim-both cap alphabetic";
     function fixMetric(c) {
-      var cab = /^block-work-cabify/.test(c.id), trio = V === "c" && cab && !phone.matches;
+      var cab = /^block-work-cabify/.test(c.id), trio = TRIO && cab && !phone.matches;
       var big = phone.matches ? 40 : (trio ? 32 : 48);
       var gapTS = phone.matches ? "20px" : (trio ? "20px" : "28px");   // title -> subtitle
       var gapSM = trio ? "32px" : "40px";                               // subtitle -> number (minimum)
-      var ink = V ? "#fff" : "var(--ink,#111)", lab = V ? on : "var(--muted,#6b6b6b)";
+      var ink = tx, lab = DARK ? on : "var(--muted,#6b6b6b)";
       var t = c.querySelector(".notion-property__title");
       // text-box only trims block containers: also trim the title's inner wrappers (Notion nests divs).
       function trim(el) {
@@ -162,7 +166,7 @@
       if (!document.getElementById("hcs-style")) document.head.appendChild(st);
       var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
       [].forEach.call(cards, function (c) {
-        if (V) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
+        if (DARK) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
           s.style.setProperty("color", on, "important");
         });
         if (HM) {
@@ -182,7 +186,7 @@
       });
       window.dispatchEvent(new Event("resize"));
       // home-head copies the card subtitle colour onto the section header greys: keep them muted.
-      if (V) setTimeout(function () {
+      if (DARK) setTimeout(function () {
         [].forEach.call(document.querySelectorAll("main.page__index .ht-rh-b"), function (e) {
           force(e, { color: "var(--muted,#6b6b6b)" });
         });
