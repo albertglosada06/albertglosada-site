@@ -641,7 +641,7 @@ var NX=(function(){
   return api}
  // UP NEXT in the index sheet (TEST 20 Dec 2026, Albert): a row pinned under the section list with the same next case as the card.
  // Only with ?upnext=1 (kept for the tab in sessionStorage agUpNext; ?upnext=0 off). Nobody else sees it.
- // ?upnext=1 pinned under the list (always in view); ?upnext=2 last row of the list itself, same size as 1 (scrolls with it, only in view near the end).
+ // ?upnext=1 pinned under the list (always in view); ?upnext=2 last row of the list itself, same size as 1, 6px from the sheet edge with radius 6 = concentric with the 12px sheet (scrolls with it, only in view near the end).
  var UN="";try{var um=Q.match(/[?&]upnext=([012])\b/);if(um){if(um[1]==="0")ss.removeItem("agUpNext");else ss.setItem("agUpNext",um[1])}UN=ss.getItem("agUpNext")||""}catch(e){}
  var UCSS=".ag-toc-sheet a.ag-un{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:0;margin:0;padding:12px 20px;border-top:1px solid var(--toc-line)!important;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
  +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:56px;height:42px;border-radius:6px;overflow:hidden;position:relative;background:#e8e8e6}"
@@ -653,7 +653,7 @@ var NX=(function(){
  +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
  +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
  +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
- +".ag-toc-sheet li.un-li{margin-top:12px}.ag-toc-sheet li.un-li a.ag-un{margin:0 -12px;padding:12px;border:0!important;border-radius:10px}"
+ +".ag-toc-sheet li.un-li{margin:12px 0 -2px}.ag-toc-sheet li.un-li a.ag-un{margin:0 -14px;padding:12px 14px;border:0!important;border-radius:6px}"
  +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
  function upNext(sheet){if(!UN||!on)return;style();
   if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
