@@ -1,0 +1,158 @@
+/* Home case cards with more presence (TEST, 2026-12-20).
+ * Exploration after brenofrias.com/cases: taller cards on one surface tinted from the case,
+ * bigger titles, media 7/12 inset, and an optional big result number.
+ * Inert without a flag. Flags are kept for the tab in sessionStorage:
+ *   ?hcs=a  dark stage on every card (the Cabify carousel stays)
+ *   ?hcs=c  dark stage for Docplanner, Cabify as a row of three (needs the carousel off,
+ *           so the page reloads once with &cc=0)
+ *   ?hcs=0  off
+ *   ?hm=1   big result number (works with or without ?hcs), ?hm=0 off
+ * Card tones are hardcoded for the test only. If a direction is picked they become a
+ * Notion property per case (site content lives in Notion). */
+(function () {
+  try {
+    if (!/^\/?$/.test(location.pathname)) return;
+    var q = location.search, ss = window.sessionStorage;
+    function flag(name, key, re) {
+      var m = new RegExp("[?&]" + name + "=(" + re + ")\\b").exec(q);
+      if (m) { if (m[1] === "0") ss.removeItem(key); else ss.setItem(key, m[1]); }
+      return ss.getItem(key);
+    }
+    var V = flag("hcs", "agHcs", "[ac0]"), HM = flag("hm", "agHm", "[01]");
+    if (!V && !HM) return;
+    if (V === "c" && !/[?&]cc=0\b/.test(q)) {
+      location.replace(location.pathname + (q ? q + "&" : "?") + "cc=0" + location.hash);
+      return;
+    }
+    var html = document.documentElement;
+    if (V) html.classList.add("hcs-" + V);
+    if (HM) html.classList.add("hcs-hm");
+
+    var P = "html body main.page__index" + ":not(#hcs1):not(#hcs2):not(#hcs3):not(#hcs4):not(#hcs5):not(#hcs6):not(#hcs7):not(#hcs8)";
+    var G = P + " .notion-collection-gallery.large";
+    var C = G + " > .notion-collection-card:not(.ht-sn)";
+    var CAB = C + "[id^=block-work-cabify]";
+    var TONES = {
+      "noa-evidence": "#133a3e",
+      "noa-notes": "#17324a",
+      "cabify-super-app": "#2c2862",
+      "cabify-hubs": "#24213f",
+      "cabify-offer": "#0f3a31"
+    };
+    var on = "rgba(255,255,255,.78)";
+    var css = "";
+
+    if (V === "a" || V === "c") {
+      css +=
+        C + "{display:grid!important;grid-template-columns:5fr 7fr!important;height:min(760px,82vh)!important;min-height:620px!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important;transform:none!important}" +
+        C + " > .ht-cardborder{display:none!important}" +
+        C + " > span:first-of-type{grid-column:2!important;grid-row:1!important;position:relative!important;display:block!important;overflow:hidden!important;margin:8px 8px 8px 0!important;border-radius:8px!important;min-height:0!important;height:auto!important;width:auto!important}" +
+        C + " :is(.notion-collection-card__cover,video.ht-cv){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important;transition:transform .6s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}" +
+        "@media (hover:hover) and (pointer:fine){" + C + ":hover :is(.notion-collection-card__cover,video.ht-cv){transform:scale(1.03)!important}}" +
+        C + " .notion-collection-card__content{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:48px 48px 44px!important;background:transparent!important;width:auto!important;height:auto!important;border:0!important}" +
+        C + " .notion-property__title,"+ C + " .notion-property__title *{font-size:56px!important;line-height:60px!important;letter-spacing:-.04em!important;font-weight:450!important;color:#fff!important}" +
+        C + " .notion-property__title{margin:0!important;max-width:none!important}" +
+        C + " .property-49655b40{margin-top:20px!important;max-width:440px!important}" +
+        C + " .property-49655b40," + C + " .property-49655b40 *{color:rgba(255,255,255,.72)!important;font-size:17px!important;line-height:26px!important}" +
+        C + " :is(.ht-scope,.property-3d6c4355)," + C + " :is(.ht-scope,.property-3d6c4355) *{color:" + on + "!important;opacity:1!important}" +
+        C + " :is(.ht-scope,.property-3d6c4355)::before{background-color:" + on + "!important}";
+      Object.keys(TONES).forEach(function (k) {
+        css += C + "#block-work-" + k + "{background:" + TONES[k] + "!important}";
+      });
+      css += "@media (max-width:768px){" +
+        C + "{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;height:auto!important;min-height:0!important}" +
+        C + " > span:first-of-type{grid-column:1!important;grid-row:1!important;margin:6px 6px 0!important;aspect-ratio:4/3;border-radius:10px!important}" +
+        C + " .notion-collection-card__content{grid-column:1!important;grid-row:2!important;padding:24px 20px!important}" +
+        C + " .notion-property__title," + C + " .notion-property__title *{font-size:32px!important;line-height:36px!important;letter-spacing:-.03em!important}" +
+        C + " .property-49655b40{margin:12px 0 28px!important}" +
+        C + " .property-49655b40," + C + " .property-49655b40 *{font-size:15px!important;line-height:22px!important}}";
+    }
+
+    if (V === "c") {
+      css +=
+        "@media (min-width:769px){" +
+        G + "{flex-direction:row!important;flex-wrap:wrap!important;column-gap:16px!important}" +
+        G + " > :not([id^=block-work-cabify]){flex:0 0 100%!important;width:100%!important}" +
+        CAB + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
+        CAB + " > span:first-of-type{order:2;flex:none!important;aspect-ratio:4/3;margin:0 8px 8px!important}" +
+        CAB + " .notion-collection-card__content{order:1;padding:32px 32px 28px!important;min-height:280px}" +
+        CAB + " .notion-property__title," + CAB + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.03em!important}" +
+        CAB + " .property-49655b40{margin-top:12px!important}" +
+        CAB + " .property-49655b40," + CAB + " .property-49655b40 *{font-size:15px!important;line-height:22px!important}}" +
+        "@media (min-width:769px) and (max-width:1180px){" + CAB + "{flex:0 0 100%!important}}";
+    }
+
+    if (HM) {
+      var ink = (V ? "#fff" : "var(--ink,#111)"), lab = (V ? on : "var(--muted,#6b6b6b)");
+      css +=
+        C + " .property-3d6c4355.hcs-m{order:3!important;margin-top:auto!important;display:block!important}" +
+        C + " .property-3d6c4355.hcs-m::before{display:none!important}" +
+        C + " .ht-scope{order:4!important;margin-top:24px!important}" +
+        C + " .property-49655b40{order:2!important}" +
+        C + " .notion-property__title{order:1!important}" +
+        C + " .hcs-num{display:block!important;font-size:80px!important;line-height:80px!important;letter-spacing:-.045em!important;font-weight:450!important;color:" + ink + "!important;font-variant-numeric:lining-nums!important;margin-bottom:8px!important}" +
+        C + " .hcs-lab{display:block!important;color:" + lab + "!important;font-size:16px!important;line-height:24px!important}" +
+        CAB + " .hcs-num{font-size:" + (V === "c" ? "48px" : "80px") + "!important;line-height:" + (V === "c" ? "48px" : "80px") + "!important}" +
+        "@media (max-width:768px){" + C + " .hcs-num{font-size:56px!important;line-height:56px!important}}";
+      if (!V) css += C + " .notion-collection-card__content{display:flex!important;flex-direction:column!important}";
+    }
+
+    var st = document.createElement("style");
+    st.id = "hcs-style";
+    st.textContent = css;
+
+    // "2,900 weekly active doctors" -> big "2,900" + label. Text stays the Notion text.
+    var RE = /^\s*(Over\s+)?([+~\u2212-]?\d[\d.,]*\s?(?:k|K|M|%)?\+?)\s+(.+)$/;
+    function split(p) {
+      if (p.classList.contains("hcs-m")) return;
+      var t = (p.textContent || "").replace(/\s+/g, " ").trim(), m = RE.exec(t);
+      if (!m) return;
+      var num = m[2].replace(/\s/g, "") + (m[1] && !/\+$/.test(m[2]) ? "+" : "");
+      var host = p.querySelector("span") || p;
+      host.textContent = "";
+      var a = document.createElement("span"), b = document.createElement("span");
+      a.className = "hcs-num"; a.textContent = num;
+      b.className = "hcs-lab"; b.textContent = m[3];
+      host.appendChild(a); host.appendChild(b);
+      p.classList.add("hcs-m");
+      p.setAttribute("aria-label", t);
+    }
+
+    function apply() {
+      if (!document.getElementById("hcs-style")) document.head.appendChild(st);
+      var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
+      [].forEach.call(cards, function (c) {
+        if (V) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
+          s.style.setProperty("color", on, "important");
+        });
+        if (HM) {
+          [].forEach.call(c.querySelectorAll(".property-3d6c4355"), split);
+          // Metric sits at the bottom of the text column, the scope line under it.
+          [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__text"), function (e) {
+            if (e.classList.contains("hcs-m")) {
+              e.style.setProperty("order", "3", "important");
+              e.style.setProperty("margin-top", "auto", "important");
+            } else if (!e.classList.contains("property-49655b40")) {
+              e.style.setProperty("order", "4", "important");
+              e.style.setProperty("margin-top", "24px", "important");
+            }
+          });
+        }
+      });
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    var tries = 0;
+    (function wait() {
+      var ready = document.querySelector("main.page__index.ht-ready") || html.classList.contains("ht-in");
+      if (ready || tries > 60) {
+        apply();
+        setTimeout(apply, 800);
+        setTimeout(apply, 2500);
+        return;
+      }
+      tries++;
+      setTimeout(wait, 100);
+    })();
+  } catch (e) {}
+})();
