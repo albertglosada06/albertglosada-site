@@ -639,7 +639,30 @@ var NX=(function(){
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},
    stop:function(){clearTimeout(tm);el.remove()}};
   return api}
- return {make:make}
+ // NEXT PROJECT in the index sheet (20 Dec 2026, Albert): last row of the section list, after the last section, with the same
+ // next case and label as the card. It scrolls with the list, so it is only in view near the end (the sheet opens centred on the
+ // current section). Grey row 6px from the 12px sheet edge, radius 6 (concentric); thumbnail as in the card (96px, 8px inset, radius 4).
+ var UCSS=".ag-toc-sheet li.un-li{margin:12px 0 -2px}"
+ +".ag-toc-sheet li.un-li a.ag-un{display:flex;align-items:stretch;gap:12px;min-height:0;margin:0 -14px;padding:8px 14px 8px 8px;border:0!important;border-radius:6px;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
+ +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:96px;min-height:72px;border-radius:4px;overflow:hidden;position:relative;background:#e8e8e6}"
+ +".ag-toc-sheet a.ag-un .un-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}"
+ +".ag-toc-sheet a.ag-un .un-th::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}"
+ +".ag-toc-sheet a.ag-un .un-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}"
+ +".ag-toc-sheet a.ag-un .un-k{font-size:14px;line-height:20px;color:var(--toc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+ +".ag-toc-sheet a.ag-un .un-t{font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;color:var(--toc-ink);text-wrap:pretty}"
+ +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;align-self:center;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
+ +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
+ +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
+ +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
+ function upNext(sheet){if(!on)return;style();
+  if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
+  load(function(list){var n=choose(list,norm(location.pathname));if(!n||!sheet.isConnected||sheet.querySelector(".ag-un"))return;
+   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Next project: "+n.title);
+   a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
+   a.querySelector(".un-k").textContent="Next project"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
+   if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
+   var li=document.createElement("li");li.className="un-li";li.appendChild(a);sheet.querySelector("ol").appendChild(li)})}
+ return {make:make,upNext:upNext}
 })();
 function mount(){
 if(!agReady(schedule))return;
@@ -659,7 +682,7 @@ if(!agReady(schedule))return;
  var sc=sheet.firstElementChild;
  function sbRepaint(){sc.style.overflowY="hidden";sc.offsetHeight;sc.style.overflowY=""}
  sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
- var N=NX.make(root,items[items.length-1].el);
+ var N=NX.make(root,items[items.length-1].el);NX.upNext(sheet);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
@@ -700,7 +723,7 @@ if(!agReady(schedule))return;
   if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
    pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
  function scroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
- sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
+ sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||links.indexOf(a)<0)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
  // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
  // (a short delay covers the gap between them). Touch keeps tap to open.
  var fine=matchMedia("(hover: hover) and (pointer: fine)"),hoverT=null;
