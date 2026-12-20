@@ -66,6 +66,11 @@
       if (DARK) Object.keys(TONES).forEach(function (k) {
         css += C + "#block-work-" + k + "{background:" + TONES[k] + "!important}";
       });
+      // Every second big card flips (photo left, text right), like today's home.
+      css += "@media (min-width:769px){" +
+        C + ".hcs-flip{grid-template-columns:7fr 5fr!important}" +
+        C + ".hcs-flip > span:first-of-type{grid-column:1!important;margin:8px 0 8px 8px!important}" +
+        C + ".hcs-flip .notion-collection-card__content{grid-column:2!important}}";
       css += "@media (max-width:768px){" +
         C + "{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;height:auto!important;min-height:0!important}" +
         C + " > span:first-of-type{grid-column:1!important;grid-row:1!important;margin:6px 6px 0!important;aspect-ratio:4/3;border-radius:10px!important}" +
@@ -169,6 +174,11 @@
     function apply() {
       if (!document.getElementById("hcs-style")) document.head.appendChild(st);
       var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
+      var big = 0;
+      [].forEach.call(cards, function (c) {
+        var isTrio = TRIO && /^block-work-cabify/.test(c.id);
+        c.classList.toggle("hcs-flip", !!V && !isTrio && (big++ % 2 === 1));
+      });
       [].forEach.call(cards, function (c) {
         // Safari doesn't clip a playing <video> with the parent's radius: give the media its own
         // concentric clip (card 16 - inset 8 = 8; phones 16 - 6 = 10).
