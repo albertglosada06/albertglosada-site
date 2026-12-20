@@ -84,7 +84,10 @@
     var m = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
     function rel(a) { return ((m - a) % 1440 + 2160) % 1440 - 720; }                     // signed minutes from a, -720..720
     var rr = rel(st[0]), rs = rel(st[1]);
-    var night = Math.min(ss(rs, -10, 60), ss(-rr, -10, 60));
+    // u = minutes inside the night from its nearest edge (negative = inside the day)
+    var since = ((m - st[1]) % 1440 + 1440) % 1440, len = ((st[0] - st[1]) % 1440 + 1440) % 1440;
+    var u = since < len ? Math.min(since, len - since) : -Math.min(since - len, 1440 - since);
+    var night = ss(u, -10, 60);
     var dusk = Math.min(1, Math.exp(-Math.pow(rs - 15, 2) / 2450) + Math.exp(-Math.pow(rr + 5, 2) / 2450));
     return { night: night, day: 1 - night, dusk: dusk };
   }
