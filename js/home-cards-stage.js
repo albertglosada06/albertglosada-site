@@ -118,6 +118,29 @@
       p.setAttribute("aria-label", t);
     }
 
+    function force(el, props) {
+      Object.keys(props).forEach(function (k) {
+        if (el.style.getPropertyValue(k) !== props[k] || el.style.getPropertyPriority(k) !== "important")
+          el.style.setProperty(k, props[k], "important");
+      });
+    }
+    var phone = window.matchMedia("(max-width:768px)");
+    function fixMetric(c) {
+      var cab = /^block-work-cabify/.test(c.id), big = phone.matches ? 56 : (V === "c" && cab ? 48 : 80);
+      var ink = V ? "#fff" : "var(--ink,#111)", lab = V ? on : "var(--muted,#6b6b6b)";
+      [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__text"), function (e) {
+        if (e.classList.contains("hcs-m")) force(e, { order: "3", "margin-top": "auto", display: "block" });
+        else if (!e.classList.contains("property-49655b40")) force(e, { order: "4", "margin-top": "24px" });
+      });
+      [].forEach.call(c.querySelectorAll(".hcs-num"), function (e) {
+        force(e, { display: "block", "font-size": big + "px", "line-height": big + "px", "letter-spacing": "-0.045em",
+          "font-weight": "450", color: ink, "font-variant-numeric": "lining-nums", "margin-bottom": "8px" });
+      });
+      [].forEach.call(c.querySelectorAll(".hcs-lab"), function (e) {
+        force(e, { display: "block", "font-size": "16px", "line-height": "24px", color: lab });
+      });
+    }
+
     function apply() {
       if (!document.getElementById("hcs-style")) document.head.appendChild(st);
       var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
@@ -127,16 +150,17 @@
         });
         if (HM) {
           [].forEach.call(c.querySelectorAll(".property-3d6c4355"), split);
-          // Metric sits at the bottom of the text column, the scope line under it.
-          [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__text"), function (e) {
-            if (e.classList.contains("hcs-m")) {
-              e.style.setProperty("order", "3", "important");
-              e.style.setProperty("margin-top", "auto", "important");
-            } else if (!e.classList.contains("property-49655b40")) {
-              e.style.setProperty("order", "4", "important");
-              e.style.setProperty("margin-top", "24px", "important");
-            }
-          });
+          fixMetric(c);
+          if (!c.__hcsObs && window.MutationObserver) {
+            // home-head writes inline font sizes on card text; put ours back after it.
+            var busy = false;
+            c.__hcsObs = new MutationObserver(function () {
+              if (busy) return;
+              busy = true;
+              requestAnimationFrame(function () { fixMetric(c); busy = false; });
+            });
+            c.__hcsObs.observe(c, { subtree: true, attributes: true, attributeFilter: ["style"] });
+          }
         }
       });
       window.dispatchEvent(new Event("resize"));
