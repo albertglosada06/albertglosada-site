@@ -1,6 +1,6 @@
 /*
- * PARAGRAPH RAG (20 Dec 2026) · LIVE for everyone at level 1 (Albert's pick after the ?rag=1 test).
- * ?rag=0 turns it off for the tab (sessionStorage agRag) to compare, ?rag=2 tries the article variant, ?rag=1 back.
+ * PARAGRAPH RAG (20 Dec 2026) · TEST again behind ?rag=1 (kept for the tab in sessionStorage agRag; ?rag=0 off,
+ * ?rag=2 article variant). Albert picked level 1; it went live at 20:00 and was pulled at 20:06 (blank About, see below).
  * Follows the Good Rag rules (goodrag.design) for a fluid column: the words never change, only some ordinary
  * spaces become non-breaking spaces (U+00A0), so certain words stay on the same line. Nothing else is touched:
  * no sizes, weights, letter or word spacing, no <br>, no hyphens.
@@ -33,7 +33,7 @@
     var m = location.search.match(/[?&]rag=(\d)/);
     if (m) sessionStorage.setItem(KEY, m[1]);
     var saved = sessionStorage.getItem(KEY);
-    var level = saved === null ? 1 : +saved;
+    var level = saved === null ? 0 : +saved;
     if (!level) return;
     var root = document.documentElement;
     root.classList.add("ag-rag");
