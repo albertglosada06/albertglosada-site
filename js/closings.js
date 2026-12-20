@@ -59,7 +59,8 @@
     C + " .at-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;font-family:inherit!important;font-size:16px!important;font-weight:500!important;line-height:1!important;text-decoration:none!important;border:0;border-bottom:0!important;cursor:pointer;transition-property:background-color,border-color,scale;transition-duration:150ms;transition-timing-function:ease-out;box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
     C + " .at-btn:active{scale:.96}",
     C + " .at-copy{padding:0 16px 0 14px;border-left:1px solid var(--line-strong,rgba(0,0,0,.12))!important}",
-    C + " .at-ghost{border-radius:8px!important}",
+    /* 1px transparent border like About/home: site-buttons draws the tonal layers at inset -1px for it (border 0 showed a dark ring) */
+    C + " .at-ghost{border:1px solid transparent!important;border-radius:8px!important}",
     C + " .at-toast{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     C + " .at-cta a::after," + C + " .at-cta a::before{content:none!important}",
     C + " .at-cta .at-btn," + C + " .at-cta .at-btn *{font-size:16px!important;line-height:1!important;font-weight:500!important}",
@@ -183,8 +184,14 @@
     }
     b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail).then(done, fallback) : fallback(); };
     reveal();
-    window.dispatchEvent(new Event("resize"));
+    nudge();
+    /* the dark backdrop, the Lego strip and the starry sky measure the closing on resize: tell them whenever it changes size */
+    if (window.ResizeObserver) { var ro = new ResizeObserver(nudge); ro.observe(h); ro.observe(p); }
   }
+  var nt = 0;
+  function nudge() { clearTimeout(nt); nt = setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60); }
+  /* hydration or another script can rewrite the <html> class list: keep ours on (it holds the closing's spacing) */
+  new MutationObserver(function () { if (!de.classList.contains("ag-cl")) { de.classList.add("ag-cl"); nudge(); } }).observe(de, { attributes: true, attributeFilter: ["class"] });
   var queued = false;
   function schedule() {
     if (queued) return;
