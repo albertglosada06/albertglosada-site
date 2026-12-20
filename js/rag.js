@@ -7,7 +7,6 @@
  *
  * Fixed glue (any width):
  *   - the space before an arrow (↗ →) keeps the arrow with its word;
- *   - short links (up to 3 words, e.g. "Noa Notes ↗") don't split over two lines;
  *   - a number and the word it counts ("3 years", "8 months"), a month and its year ("Sep. 2021");
  *   - an en or em dash surrounded by spaces never starts a line ("2021 – Aug." keeps "–" on the line before);
  *   - a lone "I" never ends a line.
@@ -22,6 +21,10 @@
  *   375/768/1440: a third fewer lines ending on a weak word, but the edge gets about 1.5 points less even, which
  *   the rules rank as the bigger problem, so ?rag=1 is the recommended level.
  * Scope: running text (p, li, figcaption, blockquote) in main and in the resume modal (dialog.agr).
+ * Runs only after the page has loaded plus 1.2s (and 1.2s after later changes), so the other site scripts that find
+ * blocks by their text ("View resume", "What I bring"...) have already run: on 20 Dec 2026 the first live version
+ * turned "View resume →" into non-breaking spaces before about-body.js looked for it, and About went blank.
+ * Text inside links and buttons is never touched.
  * Left alone: headings, buttons, navbar, footer, centred or justified text, the home intro.
  */
 (function () {
@@ -48,6 +51,8 @@
     var done = new WeakSet();
     var items = []; // { el, dyn: [ [textNode, index], ... ] }
 
+    // Text inside links and buttons is never touched: other site scripts find them by their text ("View resume", ...)
+    function inLink(n) { return !!(n.parentElement && n.parentElement.closest("a,button,[role=button]")); }
     function textNodes(el) {
       var out = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
       while ((n = tw.nextNode())) out.push(n);
@@ -67,18 +72,10 @@
     if (level > 1) RULES.push([/(^|[\s\u00a0(])(a|an|the|A|An|The) (?=\S)/g, "$1$2" + NB]);
     function fixedGlue(el) {
       textNodes(el).forEach(function (n) {
+        if (inLink(n)) return;
         var v = n.nodeValue, o = v;
         for (var i = 0; i < RULES.length; i++) v = v.replace(RULES[i][0], RULES[i][1]);
         if (v !== o) n.nodeValue = v;
-      });
-      // short links: up to 3 words, 28 characters
-      [].forEach.call(el.querySelectorAll("a"), function (a) {
-        var t = a.textContent.trim();
-        if (t.length > 28 || t.split(/[\s\u00a0]+/).length > 3) return;
-        textNodes(a).forEach(function (n) {
-          var v = n.nodeValue.replace(/(\S) (?=\S)/g, "$1" + NB);
-          if (v !== n.nodeValue) n.nodeValue = v;
-        });
       });
     }
 
@@ -146,7 +143,7 @@
         if (!widow && !stub) return;
         // join the last space before the last line, if the joined run stays narrow
         var gap = sp[sp.length - 1 - (ll.words - 1)];
-        if (!gap || ll.words >= 3) return;
+        if (!gap || ll.words >= 3 || inLink(gap[0])) return;
         var runStart = sp[sp.length - 1 - ll.words];
         var rs = runStart ? rangeRects(runStart[0], runStart[1] + 1, end[0], end[1]) : null;
         var runW = 0;
@@ -168,7 +165,7 @@
       if (done.has(el) || el.closest(SKIP)) return false;
       if (el.parentElement && el.parentElement.closest("p,li,figcaption,blockquote") && el.tagName !== "LI") return false;
       var cs = getComputedStyle(el);
-      if (cs.textAlign === "center" || cs.textAlign === "justify" || cs.display === "none") return false;
+      if (cs.textAlign === "center" || cs.textAlign === "justify" || !el.getClientRects().length) return false;
       return /\S/.test(el.textContent);
     }
     function scan() {
@@ -196,13 +193,13 @@
     function start() {
       var a = document.querySelector("article.notion-root");
       if (a && !Object.keys(a).some(function (k) { return k.indexOf("__reactFiber") === 0; }) && performance.now() < 6000) return setTimeout(start, 80);
+      if (document.readyState !== "complete") return addEventListener("load", function () { setTimeout(start, 1200); }, { once: true });
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         scan();
         // content built later (home/About blocks, case CSS, resume modal) and late layout changes
-        new MutationObserver(function () { clearTimeout(t2); t2 = setTimeout(scan, 250); })
+        new MutationObserver(function () { clearTimeout(t2); t2 = setTimeout(scan, 1200); })
           .observe(document.body, { childList: true, subtree: true });
-        [800, 2000, 4000].forEach(function (ms) { setTimeout(relayout, ms); });
-        addEventListener("load", function () { setTimeout(relayout, 100); });
+        [1500, 3500].forEach(function (ms) { setTimeout(relayout, ms); });
       });
     }
     start();
