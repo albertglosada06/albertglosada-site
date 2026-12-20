@@ -577,6 +577,12 @@ var NX=(function(){
  +".ag-next .agn-bg::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}"
  +".ag-next .agn-bg::before{border:.5px solid transparent;box-sizing:border-box;background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}"
  +"@media (hover:hover){.ag-next:hover .agn-bg{background-color:#272727}.ag-next.is-on:not(.agn-off):hover .agn-ar{transform:translateX(2px)}}"
+ /* pointer light, same as the index pill and the dark buttons (site-buttons.css .ag-lt, 20 Dec 2026): a 100px white circle under the pointer,
+    blurred 32px, 20% on hover, 35% pressed. It lives inside .agn-bg so the card's clip (and the morph) clips it; mouse only. */
+ +".ag-next .ag-lt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}"
+ +".ag-next .ag-lt i{position:absolute;left:0;top:0;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;filter:blur(32px);opacity:0;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}"
+ +"@media (prefers-reduced-motion:no-preference){.ag-next .ag-lt i{transition:opacity .3s,width .15s var(--ease-out,cubic-bezier(.22,1,.36,1)),height .15s var(--ease-out,cubic-bezier(.22,1,.36,1))}}"
+ +"@media (hover:hover){.ag-next.is-on:not(.agn-off):hover .ag-lt i{opacity:.2;width:100px;height:100px}.ag-next.is-on:not(.agn-off):active .ag-lt i{opacity:.35;transition-duration:40ms}}"
  +"@media (min-width:1240px){.ag-next{left:auto;right:24px;bottom:24px;transform:translateY(16px) scale(.92);transform-origin:100% 100%}.ag-next.is-on,.ag-next.is-morph,.ag-next.is-morph.is-on{transform:none}.ag-next .agn-b{left:auto;right:0;transform:none}}"
  +"@media (max-width:768px){.ag-next .agn-b{max-width:calc(100vw - 24px);gap:10px;padding:8px 14px 8px 8px}.ag-next .agn-th{width:72px;min-height:56px}.ag-next .agn-t{max-width:none}.ag-next .agn-ar{margin-left:0}}"
  +"@supports (-webkit-touch-callout:none){@media (max-width:1239px){.ag-next{filter:drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 4px 8px rgba(0,0,0,.14))}}}"
@@ -589,8 +595,12 @@ var NX=(function(){
  // Builds the card for one case page; returns {el, update(mode, pill), stop} or null.
  function make(root,last){if(!on)return null;var trig=trigger(root,last);if(!trig)return null;style();
   var cur=norm(location.pathname),el=document.createElement("a");el.className="ag-toc ag-next";el.setAttribute("aria-label","Next project");
-  el.innerHTML='<span class="agn-bg" aria-hidden="true"></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
+  el.innerHTML='<span class="agn-bg" aria-hidden="true"><span class="ag-lt"><i></i></span></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
   var B=el.querySelector(".agn-b"),ready=false,mode="",tm=0,done=false;
+  // pointer light follows the cursor (mouse/trackpad only; touch screens never get it)
+  if(window.matchMedia&&matchMedia("(hover:hover)").matches){var LT=el.querySelector(".ag-lt i");
+   el.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true});
+   el.addEventListener("pointerenter",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true})}
   load(function(list){var n=choose(list,cur);if(!n)return;el.href=n.href;el.querySelector(".agn-k").textContent="Next project"+(n.co?" · "+n.co:"");
    el.querySelector(".agn-t").textContent=n.title;el.setAttribute("aria-label","Next project: "+n.title);
    // The thumbnail is an <img> fetched and decoded now, well before the reader reaches the credits, so the first
