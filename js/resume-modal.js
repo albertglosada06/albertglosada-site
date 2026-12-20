@@ -50,6 +50,19 @@
     if (aq) { if (aq[1] === "0") sessionStorage.setItem("agAiOff", "1"); else sessionStorage.removeItem("agAiOff"); }
     AIV = sessionStorage.getItem("agAiOff") !== "1" && !!ME;
   } catch (e) {}
+  /* ?rthumb=1 test (20 Dec 2026, sessionStorage agrThumb, ?rthumb=0 off): the About "View resume" thumbnail is a real miniature
+     of the resume (the same page, laid out at the window width and scaled down), and it shows the view the resume was last
+     closed on: the white sheet ("For humans") or the dark file ("For agents"), kept in localStorage (agResumeLast).
+     The open and close from the thumbnail carry that same miniature, so the page grows out of it and shrinks back into it. */
+  var THUMB = false;
+  try {
+    var tq = /[?&]rthumb=([01])\b/.exec(location.search);
+    if (tq) sessionStorage.setItem("agrThumb", tq[1]);
+    THUMB = sessionStorage.getItem("agrThumb") === "1";
+  } catch (e) {}
+  var LASTK = "agResumeLast";
+  function lastView() { try { return localStorage.getItem(LASTK) === "ai" ? "ai" : "h"; } catch (e) { return "h"; } }
+  function saveView(v) { try { localStorage.setItem(LASTK, v); } catch (e) {} }
   var rv = null;
   var viewScript = function () {
     if (window.AGResumeView) return Promise.resolve();
@@ -64,6 +77,7 @@
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
   var data = null, loading = null;
   var bar = null;
+  var pageEl = null;
   var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, origin = null, open = false, busy = false, lastFocus = null;
 
   var ICON = function (d, vb) {
@@ -230,6 +244,7 @@
     scroller.className = "agr-scroll";
     var page = document.createElement("div");
     page.className = "super-content agr-page parent-page__about";
+    pageEl = page;
     root = document.createElement("div");
     root.className = "notion-root agr-root";
     var rcfg = AIV && window.AGResumeView && AGResumeView.readConfig(data.purple);
@@ -470,6 +485,143 @@
       setTimeout(function () { de.classList.remove("agr-menuhide"); }, 100);
     })();
   }
+
+  /* ---- ?rthumb=1: real miniature of the resume ---- */
+  var THUMB_CSS =
+    /* the drawn skeleton steps aside once the miniature is there; on the agents view the thumbnail is the dark file */
+    ".at-peek .at-mini.agr-mt svg{opacity:0}" +
+    ".at-peek .at-mini.agr-mt-ai{background:#111}" +
+    ".at-peek .at-mini.agr-mt-ai svg{opacity:0}" +
+    ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
+    ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
+    ".agr-snap .agr-sheet::before,.agr-snap .agr-sheet::after{display:none!important}" +
+    ".agr-snap .ag-rv-md,.agr-snap .ag-rv-md .bar{position:relative!important;top:auto!important}" +
+    ".agr-snap .agr-page.agr-page .notion-root.agr-root:not(#x):not(#y){padding-top:0!important}" +
+    ".agr-ghost.agr-ghost-ai{background:#111}" +
+    ".at-mini .agr-snap{opacity:1;transition:opacity .24s ease-out}.at-mini .agr-snap.agr-in{opacity:0}" +
+    "@media (prefers-reduced-motion:reduce){.at-mini .agr-snap{transition:none}}";
+  function thumbStyle() {
+    if (document.getElementById("agr-thumb-style")) return;
+    var st = document.createElement("style");
+    st.id = "agr-thumb-style";
+    st.textContent = THUMB_CSS;
+    document.head.appendChild(st);
+  }
+  /* offset of el inside anc, from layout (no rotation, no scale: the thumbnail is turned -6deg) */
+  function offIn(el, anc) {
+    var x = 0, y = 0;
+    while (el && el !== anc) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    return { x: x, y: y };
+  }
+  /* a copy of the modal's page showing one view, laid out at the window width like the modal (sticky and fixed chrome left out).
+     host = where it goes; returns { el, face, ox, oy, w, r (face radius), dark } once it is laid out inside host */
+  function snap(view, host) {
+    var out = document.createElement("div");
+    out.className = "agr-snap " + (dlg ? dlg.className.replace(/\bagr-headon\b/, "") : "agr");
+    out.setAttribute("aria-hidden", "true");
+    out.inert = true;
+    out.style.width = (scroller && scroller.clientWidth || window.innerWidth) + "px";
+    var p = pageEl.cloneNode(true);
+    [].forEach.call(p.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+    [].forEach.call(p.querySelectorAll("[aria-labelledby],[tabindex]"), function (n) { n.removeAttribute("aria-labelledby"); n.removeAttribute("tabindex"); });
+    var r = p.querySelector(".agr-root");
+    if (r) r.classList.toggle("ag-rv-ai", view === "ai");
+    [].forEach.call(p.querySelectorAll("[style]"), function (n) { n.style.opacity = ""; n.style.visibility = ""; });
+    out.appendChild(p);
+    host.appendChild(out);
+    var face = view === "ai" && p.querySelector(".ag-rv-md") || p.querySelector(".agr-sheet");
+    var o = offIn(face, out);
+    return { el: out, face: face, ox: o.x, oy: o.y, w: face.offsetWidth || 1, r: getComputedStyle(face).borderTopLeftRadius, dark: view === "ai" && face.classList.contains("ag-rv-md") };
+  }
+  function place(sn, box, d) {
+    var k = box / sn.w;
+    return "scale(" + k + ") translate(" + (-sn.ox) + "px," + (-sn.oy + (d || 0) / k) + "px)";
+  }
+  /* the About thumbnail shows the view last closed on */
+  var thumbTries = 0;
+  function paintThumb() {
+    var m = document.querySelector(".at-peek .at-mini");
+    if (!m || !data || !dlg || !pageEl) return;
+    var v = rv ? lastView() : "h";
+    m.classList.toggle("agr-mt-ai", v === "ai");
+    /* the agents file is read when first shown: make sure it is there before copying it */
+    if (v === "ai" && rv && rv.md.querySelector(".code .msg") && thumbTries++ < 20) {
+      if (thumbTries === 1) { var was = root.classList.contains("ag-rv-ai") ? "ai" : "h"; rv.set("ai", false); if (was === "h") rv.set("h", false); }
+      setTimeout(paintThumb, 250);
+      return;
+    }
+    var old = m.querySelector(".agr-snap"), first = !old && !m.classList.contains("agr-mt");
+    var sn = snap(v, m);
+    sn.el.style.transform = place(sn, m.offsetWidth || 44);
+    if (old) old.remove();
+    m.classList.add("agr-mt");
+    if (first && !RM.matches) { sn.el.classList.add("agr-in"); void sn.el.offsetWidth; sn.el.classList.remove("agr-in"); }
+  }
+  /* the ghost card carrying a live copy of the view: same box, timing and ease as the skeleton one */
+  function ghostSnap(view) {
+    var g = document.createElement("div");
+    g.className = "agr-ghost";
+    dlg.appendChild(g);
+    var sn = snap(view, g);
+    if (sn.dark) g.classList.add("agr-ghost-ai");
+    g._sn = sn;
+    return g;
+  }
+  function grow(R, m, done) {
+    var view = rv && root.classList.contains("ag-rv-ai") ? "ai" : "h";
+    var face = view === "ai" ? rv.md : sheet;
+    var g = ghostSnap(view), sn = g._sn, from = miniBox(m);
+    var d = face.getBoundingClientRect().top - R.t;
+    face.style.opacity = "0";
+    m.style.visibility = "hidden";
+    var ga = g.animate([
+      { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: SH_MINI },
+      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG }
+    ], { duration: 600, easing: MINI_EASE, fill: "forwards" });
+    sn.el.animate([{ transform: place(sn, from.w) }, { transform: place(sn, R.w, d) }], { duration: 600, easing: MINI_EASE, fill: "forwards" });
+    var end = function () {
+      face.style.opacity = "";
+      sheet.classList.add("agr-landed");
+      /* the copy and the page are the same picture: the card just goes */
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).finished.then(function () { g.remove(); done(); }, function () { g.remove(); done(); });
+    };
+    ga.finished.then(end, function () { g.remove(); face.style.opacity = ""; done(); });
+  }
+  function shrink(face, m) {
+    var view = face === sheet ? "h" : "ai";
+    var R = sheetBox(), to = miniBox(m);
+    var g = ghostSnap(view), sn = g._sn;
+    var d = face.getBoundingClientRect().top - R.t;
+    g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
+    face.style.opacity = "0";
+    sn.el.animate([{ transform: place(sn, R.w, d) }, { transform: place(sn, to.w) }], { duration: 600, easing: MINI_EASE, fill: "forwards" });
+    var a = g.animate([
+      { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG },
+      { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: "rotate(-6deg)", borderRadius: "5px", boxShadow: SH_MINI }
+    ], { duration: 600, easing: MINI_EASE, fill: "forwards" });
+    a._g = g;
+    a.finished.then(function () { face.style.opacity = ""; }, function () { face.style.opacity = ""; });
+    return a;
+  }
+  if (THUMB) {
+    thumbStyle();
+    var tStart = function () {
+      if (!document.querySelector(".at-peek .at-mini")) return;
+      load().then(function () { build(); paintThumb(); }).catch(function () {});
+    };
+    var tWait = 0;
+    (function waitMini() {
+      if (document.querySelector(".at-peek .at-mini")) {
+        /* dark from the first frame when the agents view was the last one (no white flash) */
+        if (lastView() === "ai") document.querySelector(".at-peek .at-mini").classList.add("agr-mt-ai");
+        return tStart();
+      }
+      if (tWait++ < 60) setTimeout(waitMini, 250);
+    })();
+    var rz = 0;
+    window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (!open) paintThumb(); }, 250); });
+  }
+
   function openModal(fromMini, fromRect, viaMenu) {
     if (open || busy) return;
     load().then(function () {
@@ -482,7 +634,8 @@
       dlg.showModal();
       scroller.scrollTop = 0;
       if (rv) {
-        rv.set("h", false);
+        /* ?rthumb=1: from the About thumbnail, open on the view the thumbnail shows */
+        rv.set(THUMB && fromMini ? lastView() : "h", false);
         /* the toggle row's middle level with the close button (the page wrapper adds its own top space) */
         rv.row.style.marginTop = "";
         var rr = rv.row.getBoundingClientRect(), xr = xbtn.getBoundingClientRect();
@@ -518,6 +671,7 @@
          straightens and grows to where the sheet sits; the skeleton lines fade out as it starts; once it lands,
          the real text fades in on the sheet underneath and the card goes away */
       var R = sheetBox();
+      if (THUMB && mini) return grow(R, mini, done);
       var g = ghost(mini || document.createElement("i"), !!mini);
       sheet.style.opacity = "0";
       if (mini) mini.style.visibility = "hidden";
@@ -571,7 +725,17 @@
     /* ?ai=1 test: on the agents view the same close plays from the dark file (the paper card fades in over it, then folds back) */
     var face = rv && root.classList.contains("ag-rv-ai") ? rv.md : sheet;
     var miniOk = !rm && (AIV || scroller.scrollTop < 400) && ((mini && mini.getBoundingClientRect().width) || origin);
-    if (miniOk) {
+    var shownView = rv && root.classList.contains("ag-rv-ai") ? "ai" : "h";
+    if (THUMB) {
+      /* the thumbnail takes the view the resume is closed on, before it shows again */
+      saveView(shownView);
+      var fin0 = finish;
+      finish = function () { paintThumb(); fin0(); };
+    }
+    if (miniOk && THUMB && mini) {
+      a = shrink(face, mini);
+      skel = a._g;
+    } else if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
       var R = sheetBox(), to = mini ? miniBox(mini) : origin;
       var g = ghost(mini || document.createElement("i"), !!mini);
