@@ -54,11 +54,13 @@
      of the resume (the same page, laid out at the window width and scaled down), and it shows the view the resume was last
      closed on: the white sheet ("For humans") or the dark file ("For agents"), kept in localStorage (agResumeLast).
      The open and close from the thumbnail carry that same miniature, so the page grows out of it and shrinks back into it. */
-  var THUMB = false;
+  /* ?rthumb=2: the same idea with the drawn skeletons: a white one, or a dark file skeleton after closing on "For agents" */
+  var THUMB = false, REAL = false, SKEL = false;
   try {
-    var tq = /[?&]rthumb=([01])\b/.exec(location.search);
+    var tq = /[?&]rthumb=([012])\b/.exec(location.search);
     if (tq) sessionStorage.setItem("agrThumb", tq[1]);
-    THUMB = sessionStorage.getItem("agrThumb") === "1";
+    var tv = sessionStorage.getItem("agrThumb");
+    REAL = tv === "1"; SKEL = tv === "2"; THUMB = REAL || SKEL;
   } catch (e) {}
   var LASTK = "agResumeLast";
   function lastView() { try { return localStorage.getItem(LASTK) === "ai" ? "ai" : "h"; } catch (e) { return "h"; } }
@@ -399,7 +401,7 @@
   function ghost(m, withLines) {
     var g = document.createElement("div");
     g.className = "agr-ghost";
-    var svg = withLines !== false && m.querySelector("svg");
+    var svg = withLines !== false && (m.classList && m.classList.contains("agr-mt-ai") && m.querySelector("svg.agr-sk-ai") || m.querySelector("svg"));
     if (svg) {
       var c = svg.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height");
       var w = document.createElement("div"); w.className = "agr-ghost-lines"; w.appendChild(c); g.appendChild(w);
@@ -496,7 +498,8 @@
     ".at-peek .at-mini.agr-mt-ai{background:#1c1c1c;box-shadow:" + SH_MINI_AI + "}" +
     /* the copy covers the inset ring, so the hairline is drawn again on top (thumbnail and the card that lands in it) */
     ".at-peek .at-mini.agr-mt-ai::after,.agr-ghost.agr-ghost-ai::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);pointer-events:none}" +
-    ".at-peek .at-mini.agr-mt-ai svg{opacity:0}" +
+    ".at-peek .at-mini.agr-mt-ai:not(.agr-sk) svg{opacity:0}" +
+    ".at-peek .at-mini.agr-sk svg.agr-sk-ai{position:absolute;inset:0;display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg{display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg.agr-sk-ai{display:block}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
     ".agr-snap .agr-sheet::before,.agr-snap .agr-sheet::after{display:none!important}" +
@@ -558,9 +561,18 @@
     return "scale(" + k + ") translate(" + (-sn.ox) + "px," + (-sn.oy + (d || 0) / k) + "px)";
   }
   /* the About thumbnail shows the view last closed on */
+  /* ?rthumb=2: the agents file drawn as a skeleton (file bar, line numbers, mono lines), same 88x124 box as the sheet skeleton */
+  var SK_AI = '<svg aria-hidden="true" focusable="false" class="agr-sk-ai" viewBox="0 0 88 124" xmlns="http://www.w3.org/2000/svg"><circle cx="13" cy="12" r="2.5" fill="#5c5c5c"/><rect x="19" y="10" width="26" height="4" rx="2" fill="#5c5c5c"/><rect x="0" y="21" width="88" height="1" fill="#2a2a2a"/><rect x="9" y="30" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="30" width="22" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="38" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="38" width="58" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="46" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="46" width="46" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="58" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="58" width="16" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="66" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="66" width="54" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="74" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="74" width="60" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="82" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="82" width="30" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="94" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="94" width="20" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="102" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="102" width="52" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="110" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="110" width="40" height="4" rx="2" fill="#5e5e5e"/></svg>';
+  function skelThumb(m) {
+    var ai = lastView() === "ai";
+    if (ai && !m.querySelector(".agr-sk-ai")) m.insertAdjacentHTML("beforeend", SK_AI);
+    m.classList.toggle("agr-mt-ai", ai);
+    m.classList.add("agr-sk");
+  }
   var thumbTries = 0;
   function paintThumb() {
     var m = document.querySelector(".at-peek .at-mini");
+    if (m && SKEL) return skelThumb(m);
     if (!m || !data || !dlg || !pageEl) return;
     var v = rv ? lastView() : "h";
     m.classList.toggle("agr-mt-ai", v === "ai");
@@ -633,6 +645,7 @@
     (function waitMini() {
       if (document.querySelector(".at-peek .at-mini")) {
         /* dark from the first frame when the agents view was the last one (no white flash) */
+        if (SKEL) return skelThumb(document.querySelector(".at-peek .at-mini"));
         if (lastView() === "ai") document.querySelector(".at-peek .at-mini").classList.add("agr-mt-ai");
         return tStart();
       }
@@ -691,14 +704,17 @@
          straightens and grows to where the sheet sits; the skeleton lines fade out as it starts; once it lands,
          the real text fades in on the sheet underneath and the card goes away */
       var R = sheetBox();
-      if (THUMB && mini) return grow(R, mini, done);
+      if (REAL && mini) return grow(R, mini, done);
       var g = ghost(mini || document.createElement("i"), !!mini);
-      sheet.style.opacity = "0";
+      /* ?rthumb=2 on the agents view: a dark card from the dark skeleton to the dark file */
+      var dk = SKEL && mini && rv && root.classList.contains("ag-rv-ai"), face0 = dk ? rv.md : sheet;
+      if (dk) g.classList.add("agr-ghost-ai");
+      face0.style.opacity = "0";
       if (mini) mini.style.visibility = "hidden";
       var from = mini ? miniBox(mini) : origin, rot = mini ? "rotate(-6deg)" : "none";
       var ga = g.animate([
-        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG },
-        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG }
+        { left: from.l + "px", top: from.t + "px", width: from.w + "px", height: from.h + "px", transform: rot, borderRadius: mini ? "5px" : "3px", boxShadow: dk ? SH_MINI_AI : mini ? SH_MINI : SH_BIG, backgroundColor: dk ? "#1c1c1c" : "#fff" },
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: dk ? getComputedStyle(face0).borderTopLeftRadius : "2px", boxShadow: SH_BIG, backgroundColor: dk ? "#111" : "#fff" }
       ], { duration: 600, easing: mini ? MINI_EASE : "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
             /* from the navbar the small sheet must be seen leaving the word: fully visible almost at once, and the growth starts slowly (ease-in-out) so it reads small first */
       if (!mini) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, easing: "ease-out" });
@@ -706,14 +722,14 @@
       /* the lines leave right away, before the card has grown (the close brings them back only in its last moment) */
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SK_MS, easing: "ease-out", fill: "forwards" });
       ga.finished.then(function () {
-        sheet.style.opacity = "";
+        face0.style.opacity = "";
         sheet.classList.add("agr-landed");
         /* only the text fades in: the white sheet itself is opaque from the first frame, so the stacked sheets behind never show through it */
-        var txt = sheet.querySelector(".notion-callout__content") || sheet;
+        var txt = dk ? (rv.md.querySelector(".code") || rv.md) : sheet.querySelector(".notion-callout__content") || sheet;
         var t = txt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TXT_MS, easing: "ease-out" });
         g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TXT_MS, fill: "forwards" }).finished.then(function () { g.remove(); });
         t.finished.then(done, done);
-      }, function () { g.remove(); sheet.style.opacity = ""; done(); });
+      }, function () { g.remove(); face0.style.opacity = ""; done(); });
     }).catch(function () {
       location.href = PATH; /* could not read the resume: just go to the page */
     });
@@ -752,13 +768,17 @@
       var fin0 = finish;
       finish = function () { paintThumb(); fin0(); };
     }
-    if (miniOk && THUMB && mini) {
+    if (miniOk && REAL && mini) {
       a = shrink(face, mini);
       skel = a._g;
     } else if (miniOk) {
       /* the text fades, the blank card shrinks back into the button (lines come back as it lands) or towards the navbar link (fading out) */
       var R = sheetBox(), to = mini ? miniBox(mini) : origin;
       var g = ghost(mini || document.createElement("i"), !!mini);
+      /* ?rthumb=2: closing on the agents view lands in a dark skeleton (the thumbnail turns dark before it shows again) */
+      var dk = SKEL && mini && face !== sheet;
+      if (SKEL && mini && !dk && mini.classList.contains("agr-mt-ai")) { mini.classList.remove("agr-mt-ai"); g.remove(); g = ghost(mini, true); }
+      if (dk) { if (!mini.querySelector(".agr-sk-ai")) mini.insertAdjacentHTML("beforeend", SK_AI); g.remove(); mini.classList.add("agr-mt-ai"); g = ghost(mini, true); g.classList.add("agr-ghost-ai"); }
       var sk = g.firstChild;
       if (sk) sk.style.opacity = "0";
       g.style.left = R.l + "px"; g.style.top = R.t + "px"; g.style.width = R.w + "px"; g.style.height = R.h + "px";
@@ -766,8 +786,8 @@
       g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lead, easing: "ease-in" });
       face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: lead, fill: "forwards" });
       a = g.animate([
-        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: "2px", boxShadow: SH_BIG },
-        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px", boxShadow: mini ? SH_MINI : SH_BIG }
+        { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: dk ? getComputedStyle(face).borderTopLeftRadius : "2px", boxShadow: SH_BIG, backgroundColor: dk ? "#111" : "#fff" },
+        { left: to.l + "px", top: to.t + "px", width: to.w + "px", height: to.h + "px", transform: mini ? "rotate(-6deg)" : "none", borderRadius: mini ? "5px" : "3px", boxShadow: dk ? SH_MINI_AI : mini ? SH_MINI : SH_BIG, backgroundColor: dk ? "#1c1c1c" : "#fff" }
       ], { duration: mini ? 600 : 560, delay: lead, easing: mini ? MINI_EASE : "cubic-bezier(.25,.8,.25,1)", fill: "forwards" });
       if (!mini) g.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 560, delay: 120, fill: "forwards" });
       if (sk) sk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SK_MS, delay: lead + 600 - SK_MS, easing: "ease-in", fill: "forwards" });
