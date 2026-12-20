@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const HASH = process.env.HASH;
-const OUT = 'shots/rthumb';
+const OUT = 'shots/rthumb' + (process.env.MODE === '2' ? '-skeleton' : '');
 fs.mkdirSync(OUT, { recursive: true });
 async function run(name, W, H, steps) {
   const dir = '/tmp/' + name; fs.mkdirSync(dir, { recursive: true });
@@ -15,7 +15,7 @@ async function run(name, W, H, steps) {
   await p.goto('https://albertglosada.com/about?rthumb=' + (process.env.MODE || '1'), { waitUntil: 'networkidle' });
   await p.evaluate((h) => { localStorage.setItem('agResumeLast', 'h'); sessionStorage.setItem('agResume', '1');
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@' + h + '/dist/resume-modal.min.js'; document.body.appendChild(s); }, HASH);
-  await p.waitForFunction(() => { const m = document.querySelector('.at-peek .at-mini'); return m && m.querySelector('.agr-snap'); }, null, { timeout: 30000 });
+  await p.waitForFunction(() => { const m = document.querySelector('.at-peek .at-mini'); return m && (m.querySelector('.agr-snap') || m.classList.contains('agr-sk')); }, null, { timeout: 30000 });
   await p.waitForTimeout(1500);
   await p.evaluate(() => { const a = document.querySelector('a.at-peek'); window.scrollTo(0, Math.max(0, a.getBoundingClientRect().top + scrollY - innerHeight * 0.45)); });
   await p.waitForTimeout(600);
