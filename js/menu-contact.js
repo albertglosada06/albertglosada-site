@@ -6,26 +6,21 @@
    dark closings use; cached by closings.js in localStorage agClosingSrc). Fallback for the email: the menu's own
    mailto link. With the rows in place, the "E-mail ↗" menu row is hidden (it stays in the DOM: site-head and
    site-menu use it to know the menu is open).
-   TEST: only with ?menu=1 (kept for the tab in sessionStorage agMenu; ?menu=0 off). ?menu=2 keeps the E-mail row. */
+   Section links (Projects, About, Resume) at 500, 28/36 like the reference.
+   LIVE for everyone since 22 Dec 2026 (Albert's OK after the ?menu=1 test). ?menu=0 turns it all off for the tab
+   (sessionStorage agMenuOff; ?menu=1 back on). */
 try {
 (function () {
-  var KEY = "agMenu", q = new URLSearchParams(location.search).get("menu"), mode = null;
+  var q = new URLSearchParams(location.search).get("menu"), off = false;
   try {
-    if (q === "0") sessionStorage.removeItem(KEY);
-    else if (q) sessionStorage.setItem(KEY, q);
-    mode = sessionStorage.getItem(KEY);
-  } catch (e) { mode = q && q !== "0" ? q : null; }
-  if (!mode) return;
+    if (q === "0") sessionStorage.setItem("agMenuOff", "1");
+    else if (q) sessionStorage.removeItem("agMenuOff");
+    off = sessionStorage.getItem("agMenuOff") === "1";
+  } catch (e) { off = q === "0"; }
+  if (off) return;
 
   var de = document.documentElement, phone = matchMedia("(max-width:768px)");
-  de.classList.add("ag-mc");
-  if (mode === "2") de.classList.add("ag-mc-keep");
-  /* ?msz=1: section links also bigger, 28/36 like the reference (kept per tab; ?msz=0 off) */
-  try {
-    var sz = new URLSearchParams(location.search).get("msz");
-    if (sz === "0") sessionStorage.removeItem("agMenuSz"); else if (sz) sessionStorage.setItem("agMenuSz", sz);
-    if (sessionStorage.getItem("agMenuSz")) de.classList.add("ag-mc-big");
-  } catch (e) {}
+  de.classList.add("ag-mc", "ag-mc-big");
 
   var SRC = "/components/case-closings", CACHE = "agClosingSrc";
   /* icons: Material Symbols Rounded 600 (site set, dist/icons.min.css vars), 20px like the menu's close X and in its colour */
@@ -37,7 +32,7 @@ try {
     /* section links (Projects, About, Resume) at 500 like the reference (Albert, 21 Dec) */
     "html.ag-mc body .super-navbar__menu .super-navigation-menu__item-title{font-weight:500!important}" +
     "html.ag-mc.ag-mc-big body .super-navbar__menu .super-navigation-menu__item-title{font-size:28px!important;line-height:36px!important;letter-spacing:-0.02em!important}" +
-    "html.ag-mc:not(.ag-mc-keep) .super-navbar__menu a.super-navigation-menu__item[href^='mailto:']{display:none!important}" +
+    "html.ag-mc .super-navbar__menu a.super-navigation-menu__item[href^='mailto:']{display:none!important}" +
     ".ag-mc-box{position:fixed;left:16px;right:16px;bottom:calc(var(--space-5,24px) + env(safe-area-inset-bottom,0px));margin:0;padding:0;list-style:none;font-family:inherit;z-index:1;animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 280ms both}" +
     ".ag-mc-row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;min-height:52px;border-top:1px solid var(--line,rgba(0,0,0,.1))}" +
     ".ag-mc-k{font-size:16px;line-height:24px;color:var(--muted,#6b6b6b)}" +
