@@ -33,12 +33,12 @@ try {
     "html.ag-mc body .super-navbar__menu .super-navigation-menu__item-title{font-weight:500!important}" +
     "html.ag-mc.ag-mc-big body .super-navbar__menu .super-navigation-menu__item-title{font-size:28px!important;line-height:36px!important;letter-spacing:-0.02em!important}" +
     "html.ag-mc .super-navbar__menu a.super-navigation-menu__item[href^='mailto:']{display:none!important}" +
-    ".ag-mc-box{position:fixed;left:16px;right:16px;bottom:calc(var(--space-5,24px) + env(safe-area-inset-bottom,0px));margin:0;padding:0;list-style:none;font-family:inherit;z-index:1;animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 280ms both}" +
+    ".ag-mc-box{position:fixed;left:16px;right:16px;bottom:calc(var(--space-5,24px) + env(safe-area-inset-bottom,0px));margin:0;padding:0;list-style:none;z-index:2147482001;animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 280ms both}" +
     ".ag-mc-row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;min-height:52px;border-top:1px solid var(--line,rgba(0,0,0,.1))}" +
     ".ag-mc-k{font-size:16px;line-height:24px;color:var(--muted,#6b6b6b)}" +
     ".ag-mc-v{font-size:16px;line-height:24px;color:rgb(55,53,47);text-decoration:none;min-height:44px;display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;-webkit-tap-highlight-color:transparent}" +
     /* the old black "Email me" bar rules still style every mailto link in the menu: undo them on ours */
-    "html body .super-navbar__menu a.ag-mc-v.ag-mc-mail[href]{position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;min-height:44px!important;display:flex!important;justify-content:flex-start!important;text-align:left!important;padding:0!important;border-radius:4px!important;background:none!important;color:rgb(55,53,47)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}" +
+    "html body a.ag-mc-v.ag-mc-mail[href]{position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;min-height:44px!important;display:flex!important;justify-content:flex-start!important;text-align:left!important;padding:0!important;border-radius:4px!important;background:none!important;color:rgb(55,53,47)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}" +
     ".ag-mc-v>span{overflow:hidden;text-overflow:ellipsis}" +
     ".ag-mc-v .ag-mc-arrow{flex:none;width:16px;height:16px;margin-left:4px;background:currentColor;-webkit-mask:var(--ag-i-arrow-outward) center/contain no-repeat;mask:var(--ag-i-arrow-outward) center/contain no-repeat}" +
     ".ag-mc-i{display:block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ag-mc-i) center/contain no-repeat;mask:var(--ag-mc-i) center/contain no-repeat}" +
@@ -46,13 +46,13 @@ try {
     ".ag-mc-copy:active{background:var(--surface-sunken,#f0f0f0)}" +
     ".ag-mc :is(.ag-mc-v,.ag-mc-copy):focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     ".ag-mc-box .ag-mc-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
-    ".super-navbar__menu-wrapper:is(.exit,.exit-active) .ag-mc-box{animation:ag-menu-item-out 150ms var(--ease-in,cubic-bezier(.55,0,1,.45)) both}" +
+    "html:has(.super-navbar__menu-wrapper:is(.exit,.exit-active)) .ag-mc-box{animation:ag-menu-item-out 150ms var(--ease-in,cubic-bezier(.55,0,1,.45)) both}" +
     "html.agr-menuhide .ag-mc-box{opacity:0!important;animation:none!important}" +
     "}" +
     /* short screens (landscape phones): the rows follow the links instead of sitting on the bottom edge */
     "@media (max-width:768px) and (max-height:500px){.ag-mc-box{position:static;margin:var(--space-5,24px) 16px var(--space-5,24px)}}" +
     /* 320-359px: the full address still fits on one line */
-    "@media (max-width:359px){.ag-mc-row{grid-template-columns:72px minmax(0,1fr) 36px}.ag-mc-k,.ag-mc-v,html body .super-navbar__menu a.ag-mc-v.ag-mc-mail[href]{font-size:14px!important}.ag-mc-copy{margin-right:-5px}}" +
+    "@media (max-width:359px){.ag-mc-row{grid-template-columns:72px minmax(0,1fr) 36px}.ag-mc-k,.ag-mc-v,html body a.ag-mc-v.ag-mc-mail[href]{font-size:14px!important}.ag-mc-copy{margin-right:-5px}}" +
     "@media (min-width:541px) and (max-width:768px){.ag-mc-box{left:20px;right:20px}}" +
     "@media (prefers-reduced-motion:reduce){.ag-mc-box{animation:none!important}}";
   var st = document.createElement("style");
@@ -124,10 +124,10 @@ try {
   function sync() {
     var menu = phone.matches && document.querySelector(".super-navbar__menu");
     if (!menu) { if (box) { box.remove(); box = null; } return; }
-    if (box && box.parentNode === menu) return;
-    if (box) box.remove();
+    if (box && box.isConnected) return;
     box = build(menu);
-    if (box) menu.appendChild(box);
+    /* on body, not inside the menu: iOS Safari pinned it to the top on About (position:fixed inside the menu's scroll area) */
+    if (box) document.body.appendChild(box);
   }
   var pending = 0;
   function sched() { if (!pending) { pending = 1; requestAnimationFrame(function () { pending = 0; sync(); }); } }
