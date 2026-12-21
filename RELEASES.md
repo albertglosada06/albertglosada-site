@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-21 | js/cabify-carousel.js (home BODY) | 54139e690c82a716300fa777d58c3912ba2f8749 | Cabify carousel opened on the 3rd card on iPhone: snap markers now get their position before joining the track (iOS Safari kept the last of three coincident markers as the snapped target) + untouched-track guard back to card 1, like the case carousels (PR #48). Was dbef2a9e. |
 | 2026-12-20 | dist/rag.min.js (site BODY, line "PARAGRAPH RAG") | c92eaeb970173ecc6a16a76b4aa14bdb877f0d3c | LIVE FOR EVERYONE again at 21:40 (Albert's OK after testing): fixed build, never touches text in links/buttons and starts after load + 1.2s. ?rag=0 off for the tab. Checked every page of the site with and without it. |
 | 2026-12-20 | dist/rag.min.js (site BODY) | 8942b8e8654b525377f32f624aae06850eb1f124 | Back to TEST behind ?rag=1 with the fix (20:13). |
 | 2026-12-20 | dist/rag.min.js (site BODY) | 20143cf448fef857d78168a7e4846de4122c4efc | INCIDENT: this build blanked /about from 20:00 to 20:06 (it turned "View resume →" spaces into non-breaking ones; about-body.js finds that button by its text, then hid .super-root). Line removed at 20:06. |
