@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const HASH = process.env.HASH;
-const OUT = 'shots/rthumb' + (process.env.MODE === '2' ? '-skeleton' : '');
+const OUT = 'shots/rthumb' + (process.env.MODE === '2' ? '-skeleton' : '') + (process.env.RDK ? '-' + process.env.RDK : '');
 fs.mkdirSync(OUT, { recursive: true });
 async function run(name, W, H, steps) {
   const dir = '/tmp/' + name; fs.mkdirSync(dir, { recursive: true });
@@ -12,7 +12,7 @@ async function run(name, W, H, steps) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log(name, 'ERR', e.message));
   await p.goto('https://albertglosada.com/about?resume=0', { waitUntil: 'networkidle' });
-  await p.goto('https://albertglosada.com/about?rthumb=' + (process.env.MODE || '1'), { waitUntil: 'networkidle' });
+  await p.goto('https://albertglosada.com/about?rthumb=' + (process.env.MODE || '1') + (process.env.RDK ? '&rdk=' + process.env.RDK : ''), { waitUntil: 'networkidle' });
   await p.evaluate((h) => { localStorage.setItem('agResumeLast', 'h'); sessionStorage.setItem('agResume', '1');
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/gh/albertglosada06/albertglosada-site@' + h + '/dist/resume-modal.min.js'; document.body.appendChild(s); }, HASH);
   await p.waitForFunction(() => { const m = document.querySelector('.at-peek .at-mini'); return m && (m.querySelector('.agr-snap') || m.classList.contains('agr-sk')); }, null, { timeout: 30000 });
@@ -62,5 +62,5 @@ async function run(name, W, H, steps) {
 }
 (async () => {
   await run('escritorio', 1440, 900, ['1-blanca', 'open', 'ai', 'close', '2-oscura', 'open', 'h', 'close', '3-blanca-otra-vez']);
-  await run('movil', 390, 844, ['1-blanca', 'open', 'ai', 'close', '2-oscura']);
+  if (!process.env.SKIPMOVIL) await run('movil', 390, 844, ['1-blanca', 'open', 'ai', 'close', '2-oscura']);
 })();
