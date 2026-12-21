@@ -398,10 +398,10 @@
   var DKBG = DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
-  /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a soft 1.5px bevel inside),
+  /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a soft 1px bevel inside; 1.5px was too much),
      with one fine line outside and the usual soft drop; same on the dark sheet */
-  var SH_PILE = "inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 0 5px 1px rgba(255,255,255,.75),inset -1px -1px 0 1px rgba(48,44,32,.03),0 0 0 .5px rgba(48,44,32,.24),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
-  var SH_PILE_AI = "inset 0 0 0 1.5px rgba(255,255,255,.13),inset 0 0 5px 1px rgba(255,255,255,.06),0 0 0 .5px rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.95),inset 0 0 3px rgba(255,255,255,.6),inset -1px -1px 0 1px rgba(48,44,32,.03),0 0 0 .5px rgba(48,44,32,.24),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
+  var SH_PILE_AI = "inset 0 0 0 1px rgba(255,255,255,.13),inset 0 0 3px rgba(255,255,255,.05),0 0 0 .5px rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   /* the card that lands in the thumbnail ends with the thumbnail's own edge */
   if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
