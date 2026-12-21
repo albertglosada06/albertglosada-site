@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22 }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: for v in a b c; do HASH=$(cat .rthumb-hash) MODE=2 RDK=$v SKIPMOVIL=$([ $v = c ] || echo 1) node scripts/shot-rthumb.cjs; done
+      - run: HASH=$(cat .rthumb-hash) MODE=3 node scripts/shot-rthumb.cjs
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"

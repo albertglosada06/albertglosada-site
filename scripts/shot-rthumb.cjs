@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const HASH = process.env.HASH;
-const OUT = 'shots/rthumb' + (process.env.MODE === '2' ? '-skeleton' : '') + (process.env.RDK ? '-' + process.env.RDK : '');
+const OUT = 'shots/rthumb' + (process.env.MODE === '2' ? '-skeleton' : process.env.MODE === '3' ? '-pila' : '') + (process.env.RDK ? '-' + process.env.RDK : '');
 fs.mkdirSync(OUT, { recursive: true });
 async function run(name, W, H, steps) {
   const dir = '/tmp/' + name; fs.mkdirSync(dir, { recursive: true });
