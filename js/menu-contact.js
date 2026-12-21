@@ -20,6 +20,12 @@ try {
   var de = document.documentElement, phone = matchMedia("(max-width:768px)");
   de.classList.add("ag-mc");
   if (mode === "2") de.classList.add("ag-mc-keep");
+  /* ?msz=1: section links also bigger, 28/36 like the reference (kept per tab; ?msz=0 off) */
+  try {
+    var sz = new URLSearchParams(location.search).get("msz");
+    if (sz === "0") sessionStorage.removeItem("agMenuSz"); else if (sz) sessionStorage.setItem("agMenuSz", sz);
+    if (sessionStorage.getItem("agMenuSz")) de.classList.add("ag-mc-big");
+  } catch (e) {}
 
   var SRC = "/components/case-closings", CACHE = "agClosingSrc";
   /* icons: Material Symbols Rounded 600 (site set, dist/icons.min.css vars), 20px like the menu's close X and in its colour */
@@ -28,6 +34,9 @@ try {
 
   var css =
     "@media (max-width:768px){" +
+    /* section links (Projects, About, Resume) at 500 like the reference (Albert, 21 Dec) */
+    "html.ag-mc body .super-navbar__menu .super-navigation-menu__item-title{font-weight:500!important}" +
+    "html.ag-mc.ag-mc-big body .super-navbar__menu .super-navigation-menu__item-title{font-size:28px!important;line-height:36px!important;letter-spacing:-0.02em!important}" +
     "html.ag-mc:not(.ag-mc-keep) .super-navbar__menu a.super-navigation-menu__item[href^='mailto:']{display:none!important}" +
     ".ag-mc-box{position:fixed;left:16px;right:16px;bottom:calc(var(--space-5,24px) + env(safe-area-inset-bottom,0px));margin:0;padding:0;list-style:none;font-family:inherit;z-index:1;animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 280ms both}" +
     ".ag-mc-row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;min-height:52px;border-top:1px solid var(--line,rgba(0,0,0,.1))}" +
