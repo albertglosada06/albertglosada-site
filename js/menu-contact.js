@@ -22,8 +22,9 @@ try {
   if (mode === "2") de.classList.add("ag-mc-keep");
 
   var SRC = "/components/case-closings", CACHE = "agClosingSrc";
-  var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  var COPY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  /* icons: Material Symbols Rounded 600 (site set, dist/icons.min.css vars), 20px like the menu's close X and in its colour */
+  var CHECK = '<i class="ag-mc-i" style="--ag-mc-i:var(--ag-i-check)" aria-hidden="true"></i>';
+  var COPY = '<i class="ag-mc-i" style="--ag-mc-i:var(--ag-i-copy)" aria-hidden="true"></i>';
 
   var css =
     "@media (max-width:768px){" +
@@ -36,7 +37,8 @@ try {
     "html body .super-navbar__menu a.ag-mc-v.ag-mc-mail[href]{position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;min-height:44px!important;display:flex!important;justify-content:flex-start!important;text-align:left!important;padding:0!important;border-radius:4px!important;background:none!important;color:rgb(55,53,47)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}" +
     ".ag-mc-v>span{overflow:hidden;text-overflow:ellipsis}" +
     ".ag-mc-v .ag-mc-arrow{flex:none;width:16px;height:16px;margin-left:4px;background:currentColor;-webkit-mask:var(--ag-i-arrow-outward) center/contain no-repeat;mask:var(--ag-i-arrow-outward) center/contain no-repeat}" +
-    ".ag-mc-copy{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:var(--muted,#6b6b6b);border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;justify-self:end;margin-right:-13px}" +
+    ".ag-mc-i{display:block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ag-mc-i) center/contain no-repeat;mask:var(--ag-mc-i) center/contain no-repeat}" +
+    ".ag-mc-copy{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:rgb(55,53,47);border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;justify-self:end;margin-right:-5px}" +
     ".ag-mc-copy:active{background:var(--surface-sunken,#f0f0f0)}" +
     ".ag-mc :is(.ag-mc-v,.ag-mc-copy):focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}" +
     ".ag-mc-box .ag-mc-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
@@ -46,7 +48,7 @@ try {
     /* short screens (landscape phones): the rows follow the links instead of sitting on the bottom edge */
     "@media (max-width:768px) and (max-height:500px){.ag-mc-box{position:static;margin:var(--space-5,24px) 16px var(--space-5,24px)}}" +
     /* 320-359px: the full address still fits on one line */
-    "@media (max-width:359px){.ag-mc-row{grid-template-columns:72px minmax(0,1fr) 36px}.ag-mc-k,.ag-mc-v,html body .super-navbar__menu a.ag-mc-v.ag-mc-mail[href]{font-size:14px!important}.ag-mc-copy{margin-right:-12px}}" +
+    "@media (max-width:359px){.ag-mc-row{grid-template-columns:72px minmax(0,1fr) 36px}.ag-mc-k,.ag-mc-v,html body .super-navbar__menu a.ag-mc-v.ag-mc-mail[href]{font-size:14px!important}.ag-mc-copy{margin-right:-5px}}" +
     "@media (min-width:541px) and (max-width:768px){.ag-mc-box{left:20px;right:20px}}" +
     "@media (prefers-reduced-motion:reduce){.ag-mc-box{animation:none!important}}";
   var st = document.createElement("style");
