@@ -16,14 +16,15 @@ const SITES = [
 fs.mkdirSync('bench', { recursive: true });
 const browser = await chromium.launch();
 const out = {};
-for (const [name, url] of SITES) {
+const race = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+async function run([name, url]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'en-US',
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
   const page = await ctx.newPage();
   try {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await race(page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }), 35000).catch(() => {});
     await page.waitForTimeout(5000);
-    out[name] = await page.evaluate(() => {
+    out[name] = await race(page.evaluate(() => {
       const res = [];
       const els = document.querySelectorAll('button, a, [role=button], [role=tab], [role=radio], [role=switch], [aria-pressed], [role=tablist], [role=radiogroup]');
       for (const el of els) {
@@ -44,10 +45,13 @@ for (const [name, url] of SITES) {
           radius: cs.borderTopLeftRadius, bg, border: bw ? `${cs.borderTopWidth} ${cs.borderTopColor}` : '', font: cs.fontFamily.split(',')[0] });
       }
       return res;
-    });
-    await page.screenshot({ path: `bench/${name}.png` });
+    }), 15000);
+    await race(page.screenshot({ path: `bench/${name}.png`, timeout: 15000 }), 20000).catch(() => {});
   } catch (e) { out[name] = { error: String(e).slice(0, 200) }; }
-  await ctx.close();
+  await race(ctx.close(), 10000).catch(() => {});
+  console.log('done', name);
 }
+for (let i = 0; i < SITES.length; i += 4) await Promise.all(SITES.slice(i, i + 4).map(run));
 fs.writeFileSync('bench/results.json', JSON.stringify(out, null, 1));
-await browser.close();
+await race(browser.close(), 10000).catch(() => {});
+process.exit(0);
