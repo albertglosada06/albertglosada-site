@@ -398,7 +398,12 @@
   var DKBG = DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
+  /* ?rthumb=3 relief: inner stroke (light, lit a touch more on top) + outer stroke + the usual soft drop */
+  var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1px 0 1px #fff,0 0 0 1px rgba(48,44,32,.16),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
+  var SH_PILE_AI = "inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 1px rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.32),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  /* the card that lands in the thumbnail ends with the thumbnail's own edge */
+  if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
   function miniBox(m) {
     /* the thumbnail's own layout box (before its rotation): its parent's box + its offsets. Taking the centre of the rotated
        box was ~3px off, because the thumbnail turns around its bottom centre */
@@ -509,13 +514,11 @@
     ".at-peek .at-mini.agr-mt-ai::after,.agr-ghost.agr-ghost-ai::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255," + DKRING + ");pointer-events:none}" +
     ".at-peek .at-mini.agr-mt-ai:not(.agr-sk) svg{opacity:0}" +
     ".at-peek .at-mini.agr-sk svg.agr-sk-ai{position:absolute;inset:0;display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg{display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg.agr-sk-ai{display:block}" +
-    /* PILE: paper with a light relief (lit top edge, page edges at the foot), two sheets fanned out behind */
-    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fff,#f5f5f2);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(48,44,32,.10),inset 0 -2px 0 #fff,inset 0 -3px 0 rgba(48,44,32,.08),inset 0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)}" +
-    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#2b2b2b,#161616);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)}" +
-    ".at-peek .agr-back{position:absolute;bottom:10px;width:42px;height:59px;margin-left:1px;border-radius:5px;background:linear-gradient(#fbfbf9,#ededea);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(48,44,32,.10),0 1px 2px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.10);transform-origin:50% 100%;pointer-events:none}" +
-    ".at-peek .agr-back-l{transform:translateX(-5px) rotate(-13deg)}.at-peek .agr-back-r{transform:translateX(4px) rotate(3deg)}" +
-    "@media (hover:hover) and (prefers-reduced-motion:no-preference){.at-peek .agr-back{transition:transform .35s cubic-bezier(.22,1,.36,1)}.at-peek:hover .agr-back-l{transform:translate(-8px,-3px) rotate(-17deg)}.at-peek:hover .agr-back-r{transform:translate(7px,-3px) rotate(7deg)}}" +
-    ".at-peek:focus-visible .agr-back-l{transform:translate(-8px,-3px) rotate(-17deg)}.at-peek:focus-visible .agr-back-r{transform:translate(7px,-3px) rotate(7deg)}" +
+    /* ?rthumb=3 (Albert, 21 Dec, ref papero.dev back sheets): one sheet as today, with relief: a soft gradient, an inner light stroke
+       and an outer stroke, so it lifts off the band and the black button (white sheet and dark Markdown sheet alike) */
+    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fefefd,#efefec);box-shadow:" + SH_PILE + "}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#2e2e2e,#171717);box-shadow:" + SH_PILE_AI + "}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:none}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
     ".agr-snap .agr-sheet::before,.agr-snap .agr-sheet::after{display:none!important}" +
@@ -584,20 +587,7 @@
     if (ai && !m.querySelector(".agr-sk-ai")) m.insertAdjacentHTML("beforeend", SK_AI);
     m.classList.toggle("agr-mt-ai", ai);
     m.classList.add("agr-sk");
-    if (PILE && !m.classList.contains("agr-pile")) {
-      m.classList.add("agr-pile");
-      var backs = ["l", "r"].map(function (k) {
-        var b = document.createElement("span");
-        b.className = "agr-back agr-back-" + k;
-        b.setAttribute("aria-hidden", "true");
-        m.parentNode.insertBefore(b, m);
-        return b;
-      });
-      /* the About script moves the thumbnail next to the label: the sheets behind follow it */
-      var follow = function () { backs.forEach(function (b) { b.style.left = m.style.left || getComputedStyle(m).left; }); };
-      follow();
-      new MutationObserver(follow).observe(m, { attributes: true, attributeFilter: ["style"] });
-    }
+    if (PILE) m.classList.add("agr-pile");
   }
   var thumbTries = 0;
   function paintThumb() {
