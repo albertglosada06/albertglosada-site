@@ -149,10 +149,18 @@
       var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
       box.style.setProperty("--cc-card", cw + "px");
       if (V === "d") requestAnimationFrame(function () { box.style.setProperty("--cc-mid", Math.round(tr.offsetTop + 2 + cards[0].offsetHeight / 2) + "px"); });
-      requestAnimationFrame(function () { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); });
+      if (snaps) place();
     }
-    var snaps = cards.map(function () { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); tr.appendChild(m); return m; });
-    lay(); addEventListener("resize", lay);
+    /* Snap markers get their left before they join the track (21 Dec 2026). They used to be appended with no left and
+       placed one frame later: for that frame all three sat on the same point, iOS Safari took the last one as the
+       snapped target and, once they spread out, kept it, so the home opened on the 3rd Cabify card. */
+    function place() { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); }
+    var snaps = null;
+    lay();
+    snaps = cards.map(function (c) { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); m.style.left = c.offsetLeft + "px"; tr.appendChild(m); return m; });
+    tr.scrollLeft = 0;
+    addEventListener("resize", lay);
+    if (window.ResizeObserver) new ResizeObserver(place).observe(tr);
 
     function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
     function maxS() { return tr.scrollWidth - tr.clientWidth; }
@@ -195,6 +203,18 @@
       var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
       eds.forEach(function (b, i) { var k = J ? (i === J.a ? 1 - jp : i === J.b ? jp : 0) : Math.max(0, 1 - Math.abs(f - i)); b.firstChild.style.width = (6 + 22 * k).toFixed(2) + "px"; b.firstChild.firstChild.style.opacity = k.toFixed(3); });
     })();
+    /* A carousel the reader hasn't touched starts on its first card (21 Dec 2026, same guard as the case carousels in
+       site-body, PR #48): any scroll of an untouched track is a browser re-snap after a layout change, so undo it. */
+    var touched = false;
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (e.type === "wheel" && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        if (e.target && e.target.closest && box.contains(e.target)) touched = true;
+      }, { passive: true, capture: true });
+    });
+    function home() { if (touched || tr.scrollLeft < 2) return; tr.scrollTo({ left: 0, behavior: "instant" }); ix = 0; upd(); }
+    tr.addEventListener("scroll", home, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(home).observe(tr);
     var sT = 0;
     tr.addEventListener("scroll", function () {
       clearTimeout(sT);
