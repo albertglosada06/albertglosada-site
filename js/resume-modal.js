@@ -55,12 +55,14 @@
      closed on: the white sheet ("For humans") or the dark file ("For agents"), kept in localStorage (agResumeLast).
      The open and close from the thumbnail carry that same miniature, so the page grows out of it and shrinks back into it. */
   /* ?rthumb=2: the same idea with the drawn skeletons: a white one, or a dark file skeleton after closing on "For agents" */
-  var THUMB = false, REAL = false, SKEL = false;
+  /* ?rthumb=3 (21 Dec, ref papero.dev): the skeletons with a light relief, and two blank sheets fanned out behind the thumbnail;
+     the top sheet leaves the pile when the resume opens and lands back on it when it closes */
+  var THUMB = false, REAL = false, SKEL = false, PILE = false;
   try {
-    var tq = /[?&]rthumb=([012])\b/.exec(location.search);
+    var tq = /[?&]rthumb=([0123])\b/.exec(location.search);
     if (tq) sessionStorage.setItem("agrThumb", tq[1]);
     var tv = sessionStorage.getItem("agrThumb");
-    REAL = tv === "1"; SKEL = tv === "2"; THUMB = REAL || SKEL;
+    REAL = tv === "1"; SKEL = tv === "2" || tv === "3"; PILE = tv === "3"; THUMB = REAL || SKEL;
   } catch (e) {}
   var LASTK = "agResumeLast";
   function lastView() { try { return localStorage.getItem(LASTK) === "ai" ? "ai" : "h"; } catch (e) { return "h"; } }
@@ -507,6 +509,13 @@
     ".at-peek .at-mini.agr-mt-ai::after,.agr-ghost.agr-ghost-ai::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255," + DKRING + ");pointer-events:none}" +
     ".at-peek .at-mini.agr-mt-ai:not(.agr-sk) svg{opacity:0}" +
     ".at-peek .at-mini.agr-sk svg.agr-sk-ai{position:absolute;inset:0;display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg{display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg.agr-sk-ai{display:block}" +
+    /* PILE: paper with a light relief (lit top edge, page edges at the foot), two sheets fanned out behind */
+    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fff,#f5f5f2);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(48,44,32,.10),inset 0 -2px 0 #fff,inset 0 -3px 0 rgba(48,44,32,.08),inset 0 0 0 1px rgba(48,44,32,.12),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#2b2b2b,#161616);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)}" +
+    ".at-peek .agr-back{position:absolute;bottom:9px;width:44px;height:62px;border-radius:5px;background:linear-gradient(#fbfbf9,#ededea);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(48,44,32,.10),0 1px 2px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.10);transform-origin:50% 100%;pointer-events:none}" +
+    ".at-peek .agr-back-l{transform:translateX(-8px) rotate(-17deg)}.at-peek .agr-back-r{transform:translateX(7px) rotate(5deg)}" +
+    "@media (hover:hover) and (prefers-reduced-motion:no-preference){.at-peek .agr-back{transition:transform .35s cubic-bezier(.22,1,.36,1)}.at-peek:hover .agr-back-l{transform:translate(-12px,-3px) rotate(-21deg)}.at-peek:hover .agr-back-r{transform:translate(11px,-3px) rotate(9deg)}}" +
+    ".at-peek:focus-visible .agr-back-l{transform:translate(-12px,-3px) rotate(-21deg)}.at-peek:focus-visible .agr-back-r{transform:translate(11px,-3px) rotate(9deg)}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
     ".agr-snap .agr-sheet::before,.agr-snap .agr-sheet::after{display:none!important}" +
@@ -575,6 +584,20 @@
     if (ai && !m.querySelector(".agr-sk-ai")) m.insertAdjacentHTML("beforeend", SK_AI);
     m.classList.toggle("agr-mt-ai", ai);
     m.classList.add("agr-sk");
+    if (PILE && !m.classList.contains("agr-pile")) {
+      m.classList.add("agr-pile");
+      var backs = ["l", "r"].map(function (k) {
+        var b = document.createElement("span");
+        b.className = "agr-back agr-back-" + k;
+        b.setAttribute("aria-hidden", "true");
+        m.parentNode.insertBefore(b, m);
+        return b;
+      });
+      /* the About script moves the thumbnail next to the label: the sheets behind follow it */
+      var follow = function () { backs.forEach(function (b) { b.style.left = m.style.left || getComputedStyle(m).left; }); };
+      follow();
+      new MutationObserver(follow).observe(m, { attributes: true, attributeFilter: ["style"] });
+    }
   }
   var thumbTries = 0;
   function paintThumb() {
