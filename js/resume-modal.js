@@ -520,6 +520,8 @@
     ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fcfcfb,#f6f6f4);box-shadow:" + SH_PILE + "}" +
     ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#212121,#181818);box-shadow:" + SH_PILE_AI + "}" +
     ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:none}" +
+    /* the skeleton multiplies on the paper, so its pills keep their contrast down to the slightly darker foot of the sheet (Albert) */
+    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai) svg{mix-blend-mode:multiply}.agr-ghost .agr-ghost-lines svg{mix-blend-mode:multiply}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
     ".agr-snap .agr-sheet::before,.agr-snap .agr-sheet::after{display:none!important}" +
