@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-22 | dist/menu-contact.min.js (site BODY, new line "MENU CONTACT") | df4e3bdd704c9446a2c8455682c0b98b80b1b7dd | LIVE FOR EVERYONE (Albert's OK after the ?menu=1 test): the phone/tablet menu ends with Email (address + copy) and LinkedIn (in/albertglosada ↗) rows, hairlines between, grey label left; values from Notion /components/case-closings. The "E-mail ↗" row is hidden (kept in the DOM). Section links 500, 28/36. Copy/check = Material Symbols 600 at 20px in the close X's colour, centred under it. ?menu=0 off for the tab. Tested behind ?menu=1 (pins da0dfcf9, 42dff01e, 0683df9d). |
 | 2026-12-21 | js/cabify-carousel.js (home BODY) | 54139e690c82a716300fa777d58c3912ba2f8749 | Cabify carousel opened on the 3rd card on iPhone: snap markers now get their position before joining the track (iOS Safari kept the last of three coincident markers as the snapped target) + untouched-track guard back to card 1, like the case carousels (PR #48). Was dbef2a9e. |
 | 2026-12-20 | dist/rag.min.js (site BODY, line "PARAGRAPH RAG") | c92eaeb970173ecc6a16a76b4aa14bdb877f0d3c | LIVE FOR EVERYONE again at 21:40 (Albert's OK after testing): fixed build, never touches text in links/buttons and starts after load + 1.2s. ?rag=0 off for the tab. Checked every page of the site with and without it. |
 | 2026-12-20 | dist/rag.min.js (site BODY) | 8942b8e8654b525377f32f624aae06850eb1f124 | Back to TEST behind ?rag=1 with the fix (20:13). |
