@@ -398,10 +398,10 @@
   var DKBG = DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
-  /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a soft 1px bevel inside; 1.5px was too much),
+  /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a 1px bevel inside, kept subtle: Albert wanted it more elegant and the grey hid the skeleton),
      with one fine line outside and the usual soft drop; same on the dark sheet */
-  var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.95),inset 0 0 3px rgba(255,255,255,.6),inset -1px -1px 0 1px rgba(48,44,32,.03),0 0 0 .5px rgba(48,44,32,.24),0 1px 2px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)";
-  var SH_PILE_AI = "inset 0 0 0 1px rgba(255,255,255,.13),inset 0 0 3px rgba(255,255,255,.05),0 0 0 .5px rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 .5px rgba(48,44,32,.18),0 1px 2px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.10)";
+  var SH_PILE_AI = "inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 .5px rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.16),0 6px 14px rgba(0,0,0,.20)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   /* the card that lands in the thumbnail ends with the thumbnail's own edge */
   if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
@@ -517,8 +517,8 @@
     ".at-peek .at-mini.agr-sk svg.agr-sk-ai{position:absolute;inset:0;display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg{display:none}.at-peek .at-mini.agr-sk.agr-mt-ai svg.agr-sk-ai{display:block}" +
     /* ?rthumb=3 (Albert, 21 Dec, ref papero.dev back sheets): one sheet as today, with relief: a soft gradient, an inner light stroke
        and an outer stroke, so it lifts off the band and the black button (white sheet and dark Markdown sheet alike) */
-    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(160deg,#f8f8f5,#ebeae6);box-shadow:" + SH_PILE + "}" +
-    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(160deg,#242424,#141414);box-shadow:" + SH_PILE_AI + "}" +
+    ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fcfcfb,#f6f6f4);box-shadow:" + SH_PILE + "}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#212121,#181818);box-shadow:" + SH_PILE_AI + "}" +
     ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:none}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
     ".agr-snap .ag-rv-row,.agr-snap .agr-bar,.agr-snap a.notion-file,.agr-snap .agr-head{display:none!important}" +
