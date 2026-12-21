@@ -395,7 +395,7 @@
      c (default) a 2px cut-out ring in the band colour; sessionStorage agrDk */
   var DK = "c";
   try { var dq = /[?&]rdk=([abc])\b/.exec(location.search); if (dq) sessionStorage.setItem("agrDk", dq[1]); DK = sessionStorage.getItem("agrDk") || "c"; } catch (e) {}
-  var DKBG = DK === "a" ? "#2e2e2e" : DKBG;
+  var DKBG = DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
