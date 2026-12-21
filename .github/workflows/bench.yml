@@ -1,0 +1,21 @@
+name: Button benchmark (temporary)
+on:
+  push:
+    branches: [claude/project-thread-60zrgp]
+    paths: [scripts/bench-buttons.mjs, .github/workflows/bench.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/bench-buttons.mjs
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898299+github-actions[bot]@users.noreply.github.com
+          git add bench && git commit -m "Benchmark results: button sizes on reference sites" && git push
