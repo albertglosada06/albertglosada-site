@@ -204,7 +204,14 @@
         if (INS) {
           var gi = V === "i" || phone.matches ? 6 : 8, mr = V === "i" ? 6 : (phone.matches ? 10 : 8);
           [].forEach.call(c.querySelectorAll(".notion-collection-card__cover, video.ht-cv"), function (m) {
-            force(m, { padding: gi + "px", "border-radius": "0px", "clip-path": "inset(" + gi + "px round " + mr + "px)" });
+            var want = { padding: gi + "px", "border-radius": "0px", "clip-path": "inset(" + gi + "px round " + mr + "px)" };
+            force(m, want);
+            // home-head re-places the loop video on every resize and rewrites its clip-path
+            // (12px on the card corners only), so keep ours on top.
+            if (!m._hcsIns) {
+              m._hcsIns = new MutationObserver(function () { force(m, want); });
+              m._hcsIns.observe(m, { attributes: true, attributeFilter: ["style"] });
+            }
           });
         }
         if (DARK) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
