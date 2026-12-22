@@ -95,8 +95,8 @@
     g.putImageData(im, 0, 0);
   })();
   function hush(x, y) { // the stars step back behind the hour and the name of the city
-    var a = (x - W / 2) / Math.min(W * .5, 420), b = (y - base / 2) / 150, c = (x - W / 2) / 90, d = (y - 40) / 34;
-    return Math.min(.22 + .78 * ramp(a * a + b * b, .45, 1.3), .15 + .85 * ramp(c * c + d * d, .5, 1.4));
+    var a = (x - W / 2) / 150, b = (y - 78) / 76;
+    return .15 + .85 * ramp(a * a + b * b, .5, 1.4);
   }
 
   // windows: each has its own bedtime, and some wake before the sun
@@ -111,7 +111,7 @@
 
   /* ---------- state: T is the moment shown, goal where it is going ---------- */
   var start = midnight(Date.now()), live = true, goal = Date.now(), T = goal, lag = T, trip = null, mouse = null, shown = "", lastPaint = 0, nextFall = 0;
-  var RAIL = 44, PAD = 6, railW = 0; // the curve keeps half a disc of air around it
+  var RAIL = 64, PAD = 8, railW = 0; // the curve keeps half a disc of air around it
   function heightAt(ms) { return RAIL - PAD - (Math.sin(sunAlt(ms) * R) + 1) / 1.45 * (RAIL - 2 * PAD); } // one fixed scale: in June the hump is taller and wider
   function xAt(ms) { return PAD + (ms - start) / DAY * (railW - 2 * PAD); }
   function marks() {
@@ -291,17 +291,14 @@
   cv.addEventListener("pointerup", drop); cv.addEventListener("pointercancel", drop);
   cv.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") mouse = null; });
   // the native slider serves the keyboard and screen readers. Fingers and mouse take the sun from any point of the curve (iOS only lets you drag the thumb)
-  var sliding = false, rest = 0;
-  function using(on) { clearTimeout(rest); if (on) body.classList.add("using"); else rest = setTimeout(function () { if (!sliding) body.classList.remove("using"); }, 1200); }
-  when.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") using(true); });
-  when.addEventListener("pointerleave", function () { using(false); });
+  var sliding = false;
   function follow(e) {
     var r = when.getBoundingClientRect(); trip = null; away();
     goal = start + clamp(Math.round((e.clientX - r.left - PAD) / (r.width - 2 * PAD) * 1440), 0, 1439) * MIN;
   }
-  when.addEventListener("pointerdown", function (e) { if (e.button) return; sliding = true; using(true); try { when.setPointerCapture(e.pointerId); } catch (x) {} follow(e); });
+  when.addEventListener("pointerdown", function (e) { if (e.button) return; sliding = true; try { when.setPointerCapture(e.pointerId); } catch (x) {} follow(e); });
   when.addEventListener("pointermove", function (e) { if (sliding) follow(e); });
-  ["pointerup", "pointercancel"].forEach(function (n) { when.addEventListener(n, function () { sliding = false; using(false); }); });
+  ["pointerup", "pointercancel"].forEach(function (n) { when.addEventListener(n, function () { sliding = false; }); });
   when.addEventListener("input", function () { if (sliding) return; away(); trip = null; goal = start + when.value * MIN; });
   sw.addEventListener("click", function () { var up = sunAlt(goal) > -.833; away(); travel(start + (up ? 23 : 13) * 36e5); });
   $("now").addEventListener("click", function () { travel(Date.now()); live = true; body.classList.add("live"); });
