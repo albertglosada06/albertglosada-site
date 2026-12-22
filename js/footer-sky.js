@@ -36,6 +36,8 @@
     "html.ag-sky-day body .site-footer.ag-strip .site-footer__content,html.ag-sky-day body .site-footer.ag-strip .site-footer__content *," +
     "html.ag-sky-day body .site-footer.ag-strip button,html.ag-sky-day body .site-footer.ag-strip a{color:rgba(255,255,255,.9)!important}" +
     "html.ag-sky-day main.super-content{--on-dark-text:rgba(255,255,255,.9)}" +
+    /* ...but the hearts keep their hover: big heart and the little ones turn brick red, day and night alike. */
+    "html.ag-sky-day body .site-footer.ag-strip .site-footer__content .site-footer__heart:hover,html.ag-sky-day body .site-footer.ag-strip .site-footer__content .site-footer__heart:hover *{color:#F0473C!important}" +
     "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:block;box-sizing:border-box;width:60px;height:32px;min-width:0;min-height:0;padding:0;margin:0;border:0;font-size:0;line-height:0;border-radius:8px;" +
     "background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);color:rgba(255,255,255,.5);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}" +
     "main.super-content>.ag-skytoggle::after{content:'';position:absolute;inset:-6px}" +
