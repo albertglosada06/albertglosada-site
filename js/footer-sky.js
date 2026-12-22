@@ -1,24 +1,25 @@
-/* Footer sky · albertglosada.com (live for everyone since 20 Dec 2026, Albert's pick B)
-   The dark closing band (home and cases) becomes a quiet night sky: tiny fixed stars (a few twinkle slowly) and, now and
-   then, a shooting star that crosses and leaves a soft fading trail. Shooting stars never cross the closing copy.
-   Default "Noche" (b): the band fades gently from ink to a deep blue-violet towards the bottom. For comparison,
-   kept for the tab in sessionStorage agSky: ?sky=a (or 1) "Tinta" = the site ink (#111) with stars only;
-   ?sky=0 turns the sky off; ?sky=b back to the default.
-   Home and every case with the dark closing. About keeps its Lego baseplate, no stars (Albert 20 Dec). Reduced motion = the same stars, still, no shooting stars. The canvas sleeps while the band is
-   off screen or the tab is hidden, draws at 30 fps, and at the screen's own density (capped at 2x). */
+/* Footer sky · albertglosada.com
+   The dark closing band (home and every case) is the sky over Barcelona right now: a teal day with soft mist and white
+   specks, or a deep blue night with fine stars and, now and then, a slow shooting star that never crosses the copy.
+   Sunrise and sunset are computed for the city. At the band's top right, a "Barcelona · 12:45" clock (colons blink
+   softly) and a sun/moon switch: a click crossfades the sky and is kept for the visit (sessionStorage agSkyPick).
+   About keeps its Lego baseplate, no sky (Albert 20 Dec 2026).
+   ?sky=0 turns it off for the tab (sessionStorage agSky), ?sky=1 back on; ?sky=dia|noche forces a sky for the visit.
+   Reduced motion = a still sky, instant switch, no blinking. The canvas sleeps while the band is off screen or the tab
+   is hidden, draws at 30 fps, and at the screen's own density (capped at 2x). */
 (function () {
   "use strict";
   if (window.__agSky) return;
-  var V;
   try {
     var m = location.search.match(/[?&]sky=([^&#]*)/);
-    if (m) sessionStorage.setItem("agSky", m[1] === "1" ? "a" : m[1]);
-    V = sessionStorage.getItem("agSky") || "b";
-  } catch (e) { V = "b"; }
-  if (!V || !/^[ab]$/.test(V)) return;
+    if (m) {
+      sessionStorage.setItem("agSky", m[1] === "0" ? "0" : "1");
+      if (/^(dia|noche)$/.test(m[1])) sessionStorage.setItem("agSkyPick", m[1]);
+    }
+    if (sessionStorage.getItem("agSky") === "0") return;
+  } catch (e) {}
   window.__agSky = true;
 
-  function isHome() { return (location.pathname.replace(/\/+$/, "") || "/") === "/"; }
   function isAbout() { return /^\/about(\/|$)/.test(location.pathname); }
   var root = document.documentElement;
 
@@ -50,7 +51,8 @@
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
     "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-family:\"Geist Mono\",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}" +
-    ".ag-skyclock b{position:relative;display:inline-block;width:1ch;height:16px;overflow:hidden;font-weight:inherit}.ag-skyclock b>span{position:absolute;inset:0}" +
+    "html.ag-sky-day main.super-content>.ag-skyclock{color:#fff}html.ag-sky-day main.super-content>.ag-skytoggle{color:rgba(255,255,255,.75)}" +
+    "html.ag-sky-swap main.super-content>.ag-skyclock{transition:color .9s ease-in-out}" +
     ".ag-skyclock i{font-style:normal;animation:ag-skyblink 1s linear infinite}@keyframes ag-skyblink{0%,45%{opacity:1}55%,90%{opacity:.25}100%{opacity:1}}" +
     "@media (prefers-reduced-motion:reduce){.ag-skyclock i{animation:none}}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
@@ -61,43 +63,19 @@
     "html.ag-sky-swap body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){transition:background-color .9s ease-in-out,color .9s ease-in-out!important}" +
     "html.ag-sky-swap body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag)::after{transition:opacity .9s ease-in-out!important}" +
     "html.ag-sky-swap body :is(.portfolio-dark-copy,.portfolio-footer-text,.site-footer.ag-strip),html.ag-sky-swap body :is(.portfolio-dark-copy,.portfolio-footer-text,.site-footer.ag-strip) *:not(.at-ghost):not(.ht-ghost){transition:color .9s ease-in-out!important}";
-  /* Variant b lifts the ink towards a deep blue-violet at the bottom. Under screen, ink #111 + lift L = target T,
-     so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
-  var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
-
-  /* TEST (20 Dec 2026): the sky follows the visitor's own day. ?skyt=auto uses their clock and time zone (no location
-     asked: the zone gives a rough place, the sun's times are computed for it); ?skyt=dia|atardecer|noche forces a phase;
-     ?skyt=0 back to the live night sky. Kept for the tab in sessionStorage agSkyT.
-       day   (dia):       ink towards a deep slate blue, stars at ~40%, shooting stars rarer.
-       dusk  (atardecer): a faint rose-peach glow on the horizon (the bottom, by the footer strip), about an hour around
-                          sunset and sunrise, mixed with whatever day/night share that moment has.
-       night (noche):     the live sky.
-     Phases blend: a visitor watching at sunset sees it change slowly (re-checked every minute). */
+  /* Under the screen blend, ink #111 + lift L = target T, so L = 1 - (1 - T) / (1 - ink). */
   /* Day (22 Dec, Albert's reference: a teal sky with mist and white specks, "da muy buen rollo"): the ink turns a clear
      teal, lighter and misty at the top, deeper at the bottom so white copy keeps its contrast (subtitle area >= 4.5:1).
      Targets #1f8aa2 (top: big headline, >= 3:1) -> #15798f -> #117189 -> #0e6a82 -> #0c6680 (strip: >= 5:1), written as
      screen lifts over the ink. Deepened 22 Dec after Albert's contrast check. */
   var DAY = [[0, "rgb(15,130,155)"], [0.35, "rgb(4,111,135)"], [0.6, "rgb(0,103,129)"], [0.8, "rgb(0,95,121)"], [1, "rgb(0,91,119)"]];
-  var DUSK = [[0, "rgba(0,0,0,0)"], [0.45, "rgb(3,1,3)"], [0.8, "rgb(15,6,7)"], [1, "rgb(36,16,15)"]];     // -> #33201f, warm
-  /* Night in the day/night test (Albert 22 Dec: the near-black made the stars feel harsh): a deep blue night, lighter
+  /* Night (Albert 22 Dec: the near-black made the stars feel harsh): a deep blue night, lighter
      at the top like the day, #1d2b45 -> #172339 -> #121c2f -> #0f1828, with the same mist, faint. */
   var NIGHT = [[0, "rgb(13,28,56)"], [0.35, "rgb(6,19,43)"], [0.7, "rgb(1,12,32)"], [1, "rgb(0,8,25)"]];
-  var T;
-  try {
-    var mt = location.search.match(/[?&]skyt=([^&#]*)/);
-    if (mt) { if (mt[1] === "0") sessionStorage.removeItem("agSkyT"); else sessionStorage.setItem("agSkyT", mt[1]); }
-    T = sessionStorage.getItem("agSkyT");
-  } catch (e) {}
-  if (!/^(auto|dia|atardecer|noche|mix|bcn)$/.test(T || "")) T = null;
-  /* TEST 22 Dec (Albert): ?skyt=mix = each page you open gets day or night at random; a quiet sun/moon switch at the
-     band's top right swaps it with a soft crossfade. A click is kept for the rest of the visit (sessionStorage agSkyPick). */
-  /* ?skyt=bcn (22 Dec, Albert's idea): same switch, but the sky starts as it is in Barcelona right now (sun computed
-     for the city) and a small "Barcelona · 12:37" clock sits by the switch, in Barcelona's time. */
-  var BCN = T === "bcn";
-  var MIX = T === "mix" || BCN, mixT = 0, mixFrom = 0, mixTo = 0, mixAt = 0, mixPath = null;
+  var mixT = 0, mixFrom = 0, mixTo = 0, mixAt = 0, mixPath = null;                         // 0 = night, 1 = day
   function pick() {
     var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
-    return k === "dia" ? 1 : k === "noche" ? 0 : BCN ? bcnDay() : (Math.random() < 0.5 ? 1 : 0);
+    return k === "dia" ? 1 : k === "noche" ? 0 : bcnDay();
   }
   function bcnDay() {
     var d = new Date(), st = sunTimes(d, 41.39, 2.17);
@@ -105,20 +83,6 @@
     var m = d.getUTCHours() * 60 + d.getUTCMinutes();
     var since = ((m - st[1]) % 1440 + 1440) % 1440, len = ((st[0] - st[1]) % 1440 + 1440) % 1440;
     return since < len ? 0 : 1;                                            // between sunset and sunrise = night
-  }
-  /* Rough [lat, lon] for common zones; others fall back to the UTC offset (15° a hour) at 40°N. */
-  var ZONES = { "Europe/Madrid": [40.4, -3.7], "Atlantic/Canary": [28.1, -15.4], "Europe/Lisbon": [38.7, -9.1], "Europe/London": [51.5, -0.1],
-    "Europe/Dublin": [53.3, -6.3], "Europe/Paris": [48.9, 2.4], "Europe/Brussels": [50.8, 4.4], "Europe/Amsterdam": [52.4, 4.9],
-    "Europe/Berlin": [52.5, 13.4], "Europe/Zurich": [47.4, 8.5], "Europe/Rome": [41.9, 12.5], "Europe/Stockholm": [59.3, 18.1],
-    "Europe/Copenhagen": [55.7, 12.6], "Europe/Oslo": [59.9, 10.8], "Europe/Helsinki": [60.2, 24.9], "Europe/Warsaw": [52.2, 21],
-    "Europe/Athens": [38, 23.7], "Europe/Istanbul": [41, 29], "America/New_York": [40.7, -74], "America/Toronto": [43.7, -79.4],
-    "America/Chicago": [41.9, -87.6], "America/Denver": [39.7, -105], "America/Los_Angeles": [34.1, -118.2], "America/Mexico_City": [19.4, -99.1],
-    "America/Bogota": [4.7, -74.1], "America/Lima": [-12, -77], "America/Santiago": [-33.4, -70.7], "America/Sao_Paulo": [-23.5, -46.6],
-    "America/Argentina/Buenos_Aires": [-34.6, -58.4], "Asia/Dubai": [25.2, 55.3], "Asia/Kolkata": [19.1, 72.9], "Asia/Singapore": [1.35, 103.8],
-    "Asia/Tokyo": [35.7, 139.7], "Asia/Shanghai": [31.2, 121.5], "Australia/Sydney": [-33.9, 151.2] };
-  function where() {
-    var z; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-    return ZONES[z] || [40, -new Date().getTimezoneOffset() / 4];
   }
   /* Sunrise and sunset in minutes after 00:00 UTC (NOAA's short formula, good to a few minutes). */
   function sunTimes(d, lat, lon) {
@@ -130,28 +94,9 @@
     var ha = Math.acos(c) * 180 / Math.PI;
     return [720 - 4 * (lon + ha) - eq, 720 - 4 * (lon - ha) - eq];
   }
-  function ss(x, a, b) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
-  function phase() {
-    if (MIX) return { night: 1 - mixT, day: mixT, dusk: 0 };
-    if (!T || T === "noche") return { night: 1, day: 0, dusk: 0 };
-    if (T === "dia") return { night: 0, day: 1, dusk: 0 };
-    if (T === "atardecer") return { night: 0.45, day: 0.55, dusk: 1 };
-    var d = new Date(), p = where(), st = sunTimes(d, p[0], p[1]);
-    if (!st) { var mo = d.getUTCMonth(), north = p[0] > 0, summer = (mo > 2 && mo < 9) === north; return { night: summer ? 0 : 1, day: summer ? 1 : 0, dusk: 0 }; }
-    var m = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
-    function rel(a) { return ((m - a) % 1440 + 2160) % 1440 - 720; }                     // signed minutes from a, -720..720
-    var rr = rel(st[0]), rs = rel(st[1]);
-    // u = minutes inside the night from its nearest edge (negative = inside the day)
-    var since = ((m - st[1]) % 1440 + 1440) % 1440, len = ((st[0] - st[1]) % 1440 + 1440) % 1440;
-    var u = since < len ? Math.min(since, len - since) : -Math.min(since - len, 1440 - since);
-    var night = ss(u, -10, 60);
-    var dusk = Math.min(1, Math.exp(-Math.pow(rs - 15, 2) / 2450) + Math.exp(-Math.pow(rr + 5, 2) / 2450));
-    return { night: night, day: 1 - night, dusk: dusk };
-  }
-  function sb() { return MIX || T === "dia" ? PH.night : 0.4 + 0.6 * PH.night; }
-  var PH = phase(), SB = sb();
+  function phase() { return { night: 1 - mixT, day: mixT }; }
+  var PH = phase();
   function isDay() { return PH.day > 0.5; }
-  function hasDay() { return MIX || PH.day > 0.005; }
 
   /* Star colours: mostly warm white, a few blush, peach and cool ones, like a real sky seen through warm air. */
   var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [252, 200, 212], [252, 200, 212], [246, 208, 168], [214, 224, 255]];
@@ -159,7 +104,7 @@
   /* Seeded random, so a resize keeps the same sky instead of reshuffling it. */
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 
-  var io, ro, main, band, anchor, probe, foot, bd, cv, ctx, layer, lift, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
+  var io, ro, main, band, anchor, probe, foot, cv, ctx, layer, lift, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
   var tick = 0, running = false, visible = false, raf = 0, last = 0, nextMeteor = 0, t0 = performance.now();
   var still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -184,10 +129,8 @@
     layer.width = cv.width; layer.height = cv.height;
     lift = lift || document.createElement("canvas");
     lift.width = cv.width; lift.height = cv.height;
-    /* In the day/night test the stars share the day specks' look (Albert 22 Dec: the specks read clearer than the
-       stars): same sizes (a few larger, soft ones), same brightness, a little fewer than before. */
-    var SPK = MIX || T === "dia";
-    var rand = rng(20261220), n = Math.round(W * H / (SPK ? (W < 700 ? 2100 : 2600) : (W < 700 ? 950 : 1150)));
+    /* Stars share the day specks' look but fewer and dimmer (Albert 22 Dec: too many or too bright "molesta al leer"). */
+    var rand = rng(20261220), n = Math.round(W * H / (W < 700 ? 2100 : 2600));
     stars = []; twinkle = []; glints = [];
     born = []; var nb = Math.round(n * 0.05), nw = performance.now();
     for (var b = 0; b < nb; b++) born.push(newStar(nw, true));
@@ -196,10 +139,9 @@
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
         x: x, y: y,
-        r: SPK ? (s < 0.75 ? 0.4 + rand() * 0.3 : s < 0.97 ? 0.7 + rand() * 0.4 : 1.2 + rand() * 0.6)
-               : s < 0.72 ? 0.3 + rand() * 0.2 : s < 0.97 ? 0.5 + rand() * 0.25 : 0.8 + rand() * 0.2,
-        soft: SPK && s >= 0.97,
-        a: (SPK ? (0.22 + rand() * 0.38) * (0.35 + 0.65 * topFade(y)) : (0.28 + rand() * 0.5) * topFade(y)),
+        r: s < 0.75 ? 0.4 + rand() * 0.3 : s < 0.97 ? 0.7 + rand() * 0.4 : 1.2 + rand() * 0.6,
+        soft: s >= 0.97,
+        a: (0.22 + rand() * 0.38) * (0.35 + 0.65 * topFade(y)),
         c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
         sp: 0.35 + rand() * 0.9, ph: rand() * 6.283
       };
@@ -211,8 +153,8 @@
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     paintLift();
     measureAvoid();
-    /* Test look: stars hush near the copy so they never compete with reading (Albert 22 Dec, "molesta al leer"). */
-    if (SPK) stars.concat(twinkle).forEach(function (st) {
+    /* They hush near the copy so they never compete with reading. */
+    stars.concat(twinkle).forEach(function (st) {
       var d = 1e9;
       for (var i = 0; i < avoid.length; i++) {
         var b = avoid[i], dx = Math.max(b.l - st.x, 0, st.x - b.r), dy = Math.max(b.t - st.y, 0, st.y - b.b);
@@ -227,7 +169,6 @@
      soft mist along the top edge and the sides, never over the copy's middle. */
   function buildDay(rand) {
     specks = []; mist = null;
-    if (!hasDay()) return;
     var n = Math.round(W * H / (W < 700 ? 1500 : 1900));
     for (var i = 0; i < n; i++) {
       var s = rand(), y = rand() * H;
@@ -247,6 +188,7 @@
       gg.addColorStop(0, "rgba(225,246,246," + (0.12 + mr() * 0.12) + ")"); gg.addColorStop(0.5, "rgba(225,246,246," + (0.05 + mr() * 0.05) + ")"); gg.addColorStop(1, "rgba(225,246,246,0)");
       m.fillStyle = gg; m.beginPath(); m.arc(cx, cy, rr, 0, 6.283); m.fill();
     }
+    hush(m, 1);                                                                          // no mist behind the clock and the switch
     try {
       var im = m.getImageData(0, 0, mist.width, mist.height), d = im.data;
       for (var q = 0; q < d.length; q += 4) {
@@ -257,13 +199,19 @@
       m.putImageData(im, 0, 0);
     } catch (e) {}
   }
+  /* A soft oval at the band's top right, behind the clock and the switch: takes k of what is painted there, so the small
+     white text keeps >= 4.5:1 on the day's lightest corner. */
+  function hush(g, k) {
+    g.save(); g.setTransform(DPR * Math.min(2, W / 500), 0, 0, DPR, (W - 130) * DPR, 40 * DPR); g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1;
+    var R = 260, o = g.createRadialGradient(0, 0, 0, 0, 0, R);
+    for (var i = 0; i <= 10; i++) { var u = Math.max(0, (i / 10 - 0.12) / 0.88); o.addColorStop(i / 10, "rgba(0,0,0," + (k * Math.pow(1 - u * u * (3 - 2 * u), 1.2)).toFixed(4) + ")"); }
+    g.fillStyle = o; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill(); g.restore();
+  }
   function paintLift() {
     var lc = lift.getContext("2d");
     lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1; lc.clearRect(0, 0, W, H);
-    if (!LIFT) return;
     lc.globalCompositeOperation = "lighter";                                               // the phases add up
-    var k = 1 - 0.6 * PH.dusk;                                                             // the glow takes over the horizon
-    [[MIX ? NIGHT : LIFT, PH.night * k], [DAY, PH.day * k], [DUSK, PH.dusk]].forEach(function (L) {
+    [[NIGHT, PH.night], [DAY, PH.day]].forEach(function (L) {
       if (L[1] < 0.005) return;
       var lg = lc.createLinearGradient(0, 0, 0, H);
       L[0].forEach(function (s) { lg.addColorStop(s[0], s[1]); });
@@ -271,17 +219,10 @@
     });
     lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
     // the day mist lives in the lift, so a button's cleared box gets it back too (no darker box around buttons)
-    var mk = PH.day + (MIX ? 0.3 * PH.night : 0);
+    var mk = PH.day + 0.3 * PH.night;
     if (mist && mk > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = mk; lc.drawImage(mist, 0, 0); lc.globalAlpha = 1; }
+    if (PH.day > 0.005) hush(lc, 0.12 * PH.day);
   }
-  var lastPhase = 0;
-  function rephase(now) {
-    if (now - lastPhase < 60000) return; lastPhase = now;
-    var p = phase();
-    if (Math.abs(p.night - PH.night) + Math.abs(p.dusk - PH.dusk) < 0.01) return;
-    PH = p; SB = sb(); root.classList.toggle("ag-sky-day", isDay()); if (W) { buildDay(rng(20261222)); paintLift(); }
-  }
-  window.__agSkyPhase = function () { return { t: T, night: +PH.night.toFixed(3), day: +PH.day.toFixed(3), dusk: +PH.dusk.toFixed(3) }; }; // review aid
   function dot(g, st, a) {
     if (st.soft) {
       var h = g.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r * 1.8);
@@ -309,8 +250,7 @@
     btns = [];
     document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button, .site-footer.ag-strip button, .site-footer.ag-strip a, .ag-skytoggle").forEach(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3,
-        g: el.matches(".at-ghost, .ht-ghost") ? { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top, el: el } : null });
+      if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3 });
     });
   }
   function crosses(x0, y0, x1, y1) {
@@ -348,26 +288,26 @@
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
     if (PH.day > 0.995) { drawDay(t); clearButtons(); return redHearts(); }
-    ctx.globalAlpha = SB; ctx.drawImage(layer, 0, 0);
+    ctx.globalAlpha = PH.night; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
       var st = twinkle[i], k = still.matches ? 0.8 : 0.5 + 0.5 * Math.sin(t * st.sp + st.ph);
-      dot(ctx, st, st.a * k * SB);
+      dot(ctx, st, st.a * k * PH.night);
     }
     if (!still.matches) {
       for (var e = 0; e < born.length; e++) {
         var bs = born[e], u = (now - bs.t) / bs.life;
         if (u >= 1) { born[e] = newStar(now, false); continue; }
-        if (u > 0) dot(ctx, bs, bs.a * Math.pow(Math.sin(Math.PI * u), 2) * SB);
+        if (u > 0) dot(ctx, bs, bs.a * Math.pow(Math.sin(Math.PI * u), 2) * PH.night);
       }
       for (var g = glints.length - 1; g >= 0; g--) {
         var gl = glints[g], v = (now - gl.t) / 1500;
         if (v >= 1) { glints.splice(g, 1); continue; }
         var env = Math.pow(Math.sin(Math.PI * v), 2), gs = gl.st;
         var halo = ctx.createRadialGradient(gs.x, gs.y, 0, gs.x, gs.y, 3.2);
-        halo.addColorStop(0, "rgba(255,250,244," + (0.32 * env * SB) + ")"); halo.addColorStop(1, "rgba(255,250,244,0)");
+        halo.addColorStop(0, "rgba(255,250,244," + (0.32 * env * PH.night) + ")"); halo.addColorStop(1, "rgba(255,250,244,0)");
         ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(gs.x, gs.y, 3.2, 0, 6.283); ctx.fill();
-        dot(ctx, gs, Math.min(1, gs.a + 0.5 * env) * SB);
+        dot(ctx, gs, Math.min(1, gs.a + 0.5 * env) * PH.night);
       }
     }
     ctx.lineCap = "round";
@@ -376,7 +316,7 @@
       if (p >= 1) { meteors.splice(j, 1); continue; }
       var e = 1 - Math.pow(1 - p, 2);                              // eases out: it slows a little as it burns
       var hx = me.x + me.dx * me.sp * me.life * e, hy = me.y + me.dy * me.sp * me.life * e;
-      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1) * (MIX ? PH.night : 0.6 + 0.4 * PH.night); // in fast, out slowly; softer by day
+      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1) * PH.night; // in fast, out slowly; gone by day
       var L = me.len * (0.4 + 0.6 * Math.min(1, p / 0.35));       // the trail grows, then fades with the head
       var tx = hx - me.dx * L, ty = hy - me.dy * L;
       // a hairline that tapers to nothing: a thin wedge from the head (width w) to a point at the tail
@@ -400,7 +340,7 @@
      scaled by each heart's own opacity so the floating ones fade cleanly. */
   var HEART = typeof Path2D === "function" ? new Path2D("M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z") : null;
   function redHearts() {
-    if (!HEART || !MIX || !foot) return;
+    if (!HEART || !foot) return;
     var base = foot.querySelector(".site-footer__heart-base");
     if (!base || getComputedStyle(base).color !== "rgb(240, 71, 60)") return;
     var o = cv.getBoundingClientRect();
@@ -439,14 +379,6 @@
     }
   }
 
-  /* Day tonal button: its own box gets the lift again at 18% (added), a brighter teal of the same hue, clipped to its radius. */
-  function ghost(g, k) {
-    var x = g.l * DPR, y = g.t * DPR, w = (g.r - g.l) * DPR, h = (g.b - g.t) * DPR, rr = 8 * DPR;
-    ctx.save(); ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, rr); else ctx.rect(x, y, w, h);
-    ctx.clip(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, 0.18 * k);
-    ctx.drawImage(lift, x, y, w, h, x, y, w, h); ctx.restore();
-  }
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -455,12 +387,12 @@
     last = now;
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
-    if (MIX) { stepMix(now); } else rephase(now);
-    if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
+    stepMix(now);
+    if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) ; }
     draw(now);
   }
   function setMix() {
-    PH = phase(); SB = sb(); if (W) paintLift();
+    PH = phase(); if (W) paintLift();
   }
   function stepMix(now) {
     if (mixT === mixTo) return;
@@ -481,43 +413,25 @@
   /* The switch: a small translucent pill, sun and moon, the lit one under a soft knob. Never blended, so it reads the
      same on both skies; 44px hit area. */
   var tg = null, clk = null, clkMin = -1;
-  /* Barcelona time, hours and minutes (colons blink softly; ?clk=s adds seconds). Checked every
+  /* Barcelona time, hours and minutes (the colon blinks softly instead of seconds). Checked every
      second; when the visitor hasn't used the switch, the sky follows Barcelona's sunset and sunrise. */
-  var SECS = false;                                                          // ?clk=s adds rolling seconds, ?clk=0 back (sessionStorage agClk)
-  try {
-    var mc = location.search.match(/[?&]clk=([^&#]*)/); if (mc) sessionStorage.setItem("agClk", mc[1]);
-    SECS = sessionStorage.getItem("agClk") === "s";
-  } catch (e) {}
-  function digit(el, v) {                                                    // the old digit slides up, the new one rises from below
-    if (el.v === v) return; var old = el.firstChild, first = el.v === undefined; el.v = v;
-    var n = document.createElement("span"); n.textContent = v; el.appendChild(n);
-    if (first || !old || still.matches || !n.animate || !visible) { if (old) el.removeChild(old); return; }
-    var o = { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" };
-    n.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], o);
-    old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], o).onfinish = function () { if (old.parentNode === el) el.removeChild(old); };
-  }
   function tick2() {
     if (!clk) return;
-    var d = new Date(), t; try { t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(d); } catch (e) { return; }
-    if (!clk.firstChild) {
-      clk.setAttribute("role", "img");
-      clk.innerHTML = '<span>Barcelona \u00b7 </span><b></b><b></b><i>:</i><b></b><b></b>' + (SECS ? "<i>:</i><b></b><b></b>" : "");
-    }
-    var ds = clk.getElementsByTagName("b"), n = t.replace(/\D/g, "");
-    for (var i = 0; i < ds.length; i++) digit(ds[i], n.charAt(i));
+    var d = new Date(), t; try { t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d); } catch (e) { return; }
+    if (!clk.firstChild) { clk.setAttribute("role", "img"); clk.innerHTML = "<span></span><i>:</i><span></span>"; }
     var mn = d.getUTCHours() * 60 + d.getUTCMinutes();
     if (mn === clkMin) return; clkMin = mn;
+    clk.firstChild.textContent = "Barcelona \u00b7 " + t.slice(0, 2); clk.lastChild.textContent = t.slice(3, 5);
     clk.setAttribute("aria-label", "Barcelona, " + t.slice(0, 5));
     var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
     if (!k && W) { var v = bcnDay(); if (v !== mixTo) goMix(v, true); }
   }
-  if (BCN) (function beat() {                                                // on the second, only while the band is on screen
+  (function beat() {                                                // on the second, only while the band is on screen
     setTimeout(function () { if (visible && !document.hidden) tick2(); beat(); }, 1005 - Date.now() % 1000);
   })();
   var SUN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var MOON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function toggle() {
-    if (!MIX) return;
     if (!tg) {
       tg = document.createElement("button"); tg.type = "button"; tg.className = "ag-skytoggle";
       tg.setAttribute("role", "switch"); tg.setAttribute("aria-label", "Daytime sky");
@@ -529,11 +443,9 @@
       });
     }
     if (tg.parentNode !== main) main.appendChild(tg);
-    if (BCN) {
-      if (!clk) { clk = document.createElement("span"); clk.className = "ag-skyclock"; }
-      if (clk.parentNode !== main) main.appendChild(clk);
-      tick2();
-    }
+    if (!clk) { clk = document.createElement("span"); clk.className = "ag-skyclock"; }
+    if (clk.parentNode !== main) main.appendChild(clk);
+    tick2();
     tg.setAttribute("aria-checked", mixTo === 1 ? "true" : "false"); tg.classList.toggle("is-day", mixTo === 1);
     var m = document.documentElement.clientWidth < 700 ? 16 : 24;
     tg.style.top = (parseFloat(band.style.top) + m) + "px"; tg.style.right = m + "px";
@@ -552,12 +464,12 @@
     var top = (probe ? hr.top + probe.getBoundingClientRect().height : hr.top) - mt.top, bottom = fr.bottom + 4 - mt.top;
     if (!(bottom - top > 40)) return false;
     band.style.top = Math.round(top) + "px"; band.style.height = Math.round(bottom - top) + "px";
-    if (MIX) toggle();
+    toggle();
     return true;
   }
   function refresh() { if (band && build()) { measureAvoid(); update(); } }
 
-  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V, "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); if (clk && clk.parentNode) clk.parentNode.removeChild(clk); visible = false; update(); }
+  function off() { root.classList.remove("ag-sky-on", "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); if (clk && clk.parentNode) clk.parentNode.removeChild(clk); visible = false; update(); }
   function mount() {
     if (isAbout()) return off();
     var m = document.querySelector("main.super-content"), f = m && m.querySelector(".site-footer.ag-strip"), a = null, home = false;
@@ -576,9 +488,9 @@
     }
     band = document.createElement("div"); band.className = "ag-skyband"; band.setAttribute("aria-hidden", "true");
     cv = document.createElement("canvas"); band.appendChild(cv); main.appendChild(band);
-    bd = band; ctx = cv.getContext("2d"); W = H = 0;
-    if (MIX && mixPath !== location.pathname) { mixPath = location.pathname; var v0 = pick(); mixT = mixFrom = mixTo = v0; PH = phase(); SB = sb(); }
-    root.classList.add("ag-sky-on", "ag-sky-" + V); root.classList.toggle("ag-sky-day", isDay());
+    ctx = cv.getContext("2d"); W = H = 0;
+    if (mixPath !== location.pathname) { mixPath = location.pathname; var v0 = pick(); mixT = mixFrom = mixTo = v0; PH = phase(); }
+    root.classList.add("ag-sky-on"); root.classList.toggle("ag-sky-day", isDay());
     if (!build()) return;
     io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }); io.observe(band);
     if (window.ResizeObserver) { ro = new ResizeObserver(refresh); ro.observe(main); ro.observe(foot); }
