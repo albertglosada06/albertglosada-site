@@ -36,6 +36,7 @@ Content lives in Notion. This repository only holds the code that changes how th
 - `js/resume-view.js` → `dist/resume-view.min.js`: "For humans / For AI" toggle row and the dark llms.txt view (TEST behind `?ai=1`). Not linked from Super: `resume-llms.min.js` (Resume page) and `resume-modal.min.js` (site body) load it from their own commit when the test is on. Texts from the purple callout at the end of the Resume page in Notion. Same build command as site-head.
 - `scripts/build-llms.mjs` → `llms.txt`: a plain-Markdown résumé for AI agents. Built from the live site (the Resume page, the home case cards and "What I bring"), so the text always comes from Notion. Blue callouts on the Resume page are agent-only notes (hidden on the site), e.g. "What I'm looking for". The GitHub Action `.github/workflows/llms.yml` runs it every day and on demand, and commits `llms.txt` when it changes. `albertglosada.com/llms.txt` redirects to the raw file on `main`.
 - `css/site-inline.css`: a readable mirror of what stays in Super's site style slot. Not loaded by the site. Those rules touch Super or Notion classes, so they must stay inline to keep their place in the cascade.
+- `css/labs.css` → `dist/labs.min.css` and `js/labs.js` → `dist/labs.min.js`: the Labs page (/labs). Content comes from the Notion page "Labs"; the CSS lays it out and the script draws the pixel closing. Minify the CSS with `npx esbuild css/labs.css --minify --target=chrome120,safari17.2,firefox121`; build the JS with terser like site-body.
 
 ## How the site loads it
 
