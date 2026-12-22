@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-22 | dist/closings.min.js (site BODY, line "CLOSINGS") and dist/labs.min.css (site HEAD, block "LABS") | 08f7512624b75c9b43f2e867d918598764d2b0c4 | The closing of /labs uses the same buttons as every other closing (Albert): Email me + copy and LinkedIn, with their light, relief and sizes. One builder in js/closings.js for cases and /labs. Were fd49bb94 and 81370729; labs.min.js stays at 81370729. |
 | 2026-12-22 | dist/labs.min.css (site HEAD, block "LABS") and dist/labs.min.js (site BODY, line "LABS"), which loads dist/labs-play.min.js | 813707290ca41399744a390a018125dda39a6915 | /labs in rows: text left, piece right (Albert). The sky (day/night switch, shooting star on click at night) and the bricks (drag, stack) are played with in their own card; their Notion images are the fallback. |
 | 2026-12-22 | dist/labs.min.css (site HEAD, block "LABS") and dist/labs.min.js (site BODY, line "LABS") | e99142128dbd88e20af4a4ca12a19786f77d1804 | The full stop of "Labs." blinks like a terminal cursor (1.2s, hard on/off; still with reduced motion). |
 | 2026-12-22 | dist/labs.min.css (site HEAD, block "LABS") | 788ce2223310764a92aa62357b63558cf9c7aa3c | Hero line of /labs quieter at Albert's request: 28/36 weight 350 (was 44/50, 450); phones 24/31, balanced lines. The script stays at 96758c4d. |

@@ -3,6 +3,7 @@
    Home and About keep their own headline. Cases show one of the pairs from the Notion page
    /components/case-closings in turn: several cases in one visit show different phrases (shuffled, never the same twice in a row).
    Copy, labels and links live in that Notion page: nothing is typed here.
+   /labs keeps its own closing and gets the same buttons.
    ?closing=0 shows the old closings in the tab, for comparison. */
 (function () {
   "use strict";
@@ -137,12 +138,50 @@
     try { sessionStorage.setItem(D, JSON.stringify(deck)); localStorage.setItem(LAST, i); } catch (e) {}
     return i;
   }
+  /* the closing's buttons: Email me + copy, and LinkedIn. One builder for the cases and /labs */
+  function buttons(p, label, mail, li) {
+    var u = document.createElement("span");
+    u.className = "at-cta";
+    u.innerHTML = '<span class="at-split"><a class="at-btn at-mail" href="mailto:' + esc(mail) + '">' + esc(label) + '</a><button type="button" class="at-btn at-copy" aria-label="Copy email address" title="Copy ' + esc(mail) + '">' + COPY + '</button></span><a class="at-btn at-ghost" href="' + esc(li[1]) + '" target="_blank" rel="noopener">' + esc(li[0]) + '</a><span class="at-toast" role="status" aria-live="polite"></span>';
+    p.appendChild(u);
+    var b = u.querySelector(".at-copy"), t = u.querySelector(".at-toast"), sp = u.querySelector(".at-split"), m = u.querySelector(".at-mail");
+    function done() {
+      if (!sp.classList.contains("is-copied")) {
+        sp.style.width = sp.offsetWidth + "px";
+        sp.classList.add("is-copied");
+        m.innerHTML = CHECK + "<span>Copied</span>";
+        t.textContent = "Email copied";
+      }
+      clearTimeout(b._t);
+      b._t = setTimeout(function () { sp.classList.remove("is-copied"); m.textContent = label; sp.style.width = ""; t.textContent = ""; }, 2000);
+    }
+    function fallback() {
+      var a = document.createElement("textarea");
+      a.value = mail; a.style.position = "fixed"; a.style.opacity = "0";
+      document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      a.remove(); done();
+    }
+    b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail).then(done, fallback) : fallback(); };
+  }
+  /* /labs has its own closing (pixels, js/labs.js): only its two links become the shared buttons. Labels and links are the page's own */
+  function labs() {
+    var a = document.querySelector('main.page__labs .bg-gray-light p.notion-text a[href^="mailto:"]'), p = a && a.closest("p");
+    var l = p && p.querySelector('a[href*="linkedin"]');
+    if (!l || p.classList.contains("ag-cl-p")) return;
+    var text = function (e) { return e.textContent.replace(/\s+/g, " ").trim(); };
+    var label = text(a), mail = decodeURIComponent(a.getAttribute("href").slice(7).split("?")[0]), li = [text(l), l.getAttribute("href")];
+    p.classList.add("ag-cl-p");
+    p.innerHTML = "";
+    buttons(p, label, mail, li);
+    nudge();
+  }
   function reveal() { de.classList.remove("ag-cl-wait"); }
   function build() {
     /* hydration can rewrite <html> and <head>: put the class and the styles back */
     de.classList.add("ag-cl");
     if (!st.isConnected) (document.head || de).appendChild(st);
-    if (!onCase()) { reveal(); return; }
+    if (!onCase()) { reveal(); labs(); return; }
     var h = document.querySelector("main.parent-page__work .notion-root > h1.portfolio-dark-copy");
     if (!h || h.dataset.agCl) return;
     var p = h.nextElementSibling;
@@ -168,30 +207,7 @@
     p.classList.add("ag-cl-p");
     p.innerHTML = "";
     if (pair[1]) p.appendChild(document.createTextNode(pair[1]));
-    var label = L.mail ? L.mail[0] : "Email me";
-    var u = document.createElement("span");
-    u.className = "at-cta";
-    u.innerHTML = '<span class="at-split"><a class="at-btn at-mail" href="mailto:' + esc(mail) + '">' + esc(label) + '</a><button type="button" class="at-btn at-copy" aria-label="Copy email address" title="Copy ' + esc(mail) + '">' + COPY + '</button></span><a class="at-btn at-ghost" href="' + esc(L.li[1]) + '" target="_blank" rel="noopener">' + esc(L.li[0]) + '</a><span class="at-toast" role="status" aria-live="polite"></span>';
-    p.appendChild(u);
-    var b = u.querySelector(".at-copy"), t = u.querySelector(".at-toast"), sp = u.querySelector(".at-split"), m = u.querySelector(".at-mail");
-    function done() {
-      if (!sp.classList.contains("is-copied")) {
-        sp.style.width = sp.offsetWidth + "px";
-        sp.classList.add("is-copied");
-        m.innerHTML = CHECK + "<span>Copied</span>";
-        t.textContent = "Email copied";
-      }
-      clearTimeout(b._t);
-      b._t = setTimeout(function () { sp.classList.remove("is-copied"); m.textContent = label; sp.style.width = ""; t.textContent = ""; }, 2000);
-    }
-    function fallback() {
-      var a = document.createElement("textarea");
-      a.value = mail; a.style.position = "fixed"; a.style.opacity = "0";
-      document.body.appendChild(a); a.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      a.remove(); done();
-    }
-    b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail).then(done, fallback) : fallback(); };
+    buttons(p, L.mail ? L.mail[0] : "Email me", mail, L.li);
     reveal();
     nudge();
     /* the dark backdrop, the Lego strip and the starry sky measure the closing on resize: tell them whenever it changes size */
