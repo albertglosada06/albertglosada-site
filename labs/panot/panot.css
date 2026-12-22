@@ -1,0 +1,39 @@
+@font-face{font-family:"Geist Sans";src:url("https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Pixel";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");font-display:swap}
+/* Tokens copied from css/site-components.css: this page lives outside the site, so it cannot inherit them. */
+:root{color-scheme:dark;--ink:#111;--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--radius-card:12px;--radius-tray:16px;--ease-out:cubic-bezier(.22,1,.36,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--focus-width:2px;--focus-offset:2px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ink);color:var(--on-dark);font:400 14px/20px "Geist Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+#floor{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;outline:0;opacity:0;transition:opacity .6s var(--ease-out)}
+#floor.in{opacity:1}
+#floor.held{cursor:grabbing}
+header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(var(--space-5),env(safe-area-inset-top)) var(--space-5) 0;pointer-events:none}
+header::before{content:"";position:absolute;z-index:-1;inset:0 0 -72px;background:linear-gradient(rgba(17,17,17,.62),rgba(17,17,17,.4) 45%,rgba(17,17,17,0))}
+h1{margin:0;font:400 40px/44px "Geist Pixel","Geist Mono",monospace;letter-spacing:-.02em}
+h1,#hint{text-shadow:0 0 20px rgba(0,0,0,.45)}
+#hint{margin:var(--space-1) 0 0}
+button{height:40px;padding:0 var(--space-3);border:0;border-radius:var(--radius-btn);background:none;color:var(--on-dark-text);font:500 14px/20px "Geist Sans",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:background-color .15s,color .15s,transform .15s var(--ease-out)}
+button:active{transform:scale(.96)}
+button[aria-pressed=true]{background:rgba(255,255,255,.15);color:var(--on-dark)}
+@media(hover:hover){button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}}
+:is(button,input):focus-visible{outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset)}
+.seg,#bar{background:#1b1b1b;box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.3);pointer-events:auto}
+.seg{display:flex;padding:var(--space-1);border-radius:var(--radius-card)}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:0 var(--space-4) max(var(--space-5),env(safe-area-inset-bottom));pointer-events:none}
+#bar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);border-radius:var(--radius-card);max-width:100%}
+#rail{position:relative;width:240px;height:40px;flex:0 1 auto;min-width:96px}
+#rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#path{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.5;stroke-linecap:round}
+#level{stroke:rgba(255,255,255,.2)}
+#orb{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#cdd6ea;box-shadow:0 0 0 3px #1b1b1b;pointer-events:none}
+#orb.up{background:#ffe9bd}
+#rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+#rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
+#clock{width:44px;font:400 13px/20px "Geist Mono",monospace;color:var(--on-dark-text);text-align:right}
+[hidden]{display:none!important}
+@media(pointer:coarse){button{height:44px}}
+@media(max-width:640px){header{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1{font-size:32px;line-height:36px}footer{padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}#bar{width:100%;max-width:400px}#rail{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Panot</title>
+<meta name="claude:search" content="A playable stretch of Barcelona pavement in relief: the square flower panot and Gaudí's hexagonal tile. Tap tiles to turn or swap them, move the sun to rake light across the relief, and make it rain so water fills the grooves and reflects the sky.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="panot.css">
+</head><body>
+<canvas id="floor" tabindex="0" role="application" aria-label="Pavement. Arrow keys choose a tile, Enter turns or swaps it."></canvas>
+<header>
+  <div><h1>Panot</h1><p id="hint">Tap a tile to flip it</p></div>
+  <div class="seg" role="group" aria-label="Pavement"><button type="button" id="toFlower" aria-pressed="true">Flower</button><button type="button" id="toGaudi" aria-pressed="false">Gaudí</button></div>
+</header>
+<footer>
+  <div id="bar">
+    <div id="rail"><svg aria-hidden="true"><line id="level"/><path id="path"/></svg><div id="orb"></div><input id="when" type="range" min="0" max="1439" step="1" aria-label="Time of day"></div>
+    <output id="clock"></output>
+    <button type="button" id="rain" aria-pressed="false">Rain</button>
+    <button type="button" id="reset" hidden>Reset</button>
+  </div>
+</footer>
+<script src="relief.js"></script><script src="panot.js"></script>
+</body></html>
