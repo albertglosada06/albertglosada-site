@@ -15,7 +15,7 @@ main.page__labs:not(#a):not(#b){
   & .notion-root>*{grid-column:1/-1}
 
   /* hero */
-  & h1.notion-heading{margin:0 0 -8px!important;padding:0!important;font-size:44px!important;line-height:50px!important;font-weight:450!important;letter-spacing:-.03em!important;color:#8c8c8c!important;white-space:pre-line}
+  & h1.notion-heading{margin:0 0 -8px!important;padding:0!important;font-size:28px!important;line-height:36px!important;font-weight:350!important;letter-spacing:-.02em!important;color:#8c8c8c!important;white-space:pre-line}
   & h1.notion-heading strong{display:inline-block;margin:0 0 14px -5px;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:96px!important;line-height:96px!important;font-weight:400!important;letter-spacing:-.02em!important;color:var(--ink,#111)!important}
 
   /* experiment */
@@ -64,7 +64,7 @@ main.page__labs:not(#a):not(#b){
   @media (max-width:768px){
     & .notion-root{grid-template-columns:minmax(0,1fr);gap:56px;padding-top:72px!important}
     & .notion-callout:not(#c){grid-column:1/-1}
-    & h1.notion-heading{margin-bottom:-16px!important;font-size:32px!important;line-height:38px!important;white-space:normal}
+    & h1.notion-heading{margin-bottom:-16px!important;font-size:24px!important;line-height:31px!important;white-space:normal;text-wrap:balance}
     & h1.notion-heading strong{display:table;margin:0 0 8px -4px;font-size:72px!important;line-height:72px!important}
     & .notion-image,& :nth-child(1 of .notion-callout) .notion-image{height:clamp(300px,58vw,440px)!important}
     & .notion-image figcaption{left:14px;top:14px}
