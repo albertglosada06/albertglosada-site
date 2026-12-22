@@ -3,13 +3,12 @@
      default callout = image(s), H2 with the link, one paragraph (question in bold, then what was learned), one grey line with date and tools.
      The first one spans the page, the rest go two by two. Two images in a callout sit side by side, their captions on top of them.
      grey callout    = the closing: H2, one line, links. js/labs.js draws its pixels and adds the strip under it.
+   Linked from the site HEAD, so the page is never seen without it.
    :not(#a):not(#b) only adds weight: the site style is full of !important rules on Notion classes. */
 @font-face{font-family:"Geist Pixel";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");font-display:swap}
 
 main.page__labs:not(#a):not(#b){
   max-width:none!important;width:100%!important;padding:0!important;margin:0!important;overflow-x:clip;background:#fff;
-  /* the site head hides the page until this file arrives */
-  & .notion-root{visibility:visible!important;animation:none!important}
   & :is(.notion-header,.notion-heading__anchor,.site-footer,.notion-callout__icon,.notion-callout__content>.notion-semantic-string:empty,.notion-root>.notion-text:empty){display:none!important}
 
   & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px 24px;box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:112px 24px 0!important}
