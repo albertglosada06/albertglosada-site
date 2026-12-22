@@ -1,5 +1,6 @@
 /* SNIPPETS BENTO (home, EXPLORATION 2026-12-17, only with ?snb=1 or ?snb=2)
-   ?snb=2 = full window width, justified rows, ~40 pieces (see WIDE below). ?snb=1 = the column bento.
+   ?snb=3 = two rows drifting in opposite directions (drag, pause). ?snb=2 = full window width, justified
+   rows (see WIDE / BEST below). ?snb=1 = the column bento.
    Instead of the Snippets carousel, one bento grid with many pieces at once. The 2:1 snippets that are
    really several pieces (Nescafé, La Vuelta, Font Vella) are split into their single pieces, and the
    other ones get a crop that fits their tile. Nothing new is uploaded: every tile reads the same Notion
@@ -13,7 +14,7 @@
    The carousel stays in the page, hidden, so ?snb=0 or no flag = the site as it is.
    Tiles without f show the Notion media (GIF, video) framed by crop, in the source's pixels. */
 (function () {
-  var MODE = (location.search.match(/[?&]snb=([12])\b/) || [])[1];
+  var MODE = (location.search.match(/[?&]snb=([123])\b/) || [])[1];
   if (!MODE) return;
 
   var P = "main.page__index.page__index.page__index";
@@ -320,7 +321,7 @@
       setTimeout(function () { v.remove(); }, RM.matches ? 0 : 200);
       if (back && back.focus) back.focus();
     }
-    return { open: open };
+    return { open: open, isOpen: function () { return !!vw; } };
   }
 
   /* ---------- ?snb=2: full window width, justified rows (17 Dec 2026, after Albert's note on Breno) ----------
@@ -389,12 +390,8 @@
     P + " .snw.snw-s>.snb-t{border-radius:8px}" +
     P + " .snw.snw-s .snb-tags{display:none}";
 
-  function buildWide(snips, list) {
-    var st = document.createElement("style");
-    st.id = "snb-css";
-    st.textContent = css + cssWide;
-    document.head.appendChild(st);
-
+  /* Pieces for ?snb=2 and ?snb=3: BEST (or all 40 with &all=1) with their file, shape, tags and viewer entry. */
+  function wideItems(list) {
     var items = [];
     var pool = /[?&]all=1\b/.test(location.search) ? WIDE : BEST.map(function (id) {
       return WIDE.filter(function (w) { return w[0] === id; })[0];
@@ -413,6 +410,54 @@
                   : { src: BASE + "view-" + w[0] + ".webp", tags: [w[3]], r: w[4] / w[5], mw: Math.round(w[4] / 2) };
       items.push(it);
     });
+    return { items: items, pool: pool };
+  }
+
+  /* One tile (image or looping video, hover tags); open(i) runs on click / Enter. */
+  function wideTile(it, i, open) {
+    var el = document.createElement("div");
+    el.className = "snb-t";
+    el.setAttribute("role", "listitem");
+    el.tabIndex = 0;
+    var label = it.tags.join(", ") || "Snippet";
+    el.setAttribute("aria-label", label + ". Open");
+    var m;
+    if (it.video && !RM.matches) {
+      m = document.createElement("video");
+      m.muted = true; m.loop = true; m.playsInline = true; m.preload = "metadata";
+      m.setAttribute("muted", ""); m.setAttribute("playsinline", "");
+      m.poster = it.src; m.src = it.video;
+      m.setAttribute("aria-hidden", "true");
+    } else {
+      m = document.createElement("img");
+      m.alt = label; m.decoding = "async"; m.loading = "lazy";
+      m.src = it.src;
+    }
+    function shown() { m.classList.add("snb-in"); }
+    m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", shown);
+    if (m.complete && m.naturalWidth) shown();
+    el.appendChild(m);
+    if (it.tags.length) {
+      var g = document.createElement("span");
+      g.className = "snb-tags";
+      g.setAttribute("aria-hidden", "true");
+      it.tags.forEach(function (x) { var p = document.createElement("span"); p.textContent = x; g.appendChild(p); });
+      el.appendChild(g);
+    }
+    el.addEventListener("click", function () { open(i); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); }
+    });
+    return el;
+  }
+
+  function buildWide(snips, list) {
+    var st = document.createElement("style");
+    st.id = "snb-css";
+    st.textContent = css + cssWide;
+    document.head.appendChild(st);
+
+    var W2 = wideItems(list), items = W2.items, pool = W2.pool;
     var V = Viewer(items.map(function (i) { return i.view; }));
 
     var box = document.createElement("div");
@@ -420,41 +465,8 @@
     box.setAttribute("role", "list");
     box.setAttribute("aria-label", "Snippets");
     items.forEach(function (it, i) {
-      var el = document.createElement("div");
-      el.className = "snb-t";
-      el.setAttribute("role", "listitem");
-      el.tabIndex = 0;
-      var label = it.tags.join(", ") || "Snippet";
-      el.setAttribute("aria-label", label + ". Open");
-      var m;
-      if (it.video && !RM.matches) {
-        m = document.createElement("video");
-        m.muted = true; m.loop = true; m.playsInline = true; m.preload = "metadata";
-        m.setAttribute("muted", ""); m.setAttribute("playsinline", "");
-        m.poster = it.src; m.src = it.video;
-        m.setAttribute("aria-hidden", "true");
-      } else {
-        m = document.createElement("img");
-        m.alt = label; m.decoding = "async"; m.loading = "lazy";
-        m.src = it.src;
-      }
-      function shown() { m.classList.add("snb-in"); }
-      m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", shown);
-      if (m.complete && m.naturalWidth) shown();
-      el.appendChild(m);
-      if (it.tags.length) {
-        var g = document.createElement("span");
-        g.className = "snb-tags";
-        g.setAttribute("aria-hidden", "true");
-        it.tags.forEach(function (x) { var p = document.createElement("span"); p.textContent = x; g.appendChild(p); });
-        el.appendChild(g);
-      }
-      el.addEventListener("click", function () { V.open(i); });
-      el.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); V.open(i); }
-      });
-      box.appendChild(el);
-      it.el = el;
+      it.el = wideTile(it, i, V.open);
+      box.appendChild(it.el);
     });
 
     var head = snips.querySelector(".ht-rh");
@@ -532,6 +544,198 @@
     }
   }
 
+  /* ---------- ?snb=3: two rows that drift on their own (22 Dec 2026, ref valdivia.works) ----------
+     The BEST pieces split in two full-bleed rows at their natural shape (300px tall desktop = 2x of the
+     600px files, 220 tablet, 160 phone). Top row drifts left, bottom row right, 40px/s. Drag either row
+     (pointer, with inertia); a click that did not drag opens the viewer. A Pause/Play button under the rows
+     (needed: WCAG 2.2.2, motion longer than 5s); no drift with reduced motion, off screen or in a hidden
+     tab; keyboard focus on a tile stops the drift and brings the tile into view. Each row repeats its
+     pieces until it is long enough to loop; the copies are hidden from screen readers and the tab order. */
+  var cssMarq =
+    P + " .ht-snips.snb-on>.ht-sn-wrap," + P + " .ht-snips.snb-on>.ht-ctl{display:none!important}" +
+    P + " .snq{display:flex;flex-direction:column;gap:var(--snq-g,16px)}" +
+    P + " .snq-r{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}" +
+    P + " .snq-r.snq-drag{cursor:grabbing}" +
+    P + " .snq-t{display:flex;gap:var(--snq-g,16px);width:max-content;will-change:transform}" +
+    P + " .snq-t>.snb-t{position:relative;flex:none;height:var(--snq-h,300px);cursor:inherit}" +
+    P + " .snq-t>.snb-t>img," + P + " .snq-t>.snb-t>video{inset:0;width:100%!important;height:100%!important;object-fit:cover;-webkit-user-drag:none;pointer-events:none}" +
+    P + " .snq-r.snq-drag .snb-t>img," + P + " .snq-r.snq-drag .snb-t>video{transform:none!important}" +
+    P + " .snq-c{display:flex;justify-content:flex-end}" +
+    P + " .snq-c button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink,#111);cursor:pointer}" +
+    P + " .snq-c button:hover{background:rgba(0,0,0,.1)}" +
+    P + " .snq-c button:focus-visible{outline:2px solid var(--ink,#111);outline-offset:2px}" +
+    P + " .snq-c svg{width:16px;height:16px}" +
+    P + " .snq-s .snb-t{border-radius:8px}" + P + " .snq-s .snb-tags{display:none}";
+
+  function buildMarquee(snips, list) {
+    var st = document.createElement("style");
+    st.id = "snb-css";
+    st.textContent = css + cssMarq;
+    document.head.appendChild(st);
+
+    var items = wideItems(list).items;
+    var V = Viewer(items.map(function (i) { return i.view; }));
+    var SPEED = 40;
+    var paused = RM.matches, onScreen = true, focusStop = false, byPointer = false;
+    addEventListener("pointerdown", function () { byPointer = true; }, true);
+    addEventListener("keydown", function () { byPointer = false; }, true);
+
+    var box = document.createElement("div");
+    box.className = "snq";
+    box.setAttribute("aria-label", "Snippets");
+    box.setAttribute("role", "region");
+    var rows = [[], []];
+    items.forEach(function (it, i) { rows[i % 2].push(i); });
+
+    var R = rows.map(function (idx, r) {
+      var row = document.createElement("div");
+      row.className = "snq-r";
+      var track = document.createElement("div");
+      track.className = "snq-t";
+      track.setAttribute("role", "list");
+      row.appendChild(track);
+      box.appendChild(row);
+      return { row: row, track: track, idx: idx, dir: r ? 1 : -1, x: 0, v: 0, set: 0, copies: 0, drag: null };
+    });
+
+    var ctl = document.createElement("div");
+    ctl.className = "snq-c";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    ctl.appendChild(btn);
+    box.appendChild(ctl);
+    var IP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    var IY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+    function paintBtn() {
+      btn.innerHTML = paused ? IY : IP;
+      btn.setAttribute("aria-label", paused ? "Play snippets" : "Pause snippets");
+    }
+    btn.onclick = function () { paused = !paused; paintBtn(); };
+    paintBtn();
+
+    var head = snips.querySelector(".ht-rh");
+    head ? head.insertAdjacentElement("afterend", box) : snips.prepend(box);
+    snips.classList.add("snb-on");
+
+    var H = 0, gap = 16;
+    function fill(r, vw) {
+      // One set = the row's pieces once. Copies until the track covers the window plus one set.
+      var w = r.idx.reduce(function (t, i) { return t + items[i].a * H + gap; }, 0);
+      var need = Math.max(2, Math.ceil((vw + w) / w));
+      if (r.set === w && r.copies === need) return;
+      r.track.textContent = "";
+      for (var c = 0; c < need; c++) {
+        r.idx.forEach(function (i) {
+          var el = wideTile(items[i], i, V.open);
+          el.style.width = Math.round(items[i].a * H) + "px";
+          var im = el.querySelector("img");
+          if (im) im.loading = "eager";   // the copies reuse the same files; lazy would flash grey as they slide in
+          if (c) { el.setAttribute("aria-hidden", "true"); el.tabIndex = -1; el.removeAttribute("role"); }
+          else el.addEventListener("focus", function () {
+            // Only keyboard focus stops the drift (a mouse press focuses the tile too).
+            if (!byPointer) { focusStop = true; show(r, el); }
+          });
+          el.addEventListener("blur", function () { focusStop = false; });
+          r.track.appendChild(el);
+        });
+      }
+      r.set = w; r.copies = need;
+      r.x = r.dir > 0 ? -w : 0;
+    }
+    function layout() {
+      var vw = document.documentElement.clientWidth;
+      H = vw >= 1200 ? 300 : vw >= 768 ? 220 : 160;
+      gap = vw < 600 ? 10 : 16;
+      box.style.setProperty("--snq-h", H + "px");
+      box.style.setProperty("--snq-g", gap + "px");
+      box.classList.toggle("snq-s", vw < 600);
+      // Full bleed rows; the button stays on the column's right edge.
+      box.style.width = vw + "px";
+      box.style.marginLeft = "0";
+      box.style.marginLeft = -box.getBoundingClientRect().left + "px";
+      var card = document.querySelector("main.page__index .notion-collection-gallery.large .notion-collection-card");
+      var cr = card ? card.getBoundingClientRect() : null;
+      ctl.style.paddingRight = (cr ? Math.max(16, vw - cr.right) : 16) + "px";
+      R.forEach(function (r) { fill(r, vw); });
+      paint();
+    }
+    function wrap(r) {
+      while (r.x > 0) r.x -= r.set;
+      while (r.x <= -r.set) r.x += r.set;
+    }
+    function paint() { R.forEach(function (r) { wrap(r); r.track.style.transform = "translate3d(" + r.x + "px,0,0)"; }); }
+    function show(r, el) {
+      // Keyboard: bring the focused tile fully into view.
+      var vr = r.row.getBoundingClientRect(), er = el.getBoundingClientRect();
+      if (er.left < vr.left + 16) r.x += vr.left + 16 - er.left;
+      else if (er.right > vr.right - 16) r.x -= er.right - (vr.right - 16);
+      r.row.scrollLeft = 0;
+      paint();
+    }
+
+    // Drag with inertia. A pointer that moves less than 6px is a click.
+    R.forEach(function (r) {
+      var moved = 0, lastX = 0, lastT = 0;
+      r.row.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        r.drag = { id: e.pointerId, x0: e.clientX, start: r.x };
+        moved = 0; lastX = e.clientX; lastT = e.timeStamp; r.v = 0;
+      });
+      r.row.addEventListener("pointermove", function (e) {
+        if (!r.drag || e.pointerId !== r.drag.id) return;
+        var d = e.clientX - r.drag.x0;
+        if (!moved && Math.abs(d) > 6) { moved = 1; r.row.classList.add("snq-drag"); try { r.row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (!moved) return;
+        var dt = Math.max(1, e.timeStamp - lastT);
+        r.v = 0.8 * ((e.clientX - lastX) / dt * 1000) + 0.2 * r.v;
+        lastX = e.clientX; lastT = e.timeStamp;
+        r.x = r.drag.start + d;
+        paint();
+      });
+      function end(e) {
+        if (!r.drag || (e && e.pointerId !== r.drag.id)) return;
+        r.drag = null;
+        r.row.classList.remove("snq-drag");
+        if (moved) {
+          // Swallow the click that ends a drag.
+          var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+          r.row.addEventListener("click", stop, { capture: true, once: true });
+          setTimeout(function () { r.row.removeEventListener("click", stop, true); }, 0);
+        } else r.v = 0;
+      }
+      r.row.addEventListener("pointerup", end);
+      r.row.addEventListener("pointercancel", end);
+    });
+
+    var last = 0;
+    function tick(t) {
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      var drift = !paused && onScreen && !focusStop && !document.hidden && !V.isOpen();
+      R.forEach(function (r) {
+        if (r.drag) return;
+        if (Math.abs(r.v) > 5) { r.x += r.v * dt; r.v *= Math.pow(0.05, dt); }   // inertia, ~95% gone in 1s
+        else r.v = 0;
+        if (drift) r.x += r.dir * SPEED * dt;
+      });
+      paint();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        onScreen = es[0].isIntersecting;
+        box.querySelectorAll("video").forEach(function (v) {
+          if (onScreen && !RM.matches) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+        });
+      }, { threshold: 0 }).observe(box);
+    }
+    layout();
+    var rw = 0;
+    addEventListener("resize", function () { clearTimeout(rw); rw = setTimeout(layout, 120); });
+  }
+
   /* home-head builds the carousel and snippets-tags fills the labels a moment later: wait for both. */
   var n = 0;
   var iv = setInterval(function () {
@@ -542,7 +746,7 @@
     var tagged = snips.querySelectorAll(".ht-sn .ht-sn-tags[data-snt]").length;
     if (cards.length && (tagged >= cards.length - 1 || n > 20)) {
       clearInterval(iv);
-      try { (MODE === "2" ? buildWide : build)(snips, readSnippets(snips)); } catch (e) { if (window.console) console.warn("snippets-bento", e); }
+      try { (MODE === "3" ? buildMarquee : MODE === "2" ? buildWide : build)(snips, readSnippets(snips)); } catch (e) { if (window.console) console.warn("snippets-bento", e); }
     }
     if (n > 60) clearInterval(iv);
   }, 250);
