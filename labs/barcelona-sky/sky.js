@@ -1,7 +1,8 @@
-/* Barcelona sky, full screen: a whole real day, from noon to noon, seen from the sea looking north.
+/* Barcelona sky, full screen: a whole real day, seen from the sea looking north.
    Everything in the sky is computed for Barcelona and the moment on the clock: the stars turn around Polaris, they come out
    from brightest to faintest as the sun sinks, and the sun and the moon cross the view only when they really do.
    The skyline is the measured one of the Labs card. Its empty stretches are shortened, so a star over a given building is approximate.
+   The control is the height of the sun today, from midnight to midnight: the hump over the horizon line is the daylight.
    Drag = grab the sky and turn it around Polaris (15 degrees an hour). Click at night = a shooting star. */
 (function () {
   "use strict";
@@ -18,7 +19,7 @@
   var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   function local(ms) { return fmt.format(ms); }
   function minutes(ms) { var t = local(ms); return +t.slice(0, 2) * 60 + +t.slice(3); }
-  function lastNoon(ms) { ms = Math.floor(ms / MIN) * MIN; return ms - ((minutes(ms) + 720) % 1440) * MIN; }
+  function midnight(ms) { ms = Math.floor(ms / MIN) * MIN; return ms - minutes(ms) * MIN; }
 
   /* ---------- astronomy (low precision: well under half a degree) ---------- */
   function sidereal(ms) { return (280.46062 + 360.98564737 * (ms / DAY - 10957.5) + LON) * R; }
@@ -109,15 +110,20 @@
   });
 
   /* ---------- state: T is the moment shown, goal where it is going ---------- */
-  var start = lastNoon(Date.now()), live = true, goal = Date.now(), T = goal, lag = T, trip = null, mouse = null, rise, set, shown = "", lastPaint = 0, nextFall = 0;
+  var start = midnight(Date.now()), live = true, goal = Date.now(), T = goal, lag = T, trip = null, mouse = null, shown = "", lastPaint = 0, nextFall = 0;
+  var RAIL = 64, PAD = 8, railW = 0; // the curve keeps half a disc of air around it
+  function heightAt(ms) { return RAIL - PAD - (Math.sin(sunAlt(ms) * R) + 1) / 1.45 * (RAIL - 2 * PAD); } // one fixed scale: in June the hump is taller and wider
+  function xAt(ms) { return PAD + (ms - start) / DAY * (railW - 2 * PAD); }
   function marks() {
-    set = crossing(start + 2 * 36e5, start + 11 * 36e5); rise = crossing(start + 14 * 36e5, start + 23 * 36e5);
-    $("rail").querySelectorAll("span").forEach(function (e) { e.remove(); });
-    [set, rise].forEach(function (ms) {
-      var e = document.createElement("span"), p = (ms - start) / DAY; e.textContent = local(ms); e.style.left = "calc(6px + (100% - 12px) * " + p + ")"; $("rail").appendChild(e);
-    });
-    var a = (set - start) / DAY * 100, b = (rise - start) / DAY * 100;
-    $("line").style.background = "linear-gradient(90deg,rgba(255,255,255,.7) " + (a - 2) + "%,rgba(255,255,255,.28) " + (a + 5) + "%," + "rgba(255,255,255,.28) " + (b - 5) + "%,rgba(255,255,255,.7) " + (b + 2) + "%)";
+    railW = $("rail").clientWidth;
+    var rise = crossing(start + 2 * 36e5, start + 12 * 36e5), set = crossing(start + 13 * 36e5, start + 23 * 36e5), y = heightAt(rise), d = [];
+    for (var m = 0; m <= 1440; m += 10) d.push(xAt(start + m * MIN).toFixed(1) + " " + heightAt(start + m * MIN).toFixed(1));
+    $("path").setAttribute("d", "M" + d.join("L"));
+    [["x1", 0], ["x2", railW], ["y1", y], ["y2", y]].forEach(function (q) { $("level").setAttribute(q[0], q[1]); });
+    var stops = document.querySelectorAll("#ink stop"); stops[1].setAttribute("offset", y / RAIL); stops[2].setAttribute("offset", y / RAIL);
+    $("rise").textContent = local(rise); $("set").textContent = local(set);
+    $("rise").style.transform = "translate(calc(" + (xAt(rise) - 10) + "px - 100%)," + (y - 22) + "px)";
+    $("set").style.transform = "translate(" + (xAt(set) + 10) + "px," + (y - 22) + "px)";
   }
   function travel(ms) { // a trip with a soft start and end; the longer, the slower
     if (still.matches) { T = lag = goal = ms; trip = null; return; }
@@ -214,13 +220,15 @@
     // two flat, solid silhouettes: the hills take the air of the horizon, the town is nearer and darker. Nothing shows through
     var mix = function (k) { return rgb(col[3].map(function (v, i) { return Math.round(v + (col[4][i] - v) * k); })); };
     ground[0].style.fill = mix(.36); ground[1].style.fill = mix(.86);
-    var since = (T - start) / MIN;
+    if (T < start || T >= start + DAY) { start = midnight(T); marks(); } // turned past midnight: the control moves on to that day
+    var since = (T - start) / MIN, night = (since + 720) % 1440; // night: minutes since noon
     windows.forEach(function (w) {
-      var on = alt < w.dusk && (since < w.bed || since > w.up); if (on !== w.on) { w.on = on; w.e.style.opacity = on ? .3 + .45 * ((w.dusk + 7) / 8) : 0; }
+      var on = alt < w.dusk && (night < w.bed || night > w.up); if (on !== w.on) { w.on = on; w.e.style.opacity = on ? .3 + .45 * ((w.dusk + 7) / 8) : 0; }
     });
     var clock = local(T), up = alt > -.833;
     if (clock !== shown) { shown = clock; digits[0].textContent = clock.slice(0, 2); digits[1].textContent = clock.slice(3); when.setAttribute("aria-valuetext", clock); }
-    if (document.activeElement !== when || trip || live || held) when.value = Math.round(since);
+    if (document.activeElement !== when || trip || live || held || sliding) when.value = Math.round(since);
+    $("orb").style.transform = "translate(" + xAt(T) + "px," + heightAt(T) + "px)"; body.classList.toggle("up", up);
     if (sw.getAttribute("aria-checked") !== String(up)) sw.setAttribute("aria-checked", up);
   }
   function stroke(a, b, o) { // in short pieces, so that a line also steps back behind the hour
@@ -246,7 +254,6 @@
     var dt = Math.min(60, now - lastPaint) / 16.7; lastPaint = now;
     if (live && !trip) {
       goal = Date.now();
-      if (goal - start >= DAY) { start = lastNoon(goal); marks(); }
     }
     if (trip) {
       var p = clamp((now - trip.t) / trip.d, 0, 1); T = trip.a + (trip.b - trip.a) * p * p * p * (p * (6 * p - 15) + 10); if (p === 1) trip = null;
@@ -272,7 +279,7 @@
     if (!held.moved) { if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 5) return; held.moved = true; held.a = angle(e); trip = null; goal = T; away(); cv.classList.add("held"); }
     var a = angle(e), d = held.a - a; d = Math.atan2(Math.sin(d), Math.cos(d)); held.a = a;
     // the sky turns anticlockwise. Close to Polaris a small move would be hours, so it counts less there
-    goal = clamp(goal + d / R * 4 * MIN * Math.min(1, Math.hypot(e.clientX - pole[0], e.clientY - pole[1]) / 90), start, start + DAY - MIN);
+    goal += d / R * 4 * MIN * Math.min(1, Math.hypot(e.clientX - pole[0], e.clientY - pole[1]) / 90);
   });
   function drop(e) {
     if (held && !held.moved && e.type === "pointerup") {
@@ -283,11 +290,20 @@
   }
   cv.addEventListener("pointerup", drop); cv.addEventListener("pointercancel", drop);
   cv.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") mouse = null; });
-  when.addEventListener("input", function () { away(); trip = null; goal = Math.min(start + when.value * MIN, start + DAY - MIN); });
-  sw.addEventListener("click", function () { var up = sunAlt(goal) > -.833; away(); travel(start + (up ? 12 : T - start > DAY / 2 ? 23 : 1) * 36e5); });
+  // the native slider serves the keyboard and screen readers. Fingers and mouse take the sun from any point of the curve (iOS only lets you drag the thumb)
+  var sliding = false;
+  function follow(e) {
+    var r = when.getBoundingClientRect(); trip = null; away();
+    goal = start + clamp(Math.round((e.clientX - r.left - PAD) / (r.width - 2 * PAD) * 1440), 0, 1439) * MIN;
+  }
+  when.addEventListener("pointerdown", function (e) { if (e.button) return; sliding = true; try { when.setPointerCapture(e.pointerId); } catch (x) {} follow(e); });
+  when.addEventListener("pointermove", function (e) { if (sliding) follow(e); });
+  ["pointerup", "pointercancel"].forEach(function (n) { when.addEventListener(n, function () { sliding = false; }); });
+  when.addEventListener("input", function () { if (sliding) return; away(); trip = null; goal = start + when.value * MIN; });
+  sw.addEventListener("click", function () { var up = sunAlt(goal) > -.833; away(); travel(start + (up ? 23 : 13) * 36e5); });
   $("now").addEventListener("click", function () { travel(Date.now()); live = true; body.classList.add("live"); });
 
-  marks(); addEventListener("resize", size); size(); requestAnimationFrame(frame);
+  addEventListener("resize", function () { marks(); size(); }); marks(); size(); requestAnimationFrame(frame);
   window.__sky = { // for captures and checks
     at: function (min) { away(); trip = null; T = lag = goal = start + min * MIN; draw(performance.now()); }, sunAlt: sunAlt, moon: function (ms) { var a = sidereal(ms), h = turn(moon(ms), Math.cos(a), Math.sin(a)); return [Math.atan2(h[0], h[1]) / R, Math.asin(h[2]) / R]; }, sun: function (ms) { var a = sidereal(ms), h = turn(sun(ms), Math.cos(a), Math.sin(a)); return [Math.atan2(h[0], h[1]) / R, Math.asin(h[2]) / R]; }, start: start };
 })();
