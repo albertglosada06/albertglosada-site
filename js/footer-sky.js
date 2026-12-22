@@ -66,6 +66,9 @@
      screen lifts over the ink. Deepened 22 Dec after Albert's contrast check. */
   var DAY = [[0, "rgb(15,130,155)"], [0.35, "rgb(4,111,135)"], [0.6, "rgb(0,103,129)"], [0.8, "rgb(0,95,121)"], [1, "rgb(0,91,119)"]];
   var DUSK = [[0, "rgba(0,0,0,0)"], [0.45, "rgb(3,1,3)"], [0.8, "rgb(15,6,7)"], [1, "rgb(36,16,15)"]];     // -> #33201f, warm
+  /* Night in the day/night test (Albert 22 Dec: the near-black made the stars feel harsh): a deep blue night, lighter
+     at the top like the day, #1d2b45 -> #172339 -> #121c2f -> #0f1828, with the same mist, faint. */
+  var NIGHT = [[0, "rgb(13,28,56)"], [0.35, "rgb(6,19,43)"], [0.7, "rgb(1,12,32)"], [1, "rgb(0,8,25)"]];
   var T;
   try {
     var mt = location.search.match(/[?&]skyt=([^&#]*)/);
@@ -237,7 +240,7 @@
     if (!LIFT) return;
     lc.globalCompositeOperation = "lighter";                                               // the phases add up
     var k = 1 - 0.6 * PH.dusk;                                                             // the glow takes over the horizon
-    [[LIFT, PH.night * k], [DAY, PH.day * k], [DUSK, PH.dusk]].forEach(function (L) {
+    [[MIX ? NIGHT : LIFT, PH.night * k], [DAY, PH.day * k], [DUSK, PH.dusk]].forEach(function (L) {
       if (L[1] < 0.005) return;
       var lg = lc.createLinearGradient(0, 0, 0, H);
       L[0].forEach(function (s) { lg.addColorStop(s[0], s[1]); });
@@ -245,7 +248,8 @@
     });
     lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
     // the day mist lives in the lift, so a button's cleared box gets it back too (no darker box around buttons)
-    if (mist && PH.day > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = PH.day; lc.drawImage(mist, 0, 0); lc.globalAlpha = 1; }
+    var mk = PH.day + (MIX ? 0.3 * PH.night : 0);
+    if (mist && mk > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = mk; lc.drawImage(mist, 0, 0); lc.globalAlpha = 1; }
   }
   var lastPhase = 0;
   function rephase(now) {
