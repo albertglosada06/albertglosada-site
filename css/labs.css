@@ -18,6 +18,10 @@ main.page__labs:not(#a):not(#b){
   & h1.notion-heading{margin:0 0 -8px!important;padding:0!important;font-size:28px!important;line-height:36px!important;font-weight:350!important;letter-spacing:-.02em!important;color:#8c8c8c!important;white-space:pre-line}
   & h1.notion-heading strong{display:inline-block;margin:0 0 14px -5px;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:96px!important;line-height:96px!important;font-weight:400!important;letter-spacing:-.02em!important;color:var(--ink,#111)!important}
 
+  /* the title's full stop blinks like a terminal cursor (wrapped by js/labs.js) */
+  & .ag-labs-dot{margin-left:.03em;animation:ag-labs-blink 1.2s step-end infinite} /* .03em = the "s." kerning lost with the wrap */
+  @media (prefers-reduced-motion:reduce){& .ag-labs-dot{animation:none}}
+
   /* experiment */
   & .notion-callout{position:relative;align-self:start;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
   & .notion-callout:not(.bg-gray-light,:nth-child(1 of .notion-callout)){grid-column:auto}
@@ -78,3 +82,4 @@ main.page__labs:not(#a):not(#b){
     & .ag-labs-strip{bottom:12px}
   }
 }
+@keyframes ag-labs-blink{0%{opacity:1}60%{opacity:0}}

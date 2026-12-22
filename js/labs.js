@@ -181,6 +181,11 @@
       if (!m) return;
       t.data = m[1]; s = document.createElement("span"); s.className = "ag-labs-go"; s.textContent = "\u2197"; a.appendChild(s);
     });
+    var name = root.querySelector("h1 strong"), end = name && name.lastChild; // "Labs.": the full stop gets a span, to blink
+    if (end && end.nodeType === 3 && /\.$/.test(end.data)) {
+      var dot = document.createElement("span");
+      end.data = end.data.slice(0, -1); dot.className = "ag-labs-dot"; dot.textContent = "."; name.appendChild(dot);
+    }
     agents(root);
     var band = root.querySelector(".notion-callout.bg-gray-light");
     if (band) { strip(band); pixels(band); }
