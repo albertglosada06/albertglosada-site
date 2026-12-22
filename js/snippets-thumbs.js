@@ -122,9 +122,14 @@
       function stp() { return (cards[1].offsetLeft - cards[0].offsetLeft) || 1; }
       function pos() { var tc = tr.getBoundingClientRect(), r0 = cards[0].getBoundingClientRect(); return (tc.left + tr.clientWidth / 2 - (r0.left + r0.width / 2)) / stp(); }
       var g20 = function () { gap20(ctl, cards[0], ds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); });
-      var was = null;
-      (function loop() {
-        requestAnimationFrame(loop);
+      var was = null, raf = 0;
+      /* the dots only follow the scroll while the carousel is on (or near) the screen */
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+        var on = es[es.length - 1].isIntersecting;
+        if (on && !raf) loop(); else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }, { rootMargin: "200px 0px" }).observe(s); else loop();
+      function loop() {
+        raf = requestAnimationFrame(loop);
         var playing = !!(pause && /pause/i.test(pause.textContent)) && !ctl.classList.contains("is-stopped");
         if (playing !== was) { was = playing; ic.className = "ag-i ag-i--" + (playing ? "pause" : "play"); pp.setAttribute("aria-label", playing ? "Pause autoplay" : "Play autoplay"); }
         var f = pos(), J = jump;
@@ -137,7 +142,7 @@
           var on = J ? i === J.b : i === cur;
           if (on) fi.style.transform = "scaleX(" + p + ")"; else if (k < .01) fi.style.transform = "scaleX(0)";
         });
-      })();
+      }
       return true;
     }
     var n = 0, iv = setInterval(function () { if (build() || ++n > 200) clearInterval(iv); }, 100);

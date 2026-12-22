@@ -196,13 +196,21 @@
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
     if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); }); }
-    if (V === "e") (function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
-      requestAnimationFrame(morph);
+    if (V === "e") {
+      var mr = 0;
+      /* only while the carousel is on (or near) the screen */
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+        var on = es[es.length - 1].isIntersecting;
+        if (on && !mr) morph(); else if (!on && mr) { cancelAnimationFrame(mr); mr = 0; }
+      }, { rootMargin: "200px 0px" }).observe(box); else morph();
+    }
+    function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
+      mr = requestAnimationFrame(morph);
       var f = tr.scrollLeft / (step() || 1), J = eJ;
       if (J && (Math.abs(f - J.b) < .02 || Date.now() - J.t > 2500)) J = eJ = null;
       var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
       eds.forEach(function (b, i) { var k = J ? (i === J.a ? 1 - jp : i === J.b ? jp : 0) : Math.max(0, 1 - Math.abs(f - i)); b.firstChild.style.width = (6 + 22 * k).toFixed(2) + "px"; b.firstChild.firstChild.style.opacity = k.toFixed(3); });
-    })();
+    }
     /* A carousel the reader hasn't touched starts on its first card (21 Dec 2026, same guard as the case carousels in
        site-body, PR #48): any scroll of an untouched track is a browser re-snap after a layout change, so undo it. */
     var touched = false;

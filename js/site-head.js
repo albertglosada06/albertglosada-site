@@ -353,8 +353,37 @@ try{
   const projectsHeading = ".page__index #block-18b4d7c81f4947f89b58ae2380662954";
   let projectsFrame;
 
+  // Glide to the projects band, re-measured on every frame (images and carousels above it may still settle).
+  // Same curve as the case index; a wheel, touch or key from the reader stops it.
+  let glideStop = null, menuUntil = 0;
+  function glideTo(measure) {
+    if (glideStop) glideStop();
+    const y0 = window.scrollY, root = document.documentElement;
+    const duration = Math.min(900, Math.max(380, 260 + Math.sqrt(Math.abs(measure())) * 9));
+    let start = 0, frame = 0;
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+    glideStop = function () {
+      cancelAnimationFrame(frame);
+      root.style.scrollBehavior = "";
+      for (const type of events) window.removeEventListener(type, glideStop, true);
+      glideStop = null;
+    };
+    for (const type of events) window.addEventListener(type, glideStop, { capture: true, passive: true });
+    root.style.scrollBehavior = "auto";
+    frame = requestAnimationFrame(function step(now) {
+      if (!start) start = now;
+      const p = Math.min(1, (now - start) / duration);
+      const eased = p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+      const target = window.scrollY + measure();
+      window.scrollTo({ top: Math.round(y0 + (target - y0) * eased), behavior: "instant" });
+      if (p < 1) frame = requestAnimationFrame(step); else glideStop();
+    });
+  }
+
   function scheduleProjectsScroll(fromMenu = false) {
     if (!fromMenu && !isProjectsHash(location.hash)) return;
+    // The hash change of a menu click on the home also lands here: the click has its own glide.
+    if (!fromMenu && performance.now() < menuUntil) return;
 
     cancelAnimationFrame(projectsFrame);
     const deadline = performance.now() + 4000;
@@ -372,8 +401,12 @@ try{
       // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
       const band = document.querySelector(".page__index .ht-caseband");
       const navH = navbar ? navbar.getBoundingClientRect().height : 0;
-      const top = band ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
-      window.scrollBy({ top: top, behavior: "instant" });
+      const measure = function () {
+        return band && band.isConnected ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
+      };
+      // From the menu on the home itself it glides; arriving from another page it lands there directly.
+      if (fromMenu && !matchMedia("(prefers-reduced-motion: reduce)").matches) glideTo(measure);
+      else if (!glideStop) window.scrollBy({ top: measure(), behavior: "instant" });
       tidyProjectsHash();
     }
     projectsFrame = requestAnimationFrame(function () {
@@ -409,7 +442,9 @@ try{
       location.assign(destination.href);
       return;
     }
-    setTimeout(function () { scheduleProjectsScroll(true); }, 150);
+    menuUntil = performance.now() + 1500;
+    // on the phone the menu folds first (it keeps the frame loop waiting until it is gone)
+    setTimeout(function () { scheduleProjectsScroll(true); }, phone.matches ? 150 : 0);
   }, true);
 
   window.addEventListener("hashchange", function () { scheduleProjectsScroll(); });
@@ -558,17 +593,17 @@ var NX=(function(){
  // of the whole card around the shrinking pill (a white card that flickered, 16 Dec 2026). It fades back once the clip is done.
  +".ag-next.agn-flat{filter:none}"
  +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:var(--ink,#111);-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
- +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;transition:opacity .22s ease}"
- +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease}"
+ +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;-webkit-clip-path:var(--clip,none);clip-path:var(--clip,none);transition:opacity .32s "+E+",-webkit-clip-path .4s "+E+",clip-path .4s "+E+"}"
+ +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease,-webkit-clip-path .4s "+E+",clip-path .4s "+E+"}"
  +".ag-next .agn-th{flex:0 0 auto;align-self:stretch;width:96px;height:auto;min-height:73px;border-radius:8px;background:#2a2a2a;overflow:hidden;position:relative;transition:transform .5s "+E+"}"
  +".ag-next .agn-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;margin:0;padding:0}"
  +".ag-next .agn-th::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.12)}"
  +".ag-next .agn-tx{min-width:0;flex:0 1 auto;transition:transform .45s "+E+" .05s}"
  +".ag-next .agn-k{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;font-weight:400;color:rgba(255,255,255,.6)}"
  +".ag-next .agn-t{display:block;margin-top:2px;max-width:260px;font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;white-space:normal;text-wrap:pretty}"
- +".ag-next .agn-ar{flex:0 0 20px;width:20px;height:20px;margin-left:8px;background:#fff;-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .45s "+E+" .1s}"
+ +".ag-next .agn-ar{flex:0 0 20px;width:20px;height:20px;margin-left:8px;background:#fff;-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .15s "+E+"}"
   +".ag-next,.ag-next *{letter-spacing:0!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
- +".ag-toc-pill.agn-fade>*{opacity:0;transition:opacity .12s ease}.ag-toc-pill>*{transition:opacity .18s ease}"
+ +".ag-toc-pill.agn-fade>*{opacity:0;transition:opacity .12s ease}.ag-toc-pill>*{transition:opacity .15s ease}"
  +".ag-next.agn-snap,.ag-next.agn-snap *,.ag-toc-pill.agn-snap,.ag-toc-pill.agn-snap>*{transition:none!important}"
  +".ag-next:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}"
  /* same fill, relief and hover as the index pill and the dark buttons (.ag-btn-dark in site-buttons.css), 16 Dec 2026: the pill morphs into this card */
@@ -597,10 +632,7 @@ var NX=(function(){
   var cur=norm(location.pathname),el=document.createElement("a");el.className="ag-toc ag-next";el.setAttribute("aria-label","Next project");
   el.innerHTML='<span class="agn-bg" aria-hidden="true"><span class="ag-lt"><i></i></span></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
   var B=el.querySelector(".agn-b"),ready=false,mode="",tm=0,done=false;
-  // pointer light follows the cursor (mouse/trackpad only; touch screens never get it)
-  if(window.matchMedia&&matchMedia("(hover:hover)").matches){var LT=el.querySelector(".ag-lt i");
-   el.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true});
-   el.addEventListener("pointerenter",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true})}
+  // the pointer light is moved by js/site-buttons.js, like every other dark button
   load(function(list){var n=choose(list,cur);if(!n)return;el.href=n.href;el.querySelector(".agn-k").textContent="Next project"+(n.co?" · "+n.co:"");
    el.querySelector(".agn-t").textContent=n.title;el.setAttribute("aria-label","Next project: "+n.title);
    // The thumbnail is an <img> fetched and decoded now, well before the reader reaches the credits, so the first
@@ -628,12 +660,12 @@ var NX=(function(){
      later(function(){if(mode!=="next")return;
       snap(function(){clip(pillClip(pill));el.classList.add("is-morph","agn-off","agn-flat","is-on");pill.classList.remove("is-on")},pill);
       requestAnimationFrame(function(){requestAnimationFrame(function(){if(mode!=="next")return;pill.classList.remove("agn-fade");clip();
-       later(function(){if(mode!=="next")return;el.classList.remove("agn-off");later(function(){if(mode==="next")el.classList.remove("agn-flat")},200)},260)})})},120)}
+       later(function(){if(mode!=="next")return;el.classList.remove("agn-off");later(function(){if(mode==="next")el.classList.remove("agn-flat")},400)},60)})})},90)}
     else if(m==="index"&&p==="next"){el.classList.add("agn-off","agn-flat");
      later(function(){if(mode!=="index")return;clip(pillClip(pill));
       later(function(){if(mode!=="index")return;
        snap(function(){pill.classList.add("agn-fade","is-on");el.classList.remove("is-on","is-morph")},pill);
-       requestAnimationFrame(function(){requestAnimationFrame(function(){pill.classList.remove("agn-fade")})})},400)},120)}
+       requestAnimationFrame(function(){requestAnimationFrame(function(){pill.classList.remove("agn-fade")})})},340)},40)}
     else if(m==="next"){toB();snap(function(){clip();el.classList.remove("is-morph","agn-off","agn-flat")});pill.classList.remove("is-on");pill.classList.remove("agn-fade");el.classList.add("is-on")}
     else{pill.classList.remove("agn-fade");el.classList.remove("is-morph","agn-off","agn-flat","is-on");pill.classList.toggle("is-on",m==="index")}},
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},

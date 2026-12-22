@@ -312,11 +312,11 @@ try {
                         var a = t.getBoundingClientRect(), n = e.getBoundingClientRect();
                         return a.top - n.top || a.left - n.left;
                       });
-                      var e = performance.now(), a = Math.min(100, Math.max(0, (window.__atLast || 0) + 100 - e));
+                      var e = performance.now(), q = window.__agFast && window.__agFast(), a = q ? 0 : Math.min(60, Math.max(0, (window.__atLast || 0) + 60 - e)), c = "560ms cubic-bezier(.22,1,.36,1) ";
                       i.forEach(function(n, o) {
-                        var i = Math.round(Math.min(a + 100 * o, 300));
+                        var i = q ? 0 : Math.round(Math.min(a + 60 * o, 180));
                         window.__atLast = e + i, t(n, {
-                          transition: "opacity 300ms ease-out " + i + "ms,filter 300ms ease-out " + i + "ms,transform 300ms ease-out " + i + "ms"
+                          transition: "opacity " + c + i + "ms,filter " + c + i + "ms,transform " + c + i + "ms"
                         }), requestAnimationFrame(function() {
                           requestAnimationFrame(function() {
                             t(n, {
@@ -329,7 +329,7 @@ try {
                           [ "opacity", "filter", "transform", "transition" ].forEach(function(t) {
                             n.style.removeProperty(t);
                           });
-                        }, 400 + i);
+                        }, 660 + i);
                       }), i = [];
                     }, 40));
                   });
@@ -340,7 +340,7 @@ try {
                   t(e, {
                     opacity: "0",
                     filter: "blur(4px)",
-                    transform: e.getBoundingClientRect().top < innerHeight ? "none" : "translateY(12px)",
+                    transform: e.getBoundingClientRect().top < innerHeight ? "none" : "translateY(10px)",
                     transition: "none"
                   }), p.observe(e);
                 });

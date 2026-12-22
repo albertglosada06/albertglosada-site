@@ -84,6 +84,9 @@
   var bar = null;
   var pageEl = null;
   var dlg, scroller, root, sheet, skel, pill, xbtn, bg, mini = null, origin = null, open = false, busy = false, lastFocus = null;
+  /* closing while it is still opening: "rise" is the opening that can be played backwards, "back" says it is going backwards,
+     "later" keeps a close asked for in the last moment (the text fading in) */
+  var rise = null, back = false, later = false, closing = false;
 
   var ICON = function (d, vb) {
     return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || "0 0 24 24") + '"><path d="' + d + '"/></svg>') + "\")";
@@ -313,7 +316,7 @@
         var l = pill.querySelector(":scope > .ag-lt");
         if (!l) { l = document.createElement("span"); l.className = "ag-lt"; l.setAttribute("aria-hidden", "true"); l.appendChild(document.createElement("i")); pill.appendChild(l); pill.classList.add("ag-lt-on"); }
         var r = pill.getBoundingClientRect();
-        l.firstChild.style.left = (e.clientX - r.left) + "px"; l.firstChild.style.top = (e.clientY - r.top) + "px";
+        l.firstChild.style.translate = (e.clientX - r.left) + "px " + (e.clientY - r.top) + "px";
       };
       pill.addEventListener("pointerover", lt, { passive: true });
       pill.addEventListener("pointermove", lt, { passive: true });
@@ -636,7 +639,10 @@
       { left: R.l + "px", top: R.t + "px", width: R.w + "px", height: R.h + "px", transform: "none", borderRadius: sn.r, boxShadow: SH_BIG, backgroundColor: sn.dark ? "#111" : "#fff" }
     ], { duration: 600, easing: MINI_EASE, fill: "forwards" });
     sn.el.animate([{ transform: place(sn, from.w) }, { transform: place(sn, R.w, d) }], { duration: 600, easing: MINI_EASE, fill: "forwards" });
+    rise = ga;
     var end = function () {
+      rise = null;
+      if (back) { g.remove(); face.style.opacity = ""; shut(); return; }
       face.style.opacity = "";
       sheet.classList.add("agr-landed");
       /* the copy and the page are the same picture: the card just goes */
@@ -710,7 +716,7 @@
       origin = !mini && fromRect && ANIM === "card" && fromRect.width ? { l: fromRect.left + fromRect.width / 2 - 12, t: fromRect.top + fromRect.height / 2 - 17, w: 24, h: 34 } : null;
       showChrome(rm, ANIM === "card" ? (mini ? 600 : origin ? 640 : 300) : 300, !!origin);
       fromMenu = !!viaMenu;
-      var done = function () { busy = false; sheet.classList.add("agr-landed"); if (fromMenu) hideMenu(); };
+      var done = function () { rise = null; if (back) { shut(); return; } busy = false; sheet.classList.add("agr-landed"); if (fromMenu) hideMenu(); if (later) { later = false; close(); } };
 
       if (rm) { fade(sheet, { opacity: 0 }, { opacity: 1 }, 200).finished.then(done, done); return; }
 
@@ -721,7 +727,8 @@
       }
 
       if (!mini && !origin) {
-        fade(sheet, { opacity: 0, transform: "translateY(56px)" }, { opacity: 1, transform: "none" }, 460).finished.then(done, done);
+        rise = fade(sheet, { opacity: 0, transform: "translateY(56px)" }, { opacity: 1, transform: "none" }, 460);
+        rise.finished.then(done, done);
         return;
       }
 
@@ -746,7 +753,10 @@
       var sk = g.firstChild;
       /* the lines leave right away, before the card has grown (the close brings them back only in its last moment) */
       if (sk) sk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SK_MS, easing: "ease-out", fill: "forwards" });
+      rise = ga;
       ga.finished.then(function () {
+        rise = null;
+        if (back) { g.remove(); face0.style.opacity = ""; shut(); return; }
         face0.style.opacity = "";
         sheet.classList.add("agr-landed");
         /* only the text fades in: the white sheet itself is opaque from the first frame, so the stacked sheets behind never show through it */
@@ -760,8 +770,30 @@
     });
   }
 
+  /* the end of a close that played the opening backwards */
+  function shut() {
+    back = later = false;
+    dlg.close();
+    document.documentElement.classList.remove("agr-lock");
+    sheet.classList.remove("agr-landed");
+    if (mini) mini.style.visibility = "";
+    open = busy = false;
+    dlg.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
   function close() {
+    if (open && busy && !back && dlg.open && !closing) {
+      if (!rise) { later = true; return; }
+      back = true;
+      dlg.getAnimations({ subtree: true }).forEach(function (x) {
+        if (window.CSSTransition && x instanceof CSSTransition || window.CSSAnimation && x instanceof CSSAnimation) return;
+        if (x.playState === "finished" && x !== rise && !x.effect.getComputedTiming().fill.match(/forwards|both/)) return;
+        x.reverse();
+      });
+      return;
+    }
     if (!open || busy) return;
+    closing = true;
     busy = true;
     var rm = RM.matches, ms = rm ? 150 : 280;
     var finish = function () {
@@ -769,7 +801,7 @@
       document.documentElement.classList.remove("agr-lock");
       sheet.style.transformOrigin = "";
       if (mini) mini.style.visibility = "";
-      open = busy = false;
+      open = busy = closing = false;
       if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
     };
     sheet.classList.remove("agr-landed");
