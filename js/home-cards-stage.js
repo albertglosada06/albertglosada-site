@@ -6,6 +6,8 @@
  *   ?hcs=c  dark stage for Docplanner, Cabify as a row of three (needs the carousel off,
  *           so the page reloads once with &cc=0)
  *   ?hcs=l  layout of c on white cards (today's colours)
+ *   ?hcs=i  today's home, photo inset 6px in the card (card 12, photo 6)
+ *   ?hcs=j  same with card 16, inset 8, photo 8
  *   ?hcs=0  off
  *   ?hts=40 card titles and big numbers at today's title size (40), default 44
  *   ?hm=1   big result number (works with or without ?hcs), ?hm=0 off
@@ -20,7 +22,7 @@
       if (m) { if (m[1] === "0") ss.removeItem(key); else ss.setItem(key, m[1]); }
       return ss.getItem(key);
     }
-    var V = flag("hcs", "agHcs", "[acl0]"), HM = flag("hm", "agHm", "[01]");
+    var V = flag("hcs", "agHcs", "[acijl0]"), HM = flag("hm", "agHm", "[01]");
     // ?hts=40 = today's card title size (40/44), default 44/50 = hero H1 and "Selected work".
     var T40 = flag("hts", "agHts", "40|44|0") === "40";
     var TFS = T40 ? 40 : 44, TLH = T40 ? 44 : 50, TLS = T40 ? "-.05em" : "-.03em";
@@ -45,12 +47,13 @@
       "cabify-offer": "#0f3a31"
     };
     // ?hcs=l = layout of c on today's white cards (ink text, today's shadow and hairline).
+    var S = V === "a" || V === "c" || V === "l", INS = V === "i" || V === "j";
     var DARK = V === "a" || V === "c", TRIO = V === "c" || V === "l";
     var on = DARK ? "rgba(255,255,255,.78)" : "var(--muted,#6b6b6b)";
     var tx = DARK ? "#fff" : "#252525", sub = DARK ? "rgba(255,255,255,.7)" : "var(--text,#4a4a4a)";
     var css = "";
 
-    if (V) {
+    if (S) {
       css +=
         C + "{display:grid!important;grid-template-columns:5fr 7fr!important;height:clamp(460px,calc((100vh - 64px) * .66),540px)!important;min-height:0!important;border-radius:16px!important;overflow:hidden!important;" + (DARK ? "box-shadow:none!important" : "background:var(--surface,#fff)!important") + "}" +
         (DARK ? C + " > .ht-cardborder{display:none!important}" : C + " > .ht-cardborder{border-radius:16px!important}") +
@@ -80,6 +83,18 @@
         C + " .property-49655b40," + C + " .property-49655b40 *{font-size:15px!important;line-height:22px!important}}";
     }
 
+    // ?hcs=i / ?hcs=j: today's home exactly (sizes, 50/50, alternating, carousel), only the photo
+    // sits inside the card with a concentric radius. i = card 12, inset 6, photo 6 (site radius);
+    // j = card 16, inset 8, photo 8 (like the stage tests); phones j = 16 / 6 / 10.
+    if (INS) {
+      // Today the photo/video is absolutely placed over its half of the card (the span is
+      // display:contents). Inset it with padding (object-fit works inside the content box)
+      // and clip the padding away with a rounded inset, so sizes and positions stay as today.
+      var CR = V === "i" ? 12 : 16;
+      css += C + "," + C + " > .ht-cardborder{border-radius:" + CR + "px!important}" +
+        C + " :is(.notion-collection-card__cover,video.ht-cv){box-sizing:border-box!important;background:transparent!important}";
+    }
+
     if (TRIO) {
       css +=
         "@media (min-width:769px){" +
@@ -105,7 +120,7 @@
         C + " .hcs-lab{display:block!important;color:" + lab + "!important;font-size:16px!important;line-height:24px!important}" +
         CAB + " .hcs-num{font-size:" + (TRIO ? "32px" : "48px") + "!important;line-height:" + (TRIO ? "32px" : "48px") + "!important}" +
         "@media (max-width:768px){" + C + " .hcs-num{font-size:40px!important;line-height:40px!important}}";
-      if (!V) css += C + " .notion-collection-card__content{display:flex!important;flex-direction:column!important}";
+      if (!S) css += C + " .notion-collection-card__content{display:flex!important;flex-direction:column!important}";
     }
 
     var st = document.createElement("style");
@@ -152,14 +167,14 @@
         force(el, { "text-box": TRIM });
         [].forEach.call(el.querySelectorAll("div,p"), function (d) { force(d, { "text-box": TRIM }); });
       }
-      if (t && V) { trim(t); force(t, { display: "block" }); }
+      if (t && S) { trim(t); force(t, { display: "block" }); }
       var box = c.querySelector(".notion-collection-card__content");
-      if (box && V) force(box, { gap: "0px", "row-gap": "0px" });
-      if (V) [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__file"), function (f) { force(f, { display: "none" }); });
+      if (box && S) force(box, { gap: "0px", "row-gap": "0px" });
+      if (S) [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__file"), function (f) { force(f, { display: "none" }); });
       [].forEach.call(c.querySelectorAll(".notion-collection-card__content > .notion-property__text"), function (e) {
         if (e.classList.contains("hcs-m")) force(e, { order: "3", "margin-top": "auto", "padding-top": gapSM, display: "block" });
         else if (e.classList.contains("property-49655b40")) {
-          if (V) { force(e, { "margin-top": gapTS, "padding-top": "0px" }); trim(e); }
+          if (S) { force(e, { "margin-top": gapTS, "padding-top": "0px" }); trim(e); }
         } else force(e, { display: "none" });   // scope line hidden while the number is big
       });
       [].forEach.call(c.querySelectorAll(".hcs-num"), function (e) {
@@ -177,15 +192,21 @@
       var big = 0;
       [].forEach.call(cards, function (c) {
         var isTrio = TRIO && /^block-work-cabify/.test(c.id);
-        c.classList.toggle("hcs-flip", !!V && !isTrio && (big++ % 2 === 1));
+        c.classList.toggle("hcs-flip", S && !isTrio && (big++ % 2 === 1));
       });
       [].forEach.call(cards, function (c) {
         // Safari doesn't clip a playing <video> with the parent's radius: give the media its own
         // concentric clip (card 16 - inset 8 = 8; phones 16 - 6 = 10).
         var r = phone.matches ? "10px" : "8px";
-        if (V) [].forEach.call(c.querySelectorAll(".notion-collection-card__cover, video.ht-cv"), function (m) {
+        if (S) [].forEach.call(c.querySelectorAll(".notion-collection-card__cover, video.ht-cv"), function (m) {
           force(m, { "border-radius": r, "clip-path": "inset(0 round " + r + ")" });
         });
+        if (INS) {
+          var gi = V === "i" || phone.matches ? 6 : 8, mr = V === "i" ? 6 : (phone.matches ? 10 : 8);
+          [].forEach.call(c.querySelectorAll(".notion-collection-card__cover, video.ht-cv"), function (m) {
+            force(m, { padding: gi + "px", "border-radius": "0px", "clip-path": "inset(" + gi + "px round " + mr + "px)" });
+          });
+        }
         if (DARK) [].forEach.call(c.querySelectorAll(".ht-scope"), function (s) {
           s.style.setProperty("color", on, "important");
         });
