@@ -41,7 +41,10 @@
                           sunset and sunrise, mixed with whatever day/night share that moment has.
        night (noche):     the live sky.
      Phases blend: a visitor watching at sunset sees it change slowly (re-checked every minute). */
-  var DAY = [[0, "rgba(0,0,0,0)"], [0.4, "rgb(1,2,4)"], [0.75, "rgb(3,8,15)"], [1, "rgb(7,18,33)"]];       // -> #182230 at the bottom
+  /* Day (22 Dec, Albert's reference: a teal sky with mist and white specks, "da muy buen rollo"): the ink turns a clear
+     teal, lighter and misty at the top, deeper at the bottom so white copy keeps its contrast (subtitle area >= 4.5:1).
+     Targets #2596ad -> #1a8ba4 -> #13809a -> #0e7590, written as screen lifts over the ink. */
+  var DAY = [[0, "rgb(21,142,167)"], [0.35, "rgb(10,131,158)"], [0.7, "rgb(2,119,147)"], [1, "rgb(0,108,136)"]];
   var DUSK = [[0, "rgba(0,0,0,0)"], [0.45, "rgb(3,1,3)"], [0.8, "rgb(15,6,7)"], [1, "rgb(36,16,15)"]];     // -> #33201f, warm
   var T;
   try {
@@ -92,6 +95,7 @@
     return { night: night, day: 1 - night, dusk: dusk };
   }
   var PH = phase(), SB = 0.4 + 0.6 * PH.night;
+  function isDay() { return PH.day > 0.5; }
 
   /* Star colours: mostly warm white, a few blush, peach and cool ones, like a real sky seen through warm air. */
   var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [252, 200, 212], [252, 200, 212], [246, 208, 168], [214, 224, 255]];
@@ -105,7 +109,7 @@
 
   /* Stars that are born and fade away (a few at a time, 5-10 s each), and now and then a star that glints:
      brightens with a faint halo for ~1.5 s. Both keep the sky alive without anything ever popping (Albert 20 Dec). */
-  var born = [], glints = [], nextGlint = 0;
+  var born = [], glints = [], nextGlint = 0, specks = [], mist;
   function newStar(now, spread) {
     var c = TINTS[Math.floor(Math.random() * TINTS.length)], y = Math.random() * H, life = 5000 + Math.random() * 5000;
     return { x: Math.random() * W, y: y, r: 0.35 + Math.random() * 0.35, a: (0.35 + Math.random() * 0.45) * topFade(y),
@@ -128,6 +132,7 @@
     stars = []; twinkle = []; glints = [];
     born = []; var nb = Math.round(n * 0.05), nw = performance.now();
     for (var b = 0; b < nb; b++) born.push(newStar(nw, true));
+    buildDay(rand);
     for (var i = 0; i < n; i++) {
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
@@ -148,6 +153,29 @@
     stars.forEach(function (st) { dot(g, st, st.a); });
     return true;
   }
+  /* Day: white specks floating in the air (some soft and larger, like the reference), drifting very slowly; and a
+     soft mist along the top edge and the sides, never over the copy's middle. */
+  function buildDay(rand) {
+    specks = []; mist = null;
+    if (!isDay()) return;
+    var n = Math.round(W * H / (W < 700 ? 1500 : 1900));
+    for (var i = 0; i < n; i++) {
+      var s = rand(), y = rand() * H;
+      specks.push({ x: rand() * W, y: y, r: s < 0.7 ? 0.4 + rand() * 0.35 : s < 0.94 ? 0.75 + rand() * 0.5 : 1.3 + rand() * 0.9,
+        a: (0.3 + rand() * 0.5) * (0.35 + 0.65 * topFade(y)), soft: s >= 0.94, c: "rgb(255,255,255)",
+        vx: (rand() - 0.5) * 3, vy: -1 - rand() * 3.5, sp: 0.3 + rand() * 0.7, ph: rand() * 6.283 });
+    }
+    mist = document.createElement("canvas");
+    var mw = Math.ceil(W / 4) + 40, mh = Math.ceil(H / 4); mist.width = mw; mist.height = mh;
+    var m = mist.getContext("2d"), mr = rng(1222);
+    for (var k = 0; k < 22; k++) {
+      var side = mr(), cx = side < 0.6 ? mr() * mw : (side < 0.8 ? mr() * mw * 0.18 : mw * (0.82 + mr() * 0.18));
+      var cy = side < 0.6 ? mr() * mh * 0.22 : mr() * mh * 0.7, rr = (30 + mr() * 70) * Math.min(1, W / 1200);
+      var gg = m.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      gg.addColorStop(0, "rgba(225,246,246," + (0.12 + mr() * 0.12) + ")"); gg.addColorStop(1, "rgba(225,246,246,0)");
+      m.fillStyle = gg; m.beginPath(); m.arc(cx, cy, rr, 0, 6.283); m.fill();
+    }
+  }
   function paintLift() {
     var lc = lift.getContext("2d");
     lc.setTransform(DPR, 0, 0, DPR, 0, 0); lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1; lc.clearRect(0, 0, W, H);
@@ -161,13 +189,15 @@
       lc.globalAlpha = Math.min(1, L[1]); lc.fillStyle = lg; lc.fillRect(0, 0, W, H);
     });
     lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
+    // the day mist lives in the lift, so a button's cleared box gets it back too (no darker box around buttons)
+    if (mist && isDay()) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(mist, 0, 0, mist.width, mist.height, -20 * DPR, 0, mist.width * 4 * DPR, H * DPR); }
   }
   var lastPhase = 0;
   function rephase(now) {
     if (now - lastPhase < 60000) return; lastPhase = now;
     var p = phase();
     if (Math.abs(p.night - PH.night) + Math.abs(p.dusk - PH.dusk) < 0.01) return;
-    PH = p; SB = 0.4 + 0.6 * PH.night; if (W) paintLift();
+    PH = p; SB = 0.4 + 0.6 * PH.night; if (W) { buildDay(rng(20261222)); paintLift(); }
   }
   window.__agSkyPhase = function () { return { t: T, night: +PH.night.toFixed(3), day: +PH.day.toFixed(3), dusk: +PH.dusk.toFixed(3) }; }; // review aid
   function dot(g, st, a) {
@@ -229,6 +259,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
+    if (isDay()) { drawDay(t); return clearButtons(); }
     ctx.globalAlpha = SB; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
@@ -273,6 +304,22 @@
       glow.addColorStop(0, "rgba(255,252,248," + (0.9 * a) + ")"); glow.addColorStop(0.35, "rgba(255,252,248," + (0.35 * a) + ")"); glow.addColorStop(1, "rgba(255,252,248,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 6.283); ctx.fill();
     }
+    clearButtons();
+  }
+  function drawDay(t) {
+    var mv = still.matches ? 0 : 1;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (var i = 0; i < specks.length; i++) {
+      var p = specks[i], x = ((p.x + p.vx * t * mv) % W + W) % W, y = ((p.y + p.vy * t * mv) % H + H) % H;
+      var a = p.a * (0.75 + 0.25 * Math.sin(t * p.sp + p.ph)) * (0.35 + 0.65 * topFade(y));
+      if (p.soft) {
+        var g = ctx.createRadialGradient(x, y, 0, x, y, p.r * 1.8);
+        g.addColorStop(0, "rgba(255,255,255," + a + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, p.r * 1.8, 0, 6.283); ctx.fill();
+      } else dot(ctx, { x: x, y: y, r: p.r, c: p.c }, a);
+    }
+  }
+  function clearButtons() {
     // nothing ever lands on a button: screen would print it there (Albert 20 Dec)
     // (cleared to the bare background colour, so the box itself never shows)
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
@@ -292,7 +339,7 @@
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
     rephase(now);
-    if (now >= nextMeteor) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
+    if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
     draw(now);
   }
   function update() {
