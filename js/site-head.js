@@ -355,9 +355,10 @@ try{
 
   // Glide to the projects band, re-measured on every frame (images and carousels above it may still settle).
   // Same curve as the case index; a wheel, touch or key from the reader stops it.
-  let glideStop = null, menuUntil = 0;
+  let glideStop = null, holdStop = null, menuUntil = 0;
   function glideTo(measure) {
     if (glideStop) glideStop();
+    if (holdStop) holdStop();
     const y0 = window.scrollY, root = document.documentElement;
     const duration = Math.min(900, Math.max(380, 260 + Math.sqrt(Math.abs(measure())) * 9));
     let start = 0, frame = 0;
@@ -376,7 +377,28 @@ try{
       const eased = p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
       const target = window.scrollY + measure();
       window.scrollTo({ top: Math.round(y0 + (target - y0) * eased), behavior: "instant" });
-      if (p < 1) frame = requestAnimationFrame(step); else glideStop();
+      if (p < 1) frame = requestAnimationFrame(step); else { glideStop(); hold(measure, .2, 1500); }
+    });
+  }
+
+  // The page above can still change height after landing (band, fonts, hero), and Safari has no scroll anchoring: the title
+  // ended up cut by the navbar. Stay on the target for a moment, until the reader touches, scrolls or types.
+  // ease: share of the gap closed per frame (1 = at once, for an arrival from another page).
+  function hold(measure, ease, ms) {
+    if (holdStop) holdStop();
+    const until = performance.now() + ms, events = ["wheel", "touchstart", "keydown", "pointerdown"];
+    let frame = 0;
+    holdStop = function () {
+      cancelAnimationFrame(frame);
+      for (const type of events) window.removeEventListener(type, holdStop, true);
+      holdStop = null;
+    };
+    for (const type of events) window.addEventListener(type, holdStop, { capture: true, passive: true });
+    frame = requestAnimationFrame(function step() {
+      if (location.pathname !== "/" || performance.now() > until) return holdStop();
+      const gap = measure();
+      if (Math.abs(gap) > 1) window.scrollBy({ top: Math.sign(gap) * Math.max(1, Math.round(Math.abs(gap) * ease)), behavior: "instant" });
+      frame = requestAnimationFrame(step);
     });
   }
 
@@ -399,14 +421,19 @@ try{
 
       const navbar = document.querySelector(".super-navbar");
       // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
-      const band = document.querySelector(".page__index .ht-caseband");
+      // (looked up on every measure: on a fresh page the band is drawn after the first landing)
+      let band = null;
       const navH = navbar ? navbar.getBoundingClientRect().height : 0;
       const measure = function () {
+        if (!band || !band.isConnected) band = document.querySelector(".page__index .ht-caseband");
         return band && band.isConnected ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
       };
       // From the menu on the home itself it glides; arriving from another page it lands there directly.
       if (fromMenu && !matchMedia("(prefers-reduced-motion: reduce)").matches) glideTo(measure);
-      else if (!glideStop) window.scrollBy({ top: measure(), behavior: "instant" });
+      else if (!glideStop) {
+        window.scrollBy({ top: measure(), behavior: "instant" });
+        hold(measure, 1, 3000);
+      }
       tidyProjectsHash();
     }
     projectsFrame = requestAnimationFrame(function () {
