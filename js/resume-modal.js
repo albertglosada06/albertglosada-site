@@ -401,7 +401,7 @@
   /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a 1px bevel inside, kept subtle: Albert wanted it more elegant and the grey hid the skeleton),
      with one fine line outside and the usual soft drop; same on the dark sheet */
   var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 .5px rgba(48,44,32,.18),0 1px 2px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.10)";
-  var SH_PILE_AI = "0 0 0 .5px rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  var SH_PILE_AI = "0 0 0 1.5px #f5f5f3,0 0 0 2px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   /* the card that lands in the thumbnail ends with the thumbnail's own edge */
   if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
@@ -518,7 +518,7 @@
     /* ?rthumb=3 (Albert, 21 Dec, ref papero.dev back sheets): one sheet as today, with relief: a soft gradient, an inner light stroke
        and an outer stroke, so it lifts off the band and the black button (white sheet and dark Markdown sheet alike) */
     ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fcfcfb,#f6f6f4);box-shadow:" + SH_PILE + "}" +
-    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#333,#1a1a1a 55%,#141414);box-shadow:" + SH_PILE_AI + "}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#3a3a3a,#262626 55%,#202020);box-shadow:" + SH_PILE_AI + "}" +
     /* the light edge is one ring that fades from the top down, so it never ends abruptly at the corners (a 1px inset offset did) */
     ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:block;content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;box-shadow:none;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.09) 30%,rgba(255,255,255,.05));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}" +
     /* the skeleton multiplies on the paper, so its pills keep their contrast down to the slightly darker foot of the sheet (Albert) */
