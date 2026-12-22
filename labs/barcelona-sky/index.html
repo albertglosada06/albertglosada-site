@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Barcelona sky</title>
+<meta name="claude:search" content="A full-screen, interactive sky over the Barcelona skyline, seen from the sea looking north. Drag to turn the real stars around Polaris and travel through a whole day: dusk, night and dawn, with a large clock. Similar to a small planetarium or an ambient clock.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css">
+<style>
+/* Tokens copied from css/site-components.css: this page lives outside the site, so it cannot inherit them. */
+:root{--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--ease-out:cubic-bezier(.22,1,.36,1);--space-2:8px;--space-4:16px;--space-5:24px;--focus-width:2px;--focus-offset:2px;--type-caption:13px;--type-caption-lh:20px;--sea:112px;--hour:min(240px,26.6vw,26vh);--mono:"Geist Mono Variable","Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#121c2f;color:var(--on-dark)}
+body{position:relative;font:400 var(--type-caption)/var(--type-caption-lh) var(--mono);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#sky.held{cursor:grabbing}
+#city{position:absolute;left:50%;bottom:var(--sea);transform:translateX(-50%);display:block;height:auto;pointer-events:none;overflow:visible}
+#city .hills{fill-opacity:.22}#city .town{fill-opacity:.72}#city .near{fill-opacity:.35}
+#city .lights path{fill:#ffdcae;opacity:0;transition:opacity .5s}
+h1{position:absolute;top:var(--space-5);left:0;right:0;margin:0;font:inherit;line-height:32px;text-align:center;pointer-events:none}
+#time{position:absolute;inset:0 0 var(--sea);display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:var(--hour);line-height:1;font-weight:300;letter-spacing:-.06em;padding-right:.06em;font-variant-numeric:tabular-nums}
+#time i{position:relative;top:-.07em;margin:0 -.1em;font-style:normal}
+.live #time i{animation:colon 1s linear infinite}
+@keyframes colon{0%,49%{opacity:1}50%,100%{opacity:.25}}
+#hint{position:absolute;left:0;right:0;top:calc((100% - var(--sea))/2 + var(--hour)*.5 + var(--space-2));margin:0;text-align:center;color:var(--on-dark-text);pointer-events:none;transition:opacity .4s var(--ease-out)}
+.used #hint{opacity:0}
+#name{position:absolute;left:0;top:0;color:var(--on-dark-text);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+footer{position:absolute;left:0;right:0;bottom:0;height:var(--sea);display:flex;align-items:center;justify-content:center;gap:var(--space-5);padding:0 var(--space-5)}
+#rail{position:relative;flex:0 1 640px;height:44px}
+#rail input{position:absolute;inset:0;z-index:1;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+#rail input::-webkit-slider-runnable-track{height:44px;background:none}
+#rail input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:16px;border-radius:50%;background:#fff}
+#rail input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+#line{position:absolute;left:6px;right:6px;top:21.5px;height:1px}
+#rail span{position:absolute;top:29px;transform:translateX(-50%);color:var(--on-dark-text);white-space:nowrap}
+#rail span::before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:5px;background:currentColor}
+button{position:relative;flex:none;height:32px;margin:0;padding:0;border:0;border-radius:var(--radius-btn);background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2);color:var(--on-dark);font:inherit;cursor:pointer}
+button::after{content:"";position:absolute;inset:-6px}
+button:active{transform:scale(.96)}
+:focus-visible{outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset)}
+#switch{width:60px;color:rgba(255,255,255,.65)}
+#switch :is(b,span){position:absolute;left:2px;top:2px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:color .3s}
+#switch span+span{left:30px}
+#switch b{border-radius:6px;background:rgba(255,255,255,.2);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transform:translateX(28px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#switch[aria-checked=true] b{transform:none}
+#switch[aria-checked=true] b+span,#switch[aria-checked=false] span+span{color:#fff}
+#now{width:60px;transition:opacity .3s var(--ease-out),visibility .3s}
+.live #now{opacity:0;visibility:hidden}
+@media(max-width:600px){:root{--sea:136px}
+  footer{flex-wrap:wrap;gap:0 var(--space-2);padding:var(--space-2) var(--space-5);align-content:center}
+  #rail{flex:1 0 100%;order:-1;margin-bottom:var(--space-2)}
+  #now{position:absolute;left:calc(50% + 38px);bottom:20px}}
+@media(max-height:480px){#hint{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="live">
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg id="city" viewBox="0 0 1088 200" aria-hidden="true"></svg>
+<h1>Barcelona</h1>
+<div id="time"><span></span><i>:</i><span></span></div>
+<p id="hint">Turn the sky</p>
+<div id="name"></div>
+<footer>
+  <button id="switch" type="button" role="switch" aria-label="Daytime sky" aria-checked="false"><b></b>
+    <span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+    <span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span></button>
+  <div id="rail"><div id="line"></div><input id="when" type="range" min="0" max="1440" step="1" aria-label="Time in Barcelona, from noon to noon"></div>
+  <button id="now" type="button">Now</button>
+</footer>
+<script src="data.js"></script>
+<script src="sky.js"></script>
+</body>
+</html>
