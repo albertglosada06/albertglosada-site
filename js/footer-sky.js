@@ -31,7 +31,8 @@
     "main.super-content>.ag-skyband>canvas{position:absolute;top:0;height:100%;display:block}" +
     /* Day: the greys made for the ink are too faint on teal (strip #8a8a8a was 2.5:1, subtitle .72 about 3:1). White .9
        gives >= 4.5:1 from the subtitle down. The tonal LinkedIn button drops its white wash (white over teal turned it
-       grey, "apagado"): the canvas paints its box a brighter teal of the same hue instead (label >= 4.5:1). */
+       grey, "apagado"): its own fill is a dark teal that, under the sky's screen, reads as a brighter teal of the same hue
+       (label >= 4.5:1). In CSS, not on the canvas, so it fades in and moves with the button (Albert 22 Dec). */
     "html.ag-sky-day body p.portfolio-dark-copy,html.ag-sky-day body .portfolio-footer-text,html.ag-sky-day body .site-footer.ag-strip," +
     "html.ag-sky-day body .site-footer.ag-strip .site-footer__content,html.ag-sky-day body .site-footer.ag-strip .site-footer__content *," +
     "html.ag-sky-day body .site-footer.ag-strip button,html.ag-sky-day body .site-footer.ag-strip a{color:rgba(255,255,255,.9)!important}" +
@@ -49,7 +50,9 @@
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
-    "html.ag-sky-day body .portfolio-dark-copy .at-ghost,html.ag-sky-day body .portfolio-dark-copy .ht-ghost{background-color:transparent!important}";
+    "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){background-color:rgb(17,45,59)!important}" +
+    "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag):hover{background-color:rgb(17,61,83)!important}" +
+    "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag)::after{opacity:0!important}";
   /* Variant b lifts the ink towards a deep blue-violet at the bottom. Under screen, ink #111 + lift L = target T,
      so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
@@ -395,7 +398,6 @@
       var bb = btns[q], x = Math.max(0, Math.floor(bb.l * DPR)), y = Math.max(0, Math.floor(bb.t * DPR)),
           w = Math.min(cv.width, Math.ceil(bb.r * DPR)) - x, h = Math.min(cv.height, Math.ceil(bb.b * DPR)) - y;
       if (w > 0 && h > 0) { ctx.clearRect(x, y, w, h); ctx.drawImage(lift, x, y, w, h, x, y, w, h); }
-      if (bb.g && PH.day > 0.005) ghost(bb.g, PH.day * (bb.g.el.matches(":hover") ? 1.6 : 1));
     }
   }
 
