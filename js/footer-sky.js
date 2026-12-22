@@ -36,13 +36,14 @@
     "html.ag-sky-day body .site-footer.ag-strip .site-footer__content,html.ag-sky-day body .site-footer.ag-strip .site-footer__content *," +
     "html.ag-sky-day body .site-footer.ag-strip button,html.ag-sky-day body .site-footer.ag-strip a{color:rgba(255,255,255,.9)!important}" +
     "html.ag-sky-day main.super-content{--on-dark-text:rgba(255,255,255,.9)}" +
-    "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:flex;align-items:center;gap:0;width:60px;height:32px;padding:2px;margin:0;border:0;border-radius:999px;" +
+    "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:block;box-sizing:border-box;width:60px;height:32px;min-width:0;min-height:0;padding:0;margin:0;border:0;font-size:0;line-height:0;border-radius:999px;" +
     "background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);color:rgba(255,255,255,.5);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}" +
     "main.super-content>.ag-skytoggle::after{content:'';position:absolute;inset:-6px}" +
     "main.super-content>.ag-skytoggle:hover{background:rgba(255,255,255,.13)}" +
     "main.super-content>.ag-skytoggle:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}" +
-    ".ag-skytoggle__i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;transition:color .3s}" +
-    ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
+    ".ag-skytoggle__i{position:absolute;top:2px;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0;padding:0;line-height:0;transition:color .3s}" +
+    ".ag-skytoggle__sun{left:2px}.ag-skytoggle__moon{left:30px}.ag-skytoggle svg{display:block;flex:none;width:14px;height:14px;margin:0}" +
+    ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
@@ -194,16 +195,27 @@
         a: (0.3 + rand() * 0.5) * (0.35 + 0.65 * topFade(y)), soft: s >= 0.94, c: "rgb(255,255,255)",
         vx: (rand() - 0.5) * 3, vy: -1 - rand() * 3.5, sp: 0.3 + rand() * 0.7, ph: rand() * 6.283 });
     }
-    mist = document.createElement("canvas");
-    var mw = Math.ceil(W / 4) + 40, mh = Math.ceil(H / 4); mist.width = mw; mist.height = mh;
-    var m = mist.getContext("2d"), mr = rng(1222);
+    /* Full resolution (a quarter-size mist scaled up showed blocks, Albert 22 Dec), plus a faint random grain that
+       breaks the 8-bit banding of such soft gradients. Drawn once per size. */
+    mist = document.createElement("canvas"); mist.width = cv.width; mist.height = cv.height;
+    var m = mist.getContext("2d"), mr = rng(1222), mw = W + 80, mh = H;
+    m.setTransform(DPR, 0, 0, DPR, -40 * DPR, 0);
     for (var k = 0; k < 22; k++) {
       var side = mr(), cx = side < 0.6 ? mr() * mw : (side < 0.8 ? mr() * mw * 0.18 : mw * (0.82 + mr() * 0.18));
-      var cy = side < 0.6 ? mr() * mh * 0.22 : mr() * mh * 0.7, rr = (30 + mr() * 70) * Math.min(1, W / 1200);
+      var cy = side < 0.6 ? mr() * mh * 0.22 : mr() * mh * 0.7, rr = (120 + mr() * 280) * Math.min(1, W / 1200);
       var gg = m.createRadialGradient(cx, cy, 0, cx, cy, rr);
-      gg.addColorStop(0, "rgba(225,246,246," + (0.12 + mr() * 0.12) + ")"); gg.addColorStop(1, "rgba(225,246,246,0)");
+      gg.addColorStop(0, "rgba(225,246,246," + (0.12 + mr() * 0.12) + ")"); gg.addColorStop(0.5, "rgba(225,246,246," + (0.05 + mr() * 0.05) + ")"); gg.addColorStop(1, "rgba(225,246,246,0)");
       m.fillStyle = gg; m.beginPath(); m.arc(cx, cy, rr, 0, 6.283); m.fill();
     }
+    try {
+      var im = m.getImageData(0, 0, mist.width, mist.height), d = im.data;
+      for (var q = 0; q < d.length; q += 4) {
+        var n = Math.random() * 3.2;
+        if (d[q + 3] === 0) { d[q] = 225; d[q + 1] = 246; d[q + 2] = 246; }
+        d[q + 3] = Math.min(255, d[q + 3] + n);
+      }
+      m.putImageData(im, 0, 0);
+    } catch (e) {}
   }
   function paintLift() {
     var lc = lift.getContext("2d");
@@ -219,7 +231,7 @@
     });
     lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
     // the day mist lives in the lift, so a button's cleared box gets it back too (no darker box around buttons)
-    if (mist && PH.day > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = PH.day; lc.drawImage(mist, 0, 0, mist.width, mist.height, -20 * DPR, 0, mist.width * 4 * DPR, H * DPR); lc.globalAlpha = 1; }
+    if (mist && PH.day > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = PH.day; lc.drawImage(mist, 0, 0); lc.globalAlpha = 1; }
   }
   var lastPhase = 0;
   function rephase(now) {
