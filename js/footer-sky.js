@@ -333,7 +333,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
-    if (PH.day > 0.995) { drawDay(t); return clearButtons(); }
+    if (PH.day > 0.995) { drawDay(t); clearButtons(); return redHearts(); }
     ctx.globalAlpha = SB; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
@@ -379,7 +379,27 @@
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 6.283); ctx.fill();
     }
     if (PH.day > 0.005) { drawDay(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-    clearButtons();
+    clearButtons(); redHearts();
+  }
+  /* The hearts' red on hover must be the same red day and night (Albert 22 Dec). The sky's screen blend would turn it
+     coral on teal, so while they are red the canvas is cut out in their exact shape (the hole shows the red as is),
+     scaled by each heart's own opacity so the floating ones fade cleanly. */
+  var HEART = typeof Path2D === "function" ? new Path2D("M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z") : null;
+  function redHearts() {
+    if (!HEART || !MIX || !foot) return;
+    var base = foot.querySelector(".site-footer__heart-base");
+    if (!base || getComputedStyle(base).color !== "rgb(240, 71, 60)") return;
+    var o = cv.getBoundingClientRect();
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    foot.querySelectorAll(".site-footer__heart-base svg, .site-footer__floating-heart svg").forEach(function (sv) {
+      var r = sv.getBoundingClientRect(); if (!r.width) return;
+      var op = 1, e = sv;
+      while (e && e !== foot) { op *= +getComputedStyle(e).opacity; e = e.parentElement; }
+      if (op < 0.01) return;
+      ctx.setTransform(DPR * r.width / 24, 0, 0, DPR * r.height / 24, (r.left - o.left) * DPR, (r.top - o.top) * DPR);
+      ctx.globalAlpha = Math.min(1, op); ctx.fill(HEART);
+    });
+    ctx.restore();
   }
   function drawDay(t) {
     var mv = still.matches ? 0 : 1;
