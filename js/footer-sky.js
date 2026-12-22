@@ -52,7 +52,11 @@
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){background-color:rgb(17,45,59)!important}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag):hover{background-color:rgb(17,61,83)!important}" +
-    "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag)::after{opacity:0!important}";
+    "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag)::after{opacity:0!important}" +
+    /* While the switch crossfades the sky (900 ms, ease in-out), the button and the copy follow at the same pace. */
+    "html.ag-sky-swap body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){transition:background-color .9s ease-in-out,color .9s ease-in-out!important}" +
+    "html.ag-sky-swap body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag)::after{transition:opacity .9s ease-in-out!important}" +
+    "html.ag-sky-swap body :is(.portfolio-dark-copy,.portfolio-footer-text,.site-footer.ag-strip),html.ag-sky-swap body :is(.portfolio-dark-copy,.portfolio-footer-text,.site-footer.ag-strip) *:not(.at-ghost):not(.ht-ghost){transition:color .9s ease-in-out!important}";
   /* Variant b lifts the ink towards a deep blue-violet at the bottom. Under screen, ink #111 + lift L = target T,
      so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
@@ -432,6 +436,10 @@
   function goMix(to, animate) {
     mixFrom = mixT; mixTo = to; mixAt = performance.now();
     if (!animate || still.matches || !running) { mixT = to; setMix(); }
+    if (animate && !still.matches) {
+      root.classList.add("ag-sky-swap"); clearTimeout(goMix.t);
+      goMix.t = setTimeout(function () { root.classList.remove("ag-sky-swap"); }, 1000);
+    }
     root.classList.toggle("ag-sky-day", to === 1);
     if (tg) { tg.setAttribute("aria-checked", to === 1 ? "true" : "false"); tg.classList.toggle("is-day", to === 1); }
     if (!running && W) draw(performance.now());
