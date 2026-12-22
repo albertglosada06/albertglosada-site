@@ -169,6 +169,33 @@
     })();
   })();
 
+  /* The sky and the bricks can be used in their own card: js/labs-play.js, fetched only here. */
+  var here = document.currentScript && document.currentScript.src;
+  function play(root) {
+    var cards = [["sky", '/#block'], ["bricks", '/about#block']].map(function (k) {
+      var a = root.querySelector('.notion-callout h2 a[href*="' + k[1] + '"]');
+      return a && [k[0], a.closest(".notion-callout__content")];
+    }).filter(Boolean);
+    if (!cards.length || !here) return;
+    function put() {
+      if (!root.isConnected || !window.__agLabsPlay) return;
+      cards.forEach(function (c) {
+        var host = document.createElement("div"), cap = c[0] === "bricks" && c[1].querySelector("figcaption"), hint;
+        host.className = "ag-labs-play";
+        c[1].insertBefore(host, c[1].firstChild);
+        window.__agLabsPlay[c[0]](host);
+        if (cap && cap.textContent.trim()) { // the image's caption in Notion doubles as the hint, until it is used
+          hint = document.createElement("span"); hint.className = "ag-labs-hint"; hint.textContent = cap.textContent.trim(); host.appendChild(hint);
+          host.addEventListener("pointerdown", function (e) { if (e.target.closest(".ag-labs-brick")) host.classList.add("ag-labs-used"); });
+        }
+        c[1].classList.add("ag-labs-live");
+      });
+    }
+    if (window.__agLabsPlay) return put();
+    var s = document.createElement("script");
+    s.src = here.replace(/labs(\.min)?\.js/, "labs-play$1.js"); s.onload = put; document.head.appendChild(s);
+  }
+
   function mount() {
     var root = document.querySelector("main.page__labs article.notion-root");
     if (!root || root.hasAttribute("data-ag-labs")) return;
@@ -187,6 +214,7 @@
       end.data = end.data.slice(0, -1); dot.className = "ag-labs-dot"; dot.textContent = "."; name.appendChild(dot);
     }
     agents(root);
+    play(root);
     var band = root.querySelector(".notion-callout.bg-gray-light");
     if (band) { strip(band); pixels(band); }
   }
