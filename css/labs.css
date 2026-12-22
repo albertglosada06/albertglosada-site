@@ -63,13 +63,13 @@ main.page__labs:not(#a):not(#b){
   & .ag-labs-place{position:absolute;top:24px;left:0;right:0;font:400 12px/32px "Geist Mono",monospace;text-align:center}
   & .ag-labs-time{font:400 clamp(104px,19cqw,208px)/1 "Geist Mono",monospace;font-weight:300;letter-spacing:-.06em;margin-right:.06em}
   & .ag-labs-time i{position:relative;top:-.07em;margin:0 -.1em}
-  & .ag-labs-city{position:absolute;left:50%;bottom:0;display:block;width:max(100%,620px);height:auto;transform:translateX(-50%);pointer-events:none;fill:#060b16;transition:fill .9s}
-  & .is-day .ag-labs-city{fill:#063a4b}
-  & .ag-labs-city .hills{fill-opacity:.22}
-  & .ag-labs-city .town{fill-opacity:.7}
-  & .is-day .ag-labs-city .town{fill-opacity:.5}
-  & .ag-labs-city .near{fill-opacity:.35}
-  & .ag-labs-city .lights{fill:#ffdcae;opacity:.55;transition:opacity .9s}
+  & .ag-labs-city{position:absolute;left:50%;bottom:0;display:block;width:max(100%,620px);height:auto;transform:translateX(-50%);pointer-events:none}
+  & .ag-labs-city path{transition:fill .9s,opacity .9s}
+  & .ag-labs-city .hills{fill:#0c1322}
+  & .ag-labs-city .town{fill:#070d18}
+  & .is-day .ag-labs-city .hills{fill:#0a566d}
+  & .is-day .ag-labs-city .town{fill:#074052}
+  & .ag-labs-city .lights{fill:#ffdcae;opacity:.55}
   & .is-day .ag-labs-city .lights{opacity:0}
   & .ag-labs-clock i{font-style:normal;animation:ag-labs-colon 1s linear infinite}
   & .ag-labs-switch{position:absolute;left:calc(50% - 30px);bottom:24px;box-sizing:border-box;width:60px;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2);color:rgba(255,255,255,.65);cursor:pointer}
