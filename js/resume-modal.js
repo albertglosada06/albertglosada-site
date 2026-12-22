@@ -395,13 +395,13 @@
      c (default) a 2px cut-out ring in the band colour; sessionStorage agrDk */
   var DK = "c";
   try { var dq = /[?&]rdk=([abc])\b/.exec(location.search); if (dq) sessionStorage.setItem("agrDk", dq[1]); DK = sessionStorage.getItem("agrDk") || "c"; } catch (e) {}
-  var DKBG = DK === "a" ? "#2e2e2e" : "#1c1c1c";
+  var DKBG = PILE ? "#3f3f3f" : DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
   /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a 1px bevel inside, kept subtle: Albert wanted it more elegant and the grey hid the skeleton),
      with one fine line outside and the usual soft drop; same on the dark sheet */
   var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 .5px rgba(48,44,32,.18),0 1px 2px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.10)";
-  var SH_PILE_AI = "0 0 0 1.5px #f5f5f3,0 0 0 2px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  var SH_PILE_AI = "0 0 0 .5px rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   /* the card that lands in the thumbnail ends with the thumbnail's own edge */
   if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
@@ -518,7 +518,7 @@
     /* ?rthumb=3 (Albert, 21 Dec, ref papero.dev back sheets): one sheet as today, with relief: a soft gradient, an inner light stroke
        and an outer stroke, so it lifts off the band and the black button (white sheet and dark Markdown sheet alike) */
     ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fcfcfb,#f6f6f4);box-shadow:" + SH_PILE + "}" +
-    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#3a3a3a,#262626 55%,#202020);box-shadow:" + SH_PILE_AI + "}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#4d4d4d,#3f3f3f 55%,#393939);box-shadow:" + SH_PILE_AI + "}" +
     /* the light edge is one ring that fades from the top down, so it never ends abruptly at the corners (a 1px inset offset did) */
     ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:block;content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;box-shadow:none;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.09) 30%,rgba(255,255,255,.05));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}" +
     /* the skeleton multiplies on the paper, so its pills keep their contrast down to the slightly darker foot of the sheet (Albert) */
@@ -585,7 +585,7 @@
   }
   /* the About thumbnail shows the view last closed on */
   /* ?rthumb=2: the agents file drawn as a skeleton (file bar, line numbers, mono lines), same 88x124 box as the sheet skeleton */
-  var SK_AI = '<svg aria-hidden="true" focusable="false" class="agr-sk-ai" viewBox="0 0 88 124" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="12" r="2.5" fill="#5c5c5c"/><rect x="18" y="10" width="26" height="4" rx="2" fill="#5c5c5c"/><rect x="9" y="30" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="30" width="22" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="38" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="38" width="58" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="46" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="46" width="46" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="58" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="58" width="16" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="66" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="66" width="54" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="74" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="74" width="60" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="82" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="82" width="30" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="94" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="94" width="20" height="4" rx="2" fill="#a3a3a3"/><rect x="9" y="102" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="102" width="52" height="4" rx="2" fill="#5e5e5e"/><rect x="9" y="110" width="4" height="4" rx="2" fill="#3d3d3d"/><rect x="18" y="110" width="40" height="4" rx="2" fill="#5e5e5e"/></svg>';
+  var SK_AI = '<svg aria-hidden="true" focusable="false" class="agr-sk-ai" viewBox="0 0 88 124" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="12" r="2.5" fill="#737373"/><rect x="18" y="10" width="26" height="4" rx="2" fill="#737373"/><rect x="9" y="30" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="30" width="22" height="4" rx="2" fill="#b8b8b8"/><rect x="9" y="38" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="38" width="58" height="4" rx="2" fill="#787878"/><rect x="9" y="46" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="46" width="46" height="4" rx="2" fill="#787878"/><rect x="9" y="58" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="58" width="16" height="4" rx="2" fill="#b8b8b8"/><rect x="9" y="66" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="66" width="54" height="4" rx="2" fill="#787878"/><rect x="9" y="74" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="74" width="60" height="4" rx="2" fill="#787878"/><rect x="9" y="82" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="82" width="30" height="4" rx="2" fill="#787878"/><rect x="9" y="94" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="94" width="20" height="4" rx="2" fill="#b8b8b8"/><rect x="9" y="102" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="102" width="52" height="4" rx="2" fill="#787878"/><rect x="9" y="110" width="4" height="4" rx="2" fill="#5e5e5e"/><rect x="18" y="110" width="40" height="4" rx="2" fill="#787878"/></svg>';
   function skelThumb(m) {
     var ai = lastView() === "ai";
     if (ai && !m.querySelector(".agr-sk-ai")) m.insertAdjacentHTML("beforeend", SK_AI);
