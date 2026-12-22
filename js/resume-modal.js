@@ -395,13 +395,13 @@
      c (default) a 2px cut-out ring in the band colour; sessionStorage agrDk */
   var DK = "c";
   try { var dq = /[?&]rdk=([abc])\b/.exec(location.search); if (dq) sessionStorage.setItem("agrDk", dq[1]); DK = sessionStorage.getItem("agrDk") || "c"; } catch (e) {}
-  var DKBG = PILE ? "#3f3f3f" : DK === "a" ? "#2e2e2e" : "#1c1c1c";
+  var DKBG = PILE ? "#3a3a3a" : DK === "a" ? "#2e2e2e" : "#1c1c1c";
   var DKRING = DK === "a" ? ".3" : DK === "b" ? "0" : ".2";
   var DKOUT = DK === "b" ? "0 0 0 1.5px #fff," : DK === "c" ? "0 0 0 2px #f5f5f3," : "";
   /* ?rthumb=3 relief like papero.dev back sheets: the paper is a touch grey and its edge is lighter (a 1px bevel inside, kept subtle: Albert wanted it more elegant and the grey hid the skeleton),
      with one fine line outside and the usual soft drop; same on the dark sheet */
   var SH_PILE = "inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 .5px rgba(48,44,32,.18),0 1px 2px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.10)";
-  var SH_PILE_AI = "0 0 0 .5px rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
+  var SH_PILE_AI = "0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   var SH_MINI_AI = DKOUT + "inset 0 0 0 1px rgba(255,255,255," + (DK === "b" ? "0" : ".22") + "),0 1px 2px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22)";
   /* the card that lands in the thumbnail ends with the thumbnail's own edge */
   if (PILE) { SH_MINI = SH_PILE; SH_MINI_AI = SH_PILE_AI; }
@@ -518,9 +518,9 @@
     /* ?rthumb=3 (Albert, 21 Dec, ref papero.dev back sheets): one sheet as today, with relief: a soft gradient, an inner light stroke
        and an outer stroke, so it lifts off the band and the black button (white sheet and dark Markdown sheet alike) */
     ".at-peek .at-mini.agr-pile:not(.agr-mt-ai){background:linear-gradient(#fcfcfb,#f6f6f4);box-shadow:" + SH_PILE + "}" +
-    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(#4d4d4d,#3f3f3f 55%,#393939);box-shadow:" + SH_PILE_AI + "}" +
-    /* the light edge is one ring that fades from the top down, so it never ends abruptly at the corners (a 1px inset offset did) */
-    ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:block;content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;box-shadow:none;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.09) 30%,rgba(255,255,255,.05));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}" +
+    ".at-peek .at-mini.agr-pile.agr-mt-ai{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%),#333;box-shadow:" + SH_PILE_AI + "}" +
+    /* the dark sheet wears the black button's own relief (site-buttons.css: sheen + 0.5px rim light) on a grey base, so it reads as the same family but stands off the button */
+    ".at-peek .at-mini.agr-pile.agr-mt-ai::after{display:block;content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;border:.5px solid transparent;box-sizing:border-box;padding:0;box-shadow:none;pointer-events:none;background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}" +
     /* the skeleton multiplies on the paper, so its pills keep their contrast down to the slightly darker foot of the sheet (Albert) */
     ".at-peek .at-mini.agr-pile:not(.agr-mt-ai) svg{mix-blend-mode:multiply}.agr-ghost .agr-ghost-lines svg{mix-blend-mode:multiply}" +
     ".agr-snap{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;text-align:left}" +
