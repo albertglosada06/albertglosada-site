@@ -6,7 +6,7 @@
    dark closings use; cached by closings.js in localStorage agClosingSrc). Fallback for the email: the menu's own
    mailto link. With the rows in place, the "E-mail ↗" menu row is hidden (it stays in the DOM: site-head and
    site-menu use it to know the menu is open).
-   Section links (Projects, About, Resume) at 500, 28/36 like the reference.
+   Section links (Projects, About, Resume) at 450 (About headline weight), 28/36 like the reference.
    LIVE for everyone since 22 Dec 2026 (Albert's OK after the ?menu=1 test). ?menu=0 turns it all off for the tab
    (sessionStorage agMenuOff; ?menu=1 back on). */
 try {
@@ -29,8 +29,8 @@ try {
 
   var css =
     "@media (max-width:768px){" +
-    /* section links (Projects, About, Resume) at 500 like the reference (Albert, 21 Dec) */
-    "html.ag-mc body .super-navbar__menu .super-navigation-menu__item-title{font-weight:500!important}" +
+    /* section links (Projects, About, Resume) at 450, the weight of the About headline (Albert, 22 Dec; was 500) */
+    "html.ag-mc body .super-navbar__menu .super-navigation-menu__item-title{font-weight:450!important}" +
     "html.ag-mc.ag-mc-big body .super-navbar__menu .super-navigation-menu__item-title{font-size:28px!important;line-height:36px!important;letter-spacing:-0.02em!important}" +
     "html.ag-mc .super-navbar__menu a.super-navigation-menu__item[href^='mailto:']{display:none!important}" +
     ".ag-mc-box{position:fixed;left:16px;right:16px;bottom:calc(var(--space-5,24px) + env(safe-area-inset-bottom,0px));margin:0;padding:0;list-style:none;z-index:2147482001;animation:ag-menu-item 320ms var(--ease-out,cubic-bezier(.22,1,.36,1)) 280ms both}" +
