@@ -64,24 +64,28 @@
     P + " .snb-g>.snb-m-t{grid-row:span 4!important}" +
     P + " .snb-tags{display:none}}" +
     "@media (prefers-reduced-motion:reduce){" + P + " .snb-t>img," + P + " .snb-t>video{transition:none}}" +
-    /* viewer: one bar on top (tags left; counter, previous, next, close right, like the resume's close top right),
-       the piece takes the rest of the screen: 16px to the edges, up to 2x of its file */
-    ".snb-v{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:76px 16px 16px;box-sizing:border-box;background:rgba(245,245,243,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s ease-out}" +
+    /* viewer: close alone top right (like the resume), the rest at the bottom: tags left, ‹ n of N › centred.
+       The piece takes the space between: 68px top and bottom, 16px sides, up to 2x of its file. */
+    ".snb-v{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:68px 16px;box-sizing:border-box;background:rgba(245,245,243,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s ease-out}" +
     ".snb-v.snb-in{opacity:1}" +
-    ".snb-v-f{position:relative;width:min(100%,calc((100dvh - 92px)*var(--r,2)),var(--mw,1200px));aspect-ratio:var(--r,2);border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.10)}" +
+    ".snb-v-f{position:relative;width:min(100%,calc((100dvh - 136px)*var(--r,2)),var(--mw,1200px));aspect-ratio:var(--r,2);border-radius:12px;overflow:hidden;background:#ececea;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.10)}" +
     ".snb-v-f img,.snb-v-f video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;margin:0!important;border-radius:0!important}" +
-    ".snb-v-b{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:8px;pointer-events:none}" +
+    ".snb-v-c{position:fixed;top:16px;right:16px;z-index:2}" +
+    ".snb-v-b{position:fixed;left:16px;right:16px;bottom:16px;display:flex;align-items:center;min-height:44px;pointer-events:none}" +
     ".snb-v-b>*{pointer-events:auto}" +
-    ".snb-v-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}" +
+    ".snb-v-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0;padding-right:200px}" +
     ".snb-v-tags span{background:rgba(1,1,1,.55)}" +
-    ".snb-v-n{margin-right:8px;font:500 14px/20px var(--font-reading,sans-serif);color:var(--muted,#6b6b6b);font-variant-numeric:tabular-nums;white-space:nowrap}" +
+    ".snb-v-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px}" +
+    ".snb-v-n{min-width:64px;text-align:center;font:500 14px/20px var(--font-reading,sans-serif);color:var(--muted,#6b6b6b);font-variant-numeric:tabular-nums;white-space:nowrap}" +
     /* same family as the resume close and the home controls: 44px square, 8px radius, white, 1px #e0e0e0, no shadow */
     ".snb-v button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:var(--ink,#111);cursor:pointer;box-shadow:none;box-sizing:border-box;transition:background-color .15s ease-out;-webkit-tap-highlight-color:transparent}" +
     "@media (hover:hover){.snb-v button:hover{background:#f5f5f5}}" +
     ".snb-v button:focus-visible{outline:2px solid var(--ink,#111);outline-offset:2px}" +
     ".snb-v button svg{width:20px;height:20px}" +
-    ".snb-v .snb-v-c{margin-left:8px}" +
-    "@media (max-width:640px){.snb-v-tags{display:none}.snb-v-n{margin-right:auto}}";
+    /* full screen: white page, no frame; the piece sits on the white (most snippets have a white ground) */
+    ".snb-v.snb-v-full{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}" +
+    ".snb-v-full .snb-v-f{border-radius:0;box-shadow:none;background:transparent}" +
+    "@media (max-width:640px){.snb-v-tags{display:none}.snb-v{padding:68px 0}.snb-v-f{width:min(100%,calc((100dvh - 136px)*var(--r,2)))}.snb-v:not(.snb-v-full) .snb-v-f{width:min(calc(100% - 32px),calc((100dvh - 136px)*var(--r,2)))}}";
 
   /* Material Symbols Rounded 600 (vendor/material-symbols/0.49.0/rounded/600), like every icon on the site */
   var IC = {
@@ -95,6 +99,8 @@
     return cs ? cs.replace(/\/js\/snippets-bento\.js.*$/, "/img/snippets-bento/") : "";
   })();
   var RM = matchMedia("(prefers-reduced-motion: reduce)");
+  /* Viewer look: card (default) or full screen (?snf=1: white page, the piece without frame, as big as its file allows) */
+  var FULL = /[?&]snf=1\b/.test(location.search);
 
   function stem(u) {
     return ((u || "").split("?")[0].split("/").pop() || "").toLowerCase();
@@ -258,14 +264,16 @@
     function open(i) {
       back = document.activeElement;
       vw = document.createElement("div");
-      vw.className = "snb-v";
+      vw.className = "snb-v" + (FULL ? " snb-v-full" : "");
       vw.setAttribute("role", "dialog");
       vw.setAttribute("aria-modal", "true");
       vw.setAttribute("aria-label", "Snippet");
-      vw.innerHTML = '<div class="snb-v-f"></div><div class="snb-v-b"><div class="snb-v-tags"></div><span class="snb-v-n" aria-live="polite"></span>' +
+      vw.innerHTML = '<div class="snb-v-f"></div>' +
+        '<button type="button" class="snb-v-c" aria-label="Close">' + IC.x + '</button>' +
+        '<div class="snb-v-b"><div class="snb-v-tags"></div><div class="snb-v-nav">' +
         '<button type="button" class="snb-v-p" aria-label="Previous snippet">' + IC.l + '</button>' +
-        '<button type="button" class="snb-v-x" aria-label="Next snippet">' + IC.r + '</button>' +
-        '<button type="button" class="snb-v-c" aria-label="Close">' + IC.x + '</button></div>';
+        '<span class="snb-v-n" aria-live="polite"></span>' +
+        '<button type="button" class="snb-v-x" aria-label="Next snippet">' + IC.r + '</button></div></div>';
       document.body.appendChild(vw);
       document.documentElement.style.overflow = "hidden";
       vw.querySelector(".snb-v-p").onclick = function () { show(cur - 1); };
