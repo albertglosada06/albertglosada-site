@@ -49,7 +49,7 @@
     ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:6px;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
-    "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-size:13px;line-height:16px;font-weight:450;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}" +
+    "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-family:\"Geist Mono\",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){background-color:rgb(17,45,59)!important}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag):hover{background-color:rgb(17,61,83)!important}" +
