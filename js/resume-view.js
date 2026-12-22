@@ -188,6 +188,7 @@
         cnt.textContent = t.replace(/\s+$/, '').split('\n').length + ' lines';
       }).catch(function () {
         loading = null;
+        code.removeAttribute('aria-busy');
         code.innerHTML = '<div class="msg"><a href="' + esc(o.src) + '" target="_blank" rel="noopener">' + esc(file) + ' ↗</a></div>';
       });
       return loading;
