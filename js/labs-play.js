@@ -19,6 +19,13 @@
   var SUN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var MOON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 
+  /* The city at the foot of the sky, seen from the sea. Hills: Montjuic with its castle, Tibidabo, the Collserola tower.
+     City: the W hotel, Columbus, Sagrada Familia, Torre Glories, the twin towers of the port, the three chimneys of Sant Adria. Lights: windows, at night. */
+  var CITY = '<svg class="ag-labs-city" viewBox="0 0 1088 200" aria-hidden="true">' +
+    '<path class="hills" d="M0 200L0 154C40 142 70 138 96 138L96 132L116 132L116 126L121 126L121 132L134 132L134 139C176 144 206 164 262 160C300 156 316 134 352 128C420 116 490 142 560 130C640 116 700 140 770 144C860 150 940 164 1088 170L1088 200zM335 134L335 122L353 122L353 134zM339 124L339 116L349 116L349 124zM341.6 116L343 104L345 104L346.4 116zM343.6 105L343.6 100L344.4 100L344.4 105zM335 122L335 118L337 118L337 122zM351 122L351 118L353 118L353 122zM559.1 132L559.1 88L560.9 88L560.9 132zM556.4 112L556.4 103L563.6 103L563.6 112zM559.4 88L559.8 74L560.2 74L560.6 88z"/>' +
+    '<path class="town" d="M236 200L236 174.5L241.6 174.5L241.6 171L246.6 171L246.6 174.5L262 174.5L262 177L276 177L276 171.9L286.8 171.9L286.8 168.4L291.8 168.4L291.8 171.9L302 171.9L302 173.4L316 173.4L316 173.7L323.4 173.7L323.4 170.2L328.4 170.2L328.4 173.7L334 173.7L334 178.5L337.8 178.5L337.8 175L342.8 175L342.8 178.5L352 178.5L352 173L366 173L366 172.9L392 172.9L392 178.2L402.9 178.2L402.9 174.7L407.9 174.7L407.9 178.2L414 178.2L414 173L428 173L428 176.4L431.3 176.4L431.3 172.9L436.3 172.9L436.3 176.4L446 176.4L446 172.1L460 172.1L460 171.9L474 171.9L474 178.7L487.3 178.7L487.3 175.2L492.3 175.2L492.3 178.7L500 178.7L500 171.3L514 171.3L514 178.9L528 178.9L528 171.9L531 171.9L531 168.4L536 168.4L536 171.9L546 171.9L546 178.8L560 178.8L560 175.5L574 175.5L574 175.2L578 175.2L578 171.7L583 171.7L583 175.2L600 175.2L600 174.3L606.5 174.3L606.5 170.8L611.5 170.8L611.5 174.3L618 174.3L618 171.5L636 171.5L636 179.5L650 179.5L650 173.3L668 173.3L668 178.9L682 178.9L682 171.4L693.6 171.4L693.6 167.9L698.6 167.9L698.6 171.4L708 171.4L708 173.4L722 173.4L722 172.2L736 172.2L736 172.2L750 172.2L750 175.9L762.9 175.9L762.9 172.4L767.9 172.4L767.9 175.9L772 175.9L772 176.6L786 176.6L786 180L791.2 180L791.2 176.5L796.2 176.5L796.2 180L808 180L808 177.1L817.3 177.1L817.3 173.6L822.3 173.6L822.3 177.1L830 177.1L830 175.3L844 175.3L844 179.8L858 179.8L858 175.5L884 175.5L884 174.9L890.9 174.9L890.9 171.4L895.9 171.4L895.9 174.9L902 174.9L902 171.3L916 171.3L916 175.4L942 175.4L942 178.7L951.9 178.7L951.9 175.2L956.9 175.2L956.9 178.7L960 178.7L960 200zM196 200L196 130C212 132 226 156 229 200zM0 200L0 192L250 192L250 200zM290 180L290 138L292.4 138L292.4 180zM288 140L288 137L294.4 137L294.4 140zM290 137L290.6 129L292.2 129L292.4 137zM376 200L376 160L388 154L402 142L442 142L456 154L468 160L468 200zM376.2 180C376.2 137.8 378.4 118.2 379.3 112L379.3 109L380.7 109L380.7 112C381.6 118.2 383.8 137.8 383.8 180zM383.7 180C383.7 131.6 385.9 108.9 386.8 102L386.8 99L388.2 99L388.2 102C389.1 108.9 391.3 131.6 391.3 180zM391.2 180C391.2 131.6 393.4 108.9 394.3 102L394.3 99L395.7 99L395.7 102C396.6 108.9 398.8 131.6 398.8 180zM398.7 180C398.7 137.8 400.9 118.2 401.8 112L401.8 109L403.2 109L403.2 112C404.1 118.2 406.3 137.8 406.3 180zM437.7 180C437.7 137.8 439.9 118.2 440.8 112L440.8 109L442.2 109L442.2 112C443.1 118.2 445.3 137.8 445.3 180zM445.2 180C445.2 131.6 447.4 108.9 448.3 102L448.3 99L449.7 99L449.7 102C450.6 108.9 452.8 131.6 452.8 180zM452.7 180C452.7 131.6 454.9 108.9 455.8 102L455.8 99L457.2 99L457.2 102C458.1 108.9 460.3 131.6 460.3 180zM460.2 180C460.2 137.8 462.4 118.2 463.3 112L463.3 109L464.7 109L464.7 112C465.6 118.2 467.8 137.8 467.8 180zM405.5 180C405.5 123 408.7 95.8 410.3 88L410.3 85L411.7 85L411.7 88C413.3 95.8 416.5 123 416.5 180zM427.5 180C427.5 123 430.7 95.8 432.3 88L432.3 85L433.7 85L433.7 88C435.3 95.8 438.5 123 438.5 180zM413.5 180C413.5 106.8 418.4 71.7 421.3 62L421.3 59L422.7 59L422.7 62C425.6 71.7 430.5 106.8 430.5 180zM421.3 62L421.3 51L422.7 51L422.7 62zM418.8 56.4L418.8 55L425.2 55L425.2 56.4zM627 200L627 128C627 102 634 88 640 88C646 88 653 102 653 128L653 200zM772 200L772 104L792 104L792 200zM800 200L800 106L820 106L820 200zM820 106L820 103L800 103L800 106zM802 106L802 97L803.2 97L803.2 106zM816.8 106L816.8 97L818 97L818 106zM980 200L980 174L1072 174L1072 200zM992 200L993.4 112L998.6 112L1000 200zM1022 200L1023.4 112L1028.6 112L1030 200zM1052 200L1053.4 112L1058.6 112L1060 200zM956 200L956 192L1088 192L1088 200z"/>' +
+    '<path class="lights" d="M861.6 194.6h1.5v2h-1.5zM907 184.5h1.5v2h-1.5zM426.7 192.9h1.5v2h-1.5zM325.4 193.1h1.5v2h-1.5zM274.7 189.1h1.5v2h-1.5zM798.5 191.2h1.5v2h-1.5zM250.5 184.6h1.5v2h-1.5zM442.4 188.7h1.5v2h-1.5zM437.2 182.5h1.5v2h-1.5zM770.7 191.2h1.5v2h-1.5zM323.7 189.5h1.5v2h-1.5zM341.2 187.7h1.5v2h-1.5zM804.4 187.4h1.5v2h-1.5zM809.9 186.4h1.5v2h-1.5zM434.7 187.2h1.5v2h-1.5zM672 190.5h1.5v2h-1.5zM895.5 191.4h1.5v2h-1.5zM331.1 184.6h1.5v2h-1.5zM822.5 192.9h1.5v2h-1.5zM800.7 183.8h1.5v2h-1.5zM384.1 188.8h1.5v2h-1.5zM660 187.9h1.5v2h-1.5zM299.1 187.9h1.5v2h-1.5zM661 191.6h1.5v2h-1.5zM287.3 186.5h1.5v2h-1.5zM652.5 187.4h1.5v2h-1.5zM459.2 188.1h1.5v2h-1.5zM695.5 184.7h1.5v2h-1.5zM863 187.5h1.5v2h-1.5zM918.4 194.2h1.5v2h-1.5zM399.2 193.2h1.5v2h-1.5zM310.7 188.6h1.5v2h-1.5zM282.9 183.4h1.5v2h-1.5zM776 116h1.5v2h-1.5zM776 140h1.5v2h-1.5zM780 128h1.5v2h-1.5zM780 140h1.5v2h-1.5zM788 152h1.5v2h-1.5zM776 116h1.5v2h-1.5zM805 116h1.5v2h-1.5zM805 134h1.5v2h-1.5zM817 116h1.5v2h-1.5zM805 164h1.5v2h-1.5zM809 170h1.5v2h-1.5zM809 164h1.5v2h-1.5z"/></svg>';
+
   /* 1 between Barcelona's sunrise and sunset, else 0 (NOAA's short formula, good to a few minutes). */
   function isDayInBarcelona() {
     var d = new Date(), lat = 41.39 * Math.PI / 180, lon = 2.17;
@@ -36,8 +43,10 @@
 
   function sky(host) {
     var cv = el("canvas", "ag-labs-sky", host), ctx = cv.getContext("2d");
+    host.insertAdjacentHTML("beforeend", CITY);
     var clock = el("span", "ag-labs-clock", host), sw = el("button", "ag-labs-switch", host);
-    clock.setAttribute("role", "img"); clock.innerHTML = "<span></span><i>:</i><span></span>";
+    clock.setAttribute("role", "img"); clock.innerHTML = '<span class="ag-labs-place">Barcelona</span><span class="ag-labs-time"><span></span><i>:</i><span></span></span>';
+    var time = clock.lastChild;
     sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Daytime sky");
     sw.innerHTML = "<b></b><span>" + SUN + "</span><span>" + MOON + "</span>";
 
@@ -62,11 +71,19 @@
         o.addColorStop(0, "rgba(" + rgb + "," + a + ")"); o.addColorStop(.5, "rgba(" + rgb + "," + a * .42 + ")"); o.addColorStop(1, "rgba(" + rgb + ",0)");
         m.fillStyle = o; m.fillRect(x - r, y - r, 2 * r, 2 * r);
       }
-      // none behind the clock and the switch: their small white text needs the darker sky
-      m.setTransform(D * 2.2, 0, 0, D, (W - 130) * D, 34 * D); m.globalCompositeOperation = "destination-out";
-      o = m.createRadialGradient(0, 0, 0, 0, 0, 150); o.addColorStop(0, "#000"); o.addColorStop(.45, "rgba(0,0,0,.9)"); o.addColorStop(1, "rgba(0,0,0,0)");
-      m.fillStyle = o; m.fillRect(-150, -150, 300, 300);
+      // almost none behind the small white "Barcelona", less behind the hour: white text needs the darker sky
+      m.globalCompositeOperation = "destination-out";
+      [[30, 250, 2.2, .95], [H / 2, H * .5, Math.min(2, W / H), .6]].forEach(function (s) { // y, radius, stretch, how much goes
+        m.setTransform(D * s[2], 0, 0, D, W / 2 * D, s[0] * D);
+        o = m.createRadialGradient(0, 0, 0, 0, 0, s[1]); [1, .88, .55, .2, 0].forEach(function (k, i) { o.addColorStop(i / 4, "rgba(0,0,0," + s[3] * k + ")"); }); // soft edge: no visible hole
+        m.fillStyle = o; m.fillRect(-s[1], -s[1], 2 * s[1], 2 * s[1]);
+      });
       g.globalAlpha = k; g.drawImage(c, 0, 0); g.globalAlpha = 1;
+      if (k === 1) { // the day's top is its lightest blue: a soft darker patch keeps "Barcelona" readable (4.5:1)
+        g.setTransform(D * 2.4, 0, 0, D, W / 2 * D, 0); o = g.createRadialGradient(0, 30, 0, 0, 30, 190);
+        [.62, .5, .26, .08, 0].forEach(function (v, i) { o.addColorStop(i / 4, "rgba(12,102,128," + v + ")"); });
+        g.fillStyle = o; g.fillRect(-200, 0, 400, 230); g.setTransform(1, 0, 0, 1, 0, 0);
+      }
       // a faint grain breaks the banding of such soft gradients
       var im = g.getImageData(0, 0, cv.width, cv.height), d = im.data;
       for (var q = 0; q < d.length; q += 4) { var n = Math.random() * 3 - 1.5; d[q] += n; d[q + 1] += n; d[q + 2] += n; }
@@ -108,9 +125,14 @@
         ctx.beginPath(); ctx.arc(x, y, p.r * (p.soft ? 1.8 : 1), 0, 6.283); ctx.fill();
       });
     }
-    function star(x, y, now) {
-      var dir = x > W / 2 ? -1 : 1, an = (16 + Math.random() * 18) * Math.PI / 180;
+    function star(x, y, now, out) {
+      var dir = (x > W / 2) === !out ? -1 : 1, an = (16 + Math.random() * 18) * Math.PI / 180;
       trails.push({ x: x, y: y, dx: Math.cos(an) * dir, dy: Math.sin(an), sp: Math.min(260, W * .4), len: Math.min(190, W * .3), t: now, life: 1.3 });
+    }
+    function fall(now) { // on their own they keep off the hour: down the sides, or over it on narrow cards
+      var r = Math.random(), wide = W > 600;
+      if (wide) star(W * (Math.random() < .5 ? .1 + r * .15 : .9 - r * .15), Math.random() * H * .6, now, true);
+      else star(r * W, Math.random() * H * .1, now);
     }
     function draw(now) {
       var t = still.matches ? 0 : now / 1000;
@@ -138,7 +160,7 @@
       if (now - last < 30) return;
       last = now;
       if (mix !== to) { var k = Math.min(1, (now - at) / 900); mix = k === 1 ? to : from + (to - from) * k * k * (3 - 2 * k); }
-      if (!to && now > next) { if (next) star(Math.random() * W, Math.random() * H * .4, now); next = now + 6000 + Math.random() * 6000; }
+      if (!to && now > next) { if (next) fall(now); next = now + 6000 + Math.random() * 6000; }
       draw(now);
     }
     function start() { if (!raf && visible && !still.matches) raf = requestAnimationFrame(frame); }
@@ -152,7 +174,7 @@
       var t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
       if (t === minute) return;
       minute = t;
-      clock.firstChild.textContent = "Barcelona \u00b7 " + t.slice(0, 2); clock.lastChild.textContent = t.slice(3, 5);
+      time.firstChild.textContent = t.slice(0, 2); time.lastChild.textContent = t.slice(3, 5);
       clock.setAttribute("aria-label", "Barcelona, " + t);
       if (picked() === null) { var v = isDayInBarcelona(); if (v !== to) go(v); }
     }
