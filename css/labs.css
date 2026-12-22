@@ -23,18 +23,19 @@ main.page__labs:not(#a):not(#b){
   & .notion-callout:not(.bg-gray-light,:nth-child(1 of .notion-callout)){grid-column:auto}
   & .notion-callout__content{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   & .notion-callout__content>*{grid-column:1/-1;box-sizing:border-box}
-  & .notion-image:has(+.notion-image),& .notion-image+.notion-image{grid-column:auto}
+  & .notion-callout__content:has(.notion-image+.notion-image) .notion-image{grid-column:auto}
   & .notion-image{position:relative;width:auto!important;max-width:none!important;min-width:0;height:min(440px,42vw)!important;margin:0!important;padding:0!important;overflow:hidden;border-radius:0!important;background:none!important}
   & :nth-child(1 of .notion-callout) .notion-image{height:560px!important}
   & .notion-image img{display:block;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:left center;clip-path:none!important;border:0!important;border-radius:0!important;margin:0!important;outline:0!important;box-shadow:none!important}
   & .notion-image:nth-child(1 of .notion-image){border-top-left-radius:12px!important;border-bottom-left-radius:12px!important}
   & .notion-image:nth-last-child(1 of .notion-image){border-top-right-radius:12px!important;border-bottom-right-radius:12px!important}
   & .notion-image::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);pointer-events:none}
-  & .notion-image:has(+.notion-image)::after,& .notion-image+.notion-image::after{box-shadow:none}
+  & .notion-callout__content:has(.notion-image+.notion-image) .notion-image::after{box-shadow:none}
   & .notion-image figcaption,& .notion-image figcaption *{color:#fff!important;font:400 12px/20px "Geist Mono",monospace!important;letter-spacing:0!important;text-align:left!important}
   & .notion-image figcaption{position:absolute;left:24px;top:22px;margin:0!important;padding:0!important}
 
   & h2.notion-heading{margin:0!important;padding:20px 0 0!important;font-size:28px!important;line-height:34px!important;font-weight:450!important;letter-spacing:-.03em!important;color:var(--ink,#111)!important}
+  & :is(h2.notion-heading,h2.notion-heading a){position:static!important}
   & h2.notion-heading a{color:inherit!important;font-weight:inherit!important;text-decoration:none!important;border:0!important;background:none!important;opacity:1!important}
   & .ag-labs-go{margin-left:.3em;font-size:.8em;color:var(--muted,#6b6b6b)!important}
   & h2.notion-heading a::before{content:"";position:absolute;inset:0;z-index:2;border-radius:12px} /* the whole card is the link */

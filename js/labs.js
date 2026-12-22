@@ -127,21 +127,47 @@
     s.appendChild(name); s.appendChild(up); band.appendChild(s);
   }
 
-  /* The résumé opens in the site's modal, always on "For humans": from this card, switch it to the agents file. */
+  /* The résumé opens in the site's modal, always on "For humans": from this card, switch it to the agents file.
+     The modal keeps the press and the click to itself, so this notes what the pointer or the keyboard was on last
+     and acts when the modal opens. */
   function agents(root) {
-    var a = root.querySelector('h2 a[href$="/about/resume"]');
+    var a = root.querySelector('h2 a[href$="/about/resume"]'), ours = false, was = false;
     if (!a) return;
-    a.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      var t0 = Date.now();
-      try { sessionStorage.setItem("agAiView", "ai"); } catch (err) {} // if it opens as a page instead
-      (function look() {
-        var tab = document.querySelector('.ag-rv-seg button[data-v="ai"]');
-        if (tab) { if (tab.getAttribute("aria-selected") !== "true") tab.click(); return; }
-        if (Date.now() - t0 < 5000) setTimeout(look, 60);
-      })();
-    });
+    a.addEventListener("pointerover", function (e) { ours = true; e.agLabs = true; });
+    a.addEventListener("focus", function () { ours = true; });
+    root.ownerDocument.addEventListener("pointerover", function (e) { if (!e.agLabs) ours = false; });
+    root.ownerDocument.addEventListener("focusin", function (e) { if (e.target !== a && !e.target.closest("dialog")) ours = false; });
+    new MutationObserver(function () {
+      var tab = document.querySelector('dialog[open] .ag-rv-seg button[data-v="ai"]'), on = !!tab;
+      if (on && !was && ours) setTimeout(function () { if (tab.getAttribute("aria-selected") !== "true") tab.click(); }, 60);
+      was = on;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
   }
+
+  /* Links to a section of another page load it in full, as the site's other links do: the in-app change
+     leaves the home without its layout for several seconds. The pieces are both the closing of their page, and the
+     address lands a screen above it, so the next page goes to its end and stays there until it settles. */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("main.page__labs h2 a[href*='#']");
+    if (!a || a.pathname === location.pathname) return;
+    e.preventDefault(); e.stopPropagation();
+    try { sessionStorage.setItem("agLabsEnd", a.pathname); } catch (err) {}
+    location.href = a.href;
+  }, true);
+  (function arrive() {
+    var to = null, t0 = Date.now(), stop = false;
+    try { to = sessionStorage.getItem("agLabsEnd"); sessionStorage.removeItem("agLabsEnd"); } catch (err) {}
+    if (!to || to !== location.pathname) return;
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (n) {
+      window.addEventListener(n, function () { stop = true; }, { passive: true, once: true });
+    });
+    (function end() {
+      if (stop || Date.now() - t0 > 4000) return;
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      setTimeout(end, 100);
+    })();
+  })();
 
   function mount() {
     var root = document.querySelector("main.page__labs article.notion-root");
