@@ -60,7 +60,7 @@
   function size() {
     W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); if (!W || !H) return;
     cv.width = W * D; cv.height = H * D;
-    sea = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sea")); base = H - sea;
+    sea = parseFloat(getComputedStyle(city).bottom) + 1; base = H - sea; // the skyline stands 1px into the water
     cityW = Math.max(W, 760); city.style.width = cityW + "px";
     k = Math.min(cityW / (4 * Math.tan(21.5 * R)), (base - 72) / (2 * Math.tan(LAT / 2))); // Polaris always in the picture
     pole = project([0, Math.cos(LAT), Math.sin(LAT)]);

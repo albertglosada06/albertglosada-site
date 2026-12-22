@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css">
 <style>
 /* Tokens copied from css/site-components.css: this page lives outside the site, so it cannot inherit them. */
-:root{--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--ease-out:cubic-bezier(.22,1,.36,1);--space-2:8px;--space-4:16px;--space-5:24px;--focus-width:2px;--focus-offset:2px;--type-caption:13px;--type-caption-lh:20px;--sea:128px;--hour:64px;--space-1:4px;--space-3:12px;--mono:"Geist Mono Variable","Geist Mono",ui-monospace,monospace}
+:root{--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--ease-out:cubic-bezier(.22,1,.36,1);--space-2:8px;--space-4:16px;--space-5:24px;--focus-width:2px;--focus-offset:2px;--type-caption:13px;--type-caption-lh:20px;--foot:128px;--sea:calc(var(--foot) + 32px);--hour:64px;--space-1:4px;--space-3:12px;--mono:"Geist Mono Variable","Geist Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#121c2f;color:var(--on-dark)}
 body{position:relative;font:400 var(--type-caption)/var(--type-caption-lh) var(--mono);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -24,7 +24,7 @@ h1{position:absolute;top:var(--space-5);left:0;right:0;margin:0;font:inherit;lin
 #hint{position:absolute;left:0;right:0;top:calc(var(--space-5) + 32px + var(--space-1) + var(--hour) + var(--space-3));margin:0;text-align:center;color:var(--on-dark-text);pointer-events:none;transition:opacity .4s var(--ease-out)}
 .used #hint{opacity:0}
 #name{position:absolute;left:0;top:0;color:var(--on-dark-text);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
-footer{position:absolute;left:0;right:0;bottom:0;height:var(--sea);display:flex;align-items:center;justify-content:center;gap:var(--space-5);padding:0 var(--space-5)}
+footer{position:absolute;left:0;right:0;bottom:0;height:var(--foot);display:flex;align-items:center;justify-content:center;gap:var(--space-5);padding:0 var(--space-5)}
 /* the day as the sun draws it: its real height today from midnight to midnight, over the line of the horizon */
 #rail{position:relative;flex:0 1 480px;height:64px}
 #rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -52,7 +52,7 @@ button:active{transform:scale(.96)}
 #switch[aria-checked=true] b+span,#switch[aria-checked=false] span+span{color:#fff}
 #now{width:60px;transition:opacity .3s var(--ease-out),visibility .3s}
 .live #now{opacity:0;visibility:hidden}
-@media(max-width:600px){:root{--sea:168px}
+@media(max-width:600px){:root{--foot:168px}
   footer{flex-wrap:wrap;gap:0 var(--space-2);padding:var(--space-2) var(--space-5);align-content:center}
   #rail{flex:1 0 100%;order:-1;margin-bottom:var(--space-2)}
   #now{position:absolute;left:calc(50% + 38px);bottom:32px}}
