@@ -36,14 +36,14 @@
     "html.ag-sky-day body .site-footer.ag-strip .site-footer__content,html.ag-sky-day body .site-footer.ag-strip .site-footer__content *," +
     "html.ag-sky-day body .site-footer.ag-strip button,html.ag-sky-day body .site-footer.ag-strip a{color:rgba(255,255,255,.9)!important}" +
     "html.ag-sky-day main.super-content{--on-dark-text:rgba(255,255,255,.9)}" +
-    "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:block;box-sizing:border-box;width:60px;height:32px;min-width:0;min-height:0;padding:0;margin:0;border:0;font-size:0;line-height:0;border-radius:999px;" +
+    "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:block;box-sizing:border-box;width:60px;height:32px;min-width:0;min-height:0;padding:0;margin:0;border:0;font-size:0;line-height:0;border-radius:8px;" +
     "background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);color:rgba(255,255,255,.5);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}" +
     "main.super-content>.ag-skytoggle::after{content:'';position:absolute;inset:-6px}" +
     "main.super-content>.ag-skytoggle:hover{background:rgba(255,255,255,.13)}" +
     "main.super-content>.ag-skytoggle:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}" +
     ".ag-skytoggle__i{position:absolute;top:2px;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0;padding:0;line-height:0;transition:color .3s}" +
     ".ag-skytoggle__sun{left:2px}.ag-skytoggle__moon{left:30px}.ag-skytoggle svg{display:block;flex:none;width:14px;height:14px;margin:0}" +
-    ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
+    ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:6px;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
