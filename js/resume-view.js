@@ -45,6 +45,11 @@
     if ((m = t.match(/^(\s*)([-*]|\d+\.)\s(.*)$/))) return m[1] + MK(m[2]) + ' ' + inline(m[3]);
     return inline(t);
   };
+  // while the file loads: the first rows of a Markdown file as soft bars (heading, quote, paragraph, list), so the window has its size from the start
+  var SK = [14, 0, 62, 0, 96, 70, 0, 28, 0, 12, 0, 44, 58, 80, 40, 0, 10, 0, 96, 92, 60];
+  var skel = function () {
+    return SK.map(function (w, i) { return '<div class="ln sk"><span class="n" aria-hidden="true">' + (i + 1) + '</span><span class="t">' + (w ? '<i class="bar-sk" style="width:' + w + '%"></i>' : ' ') + '</span></div>'; }).join('');
+  };
   var render = function (text) {
     var ls = text.replace(/\s+$/, '').split('\n'), h = '';
     ls.forEach(function (l, i) { h += '<div class="ln"><span class="n" aria-hidden="true">' + (i + 1) + '</span><span class="t">' + (l ? line(l) : ' ') + '</span></div>'; });
@@ -108,6 +113,10 @@
     '.ag-rv-md .lk{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-decoration-thickness:1px;text-underline-offset:4px}',
     '.ag-rv-md .u{color:#666}',
     '.ag-rv-md .msg{padding:24px 0;color:#a3a3a3}',
+    '.ag-rv-md .bar-sk{display:inline-block;vertical-align:middle;max-width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.07);animation:ag-rv-pulse 1.4s ease-in-out infinite alternate}',
+    '.ag-rv-md .sk .n{opacity:.6}',
+    '@keyframes ag-rv-pulse{from{opacity:.55}to{opacity:1}}',
+    '@media (prefers-reduced-motion:reduce){.ag-rv-md .bar-sk{animation:none}}',
     '.ag-rv-md .msg a{color:#fff}',
     '@media (prefers-reduced-motion:reduce){.ag-rv-thumb{transition:none}}',
     // phones: toggle full width on top, actions docked to the bottom edge
@@ -161,7 +170,7 @@
     md.setAttribute('aria-labelledby', uid + '-ta');
     md.innerHTML = '<div class="bar"><span class="fn">' + esc(file) + '</span><span class="cnt"></span></div>' +
       (cfg.intro ? '<p class="intro">' + esc(cfg.intro) + '</p>' : '') +
-      '<div class="code"><div class="msg">…</div></div>';
+      '<div class="code" aria-busy="true">' + skel() + '</div>';
     sheet.parentNode.insertBefore(md, sheet.nextSibling);
     sheet.setAttribute('role', 'tabpanel');
     sheet.setAttribute('aria-labelledby', uid + '-th');
@@ -174,9 +183,12 @@
       loading = fetch(o.src, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
         text = t;
         code.innerHTML = render(t);
+        code.removeAttribute('aria-busy');
+        if (code.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) code.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
         cnt.textContent = t.replace(/\s+$/, '').split('\n').length + ' lines';
       }).catch(function () {
         loading = null;
+        code.removeAttribute('aria-busy');
         code.innerHTML = '<div class="msg"><a href="' + esc(o.src) + '" target="_blank" rel="noopener">' + esc(file) + ' ↗</a></div>';
       });
       return loading;
@@ -247,6 +259,8 @@
     set(start, false);
     thumb.style.transition = 'none';
     requestAnimationFrame(function () { layout(); requestAnimationFrame(function () { thumb.style.transition = ''; }); });
+    // fetch the file in the background soon after mounting, so "For agents" usually opens with it already there
+    setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(function () { load(); }); }, 800);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     addEventListener('resize', layout);
     var tick = false;
