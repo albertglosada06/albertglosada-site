@@ -158,7 +158,10 @@
     layer.width = cv.width; layer.height = cv.height;
     lift = lift || document.createElement("canvas");
     lift.width = cv.width; lift.height = cv.height;
-    var rand = rng(20261220), n = Math.round(W * H / (W < 700 ? 950 : 1150));
+    /* In the day/night test the stars share the day specks' look (Albert 22 Dec: the specks read clearer than the
+       stars): same sizes (a few larger, soft ones), same brightness, a little fewer than before. */
+    var SPK = MIX || T === "dia";
+    var rand = rng(20261220), n = Math.round(W * H / (SPK ? (W < 700 ? 1300 : 1500) : (W < 700 ? 950 : 1150)));
     stars = []; twinkle = []; glints = [];
     born = []; var nb = Math.round(n * 0.05), nw = performance.now();
     for (var b = 0; b < nb; b++) born.push(newStar(nw, true));
@@ -167,8 +170,10 @@
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
         x: x, y: y,
-        r: s < 0.72 ? 0.3 + rand() * 0.2 : s < 0.97 ? 0.5 + rand() * 0.25 : 0.8 + rand() * 0.2,
-        a: (0.28 + rand() * 0.5) * topFade(y),
+        r: SPK ? (s < 0.7 ? 0.4 + rand() * 0.35 : s < 0.94 ? 0.75 + rand() * 0.5 : 1.3 + rand() * 0.9)
+               : s < 0.72 ? 0.3 + rand() * 0.2 : s < 0.97 ? 0.5 + rand() * 0.25 : 0.8 + rand() * 0.2,
+        soft: SPK && s >= 0.94,
+        a: (SPK ? (0.3 + rand() * 0.5) * (0.35 + 0.65 * topFade(y)) : (0.28 + rand() * 0.5) * topFade(y)),
         c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
         sp: 0.35 + rand() * 0.9, ph: rand() * 6.283
       };
@@ -242,6 +247,11 @@
   }
   window.__agSkyPhase = function () { return { t: T, night: +PH.night.toFixed(3), day: +PH.day.toFixed(3), dusk: +PH.dusk.toFixed(3) }; }; // review aid
   function dot(g, st, a) {
+    if (st.soft) {
+      var h = g.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r * 1.8);
+      h.addColorStop(0, st.c); h.addColorStop(1, st.c.replace("rgb(", "rgba(").replace(")", ",0)"));
+      g.globalAlpha = a; g.fillStyle = h; g.beginPath(); g.arc(st.x, st.y, st.r * 1.8, 0, 6.283); g.fill(); return;
+    }
     g.globalAlpha = a; g.fillStyle = st.c;
     g.beginPath(); g.arc(st.x, st.y, st.r, 0, 6.283); g.fill();
   }
