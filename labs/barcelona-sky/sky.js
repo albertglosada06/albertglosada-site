@@ -99,9 +99,10 @@
   }
 
   // windows: each has its own bedtime, and some wake before the sun
-  var c = DATA.city, windows = [], shape = new Path2D(c.hills + c.town + c.near);
-  city.innerHTML = '<path class="hills" d="' + c.hills + '"/><path class="town" d="' + c.town + '"/><path class="near" d="' + c.near + '"/><g class="lights">' +
+  var c = DATA.city, windows = [];
+  city.innerHTML = '<path class="hills" d="' + c.hills + '"/><path class="town" d="' + c.town + '"/><g class="lights">' +
     c.lights.split("M").slice(1).map(function (d) { return '<path d="M' + d + '"/>'; }).join("") + "</g>";
+  var ground = city.querySelectorAll(".hills,.town");
   city.querySelectorAll(".lights path").forEach(function (e, i) {
     var a = (i * .618034) % 1, b = (i * .754878) % 1;
     windows.push({ e: e, dusk: 1 - a * 8, bed: b < .14 ? 9999 : 640 + b * 330, up: a < .4 ? 1080 + a * 220 : 9999, on: null });
@@ -128,24 +129,20 @@
     if (!W) return;
     var a = sidereal(T), cs = Math.cos(a), sn = Math.sin(a), sv = turn(sun(T), cs, sn), alt = Math.asin(sv[2]) / R, col = tones(alt), t = still.matches ? 0 : now / 1000;
     ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1;
-    var g;
-    function air() {
-      g = ctx.createLinearGradient(0, 0, 0, base);
-      g.addColorStop(0, rgb(col[0])); g.addColorStop(.4, rgb(col[1])); g.addColorStop(.75, rgb(col[2])); g.addColorStop(1, rgb(col[3]));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, base + 1);
+    var g = ctx.createLinearGradient(0, 0, 0, base);
+    g.addColorStop(0, rgb(col[0])); g.addColorStop(.4, rgb(col[1])); g.addColorStop(.75, rgb(col[2])); g.addColorStop(1, rgb(col[3]));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, base + 1);
 
-      // the glow keeps to the side where the sun is, inside the picture or beyond its edge
-      var glow = ramp(alt, -13, -2) * (1 - ramp(alt, 1, 11)), side = Math.atan2(sv[0], sv[1]) - LOOK;
-      side = Math.atan2(Math.sin(side), Math.cos(side));
-      if (glow > .01) {
-        var gx = W / 2 + clamp(2 * k * Math.tan(clamp(side, -2, 2) / 2), -W * .62, W * .62), gr = Math.max(W * .75, 520);
-        ctx.save(); ctx.translate(gx, base); ctx.scale(1, .5);
-        g = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
-        [.62, .36, .15, .04, 0].forEach(function (v, i) { g.addColorStop(i / 4, "rgba(255,178,120," + v * glow + ")"); });
-        ctx.fillStyle = g; ctx.fillRect(-gr, -gr, 2 * gr, gr); ctx.restore();
-      }
+    // the glow keeps to the side where the sun is, inside the picture or beyond its edge
+    var glow = ramp(alt, -13, -2) * (1 - ramp(alt, 1, 11)), side = Math.atan2(sv[0], sv[1]) - LOOK;
+    side = Math.atan2(Math.sin(side), Math.cos(side));
+    if (glow > .01) {
+      var gx = W / 2 + clamp(2 * k * Math.tan(clamp(side, -2, 2) / 2), -W * .62, W * .62), gr = Math.max(W * .75, 520);
+      ctx.save(); ctx.translate(gx, base); ctx.scale(1, .5);
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
+      [.62, .36, .15, .04, 0].forEach(function (v, i) { g.addColorStop(i / 4, "rgba(255,178,120," + v * glow + ")"); });
+      ctx.fillStyle = g; ctx.fillRect(-gr, -gr, 2 * gr, gr); ctx.restore();
     }
-    air();
 
     // stars: the faintest one you can see depends on how deep the sun is
     var limit = alt > -3 ? -9 : -1.6 + 6.6 * ramp(alt, -3, -16) , sweep = clamp((T - lag) / MIN, -100, 100), n = Math.abs(sweep) > 1.5 ? Math.min(12, 3 + Math.ceil(Math.abs(sweep) / 9)) : 0, steps = [];
@@ -196,10 +193,6 @@
       ctx.fillStyle = "rgba(246,243,234," + dim + ")"; ctx.fill(); ctx.restore();
     }
 
-    // the city is translucent: the air is painted again in its shape, so nothing in the sky shows through a building or a hill
-    var z = cityW / 1088; ctx.save(); ctx.translate(W / 2 - cityW / 2, base - 200 * z); ctx.scale(z, z); ctx.clip(shape); ctx.scale(1 / z, 1 / z); ctx.translate(cityW / 2 - W / 2, 200 * z - base);
-    air(); ctx.restore();
-
     fallen = fallen.filter(function (s) {
       var p = (now - s.t) / 1500; if (p >= 1) return false;
       var e = (1 - Math.pow(1 - p, 2)) * 330, o = Math.min(1, p / .12) * (p > .55 ? 1 - (p - .55) / .45 : 1), L = 170 * Math.min(1, .3 + p * 2);
@@ -218,7 +211,9 @@
     ctx.fillStyle = ctx.createPattern(grain, "repeat"); ctx.fillRect(0, 0, W, H);
 
     // city and controls
-    city.style.fill = rgb(col[4]);
+    // two flat, solid silhouettes: the hills take the air of the horizon, the town is nearer and darker. Nothing shows through
+    var mix = function (k) { return rgb(col[3].map(function (v, i) { return Math.round(v + (col[4][i] - v) * k); })); };
+    ground[0].style.fill = mix(.36); ground[1].style.fill = mix(.86);
     var since = (T - start) / MIN;
     windows.forEach(function (w) {
       var on = alt < w.dusk && (since < w.bed || since > w.up); if (on !== w.on) { w.on = on; w.e.style.opacity = on ? .3 + .45 * ((w.dusk + 7) / 8) : 0; }

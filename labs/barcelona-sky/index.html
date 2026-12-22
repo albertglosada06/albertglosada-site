@@ -14,8 +14,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#121c2f;color:var(--on
 body{position:relative;font:400 var(--type-caption)/var(--type-caption-lh) var(--mono);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #sky.held{cursor:grabbing}
-#city{position:absolute;left:50%;bottom:var(--sea);transform:translateX(-50%);display:block;height:auto;pointer-events:none;overflow:visible}
-#city .hills{fill-opacity:.22}#city .town{fill-opacity:.72}#city .near{fill-opacity:.35}
+#city{position:absolute;left:50%;bottom:calc(var(--sea) - 1px);transform:translateX(-50%);display:block;height:auto;pointer-events:none;overflow:visible}
 #city .lights path{fill:#ffdcae;opacity:0;transition:opacity .5s}
 h1{position:absolute;top:var(--space-5);left:0;right:0;margin:0;font:inherit;line-height:32px;text-align:center;pointer-events:none}
 #time{position:absolute;inset:0 0 var(--sea);display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:var(--hour);line-height:1;font-weight:300;letter-spacing:-.06em;padding-right:.06em;font-variant-numeric:tabular-nums}
@@ -49,7 +48,7 @@ button:active{transform:scale(.96)}
 @media(max-width:600px){:root{--sea:136px}
   footer{flex-wrap:wrap;gap:0 var(--space-2);padding:var(--space-2) var(--space-5);align-content:center}
   #rail{flex:1 0 100%;order:-1;margin-bottom:var(--space-2)}
-  #now{position:absolute;left:calc(50% + 38px);bottom:20px}}
+  #now{position:absolute;left:calc(50% + 38px);bottom:26px}}
 @media(max-height:480px){#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
