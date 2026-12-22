@@ -195,7 +195,7 @@
     }
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
-    if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; setTimeout(g20, 300); setTimeout(g20, 1500); addEventListener("resize", function () { setTimeout(g20, 100); }); }
+    if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); }); }
     if (V === "e") (function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
       requestAnimationFrame(morph);
       var f = tr.scrollLeft / (step() || 1), J = eJ;
@@ -309,9 +309,19 @@
     }, 600);
   })(0);
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
+  function flat(e) {
+    /* where e sits in the layout, without the transforms of the scroll reveals (transform or translate, 6-8px) or the hover shrink:
+       measuring mid-animation gave a gap a few px off and the page moved seconds later (22 Dec 2026) */
+    var r = e.getBoundingClientRect(), h = r.height, y = (r.top + r.bottom) / 2, p = e, c, m;
+    for (; p && p !== document.documentElement; p = p.parentElement) {
+      c = getComputedStyle(p); m = c.transform; y -= parseFloat(c.translate.split(" ")[1]) || 0; /* the closing lines move with "translate" */
+      if (m && m !== "none") { m = new DOMMatrixReadOnly(m); y -= m.m42; if (p === e && m.m22 !== 1) h = e.offsetHeight; }
+    }
+    return { top: y - h / 2, bottom: y + h / 2 };
+  }
   function gap20(ctl, card, dot) { /* every carousel on the site: 20px from the image's bottom edge to the top of the dots */
     if (!card || !dot || !card.offsetHeight) return;
-    var d = dot.getBoundingClientRect().top - card.getBoundingClientRect().bottom - 20;
+    var d = flat(dot).top - flat(card).bottom - 20;
     if (Math.abs(d) < .5) return;
     var mt = parseFloat(getComputedStyle(ctl).marginTop) || 0;
     ctl.style.setProperty("margin-top", (mt - d) + "px", "important");
