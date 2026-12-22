@@ -149,10 +149,18 @@
       var cw = CW ? Math.round(w * CW) : Math.min(w, vw - l - gap - PEEK);
       box.style.setProperty("--cc-card", cw + "px");
       if (V === "d") requestAnimationFrame(function () { box.style.setProperty("--cc-mid", Math.round(tr.offsetTop + 2 + cards[0].offsetHeight / 2) + "px"); });
-      requestAnimationFrame(function () { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); });
+      if (snaps) place();
     }
-    var snaps = cards.map(function () { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); tr.appendChild(m); return m; });
-    lay(); addEventListener("resize", lay);
+    /* Snap markers get their left before they join the track (21 Dec 2026). They used to be appended with no left and
+       placed one frame later: for that frame all three sat on the same point, iOS Safari took the last one as the
+       snapped target and, once they spread out, kept it, so the home opened on the 3rd Cabify card. */
+    function place() { snaps.forEach(function (m, i) { m.style.left = cards[i].offsetLeft + "px"; }); }
+    var snaps = null;
+    lay();
+    snaps = cards.map(function (c) { var m = document.createElement("span"); m.className = "cc-snap"; m.setAttribute("aria-hidden", "true"); m.style.left = c.offsetLeft + "px"; tr.appendChild(m); return m; });
+    tr.scrollLeft = 0;
+    addEventListener("resize", lay);
+    if (window.ResizeObserver) new ResizeObserver(place).observe(tr);
 
     function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
     function maxS() { return tr.scrollWidth - tr.clientWidth; }
@@ -187,7 +195,7 @@
     }
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
-    if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; setTimeout(g20, 300); setTimeout(g20, 1500); addEventListener("resize", function () { setTimeout(g20, 100); }); }
+    if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); }); }
     if (V === "e") (function morph() { /* each pill's length (6 -> 28px) and fill follow how close its card is to the snap point */
       requestAnimationFrame(morph);
       var f = tr.scrollLeft / (step() || 1), J = eJ;
@@ -195,6 +203,18 @@
       var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
       eds.forEach(function (b, i) { var k = J ? (i === J.a ? 1 - jp : i === J.b ? jp : 0) : Math.max(0, 1 - Math.abs(f - i)); b.firstChild.style.width = (6 + 22 * k).toFixed(2) + "px"; b.firstChild.firstChild.style.opacity = k.toFixed(3); });
     })();
+    /* A carousel the reader hasn't touched starts on its first card (21 Dec 2026, same guard as the case carousels in
+       site-body, PR #48): any scroll of an untouched track is a browser re-snap after a layout change, so undo it. */
+    var touched = false;
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (e.type === "wheel" && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        if (e.target && e.target.closest && box.contains(e.target)) touched = true;
+      }, { passive: true, capture: true });
+    });
+    function home() { if (touched || tr.scrollLeft < 2) return; tr.scrollTo({ left: 0, behavior: "instant" }); ix = 0; upd(); }
+    tr.addEventListener("scroll", home, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(home).observe(tr);
     var sT = 0;
     tr.addEventListener("scroll", function () {
       clearTimeout(sT);
@@ -289,9 +309,19 @@
     }, 600);
   })(0);
   var k = 0, iv = setInterval(function () { if (go() || ++k > 150) clearInterval(iv); }, 100);
+  function flat(e) {
+    /* where e sits in the layout, without the transforms of the scroll reveals (transform or translate, 6-8px) or the hover shrink:
+       measuring mid-animation gave a gap a few px off and the page moved seconds later (22 Dec 2026) */
+    var r = e.getBoundingClientRect(), h = r.height, y = (r.top + r.bottom) / 2, p = e, c, m;
+    for (; p && p !== document.documentElement; p = p.parentElement) {
+      c = getComputedStyle(p); m = c.transform; y -= parseFloat(c.translate.split(" ")[1]) || 0; /* the closing lines move with "translate" */
+      if (m && m !== "none") { m = new DOMMatrixReadOnly(m); y -= m.m42; if (p === e && m.m22 !== 1) h = e.offsetHeight; }
+    }
+    return { top: y - h / 2, bottom: y + h / 2 };
+  }
   function gap20(ctl, card, dot) { /* every carousel on the site: 20px from the image's bottom edge to the top of the dots */
     if (!card || !dot || !card.offsetHeight) return;
-    var d = dot.getBoundingClientRect().top - card.getBoundingClientRect().bottom - 20;
+    var d = flat(dot).top - flat(card).bottom - 20;
     if (Math.abs(d) < .5) return;
     var mt = parseFloat(getComputedStyle(ctl).marginTop) || 0;
     ctl.style.setProperty("margin-top", (mt - d) + "px", "important");

@@ -577,6 +577,12 @@ var NX=(function(){
  +".ag-next .agn-bg::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}"
  +".ag-next .agn-bg::before{border:.5px solid transparent;box-sizing:border-box;background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}"
  +"@media (hover:hover){.ag-next:hover .agn-bg{background-color:#272727}.ag-next.is-on:not(.agn-off):hover .agn-ar{transform:translateX(2px)}}"
+ /* pointer light, same as the index pill and the dark buttons (site-buttons.css .ag-lt, 20 Dec 2026): a 100px white circle under the pointer,
+    blurred 32px, 20% on hover, 35% pressed. It lives inside .agn-bg so the card's clip (and the morph) clips it; mouse only. */
+ +".ag-next .ag-lt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}"
+ +".ag-next .ag-lt i{position:absolute;left:0;top:0;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;filter:blur(32px);opacity:0;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}"
+ +"@media (prefers-reduced-motion:no-preference){.ag-next .ag-lt i{transition:opacity .3s,width .15s var(--ease-out,cubic-bezier(.22,1,.36,1)),height .15s var(--ease-out,cubic-bezier(.22,1,.36,1))}}"
+ +"@media (hover:hover){.ag-next.is-on:not(.agn-off):hover .ag-lt i{opacity:.2;width:100px;height:100px}.ag-next.is-on:not(.agn-off):active .ag-lt i{opacity:.35;transition-duration:40ms}}"
  +"@media (min-width:1240px){.ag-next{left:auto;right:24px;bottom:24px;transform:translateY(16px) scale(.92);transform-origin:100% 100%}.ag-next.is-on,.ag-next.is-morph,.ag-next.is-morph.is-on{transform:none}.ag-next .agn-b{left:auto;right:0;transform:none}}"
  +"@media (max-width:768px){.ag-next .agn-b{max-width:calc(100vw - 24px);gap:10px;padding:8px 14px 8px 8px}.ag-next .agn-th{width:72px;min-height:56px}.ag-next .agn-t{max-width:none}.ag-next .agn-ar{margin-left:0}}"
  +"@supports (-webkit-touch-callout:none){@media (max-width:1239px){.ag-next{filter:drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 4px 8px rgba(0,0,0,.14))}}}"
@@ -589,8 +595,12 @@ var NX=(function(){
  // Builds the card for one case page; returns {el, update(mode, pill), stop} or null.
  function make(root,last){if(!on)return null;var trig=trigger(root,last);if(!trig)return null;style();
   var cur=norm(location.pathname),el=document.createElement("a");el.className="ag-toc ag-next";el.setAttribute("aria-label","Next project");
-  el.innerHTML='<span class="agn-bg" aria-hidden="true"></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
+  el.innerHTML='<span class="agn-bg" aria-hidden="true"><span class="ag-lt"><i></i></span></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
   var B=el.querySelector(".agn-b"),ready=false,mode="",tm=0,done=false;
+  // pointer light follows the cursor (mouse/trackpad only; touch screens never get it)
+  if(window.matchMedia&&matchMedia("(hover:hover)").matches){var LT=el.querySelector(".ag-lt i");
+   el.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true});
+   el.addEventListener("pointerenter",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true})}
   load(function(list){var n=choose(list,cur);if(!n)return;el.href=n.href;el.querySelector(".agn-k").textContent="Next project"+(n.co?" · "+n.co:"");
    el.querySelector(".agn-t").textContent=n.title;el.setAttribute("aria-label","Next project: "+n.title);
    // The thumbnail is an <img> fetched and decoded now, well before the reader reaches the credits, so the first
@@ -629,7 +639,30 @@ var NX=(function(){
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},
    stop:function(){clearTimeout(tm);el.remove()}};
   return api}
- return {make:make}
+ // NEXT PROJECT in the index sheet (20 Dec 2026, Albert): last row of the section list, after the last section, with the same
+ // next case and label as the card. It scrolls with the list, so it is only in view near the end (the sheet opens centred on the
+ // current section). Grey row 6px from the 12px sheet edge, radius 6 (concentric); thumbnail as in the card (96px, 8px inset, radius 4).
+ var UCSS=".ag-toc-sheet li.un-li{margin:12px 0 -2px}"
+ +".ag-toc-sheet li.un-li a.ag-un{display:flex;align-items:stretch;gap:12px;min-height:0;margin:0 -14px;padding:8px 14px 8px 8px;border:0!important;border-radius:6px;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
+ +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:96px;min-height:72px;border-radius:4px;overflow:hidden;position:relative;background:#e8e8e6}"
+ +".ag-toc-sheet a.ag-un .un-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}"
+ +".ag-toc-sheet a.ag-un .un-th::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}"
+ +".ag-toc-sheet a.ag-un .un-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}"
+ +".ag-toc-sheet a.ag-un .un-k{font-size:14px;line-height:20px;color:var(--toc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+ +".ag-toc-sheet a.ag-un .un-t{font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;color:var(--toc-ink);text-wrap:pretty}"
+ +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;align-self:center;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
+ +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
+ +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
+ +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
+ function upNext(sheet){if(!on)return;style();
+  if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
+  load(function(list){var n=choose(list,norm(location.pathname));if(!n||!sheet.isConnected||sheet.querySelector(".ag-un"))return;
+   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Next project: "+n.title);
+   a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
+   a.querySelector(".un-k").textContent="Next project"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
+   if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
+   var li=document.createElement("li");li.className="un-li";li.appendChild(a);sheet.querySelector("ol").appendChild(li)})}
+ return {make:make,upNext:upNext}
 })();
 function mount(){
 if(!agReady(schedule))return;
@@ -649,7 +682,7 @@ if(!agReady(schedule))return;
  var sc=sheet.firstElementChild;
  function sbRepaint(){sc.style.overflowY="hidden";sc.offsetHeight;sc.style.overflowY=""}
  sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
- var N=NX.make(root,items[items.length-1].el);
+ var N=NX.make(root,items[items.length-1].el);NX.upNext(sheet);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
@@ -690,7 +723,7 @@ if(!agReady(schedule))return;
   if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
    pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
  function scroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
- sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
+ sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||links.indexOf(a)<0)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
  // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
  // (a short delay covers the gap between them). Touch keeps tap to open.
  var fine=matchMedia("(hover: hover) and (pointer: fine)"),hoverT=null;
