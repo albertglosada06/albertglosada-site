@@ -208,7 +208,9 @@
       if (o.xbtn) {
         row.style.paddingRight = '';
         var x = o.xbtn.getBoundingClientRect(), r = row.getBoundingClientRect();
-        if (x.width && r.right > x.left - 12 && r.top < x.bottom + 40) row.style.paddingRight = Math.ceil(r.right - x.left + 12) + 'px';
+        // its resting edge: the button scales in from .8, and measuring it halfway left the toggle 4px too wide until the next layout
+        var xl = (x.left + x.right - o.xbtn.offsetWidth) / 2;
+        if (x.width && r.right > xl - 12 && r.top < x.bottom + 40) row.style.paddingRight = Math.round(r.right - xl + 12) + 'px';
       }
       moveThumb();
       stuck();

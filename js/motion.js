@@ -50,7 +50,11 @@
     /* phone menu: the sheet is the only white, so it can be seen coming down and folding back */
     "@media (max-width:768px) and (prefers-reduced-motion:no-preference){" +
       MENU + "{background:transparent!important;box-shadow:none!important}" +
-      MENU + "::before{animation:ag-sheet-open 420ms " + OUT + " both}" +
+      /* 8px up: the menu starts a few px under the navbar and the page showed through that slit */
+      MENU + "::before{top:-8px;animation:ag-sheet-open 420ms " + OUT + " both}" +
+      /* iOS 26 Safari never paints fixed layers behind its floating address bar, so the sheet stops above it and the page
+         stayed visible down there until it was hidden: the page fades out while the sheet comes down */
+      "html.ag-mo:has(.super-navbar__menu-wrapper:not(.exit):not(.exit-active):not(.exit-done) .super-navbar__menu) body :is(main.super-content,.site-footer,.super-footer)" + ID + "{transition:opacity 240ms var(--ease-in-out,cubic-bezier(.65,0,.35,1)) 40ms,visibility 0s linear 280ms!important}" +
       MENU + " .super-navigation-menu__item{animation-delay:calc(60ms + var(--mo-i,0)*40ms)}" +
       MENU + " .super-navigation-menu__item:nth-child(2){--mo-i:1}" + MENU + " .super-navigation-menu__item:nth-child(3){--mo-i:2}" + MENU + " .super-navigation-menu__item:nth-child(n+4){--mo-i:3}" +
       "html.ag-mo body .super-navbar__menu-wrapper:is(.exit,.exit-active)" + ID + " .super-navigation-menu__item{animation:ag-menu-item-out 90ms " + OUT + " both!important}" +
