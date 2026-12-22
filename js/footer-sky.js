@@ -47,7 +47,7 @@
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
-    "html.ag-sky-day body .portfolio-dark-copy .at-ghost:not(:hover):not(:active),html.ag-sky-day body .portfolio-dark-copy .ht-ghost:not(:hover):not(:active){background-color:transparent!important}";
+    "html.ag-sky-day body .portfolio-dark-copy .at-ghost,html.ag-sky-day body .portfolio-dark-copy .ht-ghost{background-color:transparent!important}";
   /* Variant b lifts the ink towards a deep blue-violet at the bottom. Under screen, ink #111 + lift L = target T,
      so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
@@ -161,7 +161,7 @@
     /* In the day/night test the stars share the day specks' look (Albert 22 Dec: the specks read clearer than the
        stars): same sizes (a few larger, soft ones), same brightness, a little fewer than before. */
     var SPK = MIX || T === "dia";
-    var rand = rng(20261220), n = Math.round(W * H / (SPK ? (W < 700 ? 1300 : 1500) : (W < 700 ? 950 : 1150)));
+    var rand = rng(20261220), n = Math.round(W * H / (SPK ? (W < 700 ? 2100 : 2600) : (W < 700 ? 950 : 1150)));
     stars = []; twinkle = []; glints = [];
     born = []; var nb = Math.round(n * 0.05), nw = performance.now();
     for (var b = 0; b < nb; b++) born.push(newStar(nw, true));
@@ -170,10 +170,10 @@
       var x = rand() * W, y = rand() * H, s = rand(), c = TINTS[Math.floor(rand() * TINTS.length)];
       var st = {
         x: x, y: y,
-        r: SPK ? (s < 0.7 ? 0.4 + rand() * 0.35 : s < 0.94 ? 0.75 + rand() * 0.5 : 1.3 + rand() * 0.9)
+        r: SPK ? (s < 0.75 ? 0.4 + rand() * 0.3 : s < 0.97 ? 0.7 + rand() * 0.4 : 1.2 + rand() * 0.6)
                : s < 0.72 ? 0.3 + rand() * 0.2 : s < 0.97 ? 0.5 + rand() * 0.25 : 0.8 + rand() * 0.2,
-        soft: SPK && s >= 0.94,
-        a: (SPK ? (0.3 + rand() * 0.5) * (0.35 + 0.65 * topFade(y)) : (0.28 + rand() * 0.5) * topFade(y)),
+        soft: SPK && s >= 0.97,
+        a: (SPK ? (0.22 + rand() * 0.38) * (0.35 + 0.65 * topFade(y)) : (0.28 + rand() * 0.5) * topFade(y)),
         c: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
         sp: 0.35 + rand() * 0.9, ph: rand() * 6.283
       };
@@ -185,6 +185,15 @@
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     paintLift();
     measureAvoid();
+    /* Test look: stars hush near the copy so they never compete with reading (Albert 22 Dec, "molesta al leer"). */
+    if (SPK) stars.concat(twinkle).forEach(function (st) {
+      var d = 1e9;
+      for (var i = 0; i < avoid.length; i++) {
+        var b = avoid[i], dx = Math.max(b.l - st.x, 0, st.x - b.r), dy = Math.max(b.t - st.y, 0, st.y - b.b);
+        d = Math.min(d, Math.sqrt(dx * dx + dy * dy));
+      }
+      st.a *= 0.3 + 0.7 * Math.min(1, d / 60);
+    });
     stars.forEach(function (st) { dot(g, st, st.a); });
     return true;
   }
@@ -274,7 +283,7 @@
     document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button, .site-footer.ag-strip button, .site-footer.ag-strip a, .ag-skytoggle").forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3,
-        g: el.matches(".at-ghost, .ht-ghost") ? { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top, h: el.matches(":hover") } : null });
+        g: el.matches(".at-ghost, .ht-ghost") ? { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top, el: el } : null });
     });
   }
   function crosses(x0, y0, x1, y1) {
@@ -380,7 +389,7 @@
       var bb = btns[q], x = Math.max(0, Math.floor(bb.l * DPR)), y = Math.max(0, Math.floor(bb.t * DPR)),
           w = Math.min(cv.width, Math.ceil(bb.r * DPR)) - x, h = Math.min(cv.height, Math.ceil(bb.b * DPR)) - y;
       if (w > 0 && h > 0) { ctx.clearRect(x, y, w, h); ctx.drawImage(lift, x, y, w, h, x, y, w, h); }
-      if (bb.g && PH.day > 0.005 && !bb.g.h) ghost(bb.g, PH.day);
+      if (bb.g && PH.day > 0.005) ghost(bb.g, PH.day * (bb.g.el.matches(":hover") ? 1.6 : 1));
     }
   }
 
@@ -389,7 +398,7 @@
     var x = g.l * DPR, y = g.t * DPR, w = (g.r - g.l) * DPR, h = (g.b - g.t) * DPR, rr = 8 * DPR;
     ctx.save(); ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, y, w, h, rr); else ctx.rect(x, y, w, h);
-    ctx.clip(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.18 * k;
+    ctx.clip(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, 0.18 * k);
     ctx.drawImage(lift, x, y, w, h, x, y, w, h); ctx.restore();
   }
   function frame(now) {
