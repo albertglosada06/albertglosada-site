@@ -49,7 +49,10 @@
     ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:6px;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
-    "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-family:\"Geist Mono\",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}" +
+    "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-family:\"Geist Mono\",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}" +
+    ".ag-skyclock b{position:relative;display:inline-block;width:1ch;height:16px;overflow:hidden;font-weight:inherit}.ag-skyclock b>span{position:absolute;inset:0}" +
+    ".ag-skyclock i{font-style:normal;animation:ag-skyblink 1s linear infinite}@keyframes ag-skyblink{0%,45%{opacity:1}55%,90%{opacity:.25}100%{opacity:1}}" +
+    "@media (prefers-reduced-motion:reduce){.ag-skyclock i{animation:none}}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){background-color:rgb(17,45,59)!important}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag):hover{background-color:rgb(17,61,83)!important}" +
@@ -452,7 +455,7 @@
     last = now;
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
-    if (MIX) { stepMix(now); if (BCN && tick % 30 === 0) tick2(); } else rephase(now);
+    if (MIX) { stepMix(now); } else rephase(now);
     if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
     draw(now);
   }
@@ -478,17 +481,39 @@
   /* The switch: a small translucent pill, sun and moon, the lit one under a soft knob. Never blended, so it reads the
      same on both skies; 44px hit area. */
   var tg = null, clk = null, clkMin = -1;
-  /* Barcelona time, hours and minutes (no seconds: a ticking number pulls the eye from the copy). Updated every
-     minute; when the visitor hasn't used the switch, the sky follows Barcelona's sunset and sunrise. */
+  /* Barcelona time, hours and minutes (colons blink softly; ?clk=s adds seconds). Checked every
+     second; when the visitor hasn't used the switch, the sky follows Barcelona's sunset and sunrise. */
+  var SECS = false;                                                          // ?clk=s adds rolling seconds, ?clk=0 back (sessionStorage agClk)
+  try {
+    var mc = location.search.match(/[?&]clk=([^&#]*)/); if (mc) sessionStorage.setItem("agClk", mc[1]);
+    SECS = sessionStorage.getItem("agClk") === "s";
+  } catch (e) {}
+  function digit(el, v) {                                                    // the old digit slides up, the new one rises from below
+    if (el.v === v) return; var old = el.firstChild, first = el.v === undefined; el.v = v;
+    var n = document.createElement("span"); n.textContent = v; el.appendChild(n);
+    if (first || !old || still.matches || !n.animate || !visible) { if (old) el.removeChild(old); return; }
+    var o = { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" };
+    n.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], o);
+    old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], o).onfinish = function () { if (old.parentNode === el) el.removeChild(old); };
+  }
   function tick2() {
     if (!clk) return;
-    var d = new Date(), mn = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var d = new Date(), t; try { t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(d); } catch (e) { return; }
+    if (!clk.firstChild) {
+      clk.setAttribute("role", "img");
+      clk.innerHTML = '<span>Barcelona \u00b7 </span><b></b><b></b><i>:</i><b></b><b></b>' + (SECS ? "<i>:</i><b></b><b></b>" : "");
+    }
+    var ds = clk.getElementsByTagName("b"), n = t.replace(/\D/g, "");
+    for (var i = 0; i < ds.length; i++) digit(ds[i], n.charAt(i));
+    var mn = d.getUTCHours() * 60 + d.getUTCMinutes();
     if (mn === clkMin) return; clkMin = mn;
-    var t; try { t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hour12: false }).format(d); } catch (e) { t = ""; }
-    clk.textContent = "Barcelona \u00b7 " + t;
+    clk.setAttribute("aria-label", "Barcelona, " + t.slice(0, 5));
     var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
     if (!k && W) { var v = bcnDay(); if (v !== mixTo) goMix(v, true); }
   }
+  if (BCN) (function beat() {                                                // on the second, only while the band is on screen
+    setTimeout(function () { if (visible && !document.hidden) tick2(); beat(); }, 1005 - Date.now() % 1000);
+  })();
   var SUN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var MOON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function toggle() {
