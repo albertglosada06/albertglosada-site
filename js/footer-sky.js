@@ -28,7 +28,25 @@
      placed from the split line of the H1 to the bottom of the strip. */
   var css =
     "main.super-content>.ag-skyband{position:absolute;left:0;width:100%;z-index:6;pointer-events:none;mix-blend-mode:screen;overflow:hidden}" +
-    "main.super-content>.ag-skyband>canvas{position:absolute;top:0;height:100%;display:block}";
+    "main.super-content>.ag-skyband>canvas{position:absolute;top:0;height:100%;display:block}" +
+    /* Day: the greys made for the ink are too faint on teal (strip #8a8a8a was 2.5:1, subtitle .72 about 3:1). White .9
+       gives >= 4.5:1 from the subtitle down. The tonal LinkedIn button drops its white wash (white over teal turned it
+       grey, "apagado"): the canvas paints its box a brighter teal of the same hue instead (label >= 4.5:1). */
+    "html.ag-sky-day body p.portfolio-dark-copy,html.ag-sky-day body .portfolio-footer-text,html.ag-sky-day body .site-footer.ag-strip," +
+    "html.ag-sky-day body .site-footer.ag-strip .site-footer__content,html.ag-sky-day body .site-footer.ag-strip .site-footer__content *," +
+    "html.ag-sky-day body .site-footer.ag-strip button,html.ag-sky-day body .site-footer.ag-strip a{color:rgba(255,255,255,.9)!important}" +
+    "html.ag-sky-day main.super-content{--on-dark-text:rgba(255,255,255,.9)}" +
+    "main.super-content>.ag-skytoggle{position:absolute;z-index:7;display:flex;align-items:center;gap:0;width:60px;height:32px;padding:2px;margin:0;border:0;border-radius:999px;" +
+    "background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);color:rgba(255,255,255,.5);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}" +
+    "main.super-content>.ag-skytoggle::after{content:'';position:absolute;inset:-6px}" +
+    "main.super-content>.ag-skytoggle:hover{background:rgba(255,255,255,.13)}" +
+    "main.super-content>.ag-skytoggle:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}" +
+    ".ag-skytoggle__i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;transition:color .3s}" +
+    ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
+    ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
+    ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
+    "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
+    "html.ag-sky-day body .portfolio-dark-copy .at-ghost:not(:hover):not(:active),html.ag-sky-day body .portfolio-dark-copy .ht-ghost:not(:hover):not(:active){background-color:transparent!important}";
   /* Variant b lifts the ink towards a deep blue-violet at the bottom. Under screen, ink #111 + lift L = target T,
      so L = 1 - (1 - T) / (1 - ink): target #1c1925 at the very bottom -> lift (12, 9, 21). */
   var LIFT = V === "b" ? [[0, "rgba(0,0,0,0)"], [0.4, "rgba(0,0,0,0)"], [0.75, "rgb(4,3,8)"], [1, "rgb(12,9,21)"]] : null;
@@ -43,8 +61,9 @@
      Phases blend: a visitor watching at sunset sees it change slowly (re-checked every minute). */
   /* Day (22 Dec, Albert's reference: a teal sky with mist and white specks, "da muy buen rollo"): the ink turns a clear
      teal, lighter and misty at the top, deeper at the bottom so white copy keeps its contrast (subtitle area >= 4.5:1).
-     Targets #2596ad -> #1a8ba4 -> #13809a -> #0e7590, written as screen lifts over the ink. */
-  var DAY = [[0, "rgb(21,142,167)"], [0.35, "rgb(10,131,158)"], [0.7, "rgb(2,119,147)"], [1, "rgb(0,108,136)"]];
+     Targets #1f8aa2 (top: big headline, >= 3:1) -> #15798f -> #117189 -> #0e6a82 -> #0c6680 (strip: >= 5:1), written as
+     screen lifts over the ink. Deepened 22 Dec after Albert's contrast check. */
+  var DAY = [[0, "rgb(15,130,155)"], [0.35, "rgb(4,111,135)"], [0.6, "rgb(0,103,129)"], [0.8, "rgb(0,95,121)"], [1, "rgb(0,91,119)"]];
   var DUSK = [[0, "rgba(0,0,0,0)"], [0.45, "rgb(3,1,3)"], [0.8, "rgb(15,6,7)"], [1, "rgb(36,16,15)"]];     // -> #33201f, warm
   var T;
   try {
@@ -52,7 +71,14 @@
     if (mt) { if (mt[1] === "0") sessionStorage.removeItem("agSkyT"); else sessionStorage.setItem("agSkyT", mt[1]); }
     T = sessionStorage.getItem("agSkyT");
   } catch (e) {}
-  if (!/^(auto|dia|atardecer|noche)$/.test(T || "")) T = null;
+  if (!/^(auto|dia|atardecer|noche|mix)$/.test(T || "")) T = null;
+  /* TEST 22 Dec (Albert): ?skyt=mix = each page you open gets day or night at random; a quiet sun/moon switch at the
+     band's top right swaps it with a soft crossfade. A click is kept for the rest of the visit (sessionStorage agSkyPick). */
+  var MIX = T === "mix", mixT = 0, mixFrom = 0, mixTo = 0, mixAt = 0, mixPath = null;
+  function pick() {
+    var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
+    return k === "dia" ? 1 : k === "noche" ? 0 : (Math.random() < 0.5 ? 1 : 0);
+  }
   /* Rough [lat, lon] for common zones; others fall back to the UTC offset (15° a hour) at 40°N. */
   var ZONES = { "Europe/Madrid": [40.4, -3.7], "Atlantic/Canary": [28.1, -15.4], "Europe/Lisbon": [38.7, -9.1], "Europe/London": [51.5, -0.1],
     "Europe/Dublin": [53.3, -6.3], "Europe/Paris": [48.9, 2.4], "Europe/Brussels": [50.8, 4.4], "Europe/Amsterdam": [52.4, 4.9],
@@ -79,6 +105,7 @@
   }
   function ss(x, a, b) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
   function phase() {
+    if (MIX) return { night: 1 - mixT, day: mixT, dusk: 0 };
     if (!T || T === "noche") return { night: 1, day: 0, dusk: 0 };
     if (T === "dia") return { night: 0, day: 1, dusk: 0 };
     if (T === "atardecer") return { night: 0.45, day: 0.55, dusk: 1 };
@@ -94,8 +121,10 @@
     var dusk = Math.min(1, Math.exp(-Math.pow(rs - 15, 2) / 2450) + Math.exp(-Math.pow(rr + 5, 2) / 2450));
     return { night: night, day: 1 - night, dusk: dusk };
   }
-  var PH = phase(), SB = 0.4 + 0.6 * PH.night;
+  function sb() { return MIX || T === "dia" ? PH.night : 0.4 + 0.6 * PH.night; }
+  var PH = phase(), SB = sb();
   function isDay() { return PH.day > 0.5; }
+  function hasDay() { return MIX || PH.day > 0.005; }
 
   /* Star colours: mostly warm white, a few blush, peach and cool ones, like a real sky seen through warm air. */
   var TINTS = [[255, 247, 236], [255, 247, 236], [255, 247, 236], [252, 200, 212], [252, 200, 212], [246, 208, 168], [214, 224, 255]];
@@ -157,7 +186,7 @@
      soft mist along the top edge and the sides, never over the copy's middle. */
   function buildDay(rand) {
     specks = []; mist = null;
-    if (!isDay()) return;
+    if (!hasDay()) return;
     var n = Math.round(W * H / (W < 700 ? 1500 : 1900));
     for (var i = 0; i < n; i++) {
       var s = rand(), y = rand() * H;
@@ -190,14 +219,14 @@
     });
     lc.globalCompositeOperation = "source-over"; lc.globalAlpha = 1;
     // the day mist lives in the lift, so a button's cleared box gets it back too (no darker box around buttons)
-    if (mist && isDay()) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(mist, 0, 0, mist.width, mist.height, -20 * DPR, 0, mist.width * 4 * DPR, H * DPR); }
+    if (mist && PH.day > 0.005) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = PH.day; lc.drawImage(mist, 0, 0, mist.width, mist.height, -20 * DPR, 0, mist.width * 4 * DPR, H * DPR); lc.globalAlpha = 1; }
   }
   var lastPhase = 0;
   function rephase(now) {
     if (now - lastPhase < 60000) return; lastPhase = now;
     var p = phase();
     if (Math.abs(p.night - PH.night) + Math.abs(p.dusk - PH.dusk) < 0.01) return;
-    PH = p; SB = 0.4 + 0.6 * PH.night; if (W) { buildDay(rng(20261222)); paintLift(); }
+    PH = p; SB = sb(); root.classList.toggle("ag-sky-day", isDay()); if (W) { buildDay(rng(20261222)); paintLift(); }
   }
   window.__agSkyPhase = function () { return { t: T, night: +PH.night.toFixed(3), day: +PH.day.toFixed(3), dusk: +PH.dusk.toFixed(3) }; }; // review aid
   function dot(g, st, a) {
@@ -220,9 +249,10 @@
       }
     });
     btns = [];
-    document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button, .site-footer.ag-strip button, .site-footer.ag-strip a").forEach(function (el) {
+    document.querySelectorAll(".portfolio-dark-copy a, .portfolio-dark-copy button, .site-footer.ag-strip button, .site-footer.ag-strip a, .ag-skytoggle").forEach(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3 });
+      if (r.width && r.height) btns.push({ l: r.left - o.left - 3, t: r.top - o.top - 3, r: r.right - o.left + 3, b: r.bottom - o.top + 3,
+        g: el.matches(".at-ghost, .ht-ghost") ? { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top, h: el.matches(":hover") } : null });
     });
   }
   function crosses(x0, y0, x1, y1) {
@@ -259,7 +289,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
-    if (isDay()) { drawDay(t); return clearButtons(); }
+    if (PH.day > 0.995) { drawDay(t); return clearButtons(); }
     ctx.globalAlpha = SB; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
@@ -288,7 +318,7 @@
       if (p >= 1) { meteors.splice(j, 1); continue; }
       var e = 1 - Math.pow(1 - p, 2);                              // eases out: it slows a little as it burns
       var hx = me.x + me.dx * me.sp * me.life * e, hy = me.y + me.dy * me.sp * me.life * e;
-      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1) * (0.6 + 0.4 * PH.night); // in fast, out slowly; softer by day
+      var a = Math.min(1, p / 0.15) * (p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1) * (MIX ? PH.night : 0.6 + 0.4 * PH.night); // in fast, out slowly; softer by day
       var L = me.len * (0.4 + 0.6 * Math.min(1, p / 0.35));       // the trail grows, then fades with the head
       var tx = hx - me.dx * L, ty = hy - me.dy * L;
       // a hairline that tapers to nothing: a thin wedge from the head (width w) to a point at the tail
@@ -304,6 +334,7 @@
       glow.addColorStop(0, "rgba(255,252,248," + (0.9 * a) + ")"); glow.addColorStop(0.35, "rgba(255,252,248," + (0.35 * a) + ")"); glow.addColorStop(1, "rgba(255,252,248,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 6.283); ctx.fill();
     }
+    if (PH.day > 0.005) { drawDay(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     clearButtons();
   }
   function drawDay(t) {
@@ -311,7 +342,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < specks.length; i++) {
       var p = specks[i], x = ((p.x + p.vx * t * mv) % W + W) % W, y = ((p.y + p.vy * t * mv) % H + H) % H;
-      var a = p.a * (0.75 + 0.25 * Math.sin(t * p.sp + p.ph)) * (0.35 + 0.65 * topFade(y));
+      var a = p.a * (0.75 + 0.25 * Math.sin(t * p.sp + p.ph)) * (0.35 + 0.65 * topFade(y)) * PH.day;
       if (p.soft) {
         var g = ctx.createRadialGradient(x, y, 0, x, y, p.r * 1.8);
         g.addColorStop(0, "rgba(255,255,255," + a + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
@@ -327,9 +358,18 @@
       var bb = btns[q], x = Math.max(0, Math.floor(bb.l * DPR)), y = Math.max(0, Math.floor(bb.t * DPR)),
           w = Math.min(cv.width, Math.ceil(bb.r * DPR)) - x, h = Math.min(cv.height, Math.ceil(bb.b * DPR)) - y;
       if (w > 0 && h > 0) { ctx.clearRect(x, y, w, h); ctx.drawImage(lift, x, y, w, h, x, y, w, h); }
+      if (bb.g && PH.day > 0.005 && !bb.g.h) ghost(bb.g, PH.day);
     }
   }
 
+  /* Day tonal button: its own box gets the lift again at 18% (added), a brighter teal of the same hue, clipped to its radius. */
+  function ghost(g, k) {
+    var x = g.l * DPR, y = g.t * DPR, w = (g.r - g.l) * DPR, h = (g.b - g.t) * DPR, rr = 8 * DPR;
+    ctx.save(); ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, rr); else ctx.rect(x, y, w, h);
+    ctx.clip(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.18 * k;
+    ctx.drawImage(lift, x, y, w, h, x, y, w, h); ctx.restore();
+  }
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -338,9 +378,46 @@
     last = now;
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
-    rephase(now);
+    if (MIX) stepMix(now); else rephase(now);
     if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
     draw(now);
+  }
+  function setMix() {
+    PH = phase(); SB = sb(); if (W) paintLift();
+  }
+  function stepMix(now) {
+    if (mixT === mixTo) return;
+    var k = Math.min(1, (now - mixAt) / 900); k = k * k * (3 - 2 * k);
+    mixT = k >= 1 ? mixTo : mixFrom + (mixTo - mixFrom) * k; setMix();
+  }
+  function goMix(to, animate) {
+    mixFrom = mixT; mixTo = to; mixAt = performance.now();
+    if (!animate || still.matches || !running) { mixT = to; setMix(); }
+    root.classList.toggle("ag-sky-day", to === 1);
+    if (tg) { tg.setAttribute("aria-checked", to === 1 ? "true" : "false"); tg.classList.toggle("is-day", to === 1); }
+    if (!running && W) draw(performance.now());
+  }
+  /* The switch: a small translucent pill, sun and moon, the lit one under a soft knob. Never blended, so it reads the
+     same on both skies; 44px hit area. */
+  var tg = null;
+  var SUN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  var MOON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  function toggle() {
+    if (!MIX) return;
+    if (!tg) {
+      tg = document.createElement("button"); tg.type = "button"; tg.className = "ag-skytoggle";
+      tg.setAttribute("role", "switch"); tg.setAttribute("aria-label", "Daytime sky");
+      tg.innerHTML = '<span class="ag-skytoggle__knob"></span><span class="ag-skytoggle__i ag-skytoggle__sun">' + SUN + '</span><span class="ag-skytoggle__i ag-skytoggle__moon">' + MOON + "</span>";
+      tg.addEventListener("click", function () {
+        var to = mixTo === 1 ? 0 : 1;
+        try { sessionStorage.setItem("agSkyPick", to ? "dia" : "noche"); } catch (e) {}
+        goMix(to, true);
+      });
+    }
+    if (tg.parentNode !== main) main.appendChild(tg);
+    tg.setAttribute("aria-checked", mixTo === 1 ? "true" : "false"); tg.classList.toggle("is-day", mixTo === 1);
+    var m = document.documentElement.clientWidth < 700 ? 16 : 24;
+    tg.style.top = (parseFloat(band.style.top) + m) + "px"; tg.style.right = m + "px";
   }
   function update() {
     var go = visible && !document.hidden && !still.matches;
@@ -355,11 +432,12 @@
     var top = (probe ? hr.top + probe.getBoundingClientRect().height : hr.top) - mt.top, bottom = fr.bottom + 4 - mt.top;
     if (!(bottom - top > 40)) return false;
     band.style.top = Math.round(top) + "px"; band.style.height = Math.round(bottom - top) + "px";
+    if (MIX) toggle();
     return true;
   }
   function refresh() { if (band && build()) { measureAvoid(); update(); } }
 
-  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V); visible = false; update(); }
+  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V, "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); visible = false; update(); }
   function mount() {
     if (isAbout()) return off();
     var m = document.querySelector("main.super-content"), f = m && m.querySelector(".site-footer.ag-strip"), a = null, home = false;
@@ -379,7 +457,8 @@
     band = document.createElement("div"); band.className = "ag-skyband"; band.setAttribute("aria-hidden", "true");
     cv = document.createElement("canvas"); band.appendChild(cv); main.appendChild(band);
     bd = band; ctx = cv.getContext("2d"); W = H = 0;
-    root.classList.add("ag-sky-on", "ag-sky-" + V);
+    if (MIX && mixPath !== location.pathname) { mixPath = location.pathname; var v0 = pick(); mixT = mixFrom = mixTo = v0; PH = phase(); SB = sb(); }
+    root.classList.add("ag-sky-on", "ag-sky-" + V); root.classList.toggle("ag-sky-day", isDay());
     if (!build()) return;
     io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }); io.observe(band);
     if (window.ResizeObserver) { ro = new ResizeObserver(refresh); ro.observe(main); ro.observe(foot); }
