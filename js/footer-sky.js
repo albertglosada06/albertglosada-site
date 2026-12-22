@@ -49,6 +49,7 @@
     ".ag-skytoggle__knob{position:absolute;top:2px;left:2px;box-sizing:border-box;width:28px;height:28px;margin:0;padding:0;border-radius:6px;background:rgba(255,255,255,.18);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}" +
     ".ag-skytoggle:not(.is-day) .ag-skytoggle__knob{transform:translateX(28px)}" +
     ".ag-skytoggle.is-day .ag-skytoggle__sun,.ag-skytoggle:not(.is-day) .ag-skytoggle__moon{color:#fff}" +
+    "main.super-content>.ag-skyclock{position:absolute;z-index:7;height:32px;display:flex;align-items:center;margin:0;font-size:13px;line-height:16px;font-weight:450;letter-spacing:0;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}" +
     "@media (prefers-reduced-motion:reduce){.ag-skytoggle__knob,.ag-skytoggle__i{transition:none}}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag){background-color:rgb(17,45,59)!important}" +
     "html.ag-sky-day body :is(.portfolio-dark-copy,.ht-cta) :is(.at-ghost,.ht-ghost):not(#ag):not(#ag):hover{background-color:rgb(17,61,83)!important}" +
@@ -84,13 +85,23 @@
     if (mt) { if (mt[1] === "0") sessionStorage.removeItem("agSkyT"); else sessionStorage.setItem("agSkyT", mt[1]); }
     T = sessionStorage.getItem("agSkyT");
   } catch (e) {}
-  if (!/^(auto|dia|atardecer|noche|mix)$/.test(T || "")) T = null;
+  if (!/^(auto|dia|atardecer|noche|mix|bcn)$/.test(T || "")) T = null;
   /* TEST 22 Dec (Albert): ?skyt=mix = each page you open gets day or night at random; a quiet sun/moon switch at the
      band's top right swaps it with a soft crossfade. A click is kept for the rest of the visit (sessionStorage agSkyPick). */
-  var MIX = T === "mix", mixT = 0, mixFrom = 0, mixTo = 0, mixAt = 0, mixPath = null;
+  /* ?skyt=bcn (22 Dec, Albert's idea): same switch, but the sky starts as it is in Barcelona right now (sun computed
+     for the city) and a small "Barcelona · 12:37" clock sits by the switch, in Barcelona's time. */
+  var BCN = T === "bcn";
+  var MIX = T === "mix" || BCN, mixT = 0, mixFrom = 0, mixTo = 0, mixAt = 0, mixPath = null;
   function pick() {
     var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
-    return k === "dia" ? 1 : k === "noche" ? 0 : (Math.random() < 0.5 ? 1 : 0);
+    return k === "dia" ? 1 : k === "noche" ? 0 : BCN ? bcnDay() : (Math.random() < 0.5 ? 1 : 0);
+  }
+  function bcnDay() {
+    var d = new Date(), st = sunTimes(d, 41.39, 2.17);
+    if (!st) return 1;
+    var m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var since = ((m - st[1]) % 1440 + 1440) % 1440, len = ((st[0] - st[1]) % 1440 + 1440) % 1440;
+    return since < len ? 0 : 1;                                            // between sunset and sunrise = night
   }
   /* Rough [lat, lon] for common zones; others fall back to the UTC offset (15° a hour) at 40°N. */
   var ZONES = { "Europe/Madrid": [40.4, -3.7], "Atlantic/Canary": [28.1, -15.4], "Europe/Lisbon": [38.7, -9.1], "Europe/London": [51.5, -0.1],
@@ -441,7 +452,7 @@
     last = now;
     if (++tick % 15 === 0) measureAvoid();
     if (now >= nextGlint && stars.length) { glints.push({ st: stars[Math.floor(Math.random() * stars.length)], t: now }); nextGlint = now + 1200 + Math.random() * 2000; }
-    if (MIX) stepMix(now); else rephase(now);
+    if (MIX) { stepMix(now); if (BCN && tick % 30 === 0) tick2(); } else rephase(now);
     if (now >= nextMeteor && !isDay()) { spawn(now); nextMeteor = now + (4000 + Math.random() * 5000) * (1 + 1.5 * PH.day); }
     draw(now);
   }
@@ -466,7 +477,18 @@
   }
   /* The switch: a small translucent pill, sun and moon, the lit one under a soft knob. Never blended, so it reads the
      same on both skies; 44px hit area. */
-  var tg = null;
+  var tg = null, clk = null, clkMin = -1;
+  /* Barcelona time, hours and minutes (no seconds: a ticking number pulls the eye from the copy). Updated every
+     minute; when the visitor hasn't used the switch, the sky follows Barcelona's sunset and sunrise. */
+  function tick2() {
+    if (!clk) return;
+    var d = new Date(), mn = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (mn === clkMin) return; clkMin = mn;
+    var t; try { t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hour12: false }).format(d); } catch (e) { t = ""; }
+    clk.textContent = "Barcelona \u00b7 " + t;
+    var k; try { k = sessionStorage.getItem("agSkyPick"); } catch (e) {}
+    if (!k && W) { var v = bcnDay(); if (v !== mixTo) goMix(v, true); }
+  }
   var SUN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var MOON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.4 5.4 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function toggle() {
@@ -482,9 +504,15 @@
       });
     }
     if (tg.parentNode !== main) main.appendChild(tg);
+    if (BCN) {
+      if (!clk) { clk = document.createElement("span"); clk.className = "ag-skyclock"; }
+      if (clk.parentNode !== main) main.appendChild(clk);
+      tick2();
+    }
     tg.setAttribute("aria-checked", mixTo === 1 ? "true" : "false"); tg.classList.toggle("is-day", mixTo === 1);
     var m = document.documentElement.clientWidth < 700 ? 16 : 24;
     tg.style.top = (parseFloat(band.style.top) + m) + "px"; tg.style.right = m + "px";
+    if (clk) { clk.style.top = tg.style.top; clk.style.right = (m + 60 + 12) + "px"; }
   }
   function update() {
     var go = visible && !document.hidden && !still.matches;
@@ -504,7 +532,7 @@
   }
   function refresh() { if (band && build()) { measureAvoid(); update(); } }
 
-  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V, "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); visible = false; update(); }
+  function off() { root.classList.remove("ag-sky-on", "ag-sky-" + V, "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); if (clk && clk.parentNode) clk.parentNode.removeChild(clk); visible = false; update(); }
   function mount() {
     if (isAbout()) return off();
     var m = document.querySelector("main.super-content"), f = m && m.querySelector(".site-footer.ag-strip"), a = null, home = false;
