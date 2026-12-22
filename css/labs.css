@@ -68,6 +68,7 @@ main.page__labs:not(#a):not(#b){
   & .ag-labs-city .hills{fill-opacity:.22}
   & .ag-labs-city .town{fill-opacity:.7}
   & .is-day .ag-labs-city .town{fill-opacity:.5}
+  & .ag-labs-city .near{fill-opacity:.35}
   & .ag-labs-city .lights{fill:#ffdcae;opacity:.55;transition:opacity .9s}
   & .is-day .ag-labs-city .lights{opacity:0}
   & .ag-labs-clock i{font-style:normal;animation:ag-labs-colon 1s linear infinite}
