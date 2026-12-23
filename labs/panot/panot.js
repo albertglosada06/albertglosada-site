@@ -124,9 +124,17 @@ void main(){
 
   // the collection: every tile lies on a pale table. The ray walks down the real relief, so the grooves have walls and the edge is chipped by them
   var PIECE = `
-uniform vec2 shift; uniform vec4 at[9]; uniform vec3 tint[9]; uniform float show[9]; uniform float detail; uniform int aa; uniform vec3 ground;
+uniform vec2 shift; uniform vec4 at[9]; uniform vec3 tint[9]; uniform float show[9]; uniform float detail; uniform int aa; uniform vec3 ground; uniform float pool;
 float lod; 
 float H(vec2 l,int i,float hex){ vec2 z=vec2(exp2(lod)*sizes[i]/1024.,0.); return relief(l,hex,float(i),0.,z.xy,z.yx).h; }
+// how much of the light a point of the relief sees. The light is wide, like a window, not a bulb: along five directions across it, how high the
+// relief stands against the light. So a shadow is born sharp at the foot of a wall and melts as it goes away from it
+const float WIDE=.36; // half its width, in radians
+float seen(vec3 p,vec3 sl,float top,int i,float hex,float n){ float el=asin(sl.z), az=atan(sl.y,sl.x), far=top/tan(max(el-WIDE,.14)), c=0.;
+  for(float j=-2.;j<=2.;j++){ float a=az+(j+(n-.5)*.8)*WIDE*.42/max(.6,cos(el)); vec2 d=vec2(cos(a),sin(a)); float up=0.;
+    for(float k=1.;k<=9.;k++){ float f=(k-.5*n)/9.; f*=f*far; vec2 w=p.xy+d*f; if(edge(w,hex)<.1) break; up=max(up,(H(w,i,hex)-p.z)/f); }
+    c+=(1.-abs(j)*.22)*smoothstep(-WIDE,WIDE,el-atan(up)); }
+  return c/3.68; }
 vec3 shade(vec2 px){
   vec2 s=(px*2.-res)/min(res.x,res.y)-shift; vec3 rd=normalize(cam*vec3(s,-zoom)); float tf=(-4.-eye.z)/rd.z; vec3 pf=eye+rd*tf; float px1=2./(min(res.x,res.y)*zoom);
   int id=-1; vec2 l; vec3 N=vec3(0,0,1); float z=0., best=1e9, side=0.; mat2 back=mat2(1.);
@@ -143,19 +151,19 @@ vec3 shade(vec2 px){
   // so the relief can have a raking light without a long shadow on the table (Albert, 23 Dec)
   vec3 sun=normalize(sunDir), high=normalize(vec3(normalize(sun.xy+1e-5)*.348,.559)); float sh=0., occ=0.; float n=h22(px).x;
   if(id<0||show[id]<.999) for(int i=0;i<9;i++){ if(show[i]<.004) continue; vec2 d2=pf.xy-at[i].xy; if(length(d2)>44.) continue;
-    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(.42*exp(-ed*1.5)+.12*exp(-ed*.36))*show[i]);
-    float c=0.; for(int k=0;k<16;k++){ float f=(float(k)+n)/16., g=f*39.; vec3 dir=normalize(high+vec3(cos(g),sin(g),0.)*sqrt(f)*.34); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.0625; } sh=max(sh,c*show[i]); }
-  vec3 table=ground*(1.-sh*vec3(.13,.127,.12))*(1.-occ*vec3(.8,.8,.78)*(1.-sh*.45));
+    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(mix(.24,.34,pool)*exp(-ed*1.9)+.09*pool*exp(-ed*.3))*show[i]);
+    float c=0.; for(int k=0;k<16;k++){ float f=(float(k)+n)/16., g=f*39.; vec3 dir=normalize(high+vec3(cos(g),sin(g),0.)*sqrt(f)*.34); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.0625; } sh=max(sh,c*show[i]*mix(.3,1.,pool)); }
+  vec3 table=ground*(1.-sh*vec3(.085,.083,.08))*(1.-occ*vec3(.8,.8,.78)*(1.-sh*.45));
   if(id<0) return table;
   float hex=at[id].z, seed=fract(float(id)*.371+.13), e=edge(l,hex); vec3 sl=vec3(transpose(back)*sun.xy,sun.z); float vis=1., ao=1.; vec3 alb=tint[id];
   if(side<.5){ vec2 g0=vec2(exp2(lod)*sizes[id]/1024.,0.); Rel r=relief(l,hex,float(id),0.,g0.xy,g0.yx); Stone st=stoneAt(l,seed);
     float mid=n2(l*.011+seed), fine=n2(l*.05+seed); float worn=clamp(1.+r.h*2.2,0.,1.);
     alb*=st.tone*(1.+(mid-.5)*.22+(fine-.5)*.1); alb=mix(alb,alb*vec3(.80,.77,.71),(1.-worn)*.75);
     float leaf=id==6?smoothstep(-.1,-.2,r.h)*step(.6,e):0.; N=normalize(vec3(-(r.g+st.g*mix(1.35,.9,worn)*(1.+leaf*1.6)),1.)); alb*=1.-leaf*.08; ao=1.+clamp(r.ao,-1.,0.)*.7; ao*=mix(.75,1.,smoothstep(.1,.5,e));
-    vec3 o0=vec3(l,z+.012); float top=max(0.,-z); if(top>.01) for(float k=1.;k<=14.;k++){ float f=k/14.; f*=f; vec3 w=o0+sl/max(sl.z,.08)*top*f; if(edge(w.xy,hex)<.1) break; vis=min(vis,1.-smoothstep(0.,.02+.07*f,H(w.xy,id,hex)-w.z)); } vis=mix(.06,1.,vis); }
+    vec3 o0=vec3(l,z+.012); float top=max(0.,-z); if(top>.01) vis=seen(o0,sl,top,id,hex,n); }
   else { vec2 q=vec2(dot(l,vec2(-N.y,N.x)),z); Stone st=stoneAt(q*1.1+N.xy*9.,fract(seed+.4)); float pore=smoothstep(.66,.76,n2(q*.05+N.xy));
     alb*=.9*st.tone*(1.-pore*.35)*(.94+.12*n2(q*.02+.3)); vec3 T=vec3(-N.y,N.x,0.); N=normalize(N-(T*st.g.x+vec3(0,0,1)*st.g.y)*1.2); ao=mix(.5,1.,smoothstep(-4.,-2.2,z)); }
-  float dif=max(0.,dot(N,sl)); vec3 bounce=vec3(.25,.246,.24)*max(0.,.55-.45*N.z);
+  float dif=dot(N,sl), w=sin(WIDE); dif=dif>w?dif:dif<-w?0.:(dif+w)*(dif+w)/(4.*w); vec3 bounce=vec3(.25,.246,.24)*max(0.,.55-.45*N.z);
   vec3 col=alb*(sunCol*dif*vis+amb*ao*(.72+.28*N.z)+bounce*ao); vec3 v=-vec3(transpose(back)*rd.xy,rd.z); col+=sunCol*pow(max(0.,dot(N,normalize(sl+v))),22.)*vis*.018;
   return mix(table,film(col),show[id]); }
 void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=shade(gl_FragCoord.xy+(vec2(x,y)+.5)/float(aa)-.5); c/=float(aa*aa); o=vec4(c+(h22(gl_FragCoord.xy).x-.5)/255.,1.); }`;
@@ -260,7 +268,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   /* ---------- the collection ---------- */
   var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
-  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
+  var pool = 0, FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, top = $("top").getBoundingClientRect().bottom + clamp(H * .04, 12, 32), n = 0;
@@ -397,7 +405,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var e = still.matches ? 1 : 1 - Math.exp(-dt * 6.5), f = still.matches ? 1 : 1 - Math.exp(-dt * 14), rest = 0;
     ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * e; });
     rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
-    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f;
+    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f; var full = mode === "all" ? 0 : 1; rest += near(full, pool) * 10; pool += (full - pool) * e; // nine shadows together stain the table: in the collection only the contact stays
     T.forEach(function (t, i) { var to = mode === "one" && i !== chosen ? 0 : 1; rest += near(to, t.show) * 10; t.show += (to - t.show) * (to ? e : f); if (near(to, t.show) < .004) t.show = to;
       var g = i === chosen && mode === "one" ? t.goal : t.yaw; if (i !== chosen || mode !== "one") { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (i === chosen && mode === "one" ? f : e);
       for (var c = 0; c < 3; c++) { rest += near(t.want[c], t.tint[c]) * 40; t.tint[c] += (t.want[c] - t.tint[c]) * e; } });
@@ -421,7 +429,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
-    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 2.15 * pow, 2.09 * pow * (1 - .1 * lamp.low), 1.98 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .34, .346, .356); gl.uniform3f(P.ground, .961, .961, .953);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.72 * pow, 1.68 * pow * (1 - .1 * lamp.low), 1.6 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .66, .662, .664); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, pool);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
