@@ -3,6 +3,7 @@
 
    Use:   <script type="module" src="closing.js"></script>   and   <site-closing></site-closing>   as the last thing of the page.
    Light pages: <site-closing light>. Pages that do not scroll: <site-closing still>, without "Back to top".
+   Sober pages: <site-closing plain>, only © year and name, without "Made with ♥" (the panot, Albert, 23 Dec). TODO: take this attribute to the original.
    Air above it, on pages that scroll: 64px (--space-8) from the content to its line of text. 16 are its own padding, the page adds a margin-top of 48.
    It takes the font of the page and spans the box it is in. Colours: --closing-muted, --closing-text, --closing-strong.
 
@@ -33,8 +34,8 @@ a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:
 customElements.define("site-closing", class extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return; const root = this.attachShadow({ mode: "open" }); this.setAttribute("role", "contentinfo");
-    root.innerHTML = `<style>${CSS}</style><p><span>© ${new Date().getFullYear()}</span><a href="https://albertglosada.com/">Albert Garcia</a><span class="dot" aria-hidden="true">·</span><span>Made with</span><span class="heart" role="img" aria-label="love"><span>${HEART}</span>${`<i>${HEART}</i>`.repeat(4)}</span></p>${this.hasAttribute("still") ? "" : `<button type="button">Back to top${UP}</button>`}`;
-    const heart = root.querySelector(".heart"); let calm = 0; heart.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; heart.classList.add("on"); clearTimeout(calm); calm = setTimeout(() => heart.classList.remove("on"), 2800); }); // with a finger: a tap lets them out, twice over
+    root.innerHTML = `<style>${CSS}</style><p><span>© ${new Date().getFullYear()}</span><a href="https://albertglosada.com/">Albert Garcia</a>${this.hasAttribute("plain") ? "" : `<span class="dot" aria-hidden="true">·</span><span>Made with</span><span class="heart" role="img" aria-label="love"><span>${HEART}</span>${`<i>${HEART}</i>`.repeat(4)}</span>`}</p>${this.hasAttribute("still") ? "" : `<button type="button">Back to top${UP}</button>`}`;
+    const heart = root.querySelector(".heart"); let calm = 0; heart?.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; heart.classList.add("on"); clearTimeout(calm); calm = setTimeout(() => heart.classList.remove("on"), 2800); }); // with a finger: a tap lets them out, twice over
     root.querySelector("button")?.addEventListener("click", () => { scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const first = document.querySelector("a[href],button"); if (first && !this.contains(first)) first.focus({ preventScroll: true }); }); // keyboards go on from the top too
   }
 });
