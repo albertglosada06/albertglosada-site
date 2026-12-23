@@ -261,9 +261,10 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     ol.className = down ? "down" : "";
     if (!down) {
       var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), sum = wide.concat(gap).reduce(function (a, b) { return a + b; }, 0), text = 136;
-      k = Math.min((W - 2 * pad) / (sum + 6), (end - top - text - 24) / (2 * P), 9); var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
-      sets.forEach(function (s, i) { var w = wide[i] * k; li[i].style.cssText = "left:" + x + "px;top:" + (y + 48) + "px;width:" + Math.min(208, i < 4 ? w + gap[i] * k - 12 : W - 8 - x) + "px";
-        s.forEach(function (t, q) { if (s.length > 1) stand(t, x + (10 + (q < 2 ? q : q - 2) * P) * k, y - (q < 2 ? P * k : 0), k); else stand(t, x + w / 2, y, k); }); x += w + gap[i] * k; });
+      k = Math.min((W - 2 * pad) / sum, (end - top - text - 24) / (2 * P), 9); var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
+      var mid = sets.map(function (s, i) { var c = x + wide[i] * k / 2; x += (wide[i] + gap[i]) * k + (W - 2 * pad - sum * k) / 4; // all of it hangs from the middle of its tiles: the pile, the dot, the words
+        s.forEach(function (t, q) { if (s.length > 1) stand(t, c + (q < 2 ? q - .5 : q - 3) * P * k, y - (q < 2 ? P * k : 0), k); else stand(t, c, y, k); }); return c; });
+      mid.forEach(function (c, i) { var half = Math.min(104, i ? (c - mid[i - 1]) / 2 - 6 : c - 8, i < 4 ? (mid[i + 1] - c) / 2 - 6 : W - 8 - c); li[i].style.cssText = "left:" + (c - half) + "px;top:" + (y + 48) + "px;width:" + 2 * half + "px"; });
       set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); return k;
     }
     var best = null; [2, 3].forEach(function (c) { // two or three abreast, whichever leaves the tiles bigger
@@ -302,11 +303,12 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
   LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); });
   // from the grid to the line and back: the words go, the tiles glide, the words come
-  var moving = 0;
-  function view2(v) { if (v === look) return; look = v; if (mode === "all") chosen = -1; var d = document.documentElement; Array.from($("look").children).forEach(function (b, i) { b.setAttribute("aria-pressed", (i === 1) === (v === "time")); });
+  var moving = 0, views = Array.from($("look").querySelectorAll("button"));
+  function thumb() { var b = views[look === "time" ? 1 : 0]; $("look").style.setProperty("--x", b.offsetLeft + "px"); $("look").style.setProperty("--w", b.offsetWidth + "px"); }
+  function view2(v) { if (v === look) return; look = v; if (mode === "all") chosen = -1; var d = document.documentElement; views.forEach(function (b, i) { b.setAttribute("aria-pressed", (i === 1) === (v === "time")); }); $("look").classList.toggle("on", loaded); thumb();
     clearTimeout(moving); var place = function () { d.dataset.look = v; stage(); captions(); }; if (mode !== "all" || still.matches) { place(); return; }
     d.dataset.moving = ""; $("caps").inert = true; moving = setTimeout(function () { place(); wake(); moving = setTimeout(function () { d.style.setProperty("--wait", "0s"); delete d.dataset.moving; $("caps").inert = mode !== "all"; moving = setTimeout(function () { d.style.removeProperty("--wait"); }, 600); }, 620); }, 160); }
-  Array.from($("look").children).forEach(function (b, i) { b.onclick = function () { view2(i ? "time" : "tiles"); go("all"); }; });
+  views.forEach(function (b, i) { b.onclick = function () { view2(i ? "time" : "tiles"); go("all"); }; });
   function put(id, text) { $(id).textContent = text; }
   function row(dl, k, v) { if (!v) return; var a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); }
   function link(text, href) { var a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text + " ↗"; return a; }
@@ -341,7 +343,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
   var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
