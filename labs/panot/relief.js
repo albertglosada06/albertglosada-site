@@ -8,7 +8,8 @@
    - Diagonal and Poblenou: vertices taken from Escofet's own plans (PANOT-DIAGONAL_2D.pdf, PANOT-POBLENOU_2D.pdf).
    - Gaudí: gaudi.png, baked from Escofet's plan (PANOT-GAUDI_2D.pdf) by scripts/labs-panot/bake-gaudi.py.
    Depths come from the sheets for Diagonal, Poblenou and Gaudí's rim. The rest are read from shadows, so they are approximate. */
-(function () {
+// it runs twice: here, and in a worker that does the heavy sums (see maps() in panot.js), so it touches nothing of the page but picture()
+window.CARVE = function (window) {
   "use strict";
   var N = 1024;
   // fills a map from "distance to the groove" in cm: inside it the section is a rounded channel
@@ -50,23 +51,23 @@
     return blur(h, 2);
   }
   // the leaf runs on into the next tile, so what touches the edge goes past it
-  var LEAF = polygons([
+  var leaf = [
     [[-2.31, 8.4], [-2.28, 8.61], [-1.45, 10.4], [2.9, 10.4], [2.88, 9.33], [1.54, 8.4]],
     [[-3.03, 2.7], [-5.82, 4.61], [-8.82, 8.18], [-9.4, 6.88], [-10.4, 6.88], [-10.4, 10.4], [-5.2, 10.4]],
     [[5.1, -.4], [4.36, 5.36], [5.35, 10.4], [10.4, 10.4], [10.4, 4.39], [9.49, 4.39], [8.97, 3.05]],
     [[-1.3, -10.4], [3.14, -5.39], [.67, -1.9], [6.5, -2.19], [8.12, -4.67], [10.4, -5.25], [10.4, -10.4], [5.3, -10.4], [5.47, -8.74], [3.1, -10.4]],
-    [[-10.4, -10.4], [-10.4, -5.1], [-7.94, -5.71], [-6.8, -5.03], [-5.1, -5.65], [-1.8, -7.35], [-5.6, -8.65], [-5.1, -10.4]]]);
+    [[-10.4, -10.4], [-10.4, -5.1], [-7.94, -5.71], [-6.8, -5.03], [-5.1, -5.65], [-1.8, -7.35], [-5.6, -8.65], [-5.1, -10.4]]], LEAF = polygons(leaf);
   // Poblenou's plan has its flat sides up and down: pixel vertices at 43.85 px per cm, turned 30 degrees to the pavement's
-  var PANELS = polygons([
+  var panels = [
     [[409, 84], [963, 84], [814, 383], [478, 314]], [[1011, 114], [1288, 591], [956, 669], [861, 416]], [[1277, 647], [1004, 1119], [889, 1018], [961, 722]],
     [[945, 1135], [413, 1135], [473, 1004], [848, 1051]], [[370, 1104], [101, 642], [271, 662], [430, 976]], [[96, 588], [366, 121], [430, 333], [273, 609]],
     [[471, 366], [813, 437], [912, 701], [840, 998], [475, 951], [316, 639]]
-  ].map(function (p) { return p.map(function (v) { return [(v[0] - 691.5) / 43.85, (v[1] - 610) / 43.85]; }); }));
+  ].map(function (p) { return p.map(function (v) { return [(v[0] - 691.5) / 43.85, (v[1] - 610) / 43.85]; }); }), PANELS = polygons(panels);
   function poblenou(x, y) { return PANELS(x * .8660254 - y * .5, x * .5 + y * .8660254); }
   function picture(src) {
     return new Promise(function (ok, no) { var i = new Image(); i.onload = function () {
       var c = document.createElement("canvas"); c.width = c.height = N; var g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0, N, N);
-      var d = g.getImageData(0, 0, N, N).data, h = new Float32Array(N * N); for (var k = 0; k < h.length; k++) h[k] = d[k * 4] / 255; ok(blur(h, 1));
+      var d = g.getImageData(0, 0, N, N).data, h = new Float32Array(N * N); for (var k = 0; k < h.length; k++) h[k] = d[k * 4] / 255; ok(h);
     }; i.onerror = no; i.src = src; });
   }
   function blur(a, r) {
@@ -91,7 +92,7 @@
     return out;
   }
   var OLD = [.62, .42];
-  window.RELIEF = { N: N, pack: pack, hexFrom: 7, tiles: [
+  window.RELIEF = { N: N, pack: pack, leaf: leaf, panels: panels, blur: blur, hexFrom: 7, tiles: [
     { size: 20, depth: .5, rim: [.8, .42], height: function () { return grooves(20, .62, flower); } },
     { size: 20, depth: .42, rim: OLD, height: function () { return grooves(20, .42, circles); } },
     { size: 20, depth: .42, rim: OLD, height: function () { return grooves(20, .42, skull); } },
@@ -99,7 +100,8 @@
     { size: 20, depth: .42, rim: OLD, height: function () { return grooves(20, .5, squares); } },
     { size: 20, depth: .5, rim: [.3, .3], height: function () { return steps(20, .4, function (x) { return -stripes(x) - .4; }); } },
     { size: 20, depth: .22, rim: [.42, .2], height: function () { return steps(20, .2, function (x, y) { return .2 - Math.max(0, LEAF(x, y)); }); } },
-    { size: 28.868, depth: .24, rim: [.42, .35], height: function () { return picture(window.GAUDI || "gaudi.png"); } },
+    { size: 28.868, depth: .24, rim: [.42, .35], height: function (h) { return blur(h, 1); }, picture: function () { return picture(window.GAUDI || "gaudi.png"); } },
     { size: 28.868, depth: .3, rim: [.24, .1], height: function () { return steps(28.868, .22, poblenou); } }
   ] };
-})();
+};
+window.CARVE(window);

@@ -7,7 +7,10 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--surface-subtle);color:var(--ink);font:400 var(--type-body)/var(--type-body-lh) "Geist Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 #floor{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;opacity:0}
-#floor.in{opacity:1;transition:opacity .6s var(--ease-out)}
+#floor.in{opacity:1;transition:opacity .7s var(--ease-in-out)}
+/* while the stone loads: every line draws itself; if it takes longer, the drawing breathes */
+#trace{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--muted);stroke-width:1;transition:opacity .7s var(--ease-in-out);animation:breathe 2.4s ease-in-out 1.6s infinite}#trace.out{opacity:0;animation:none}
+#trace path{stroke-dasharray:1 2;stroke-dashoffset:1.01;animation:draw .8s var(--ease-in-out) forwards}@keyframes draw{to{stroke-dashoffset:0}}@keyframes breathe{50%{opacity:.45}}
 [data-view=one] #floor{cursor:grab}[data-view=street] #floor{cursor:pointer}
 html[data-view] #floor.held{cursor:grabbing}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -43,7 +46,7 @@ html[data-look=tiles] #years{visibility:hidden}html[data-look=time] #caps button
 /* the opening: name with its year and place close under it, a pause, then the standfirst and the story */
 #year{margin:var(--space-3) 0 0;color:var(--muted);font:var(--mono)}
 h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em;text-wrap:balance;outline:0}
-#lead{margin:var(--space-7) 0 var(--space-4);text-wrap:pretty}#text p{margin:0;text-wrap:pretty}#text p+p{margin-top:var(--space-4)}
+#lead{margin:var(--space-7) 0 var(--space-2);text-wrap:pretty}#text p{margin:0;text-wrap:pretty}#text p+p{margin-top:var(--space-2)}
 /* photographs: tall ones in pairs, the others across the column; what it shows in ink, who took it in grey.
    Square corners on purpose, like a printed page (Albert, 23 Dec): the site's 12px card radius does not apply here */
 #photos{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-3)}#photos figure{grid-column:span 2;margin:0}#photos .tall{grid-column:span 1}
@@ -103,4 +106,4 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 }
 /* the smallest phones, and phones on their side: the line needs the whole window */
 @media(max-height:620px) and (max-aspect-ratio:9/10),(max-height:480px){[data-look=time] :is(#title p,#end){display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#trace,#trace path{animation:none;stroke-dashoffset:0}}

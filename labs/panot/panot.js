@@ -167,12 +167,14 @@ vec3 shade(vec2 px){
   vec3 col=alb*(sunCol*dif*vis+amb*ao*(.72+.28*N.z)+bounce*ao); vec3 v=-vec3(transpose(back)*rd.xy,rd.z); col+=sunCol*pow(max(0.,dot(N,normalize(sl+v))),22.)*vis*.018;
   return mix(table,film(col),show[id]); }
 void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=shade(gl_FragCoord.xy+(vec2(x,y)+.5)/float(aa)-.5); c/=float(aa*aa); o=vec4(c+(h22(gl_FragCoord.xy).x-.5)/255.,1.); }`;
-  function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  function program(fs) {
+  function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var later = gl.getExtension("KHR_parallel_shader_compile"); // asking for the result too soon would stop the page until it is there
+  async function program(fs) {
     var prog = gl.createProgram(), U = { prog: prog };
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}"));
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, HEAD + fs)); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    while (later && !gl.getProgramParameter(prog, later.COMPLETION_STATUS_KHR)) await new Promise(function (ok) { setTimeout(ok, 16); });
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) + gl.getAttachedShaders(prog).map(function (s) { return gl.getShaderInfoLog(s); }));
     for (var i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) { var nm = gl.getActiveUniform(prog, i).name; U[nm.replace("[0]", "")] = gl.getUniformLocation(prog, nm); }
     gl.useProgram(prog); gl.uniform1i(U.maps, 0); gl.uniform1i(U.noise, 1); gl.uniform1i(U.stone, 3); gl.uniform1i(U.stoneN, 4); if (U.cells) gl.uniform1i(U.cells, 2);
     gl.uniform1fv(U.sizes, MODELS.map(function (m) { return m.size; })); gl.uniform1fv(U.depths, MODELS.map(function (m) { return m.depth; })); gl.uniform2fv(U.rims, MODELS.reduce(function (a, m) { return a.concat(m.rim); }, []));
@@ -180,31 +182,9 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   gl.bindVertexArray(gl.createVertexArray());
   var MODELS = RELIEF.tiles, HEX = RELIEF.hexFrom, N = RELIEF.N, OLD = 5; // the first five are the drawings of 1907
-  var P = program(PIECE), U = program(FS);
 
   /* ---------- textures ---------- */
   function wrap(target, w, mag, min) { gl.texParameteri(target, gl.TEXTURE_WRAP_S, w); gl.texParameteri(target, gl.TEXTURE_WRAP_T, w); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, min); }
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, N, N, MODELS.length);
-  var HS = await Promise.all(MODELS.map(function (m) { return m.height(); })); gl.activeTexture(gl.TEXTURE0);
-  HS.forEach(function (h, i) { gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, N, N, 1, gl.RGBA, gl.UNSIGNED_BYTE, RELIEF.pack(h)); });
-  gl.generateMipmap(gl.TEXTURE_2D_ARRAY); wrap(gl.TEXTURE_2D_ARRAY, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
-  var aniso = gl.getExtension("EXT_texture_filter_anisotropic"); if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-  // the stone, photographed: tone and slope
-  function photo(unit, src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () {
-    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, i);
-    gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.TEXTURE_2D, gl.REPEAT, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); ok(); }; i.onerror = no; i.src = src; }); }
-  await Promise.all([photo(3, window.STONE || "stone.jpg"), photo(4, window.STONE_N || "stone-slope.jpg")]);
-  // tileable noise: r = soft clouds, g = sand grain, b = aggregates
-  (function () {
-    var S = 512, d = new Uint8Array(S * S * 4), rnd = seeded(7), f = new Float32Array(S * S), amp = .5, sum = 0;
-    for (var p = 8; p <= 256; p *= 2, amp *= .55) { var lat = new Float32Array(p * p).map(rnd); sum += amp;
-      for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) { var u = x * p / S, v = y * p / S, a = u | 0, b = v | 0, s = u - a, t = v - b; s = s * s * (3 - 2 * s); t = t * t * (3 - 2 * t); var a1 = (a + 1) % p, b1 = (b + 1) % p;
-        f[y * S + x] += amp * ((lat[b * p + a] * (1 - s) + lat[b * p + a1] * s) * (1 - t) + (lat[b1 * p + a] * (1 - s) + lat[b1 * p + a1] * s) * t); } }
-    for (var i = 0; i < f.length; i++) { d[i * 4] = clamp((f[i] / sum - .5) * 1.5 + .5, 0, 1) * 255; d[i * 4 + 1] = (rnd() + rnd()) * 127; d[i * 4 + 3] = 255; }
-    for (var k = 0; k < 900; k++) { var cx = rnd() * S, cy = rnd() * S, r = .8 + rnd() * 2.2; for (var yy = -3; yy <= 3; yy++) for (var xx = -3; xx <= 3; xx++) if (xx * xx + yy * yy < r * r) d[((((cy + yy) & 511) * S) + ((cx + xx) & 511)) * 4 + 2] = 255; }
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.TEXTURE_2D, gl.REPEAT, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
-  })();
   function seeded(s) { return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   /* ---------- the pavement: 64 x 64 squares, 64 x 64 hexagons ---------- */
@@ -361,7 +341,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } rail(); wake(); }
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
   var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
@@ -437,7 +417,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function pace(ms) { // a phone that cannot keep up gets fewer pixels, never fewer frames
     slow = clamp(slow + (ms > 26 ? 1 : -.5), 0, 30); if (slow >= 30 && D > 1) { slow = 0; D = Math.max(1, D * .8); cv.width = W * D; cv.height = H * D; }
   }
-  function wake() { awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
+  function wake() { if (!loaded) return; awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
   function near(a, b) { return Math.abs(a - b); }
   var jump = false; // from one tile to another: the old one goes, the camera changes place unseen, the new one comes
   // Everything that glides hangs from a spring without bounce: it leaves slowly and arrives slowly. o.vel keeps the speeds; w is how stiff it is, and it takes about 6 / w seconds
@@ -495,7 +475,51 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
     else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) Object.assign(lampGoal, s.lamp); for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
   } };
-  addEventListener("resize", size); size(); read(); if (document.fonts) document.fonts.ready.then(size); // the letters change the height of the header, and with it where the tiles go
-  if (mode === "all") { document.documentElement.dataset.view = "all"; go("all", undefined, true); } else { V = Object.assign({}, goal); }
-  window.PANOT.ready = true; cv.classList.add("in");
+  /* ---------- loading: the drawing first, the stone after ---------- */
+  // The nine drawings trace themselves where each tile is going to be, and the stone comes in under them. It is not a spinner: it is the first look at the collection
+  var SVG = "http://www.w3.org/2000/svg", lines = [];
+  function spot(p, t) { var c = Math.cos(t.turn), n = Math.sin(t.turn), x = t.gx + p[0] * c + p[1] * n - eye[0], y = t.gy + p[0] * n - p[1] * c - eye[1], q = (p[2] || 0) - eye[2], b = -(cam[7] * y + cam[8] * q), m = Math.min(W, H);
+    return ((x * goal.f / b + goal.sx) * m + W) / 2 + " " + (H - (((cam[4] * y + cam[5] * q) * goal.f / b + goal.sy) * m + H) / 2); }
+  function trace() { // called again when the window changes: the lines move, the drawing goes on
+    if (!lines.length) T.forEach(function (t, i) { if (mode === "street" || mode === "one" && i !== chosen) return;
+      var hex = hexed(t), six = [0, 1, 2, 3, 4, 5, 0].map(function (k) { var a = (k * 60 + 30) * R; return [SIDE * Math.cos(a), SIDE * Math.sin(a)]; }), five = [5, 0, 1, 2].map(function (k) { return six[k]; }), box = hex ? six : [[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]];
+      var down = hex ? [five[0], five[1], five[2], five[3]] : [[10, 10], [-10, 10]], low = down.map(function (p) { return [p[0], p[1], -4]; }), all = [box, [down[0]].concat(low, [down[down.length - 1]])].concat(TRACE[t.type]);
+      all.forEach(function (l, k) { var e = document.createElementNS(SVG, "path"); e.setAttribute("pathLength", 1); e.style.animationDelay = (mode === "one" ? 0 : i * 45) + (k ? 180 + 300 * k / all.length : 0) + "ms"; $("trace").append(e); lines.push([e, l, t]); }); });
+    camera(goal.x, goal.y, goal.d, goal.pitch); lines.forEach(function (l) { l[0].setAttribute("d", "M" + l[1].map(function (p) { return spot(p, l[2]); }).join("L")); });
+  }
+  // the relief is about a second of sums: a worker does them, so that the lines run smoothly. Where a page may not have one, they are done here, a tile at a time
+  async function maps(put) {
+    var raw = await MODELS[HEX].picture(), tiles = MODELS.map(function (m, i) { return i; });
+    var done = await new Promise(function (ok) { var left = tiles.length, w; try {
+      w = new Worker(URL.createObjectURL(new Blob(["self.CARVE=" + CARVE + ";CARVE(self);onmessage=function(e){RELIEF.tiles.forEach(function(m,i){var o=RELIEF.pack(m.height(m.picture?e.data:0));postMessage([i,o],[o.buffer])})}"], { type: "text/javascript" })));
+      w.onmessage = function (e) { put(e.data[0], e.data[1]); if (!--left) { w.terminate(); ok(true); } }; w.onerror = function (e) { e.preventDefault(); ok(false); }; w.postMessage(raw); } catch (e) { ok(false); } });
+    if (!done) for (var i of tiles) { await new Promise(function (ok) { setTimeout(ok, 0); }); put(i, RELIEF.pack(MODELS[i].height(raw))); }
+  }
+  var loaded = false, P, U, start = performance.now(); document.body.inert = true;
+  addEventListener("resize", size); size(); read(); if (mode === "all") go("all", undefined, true); else { V = Object.assign({}, goal); T.forEach(function (t, i) { t.show = mode === "one" && i !== chosen ? 0 : 1; }); }
+  trace(); if (document.fonts) document.fonts.ready.then(size); // the letters change the height of the header, and with it where the tiles go
+  var made = Promise.all([program(PIECE), program(FS)]); // the card compiles while the worker sums
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, N, N, MODELS.length);
+  await maps(function (i, px) { gl.activeTexture(gl.TEXTURE0); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, N, N, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }); gl.activeTexture(gl.TEXTURE0);
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY); wrap(gl.TEXTURE_2D_ARRAY, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
+  var aniso = gl.getExtension("EXT_texture_filter_anisotropic"); if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  // the stone, photographed: tone and slope
+  function photo(unit, src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, i);
+    gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.TEXTURE_2D, gl.REPEAT, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); ok(); }; i.onerror = no; i.src = src; }); }
+  await Promise.all([photo(3, window.STONE || "stone.jpg"), photo(4, window.STONE_N || "stone-slope.jpg")]);
+  // tileable noise: r = soft clouds, g = sand grain, b = aggregates
+  (function () {
+    var S = 512, d = new Uint8Array(S * S * 4), rnd = seeded(7), f = new Float32Array(S * S), amp = .5, sum = 0;
+    for (var p = 8; p <= 256; p *= 2, amp *= .55) { var lat = new Float32Array(p * p).map(rnd); sum += amp;
+      for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) { var u = x * p / S, v = y * p / S, a = u | 0, b = v | 0, s = u - a, t = v - b; s = s * s * (3 - 2 * s); t = t * t * (3 - 2 * t); var a1 = (a + 1) % p, b1 = (b + 1) % p;
+        f[y * S + x] += amp * ((lat[b * p + a] * (1 - s) + lat[b * p + a1] * s) * (1 - t) + (lat[b1 * p + a] * (1 - s) + lat[b1 * p + a1] * s) * t); } }
+    for (var i = 0; i < f.length; i++) { d[i * 4] = clamp((f[i] / sum - .5) * 1.5 + .5, 0, 1) * 255; d[i * 4 + 1] = (rnd() + rnd()) * 127; d[i * 4 + 3] = 255; }
+    for (var k = 0; k < 900; k++) { var cx = rnd() * S, cy = rnd() * S, r = .8 + rnd() * 2.2; for (var yy = -3; yy <= 3; yy++) for (var xx = -3; xx <= 3; xx++) if (xx * xx + yy * yy < r * r) d[((((cy + yy) & 511) * S) + ((cx + xx) & 511)) * 4 + 2] = 255; }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.TEXTURE_2D, gl.REPEAT, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
+  })();
+  var both = await made; P = both[0]; U = both[1];
+  if (!still.matches && lines.length) await new Promise(function (ok) { setTimeout(ok, start + 1400 - performance.now()); }); // on a fast machine the drawing still gets to its end
+  loaded = true; document.body.inert = false; wake(); requestAnimationFrame(function () { cv.classList.add("in"); $("trace").classList.add("out"); setTimeout(function () { $("trace").remove(); lines = []; }, 900); }); window.PANOT.ready = true;
 })();

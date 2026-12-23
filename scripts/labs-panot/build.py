@@ -7,7 +7,7 @@ h = read("index.html").replace('<script type="module" src="closing.js"></script>
 pics = 'window.GAUDI="%s";window.STONE="%s";window.STONE_N="%s"' % (data("gaudi.png", "png"), data("stone.jpg", "jpeg"), data("stone-slope.jpg", "jpeg"))
 shots = sorted(glob.glob(os.path.join(sys.argv[2], "*.jpg"))) if len(sys.argv) > 2 else []
 pics += ";window.PHOTO=" + json.dumps({os.path.basename(f)[:-4]: "data:image/jpeg;base64," + base64.b64encode(open(f, "rb").read()).decode() for f in shots})
-code = "<script>" + pics + "</script>" + "".join("\n<script>\n" + read(f) + "</script>" for f in ("relief.js", "tiles.js", "panot.js"))
-tags = '<script src="relief.js"></script><script src="tiles.js"></script><script src="panot.js"></script>'
+code = "<script>" + pics + "</script>" + "".join("\n<script>\n" + read(f) + "</script>" for f in ("relief.js", "trace.js", "tiles.js", "panot.js"))
+tags = '<script src="relief.js"></script><script src="trace.js"></script><script src="tiles.js"></script><script src="panot.js"></script>'
 assert tags in h
 open(sys.argv[1], "w", encoding="utf-8").write(h.replace(tags, code)); print(len(h.replace(tags, code)))
