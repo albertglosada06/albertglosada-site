@@ -3,7 +3,7 @@
    Home and About keep their own headline. Cases show one of the pairs from the Notion page
    /components/case-closings in turn: several cases in one visit show different phrases (shuffled, never the same twice in a row).
    Copy, labels and links live in that Notion page: nothing is typed here.
-   /labs keeps its own closing and gets the same buttons.
+   /lab keeps its own closing and gets the same buttons.
    ?closing=0 shows the old closings in the tab, for comparison. */
 (function () {
   "use strict";
@@ -138,7 +138,7 @@
     try { sessionStorage.setItem(D, JSON.stringify(deck)); localStorage.setItem(LAST, i); } catch (e) {}
     return i;
   }
-  /* the closing's buttons: Email me + copy, and LinkedIn. One builder for the cases and /labs */
+  /* the closing's buttons: Email me + copy, and LinkedIn. One builder for the cases and /lab */
   function buttons(p, label, mail, li) {
     var u = document.createElement("span");
     u.className = "at-cta";
@@ -164,9 +164,9 @@
     }
     b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail).then(done, fallback) : fallback(); };
   }
-  /* /labs has its own closing (pixels, js/labs.js): only its two links become the shared buttons. Labels and links are the page's own */
+  /* /lab (once /labs) has its own closing (pixels, js/labs.js): only its two links become the shared buttons. Labels and links are the page's own */
   function labs() {
-    var a = document.querySelector('main.page__labs .bg-gray-light p.notion-text a[href^="mailto:"]'), p = a && a.closest("p");
+    var a = document.querySelector('main:is(.page__lab,.page__labs) .bg-gray-light p.notion-text a[href^="mailto:"]'), p = a && a.closest("p");
     var l = p && p.querySelector('a[href*="linkedin"]');
     if (!l || p.classList.contains("ag-cl-p")) return;
     var text = function (e) { return e.textContent.replace(/\s+/g, " ").trim(); };

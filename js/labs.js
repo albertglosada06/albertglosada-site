@@ -1,10 +1,10 @@
-/* Labs · albertglosada.com/labs (22 Dec 2026)
+/* Labs · albertglosada.com/lab (22 Dec 2026)
    The closing of the Labs page: a grid of pixels that lights up under the pointer.
    - moving leaves a trail of about a second; a click or tap sends a ring; a pixel twinkles now and then
    - pixels keep away from the copy, each one by a different distance, so the dark area has a ragged edge
    - still with reduced motion, and stopped while it is off screen
    Also adds the strip (© year name · Back to top) and opens the résumé card on its "For agents" side.
-   Text and links come from the Notion page "Labs"; the look is css/labs.css. */
+   Text and links come from the Notion page "Lab"; the look is css/labs.css. */
 (function () {
   "use strict";
   if (window.__agLabs) return;
@@ -149,7 +149,7 @@
      address lands a screen above it, so the next page goes to its end and stays there until it settles. */
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest("main.page__labs .notion-callout a[href*='#']");
+    var a = e.target.closest && e.target.closest("main:is(.page__lab,.page__labs) .notion-callout a[href*='#']");
     if (!a || a.pathname === location.pathname) return;
     e.preventDefault(); e.stopPropagation();
     try { sessionStorage.setItem("agLabsEnd", a.pathname); } catch (err) {}
@@ -222,7 +222,7 @@
   }
 
   function mount() {
-    var root = document.querySelector("main.page__labs article.notion-root");
+    var root = document.querySelector("main:is(.page__lab,.page__labs) article.notion-root");
     if (!root || root.hasAttribute("data-ag-labs")) return;
     // wait for React to take over the page, or it would undo what we add
     if (!Object.keys(root).some(function (k) { return k.indexOf("__reactFiber") === 0; }) && Date.now() - born < 4000) return void setTimeout(mount, 80);
