@@ -305,8 +305,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     $("photos").replaceChildren.apply($("photos"), t.photos.filter(function (p) { return (window.PHOTO || {})[p[0]]; }).map(function (p) {
       var f = document.createElement("figure"), m = new Image(p[1], p[2]), c = document.createElement("figcaption"), a = link((p[4] ? p[4] + ", " : "© ") + p[5], p[6]);
       m.decoding = "async"; m.alt = p[3]; m.src = window.PHOTO[p[0]]; f.className = p[2] > p[1] ? "tall" : ""; c.append(p[3], a); f.append(m, c); return f; }));
-    $("seen").hidden = !$("photos").firstChild;
-    var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
+    $("seen").hidden = !$("photos").firstChild; $("who").hidden = !t.who; if (t.who) { $("who").firstChild.textContent = t.who[0]; $("who").lastChild.textContent = t.who[1]; } // who drew it: only where there is something to tell
+    var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Award", t.award); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
     $("colours").hidden = !t.colours || t.colours.length < 2; $("swatches").replaceChildren.apply($("swatches"), (t.colours || []).map(function (c) {
       var b = document.createElement("button"); b.type = "button"; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.setAttribute("aria-pressed", t.want === c[1] || String(t.want) === String(c[1])); b.style.setProperty("--c", "rgb(" + c[1].map(function (v) { return Math.round(Math.pow(v, 1 / 2.2) * 255); }) + ")");
       b.onclick = function () { t.want = c[1].slice(); Array.from($("swatches").children).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); wake(); }; return b; }));
