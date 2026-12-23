@@ -136,8 +136,9 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
   #street{padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}#bar{width:100%;max-width:400px}#rail{flex:1}
 }
 /* the smallest phones, and phones on their side: the line needs the whole window */
-@media(max-height:620px) and (max-aspect-ratio:9/10),(max-height:480px){[data-look=time] :is(#title p,#end){display:none}}
+[data-tight]:not([data-tight="0"]) #title p,[data-look=time][data-tight="2"] #end{display:none}/* see grid() in panot.js */
+@media(max-height:480px){[data-look=time] :is(#title p,#end){display:none}#top{padding-top:var(--space-3)}h1{font-size:48px;line-height:52px}#title{grid-template-columns:auto minmax(0,1fr) auto}#title p{grid-area:auto;margin:0;text-align:center;text-wrap:balance}#title #more{display:inline;margin:0}#end{min-height:44px;padding-block:var(--space-2)}}
 @media(min-width:760px){#about{background:rgba(245,245,243,.45);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
-  #about[open]{display:grid;place-items:center}#page{--g:var(--space-6);width:624px;height:auto;max-height:calc(100dvh - 96px);border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-sheet);animation:rise .6s var(--ease-out) .08s backwards}@keyframes rise{from{opacity:0;transform:translateY(20px)}}}
+  #about[open]{display:grid;place-items:center}#page{--g:var(--space-6);width:624px;height:auto;max-height:calc(100dvh - clamp(24px,12vh,96px));border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-sheet);animation:rise .6s var(--ease-out) .08s backwards}@keyframes rise{from{opacity:0;transform:translateY(20px)}}}
 @media(max-width:759px){#shutRow{box-sizing:content-box;height:calc(2*var(--g) + 20px);padding-top:env(safe-area-inset-top)}#page{position:relative}#mark{float:none;position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + var(--g));left:var(--g);width:64px;height:64px;margin:0;stroke-width:.3125;opacity:var(--top,1)}#about h2{margin-top:var(--space-7)}#about dl div{grid-template-columns:88px 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#about,#about *,#about dl div::before{animation:none!important}#trace,#trace path,#mark path{animation:none;stroke-dashoffset:0}}

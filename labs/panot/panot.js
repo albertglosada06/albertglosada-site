@@ -260,18 +260,21 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var ol = $("years"), pad = down ? 16 : 32, li = Array.from(ol.children), sets = LINE.map(function (l) { return l[2].map(function (id) { return T.find(function (t) { return t.id === id; }); }); }), P = 23.2, k, set = function (n, v) { ol.style.setProperty(n, v + "px"); };
     ol.className = down ? "down" : "";
     if (!down) {
-      var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), sum = wide.concat(gap).reduce(function (a, b) { return a + b; }, 0), text = 136;
-      k = Math.min((W - 2 * pad) / sum, (end - top - text - 24) / (2 * P), 9); var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
-      var mid = sets.map(function (s, i) { var c = x + wide[i] * k / 2; x += (wide[i] + gap[i]) * k + (W - 2 * pad - sum * k) / 4; // all of it hangs from the middle of its tiles: the pile, the dot, the words
+      var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), add = function (a, b) { return a + b; }, sum = wide.concat(gap).reduce(add, 0), text = W < 600 ? 156 : 136; if (H < 480 && W < 760) pad = 16;
+      k = Math.min((W - 2 * pad) / sum, (end - top - text - 24) / (2 * P), 9); // on low windows the tiles are narrower than their words: each year keeps at least the width of its words
+      var room = wide.map(function (w) { return Math.max(w * k, 108); }), left = W - 2 * pad - room.reduce(add, 0), gaps = gap.reduce(add, 0) * k, part = Math.min(1, Math.max(0, left) / gaps), rest = (left - gaps * part) / 4;
+      var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
+      var mid = sets.map(function (s, i) { var c = x + room[i] / 2; x += room[i] + gap[i] * k * part + rest; // all of it hangs from the middle of its tiles: the pile, the dot, the words
         s.forEach(function (t, q) { if (s.length > 1) stand(t, c + (q < 2 ? q - .5 : q - 3) * P * k, y - (q < 2 ? P * k : 0), k); else stand(t, c, y, k); }); return c; });
-      mid.forEach(function (c, i) { var half = Math.min(104, i ? (c - mid[i - 1]) / 2 - 6 : c - 8, i < 4 ? (mid[i + 1] - c) / 2 - 6 : W - 8 - c); li[i].style.cssText = "left:" + (c - half) + "px;top:" + (y + 48) + "px;width:" + 2 * half + "px"; });
+      mid.forEach(function (c, i) { var half = Math.min(104, i ? (c - mid[i - 1]) / 2 - 4 : c - 8, i < 4 ? (mid[i + 1] - c) / 2 - 4 : W - 8 - c); li[i].style.cssText = "left:" + (c - half) + "px;top:" + (y + 48) + "px;width:" + 2 * half + "px"; });
       set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); reach(sets, mid.map(function (c) { return (c - pad) / (W - 2 * pad); })); return k;
     }
     // upright: tiles to the left, the line down the middle of the page, words to the right, the three of them level with one another
-    var best = null, air = H < 700 ? 12 : W < 600 ? 20 : 32, axis = Math.round(W / 2), width = axis - pad - 20, tw = Math.min(220, W - axis - 24 - pad); li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
+    var best = null, air = H < 700 ? 8 : W < 600 ? 20 : 32, axis = Math.round(W / 2), width = axis - pad - 20, tw = Math.min(220, W - axis - 24 - pad); li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
     [2, 3].forEach(function (c) { // the pile of 1907, two or three abreast, whichever leaves the tiles bigger
       var room = end - top - 16, tall = function (k) { return sets.map(function (s, i) { return Math.max(th[i], (s.length > 1 ? (Math.ceil(5 / c) - 1) * P + 20.3 : height(s[0])) * k); }); }, total = function (k) { return tall(k).reduce(function (a, b) { return a + b; }, 4 * air); };
       var k = Math.min(9, width / (c * P - 3.2)); while (k > 1.8 && total(k) > room) k -= .02; if (total(k) > room && c === 2) return; if (!best || k > best.k) best = { k: k, c: c, tall: tall(k), spare: Math.max(0, Math.min(room - total(k), 200)), used: total(k), room: room }; });
+    if (best.used > best.room) return 0; // it does not fit
     k = best.k; var yy = top + 8 + Math.max(0, best.room - best.used - best.spare) / 2, left = pad + width / 2, rows = best.c === 2 ? [1, 2, 2] : [2, 3];
     var mids = sets.map(function (s, i) { var m = yy + best.tall[i] / 2, y = m, n = 0; yy += best.tall[i] + air + LINE[i][3] * best.spare / 110; li[i].style.cssText = "left:" + (axis + 24) + "px;top:" + (m - th[i] / 2) + "px;width:" + tw + "px";
       if (s.length === 1) stand(s[0], left, m + height(s[0]) / 2 * k, k);
@@ -287,16 +290,19 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     v.style.cssText = "left:" + (a - 16) + "px;top:" + (b - 11) + "px;width:" + (c - a + 32) + "px;height:" + (d - b + 22) + "px;animation-delay:" + at + "ms"; $("years").children[i].style.animationDelay = at + "ms"; }); }
   function grow(on) { var d = document.documentElement; clearTimeout(grow.end); if (on) { d.dataset.grow = ""; grow.end = setTimeout(function () { grow(false); }, SPAN + 900); } else delete d.dataset.grow; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
-    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, edge = clamp(H * .06, 20, 48), top = $("top").getBoundingClientRect().bottom + edge, n = 0;
+    if (look === "tiles") { delete document.documentElement.dataset.tight; if (H < 480 && H - $("top").getBoundingClientRect().bottom - $("end").offsetHeight < 212) document.documentElement.dataset.tight = 1; } // two rows with their names do not fit under the words of the header
+    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, edge = H < 480 ? 12 : clamp(H * .06, 20, 48), top = $("top").getBoundingClientRect().bottom + edge, n = 0;
     // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
     // clearly belongs to the tile above it (Albert, 23 Dec); over the first row and under the last line there is the same air (Albert, 23 Dec),
     // up to 48px, less on short windows; the 4 are what the letters leave empty in their line
-    var foot = $("end").offsetHeight - 16 + edge - 4, tight = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
+    var foot = $("end").offsetHeight - (H < 480 ? 8 : 16) + edge - 4, least = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
     var tall = rows.map(function (c) { var m = 0; while (c--) m = Math.max(m, height(T[n++])); return m; }), sum = tall.reduce(function (a, v) { return a + v; }, 0); n = 0;
-    var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * tight) / sum, 9)), used = sum * k + rows.length * text;
+    var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * least) / sum, 9)), used = sum * k + rows.length * text;
     var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
     var air = clamp((room - used) / (rows.length - 1), 0, narrow ? 56 : 64), y = top + Math.max(0, room - used - (rows.length - 1) * air) / 2;
-    if (look === "time") k = times(top, H - foot + 16, narrow);
+    if (look === "time") { // where the line does not fit, the page gives it first the words of its header and then the closing
+      var d = document.documentElement; for (var tight = narrow ? 0 : 2; tight < 3; tight++) { if (narrow) d.dataset.tight = tight; else delete d.dataset.tight;
+        k = times($("top").getBoundingClientRect().bottom + (H < 700 ? 12 : edge), $("end").offsetHeight ? H - foot + 16 : H, narrow); if (k) break; } k = k || 1.8; }
     else rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) stand(T[n++], W / 2 + (q - (c - 1) / 2) * col, y, k); y += text + air; });
     var g = { x: 0, y: 0, f: FAR, d: FAR * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
     T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row
