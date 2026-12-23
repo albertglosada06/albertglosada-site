@@ -141,7 +141,7 @@ vec3 shade(vec2 px){
     q=ro+r*b; best=b; id=i; l=q.xy; z=q.z; side=0.; back=transpose(m); }
   // the table: the dark line where the tiles touch it and a faint shadow close to them. It is lit from higher up than the tiles,
   // so the relief can have a raking light without a long shadow on the table (Albert, 23 Dec)
-  vec3 sun=normalize(sunDir), high=normalize(vec3(sun.xy*.42,sun.z)); float sh=0., occ=0.; float n=h22(px).x;
+  vec3 sun=normalize(sunDir), high=normalize(vec3(normalize(sun.xy+1e-5)*.348,.559)); float sh=0., occ=0.; float n=h22(px).x;
   if(id<0||show[id]<.999) for(int i=0;i<9;i++){ if(show[i]<.004) continue; vec2 d2=pf.xy-at[i].xy; if(length(d2)>44.) continue;
     float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(.42*exp(-ed*1.5)+.12*exp(-ed*.36))*show[i]);
     float c=0.; for(int k=0;k<16;k++){ float f=(float(k)+n)/16., g=f*39.; vec3 dir=normalize(high+vec3(cos(g),sin(g),0.)*sqrt(f)*.34); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.0625; } sh=max(sh,c*show[i]); }
@@ -260,7 +260,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   /* ---------- the collection ---------- */
   var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
-  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34 }, lampGoal = { az: 140, el: 34 };
+  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], top = $("top").getBoundingClientRect().bottom + (narrow ? 16 : 20), foot = narrow ? 20 : 36, cap = narrow ? 48 : 60, pad = narrow ? 12 : 48;
@@ -383,7 +383,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var e = still.matches ? 1 : 1 - Math.exp(-dt * 6.5), f = still.matches ? 1 : 1 - Math.exp(-dt * 14), rest = 0;
     ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * e; });
     rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
-    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; });
+    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f;
     T.forEach(function (t, i) { var to = mode === "one" && i !== chosen ? 0 : 1; rest += near(to, t.show) * 10; t.show += (to - t.show) * (to ? e : f); if (near(to, t.show) < .004) t.show = to;
       var g = i === chosen && mode === "one" ? t.goal : t.yaw; if (i !== chosen || mode !== "one") { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (i === chosen && mode === "one" ? f : e);
       for (var c = 0; c < 3; c++) { rest += near(t.want[c], t.tint[c]) * 40; t.tint[c] += (t.want[c] - t.tint[c]) * e; } });
@@ -407,8 +407,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
-    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); gl.uniform3f(P.sunCol, 2.15, 2.09, 1.98); gl.uniform3f(P.amb, .34, .346, .356); gl.uniform3f(P.ground, .961, .961, .953);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 2.15 * pow, 2.09 * pow * (1 - .1 * lamp.low), 1.98 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .34, .346, .356); gl.uniform3f(P.ground, .961, .961, .953);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); if (window.PANOT && window.PANOT.after) window.PANOT.after(mode);
   }
   function draw(now) {
     common(U); gl.uniform1f(U.laidHex, laidType >= HEX ? 1 : 0); gl.uniform3fv(U.tint, T[chosen].want);
@@ -420,10 +420,14 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // for stills: PANOT.go("one", 3), then PANOT.still({ ... }) draws one finished frame
-  window.PANOT = { go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
+  // light, wake, sunAt and spot (a point of the table around the chosen tile, in pixels) are for the light controls being tried out
+  window.PANOT = { light: lampGoal, wake: function () { wake(); }, sunAt: sunAt, spot: function (x, y, z) {
+    var m = Math.min(W, H), p = [x + T[chosen].x - eye[0], y + T[chosen].y - eye[1], z - eye[2]], up = cam[4] * p[1] + cam[5] * p[2], back = cam[7] * p[1] + cam[8] * p[2];
+    return [((-p[0] * FOV / back + V.sx) * m + W) / 2, (H - (-up * FOV / back + V.sy) * m) / 2]; },
+    go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
     s = s || {}; cancelAnimationFrame(req); req = 1;
     if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
-    else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) lampGoal = s.lamp; for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
+    else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) Object.assign(lampGoal, s.lamp); for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
   } };
   addEventListener("resize", size); size(); read(); if (mode === "all") { document.documentElement.dataset.view = "all"; go("all", undefined, true); } else { V = Object.assign({}, goal); }
   window.PANOT.ready = true; cv.classList.add("in");
