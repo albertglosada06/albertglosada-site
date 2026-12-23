@@ -1,16 +1,14 @@
-/* Labs, playable pieces · albertglosada.com/labs
-   Two experiments can be used inside their own card: the Barcelona sky (day / night switch, specks that make way for
-   the pointer, a shooting star on click at night) and the brick baseplate (press, drag, release).
-   Smaller, self-contained versions of js/footer-sky.js and js/footer-lego.js, which are tied to the closing of their page.
-   js/labs.js loads this file only on /labs and calls __agLabsPlay.sky(host) or .bricks(host), where host is an empty box
-   of the card's size. Each returns nothing and stops by itself when its box leaves the page.
-   Reduced motion: a still sky, instant switch, no snapping. Both sleep off screen. Styles in css/labs.css. */
+/* Labs, playable piece · albertglosada.com/labs
+   The Barcelona sky can be used inside its own row (day / night switch, specks that make way for the pointer, a shooting
+   star on click at night). A smaller, self-contained version of js/footer-sky.js, which is tied to the closing of its page.
+   js/labs.js loads this file only on /labs and calls __agLabsPlay.sky(host), where host is an empty box of the piece's
+   size. It returns nothing and stops by itself when its box leaves the page.
+   Reduced motion: a still sky, instant switch. It sleeps off screen. Styles in css/labs.css. */
 (function () {
   "use strict";
   if (window.__agLabsPlay) return;
   var still = matchMedia("(prefers-reduced-motion:reduce)");
   function el(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; if (parent) parent.appendChild(e); return e; }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ---------- Barcelona sky ---------- */
   var DAY = [[0, "#1f8aa2"], [.35, "#15798f"], [.6, "#117189"], [.8, "#0e6a82"], [1, "#0c6680"]];
@@ -200,109 +198,5 @@
     go(mix); tell(); size();
   }
 
-  /* ---------- bricks ---------- */
-  var PAL = {
-    yellow: ["#FFD43B", "#FFE066", "#D99A00"], red: ["#F0473C", "#FF6B60", "#B5221D"],
-    blue: ["#3B82F0", "#5D9BFF", "#1A4FAE"], white: ["#F4F3EF", "#FFFFFF", "#C9C8C2"]
-  };
-  var SHAPES = [[4, 2], [2, 2], [2, 2], [4, 2], [2, 1], [1, 2], [2, 2], [1, 1], [2, 1], [1, 1]], TOP = 4;
-
-  function bricks(host) {
-    var plate = el("div", "ag-labs-plate", host), ghost = el("div", "ag-labs-ghost", host);
-    var U = 0, cols = 0, rows = 0, ox = 0, oy = 0, list = [], held = null, hx = 0, hy = 0, id = null, key = "";
-
-    // a brick covers columns c..c+w-1 and rows r..r+h-1, from the top left
-    function hit(a, c, r, b) { return c < b.c + b.w && c + a.w > b.c && r < b.r + b.h && r + a.h > b.r; }
-    function level(b, c, r) { return list.reduce(function (z, o) { return o !== b && hit(b, c, r, o) ? Math.max(z, o.z + 1) : z; }, 0); }
-    function covered(b) { return list.some(function (o) { return o !== b && o.z > b.z && hit(b, b.c, b.r, o); }); }
-    function spot(b, c, r) { return c >= 0 && r >= 0 && c + b.w <= cols && r + b.h <= rows && level(b, c, r) <= TOP ? { c: c, r: r } : null; }
-    /* It lands where it is projected; if that spot is not allowed, on the nearest one that is. */
-    function target(b, x, y) {
-      var c0 = Math.round((x - ox) / U), r0 = Math.round((y - oy) / U), best = null, bd = 1e9;
-      for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) {
-        var d = (c - c0) * (c - c0) + (r - r0) * (r - r0);
-        if (d < bd && spot(b, c, r)) { best = { c: c, r: r }; bd = d; }
-      }
-      return best || { c: b.c, r: b.r };
-    }
-    function move(b, x, y, up) { b.el.style.transform = b.sh.style.transform = "translate(" + x + "px," + y + "px)" + (up ? " scale(1.06)" : ""); }
-    function rest(b) {
-      var z = b.z;
-      b.el.style.zIndex = 11 + 2 * z; b.sh.style.zIndex = 10 + 2 * z;
-      b.sh.style.boxShadow = z ? "0 1px 1.5px rgba(0,0,0,.55)," + (2 + 3 * z) + "px " + (5 + 6 * z) + "px " + (10 + 6 * z) + "px rgba(0,0,0,.38)" : "";
-      move(b, ox + b.c * U, oy + b.r * U);
-    }
-    function make(d) {
-      var p = PAL[d.col], s = "", k = U / 24;
-      d.sh = el("div", "ag-labs-shade", host); d.el = el("div", "ag-labs-brick", host);
-      [d.el, d.sh].forEach(function (e) { e.style.width = d.w * U + "px"; e.style.height = d.h * U + "px"; });
-      d.el.style.background = p[0];
-      d.el.style.boxShadow = "inset 0 -1.5px 0 " + p[2] + "66,inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px " + p[2] + "88";
-      for (var i = 0; i < d.w; i++) for (var j = 0; j < d.h; j++)
-        s += '<i style="left:' + (i * U + 5 * k) + "px;top:" + (j * U + 5 * k) + "px;width:" + 14 * k + "px;height:" + 14 * k + "px;background:radial-gradient(circle at 40% 35%," + p[1] + "," + p[0] + " 70%);box-shadow:1px 1.5px 1.5px " + p[2] + 'cc,inset 0 0 0 .5px rgba(255,255,255,.25)"></i>';
-      d.el.innerHTML = s; d.z = 0; list.push(d); rest(d);
-      d.el.addEventListener("pointerdown", function (e) {
-        if (held || e.button > 0) return;
-        e.preventDefault();
-        if (covered(d)) { d.el.classList.remove("no"); void d.el.offsetWidth; d.el.classList.add("no"); return; } // one is on top of it
-        var R = host.getBoundingClientRect();
-        held = d; id = e.pointerId; hx = e.clientX - R.left - ox - d.c * U; hy = e.clientY - R.top - oy - d.r * U;
-        try { d.el.setPointerCapture(id); } catch (err) {}
-        [d.el, d.sh].forEach(function (n) { n.classList.remove("snap"); n.classList.add("up"); });
-        host.classList.add("holding"); follow(e);
-      });
-      d.el.addEventListener("pointermove", function (e) { if (held === d && e.pointerId === id) follow(e); });
-      d.el.addEventListener("pointerup", function (e) { if (held === d && e.pointerId === id) { follow(e); drop(true); } });
-      d.el.addEventListener("pointercancel", function (e) { if (held === d && e.pointerId === id) drop(false); });
-    }
-    function follow(e) {
-      var R = host.getBoundingClientRect(), x = e.clientX - R.left - hx, y = e.clientY - R.top - hy;
-      move(held, x, y - 6, true);
-      var t = held.t = target(held, x, y);
-      ghost.style.cssText = "display:block;width:" + held.w * U + "px;height:" + held.h * U + "px;transform:translate(" + (ox + t.c * U) + "px," + (oy + t.r * U) + "px)";
-    }
-    function drop(keep) {
-      var b = held; if (!b) return;
-      held = null; id = null; ghost.style.display = "none"; host.classList.remove("holding");
-      if (keep && b.t) { b.z = level(b, b.t.c, b.t.r); b.c = b.t.c; b.r = b.t.r; }
-      [b.el, b.sh].forEach(function (n) { n.classList.remove("up"); n.classList.add("snap"); });
-      rest(b);
-    }
-    /* Loose bricks in small groups, close but never touching; one colour never twice in a group. */
-    function scatter() {
-      var n = cols < 18 ? 6 : 10, groups = cols < 18 ? 2 : 3, cs = [], out = [];
-      for (var g = 0; g < groups; g++) cs.push(shuffle(Object.keys(PAL)));
-      SHAPES.slice(0, n).sort(function (a, b) { return b[0] * b[1] - a[0] * a[1]; }).forEach(function (s, i) {
-        var turn = Math.random() < .3, d = { w: s[turn ? 1 : 0], h: s[turn ? 0 : 1], col: cs[i % groups][Math.floor(i / groups) % 4] }, best = null, bs = -1;
-        var mx = cols * (i % groups + .5) / groups, my = rows * (i % groups % 2 ? .4 : .6);
-        for (var k = 0; k < 300; k++) {
-          var c = Math.round(mx + (Math.random() * 2 - 1) * cols / groups * .38 - d.w / 2), r = Math.round(my + (Math.random() * 2 - 1) * rows * .3 - d.h / 2), gap = 99;
-          if (c < 1 || r < 1 || c + d.w > cols - 1 || r + d.h > rows - 1) continue;
-          out.forEach(function (o) { gap = Math.min(gap, Math.max(o.c - c - d.w, c - o.c - o.w, o.r - r - d.h, r - o.r - o.h)); });
-          if (gap < 1) continue;
-          var sc = (gap <= 3 ? 1 : 0) + Math.random();
-          if (sc > bs) { bs = sc; best = { c: c, r: r }; }
-        }
-        if (best) { d.c = best.c; d.r = best.r; out.push(d); }
-      });
-      return out;
-    }
-    function size() {
-      var w = host.clientWidth, h = host.clientHeight, u = w < 600 ? 24 : 32;
-      if (!w || !h || key === w + "x" + h) return;
-      key = w + "x" + h;
-      var nc = Math.floor(w / u), nr = Math.floor(h / u), same = list.length && u === U && nc === cols && nr === rows;
-      drop(false); U = u; cols = nc; rows = nr; ox = Math.round((w - nc * u) / 2); oy = Math.round((h - nr * u) / 2);
-      plate.style.setProperty("--u", u + "px"); plate.style.backgroundPosition = ox + "px " + oy + "px";
-      if (same) return list.forEach(rest);
-      list.forEach(function (b) { b.el.remove(); b.sh.remove(); }); list = [];
-      scatter().forEach(make);
-    }
-    host.setAttribute("aria-hidden", "true"); // a toy for the pointer: the card's text says what it is
-    host.addEventListener("dragstart", function (e) { e.preventDefault(); });
-    var ro = new ResizeObserver(function () { host.isConnected ? size() : ro.disconnect(); });
-    ro.observe(host); size();
-  }
-
-  window.__agLabsPlay = { sky: sky, bricks: bricks };
+  window.__agLabsPlay = { sky: sky };
 })();

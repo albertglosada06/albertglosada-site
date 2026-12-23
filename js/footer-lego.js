@@ -5,6 +5,8 @@
    2. About gets a baseplate: the whole dark band is studs (from 740px) with a smooth tile under the copy, and loose bricks
       on the board below the buttons (8 pieces, 10 from 1200px, 12 from 1600px; phones 6), in small random groups.
       Press a brick, drag it, release: it lands on the nearest free studs, stacking up to 4 high.
+   3. On that board, "Play in 3D" (23 Dec 2026): a piece of 6 x 2 studs at the right that opens bricks.albertglosada.com.
+      No brick starts on it or can be dropped on it.
    Styles in css/footer-lego.css; the script adds their <link> itself, so the site loads only one line. */
 (function () {
   "use strict";
@@ -156,9 +158,15 @@
   function onTile(b, c, r) {
     return !!tile && c < tile.c1 && c + b.w > tile.c0 && r - b.h + 1 <= tile.r1 && r >= tile.r0;
   }
+  // "Play in 3D" takes 6 x 2 studs, one stud from the right edge and one row above the strip; "air" = studs to keep around it
+  var PLAY = { w: 6, h: 2, r: 3 };
+  function onPlay(c, r, w, h, air) {
+    var c0 = cols - 1 - PLAY.w;
+    return c < c0 + PLAY.w + air && c + w > c0 - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
+  }
   function okAt(b, c, r) {
     var z = levelAt(b, c, r);
-    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= (wallTop || maxr) && c >= 0 && c + b.w <= cols && z <= MAXZ && !onTile(b, c, r) };
+    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= (wallTop || maxr) && c >= 0 && c + b.w <= cols && z <= MAXZ && !onTile(b, c, r) && !onPlay(c, r, b.w, b.h, 0) };
   }
   /* A brick lands where it is projected; if that spot is not allowed it takes the nearest allowed one. */
   function target(b, x, y) {
@@ -227,10 +235,10 @@
       raw.forEach(function (p, i) { groups[i % k].push(p); });
       if (groups.every(function (gr) { return gr.every(function (p, i) { return gr.indexOf(gr.filter(function (q) { return q.col === p.col; })[0]) === i; }); })) break;
     }
-    var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / k, reach = narrow ? 4 : 7;
+    var occ = {}, out = [], top = Math.min(maxr, narrow ? 8 : 6), slot = (cols - 2) / k, reach = narrow ? 5 : 7;
     function fits(c, r, w, h) {
       // bottom row stays free on load so bricks never sit on the strip (Albert 12-11); people can still drop them there
-      if (r - h + 1 < 2 || r > top || c < 1 || c + w > cols - 1) return false;
+      if (r - h + 1 < 2 || r > top || c < 1 || c + w > cols - 1 || onPlay(c, r, w, h, 1)) return false;
       for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) if (occ[(c + i) + "," + (r - j)]) return false;
       return true;
     }
@@ -266,6 +274,8 @@
     built = key;
     var layer = board.querySelector(".ag-bricks");
     layer.innerHTML = ""; bricks = []; held = null;
+    var play = board.querySelector(".ag-play");
+    play.style.left = (cols - 1 - PLAY.w) * U + "px"; play.style.top = H - PLAY.r * U + "px";
     layout().forEach(function (d) {
       var b = { w: d.w, h: d.h, col: d.col, c: d.c, r: d.r, z: 0, el: document.createElement("div"), sh: document.createElement("div") };
       b.el.className = "ag-br"; b.sh.className = "ag-sh";
@@ -313,8 +323,9 @@
   function makeBoard() {
     var b = document.createElement("div");
     b.className = "ag-board";
-    b.setAttribute("aria-hidden", "true");
-    b.innerHTML = '<div class="ag-plate"></div><div class="ag-bricks"></div><div class="ag-ghost"></div>';
+    // the bricks are a toy for the pointer; the link is for everyone
+    b.innerHTML = '<div class="ag-plate" aria-hidden="true"></div><div class="ag-bricks" aria-hidden="true"></div><div class="ag-ghost" aria-hidden="true"></div>' +
+      '<div class="ag-play"><a class="ag-btn-tonal" href="https://bricks.albertglosada.com/"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg><span>Play in 3D</span></a></div>';
     return b;
   }
 
