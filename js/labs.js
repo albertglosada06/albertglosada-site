@@ -169,27 +169,18 @@
     })();
   })();
 
-  /* The sky and the bricks can be used in their own card: js/labs-play.js, fetched only here. */
+  /* The sky can be used in its own row: js/labs-play.js, fetched only here. */
   var here = document.currentScript && document.currentScript.src;
   function play(root) {
-    var cards = [["sky", '/#block'], ["bricks", '/about#block']].map(function (k) {
-      var a = root.querySelector('.notion-callout a[href*="' + k[1] + '"]');
-      return a && [k[0], a.closest(".notion-callout__content")];
-    }).filter(Boolean);
-    if (!cards.length || !here) return;
+    var a = root.querySelector('.notion-callout a[href*="/#block"]'), row = a && a.closest(".notion-callout__content");
+    if (!row || !here) return;
     function put() {
       if (!root.isConnected || !window.__agLabsPlay) return;
-      cards.forEach(function (c) {
-        var host = document.createElement("div"), cap = c[0] === "bricks" && c[1].querySelector("figcaption"), hint;
-        host.className = "ag-labs-play";
-        c[1].insertBefore(host, c[1].firstChild);
-        window.__agLabsPlay[c[0]](host);
-        if (cap && cap.textContent.trim()) { // the image's caption in Notion doubles as the hint, until it is used
-          hint = document.createElement("span"); hint.className = "ag-labs-hint"; hint.textContent = cap.textContent.trim(); host.appendChild(hint);
-          host.addEventListener("pointerdown", function (e) { if (e.target.closest(".ag-labs-brick")) host.classList.add("ag-labs-used"); });
-        }
-        c[1].classList.add("ag-labs-live");
-      });
+      var host = document.createElement("div");
+      host.className = "ag-labs-play";
+      row.insertBefore(host, row.firstChild);
+      window.__agLabsPlay.sky(host);
+      row.classList.add("ag-labs-live");
     }
     if (window.__agLabsPlay) return put();
     var s = document.createElement("script");
@@ -207,7 +198,8 @@
       v = document.createElement("video");
       v.setAttribute("aria-hidden", "true"); v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none";
       if (img) v.poster = img.currentSrc || img.src;
-      v.src = src; host.appendChild(v);
+      v.src = src; from.removeAttribute("src"); from.textContent = ""; from.load(); // the hidden original must not download the file too
+      host.appendChild(v);
       if (cap && cap.textContent.trim()) { name = document.createElement("span"); name.className = "ag-labs-name"; name.textContent = cap.textContent.trim(); host.appendChild(name); } // what it shows: the image's caption in Notion
       c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
       host.addEventListener("click", function () { var a = c.querySelector(".ag-labs-btn"); if (a) a.click(); });
