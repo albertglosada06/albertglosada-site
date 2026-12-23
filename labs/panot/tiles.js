@@ -7,6 +7,20 @@
   var ESPARZA = ["Danae Esparza, thesis on Barcelona's paving (UB)", "https://diposit.ub.edu/dspace/bitstream/2445/14802/1/TreballFinal_DanaeEsparzaLozano_001.pdf"];
   var E = "https://www.escofet.com/en/";
   function old(t) { t.year = "1907"; t.design = "Author unknown"; t.maker = "Escofet, who took on the 1907 contract"; t.size = "20 × 20 × 4 cm"; t.drawn = t.drawn || "Old Escofet catalogue, model " + t.model; t.sources = [ESPARZA]; return t; }
+  // Photographs: [file, width, height, what it shows, author, licence, where it comes from].
+  // The files are NOT in this repository: Escofet's are theirs and need permission before this goes public. build.py takes their folder.
+  var W = "https://commons.wikimedia.org/wiki/File:", BY4 = "CC BY-SA 4.0";
+  var FOUR = ["four-1", 960, 957, "Four of the 1907 tiles together, Aribau with Diputació, 2021", "Jordiventura96", "CC0", W + "4_panots_diferents_en_una_vorera_de_l%27Eixample_de_Barcelona.jpg"];
+  var PHOTOS = {
+    flower: [["flower-1", 960, 946, "One tile, 2015", "Canaan", BY4, W + "Flor_de_Barcelona.JPG"], ["flower-2", 960, 720, "Flower and four squares on the same pavement, 2010", "Slastic", "public domain", W + "Paviment_barceloni.jpg"]],
+    circles: [FOUR], rings: [FOUR],
+    skull: [["skull-1", 960, 720, "Skulls in the pavement, 2015", "Canaan", BY4, W + "Panot_rombe.JPG"]],
+    squares: [["squares-1", 960, 720, "Four squares, 2015", "Canaan", BY4, W + "4_pastillas.JPG"]],
+    gaudi: [["gaudi-1", 640, 960, "Passeig de Gràcia", "Anna Pericas", "Escofet", E + "stories/the-true-story-of-gaudis-panot/"], ["gaudi-2", 640, 960, "In front of Casa Batlló", "", "Escofet", E + "producto/gaudi-en/"], ["gaudi-3", 960, 720, "Passeig de Gràcia, near Casa Batlló", "Fabio Alessandro Locati", "CC BY-SA 3.0", W + "Fale_-_Spain_-_Barcelona_-_46.jpg"]],
+    striped: [["striped-1", 960, 649, "The grooved band at a crossing, Avinguda Diagonal", "", "Escofet", E + "producto/diagonal-en/"]],
+    poblenou: [["poblenou-1", 640, 960, "In the sun", "", "Escofet", E + "producto/poblenou-en/"], ["poblenou-2", 640, 960, "Under cover", "", "Escofet", E + "producto/poblenou-en/"]],
+    diagonal: [["diagonal-1", 640, 875, "Avinguda Diagonal", "", "Escofet", E + "producto/diagonal-en/"], ["diagonal-2", 640, 875, "Under the plane trees", "", "Escofet", E + "producto/diagonal-en/"], ["diagonal-3", 960, 720, "Avinguda Diagonal, 2015", "Canaan", BY4, W + "Pavim_Diagonal.JPG"]]
+  };
   window.TILES = [
     old({ id: "flower", type: 0, name: "Flower", model: 561, lead: "Four petals around a ring. It became the emblem of the city.",
       text: ["In 1907 Barcelona chose five drawings to pave the Eixample, whose streets were so muddy that people called the city Can Fanga, the house of mud. The flower was one of the five.",
@@ -42,5 +56,6 @@
       design: "Terrades Arquitectes", maker: "Escofet", size: "20 × 20 × 4 cm", weight: "3.5 kg", see: "Avinguda Diagonal", drawn: "Escofet's plan of the tile", colours: [MOSS], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-DIAGONAL_2D.pdf",
       sources: [["Escofet, Diagonal", E + "producto/diagonal-en/"]] }
   ];
+  window.TILES.forEach(function (t) { t.photos = PHOTOS[t.id] || []; });
   window.TINT = { old: [.285, .277, .26], pearl: PEARL[1] };
 })();

@@ -31,6 +31,10 @@ html:not([data-view=all]) :is(#caps,#title),html:not([data-view=one]) :is(#sheet
 #year{margin:0;color:var(--accent);font-size:var(--type-label);line-height:var(--type-label-lh)}
 h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em;text-wrap:balance;outline:0}
 #lead{margin:var(--space-5) 0 0;text-wrap:pretty}#text p{margin:var(--space-4) 0 0;text-wrap:pretty}
+/* photographs: tall ones in pairs, the others across the column; what it shows in ink, who took it in grey */
+#photos{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-3)}#photos figure{grid-column:span 2;margin:0}#photos .tall{grid-column:span 1}
+#photos img{display:block;width:100%;height:auto;border-radius:var(--radius-card);background:var(--line)}
+#photos figcaption{margin-top:var(--space-2);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);text-wrap:pretty}#photos a{display:block;color:var(--muted);text-decoration:none}
 #lay{margin-top:var(--space-6)}
 h3{margin:var(--space-7) 0 var(--space-3);color:var(--accent);font-weight:400;font-size:var(--type-label);line-height:var(--type-label-lh)}
 dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-small);line-height:var(--type-small-lh)}
@@ -69,7 +73,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
 #clock{width:44px;font-size:var(--type-label);line-height:var(--type-label-lh);color:var(--on-dark-text);text-align:right;font-variant-numeric:tabular-nums}
-@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
+@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
 @media(pointer:coarse){#back,.dark,#bar button{height:44px}}
 /* phones, and any window taller than wide: the tile above, its page below */
 @media(max-width:759px),(max-aspect-ratio:9/10){
