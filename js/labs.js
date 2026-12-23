@@ -200,14 +200,16 @@
      to it in Notion is its first frame, and all there is with reduced motion. A press on it does what the row's button does. */
   function films(root) {
     root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-callout__content").forEach(function (c) {
-      var from = c.querySelector(".notion-video video"), img = c.querySelector(".notion-image img"), src, host, v;
+      var from = c.querySelector(".notion-video video"), img = c.querySelector(".notion-image img"), cap = c.querySelector(".notion-image figcaption"), src, host, v, name;
       src = from && (from.currentSrc || from.src || (from.querySelector("source") || {}).src);
       if (!src) return;
-      host = document.createElement("div"); host.className = "ag-labs-play ag-labs-film"; host.setAttribute("aria-hidden", "true");
+      host = document.createElement("div"); host.className = "ag-labs-play ag-labs-film";
       v = document.createElement("video");
-      v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none";
+      v.setAttribute("aria-hidden", "true"); v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none";
       if (img) v.poster = img.currentSrc || img.src;
-      v.src = src; host.appendChild(v); c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
+      v.src = src; host.appendChild(v);
+      if (cap && cap.textContent.trim()) { name = document.createElement("span"); name.className = "ag-labs-name"; name.textContent = cap.textContent.trim(); host.appendChild(name); } // what it shows: the image's caption in Notion
+      c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
       host.addEventListener("click", function () { var a = c.querySelector(".ag-labs-btn"); if (a) a.click(); });
       var seen = false;
       function run() { if (seen && !still.matches) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }

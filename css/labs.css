@@ -58,6 +58,7 @@ main.page__labs:not(#a):not(#b){
   @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px}}
   & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
   & .ag-labs-film{cursor:pointer}
+  & .ag-labs-name{position:absolute;left:24px;bottom:20px;color:var(--on-dark-text,rgba(255,255,255,.72));font:400 12px/20px "Geist Mono",monospace;pointer-events:none}
   & .ag-labs-film video{display:block;width:100%;height:100%;object-fit:cover}
 
   /* pieces that can be used in their own card (js/labs-play.js). Their Notion images are the fallback: they only
@@ -140,6 +141,7 @@ main.page__labs:not(#a):not(#b){
     & .notion-callout .notion-text{padding:0!important}
     & .ag-labs-switch{bottom:14px}
     & .ag-labs-place{top:14px}
+    & .ag-labs-name{left:14px;bottom:10px}
     & .ag-labs-hint{left:14px;top:14px}
     & .notion-callout.bg-gray-light{height:640px;margin-top:8px!important}
     & .bg-gray-light .notion-callout__content{align-items:flex-start;text-align:left;padding:0 24px 60px!important}
