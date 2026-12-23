@@ -353,6 +353,9 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   $("back").onclick = shut; $("prev").onclick = function () { open(chosen - 1); }; $("next").onclick = function () { open(chosen + 1); }; $("lay").onclick = function () { go("street"); };
   addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
   function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { view2(h[0] === "timeline" ? "time" : "tiles"); if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
+  // about the project: Escape is the dialog's own; a press outside the sheet closes it too, and so does going back
+  $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; }; $("shut").onclick = function () { $("about").close(); }; $("about").onclick = function (e) { if (e.target === this) this.close(); };
+  addEventListener("popstate", function () { $("about").close(); });
   addEventListener("popstate", read);
 
   /* ---------- the street ---------- */
