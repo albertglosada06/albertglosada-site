@@ -50,7 +50,10 @@ main.page__labs:not(#a):not(#b){
   & h2.notion-heading a:focus-visible::before{outline:2px solid var(--ink,#111);outline-offset:4px}
   & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:8px 0 0!important;padding:0 40px 0 0!important;min-height:0!important;font-size:16px!important;line-height:26px!important;letter-spacing:0!important;color:var(--text,#4a4a4a)!important}
   & .notion-callout .notion-text strong{font-weight:400!important;color:inherit!important}
-  & .notion-callout .notion-text.color-gray{color:var(--muted,#6b6b6b)!important}
+  /* the date line: right under the title it belongs to it, and the text goes on to the button */
+  & .notion-callout .notion-text.color-gray{padding-right:var(--space-5,24px)!important;color:var(--muted,#6b6b6b)!important}
+  & .notion-callout h2.notion-heading+.notion-text.color-gray{margin-top:var(--space-1,4px)!important}
+  & .notion-callout h2.notion-heading+.notion-text.color-gray+.notion-text{margin-top:var(--space-3,12px)!important}
 
   /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
   & .notion-callout .notion-text.ag-labs-cta{margin-top:24px!important}
