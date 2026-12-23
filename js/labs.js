@@ -216,6 +216,7 @@
       var a = p.querySelectorAll("a");
       if (a.length !== 1 || a[0].textContent.trim() !== p.textContent.trim()) return;
       p.classList.add("ag-labs-cta"); a[0].classList.add("ag-btn-dark", "ag-labs-btn");
+      if (/(^|\.)albertglosada\.com$/.test(a[0].hostname)) a[0].removeAttribute("target"); // Super opens the subdomains in a new tab; they have their own way back to Labs
       if (/^Play\b/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg>');
     });
   }
