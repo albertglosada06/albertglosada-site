@@ -353,13 +353,23 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   $("back").onclick = shut; $("prev").onclick = function () { open(chosen - 1); }; $("next").onclick = function () { open(chosen + 1); }; $("lay").onclick = function () { go("street"); };
   addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
   function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { view2(h[0] === "timeline" ? "time" : "tiles"); if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
-  // about the project: Escape is the dialog's own; a press outside the sheet closes it too, and so does going back
+  // about the project. It leaves in turns too, so Escape and the cross wait for it before the dialog closes
+  var leaving = 0; function leave() { if (leaving || !$("about").open) return; $("about").classList.add("out"); leaving = setTimeout(gone, still.matches ? 0 : 480); }
+  function gone() { clearTimeout(leaving); leaving = 0; $("about").close(); $("about").classList.remove("out"); }
+  $("shut").onclick = leave; $("about").addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
+  // everyone whose photographs are on the pages, read from the pages themselves
+  (function () { var house = [], commons = []; T.forEach(function (t) { t.photos.forEach(function (p) { var l = p[5] === "Escofet" ? house : commons; if (p[4] && l.indexOf(p[4]) < 0) l.push(p[4]); }); });
+    var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+    put("authors", list(["Escofet"].concat(house)) + ". From Wikimedia Commons: " + list(commons.sort()) + ". On its page, each photo links to its source."); })();
   // its title fades as it goes under the bar, and then the bar takes it
   function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; h.style.opacity = clamp(left / a.height * 1.6 - .5, 0, 1); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
   $("page").addEventListener("scroll", bar, { passive: true });
-  $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); }; $("shut").onclick = function () { $("about").close(); }; $("about").onclick = function (e) { if (e.target === this) this.close(); };
-  addEventListener("popstate", function () { $("about").close(); });
+  $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); };
+  addEventListener("popstate", gone);
   addEventListener("popstate", read);
+  // the canvas is only drawn when something changes, and a browser may drop its picture while the page is out of sight
+  ["pageshow", "focus"].forEach(function (e) { addEventListener(e, function () { wake(); }); }); document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); }); cv.addEventListener("webglcontextrestored", function () { location.reload(); });
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;

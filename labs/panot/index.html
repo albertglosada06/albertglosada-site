@@ -9,7 +9,7 @@
 <canvas id="floor" tabindex="0" role="application" aria-label="The tile. Arrow keys turn it. On the street they choose a tile, and Enter turns or swaps it."></canvas>
 <svg id="trace" aria-hidden="true"></svg>
 <header id="top">
-  <button type="button" id="back" hidden><span aria-hidden="true">←</span> <span id="backTo">All tiles</span></button>
+  <button type="button" id="back" hidden><span id="backTo">All tiles</span></button>
   <div id="title"><h1>Panot</h1><p>Barcelona, told from the ground. Nine tiles, and what the city needed when each one was laid. <button type="button" id="more" aria-haspopup="dialog">About this project</button></p>
     <div id="look" role="group" aria-label="View"><i aria-hidden="true"></i><button type="button" aria-pressed="true">Grid</button><button type="button" aria-pressed="false">Timeline</button></div></div>
 </header>
@@ -37,17 +37,32 @@
   <h2 id="aboutName" tabindex="-1" autofocus>Told from the ground</h2>
   <p>The pavements of Barcelona are made of panots, concrete tiles with a drawing in relief. Each one answers something the city needed when it was laid. Together they tell more than a hundred years of its history.</p>
   <dl>
-    <dt>1904</dt><dd>Gaudí draws a floor to be used indoors. In the 1970s it goes out to the street, on Passeig de Gràcia. The one there today dates from 1997.</dd>
-    <dt>1907</dt><dd>When it rains, the streets turn to mud. The city chooses five drawings to pave the Eixample.</dd>
-    <dt>1970s</dt><dd>Crossings begin to be marked in relief, so that people who cannot see them can find them with their feet.</dd>
-    <dt>2013</dt><dd>Javier Mariscal answers Gaudí with a hexagon drawn a little wrong, on purpose.</dd>
-    <dt>2014</dt><dd>The Diagonal gives space back to people on foot, and its tile carries the leaf of its plane trees.</dd>
+    <div><dt>1904</dt><dd>Gaudí draws a floor to be used indoors. In the 1970s it goes out to the street, on Passeig de Gràcia. The one there today dates from 1997.</dd></div>
+    <div><dt>1907</dt><dd>When it rains, the streets turn to mud. The city chooses five drawings to pave the Eixample.</dd></div>
+    <div><dt>1970s</dt><dd>Crossings begin to be marked in relief, so that people who cannot see them can find them with their feet.</dd></div>
+    <div><dt>2013</dt><dd>Javier Mariscal answers Gaudí with a hexagon drawn a little wrong, on purpose.</dd></div>
+    <div><dt>2014</dt><dd>The Diagonal gives space back to people on foot, and its tile carries the leaf of its plane trees.</dd></div>
   </dl>
   <h3>Why I made it</h3>
   <p>I live in Barcelona, and I wanted to try a new AI model, Claude Opus 5.6, on something that meant more to me than a test. This brings together what I enjoy: architecture, design and my city.</p>
   <h3>Who is behind it</h3>
   <p>I’m Albert Garcia, a product designer. You can see the rest of my work at <a href="https://albertglosada.com/" target="_blank" rel="noopener">albertglosada.com ↗</a></p>
-  <p>The tiles belong to the people who drew them, named on each page when they are known. <a href="https://www.escofet.com/" target="_blank" rel="noopener">Escofet ↗</a> made eight of the nine.</p>
+  <h3>How it is made</h3>
+  <dl>
+    <div><dt>Built with</dt><dd>Claude Code and Claude Opus 5.6.</dd></div>
+    <div><dt>Code</dt><dd>HTML, CSS and JavaScript, with no libraries.</dd></div>
+    <div><dt>3D</dt><dd>WebGL 2. The relief, the light and the rain are calculated in your browser.</dd></div>
+    <div><dt>Light</dt><dd>Today’s sun over Barcelona, from sunrise to sunset.</dd></div>
+    <div><dt>Stone</dt><dd>Photographed concrete from <a href="https://polyhaven.com/a/concrete_wall_007" target="_blank" rel="noopener">Poly Haven ↗</a></dd></div>
+    <div><dt>Type</dt><dd>Geist Serif, Geist Sans and Geist Mono.</dd></div>
+  </dl>
+  <h3>Credits</h3>
+  <p>The tiles belong to the people who drew them, named on each page when they are known.</p>
+  <dl>
+    <div><dt>Tiles</dt><dd><a href="https://www.escofet.com/" target="_blank" rel="noopener">Escofet ↗</a> made eight of the nine. Gaudí, Poblenou and Diagonal are redrawn from its plans.</dd></div>
+    <div><dt>Photos</dt><dd id="authors"></dd></div>
+    <div><dt>History</dt><dd><a href="https://diposit.ub.edu/dspace/bitstream/2445/14802/1/TreballFinal_DanaeEsparzaLozano_001.pdf" target="_blank" rel="noopener">Danae Esparza’s thesis ↗</a> on the paving of Barcelona, and the sources listed on each page.</dd></div>
+  </dl>
 </div></dialog>
 <div id="street" inert>
   <p id="hint" role="status"></p>
