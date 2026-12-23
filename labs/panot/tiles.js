@@ -6,7 +6,7 @@
   var PEARL = ["Pearl grey", [.40, .395, .385]], ANTH = ["Anthracite grey", [.125, .125, .127]], RED = ["Red", [.32, .125, .092]], MOSS = ["Moss green", [.235, .29, .258]], COCOA = ["Cocoa brown", [.2, .135, .096]];
   var ESPARZA = ["Danae Esparza, thesis on Barcelona's paving (UB)", "https://diposit.ub.edu/dspace/bitstream/2445/14802/1/TreballFinal_DanaeEsparzaLozano_001.pdf"];
   var E = "https://www.escofet.com/en/";
-  function old(t) { t.year = "1907"; t.design = "Author unknown"; t.maker = "Escofet, who took on the 1907 contract"; t.size = "20 × 20 × 4 cm"; t.drawn = t.drawn || "Old Escofet catalogue, model " + t.model; t.sources = [ESPARZA]; return t; }
+  function old(t) { t.year = "1907"; t.place = "Eixample"; t.design = "Author unknown"; t.maker = "Escofet, who took on the 1907 contract"; t.size = "20 × 20 × 4 cm"; t.drawn = t.drawn || "Old Escofet catalogue, model " + t.model; t.sources = [ESPARZA]; return t; }
   // Photographs: [file, width, height, what it shows, author, licence, where it comes from].
   // The files are NOT in this repository: Escofet's are theirs and need permission before this goes public. build.py takes their folder.
   var W = "https://commons.wikimedia.org/wiki/File:", BY4 = "CC BY-SA 4.0";
@@ -39,19 +39,19 @@
     old({ id: "squares", type: 4, name: "Four squares", model: 565, lead: "The chocolate bar. The one you step on most.",
       text: ["The quietest of the five drawings of 1907 is the one that covers the most ground: in 2014 it paved more of the city than any other.", "Only this one and the flower are still laid today."],
       see: "Almost any street" }),
-    { id: "gaudi", type: 7, name: "Gaudí", year: "1904", lead: "A starfish, an ammonite and a sargassum, a third of each on every tile.",
+    { id: "gaudi", type: 7, name: "Gaudí", year: "1904", place: "Passeig de Gràcia", lead: "A starfish, an ammonite and a sargassum, a third of each on every tile.",
       text: ["Gaudí drew it for the floors of Casa Batlló, but it was first laid in the service rooms of Casa Milà. It takes seven tiles to see the three creatures whole.",
         "In 1997 it came out to the street, on Passeig de Gràcia, with the relief turned inside out so that it would wear better. It won a Delta de Oro in 1961."],
       design: "Antoni Gaudí", maker: "Escofet", size: "28.9 × 25 × 4.65 cm", weight: "4.8 kg", see: "Passeig de Gràcia, Casa Milà", drawn: "Escofet's plan of the tile", colours: [MOSS, PEARL, ANTH, RED], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-GAUDI_2D.pdf",
       sources: [["Escofet, Gaudí", E + "producto/gaudi-en/"], ["Escofet, The true story of Gaudí's panot", E + "stories/the-true-story-of-gaudis-panot/"]] },
-    { id: "striped", type: 5, name: "Striped", year: "Undated", lead: "Four grooves that you read with your feet.",
+    { id: "striped", type: 5, name: "Striped", year: "Undated", place: "Pedestrian crossings", lead: "Four grooves that you read with your feet.",
       text: ["It marks where to cross. Blind people find the crossing by the change underfoot, or with a cane.", "The sources used here name neither its author nor the year it was first laid."],
       design: "Author unknown", maker: "Several makers", size: "20 × 20 cm", see: "At pedestrian crossings", drawn: "Photograph of Avinguda Diagonal, so its proportions are approximate", sources: [["Escofet, Diagonal (photographs)", E + "producto/diagonal-en/"]] },
-    { id: "poblenou", type: 8, name: "Poblenou", year: "2013", lead: "A hexagon drawn a little wrong, on purpose.",
+    { id: "poblenou", type: 8, name: "Poblenou", year: "2013", place: "Glòries", lead: "A hexagon drawn a little wrong, on purpose.",
       text: ["Mariscal bent the hexagon in the middle and tied it to the edge with grooves that drain the water. Laid in any direction, the joints and the drawing get mixed up.", "It was made for the pavement around the Glòries shopping centre, at the edge of Poblenou, as an answer to Gaudí's tile."],
       design: "Javier Mariscal", maker: "Escofet", size: "28.9 × 25 × 4.5 cm", weight: "4.8 kg", see: "Glòries shopping centre", drawn: "Escofet's plan of the tile", colours: [PEARL, ANTH, COCOA, RED], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-POBLENOU_2D.pdf",
       sources: [["Escofet, Poblenou", E + "producto/poblenou-en/"]] },
-    { id: "diagonal", type: 6, name: "Diagonal", year: "2015", lead: "The shadow of a plane tree leaf, in straight lines.",
+    { id: "diagonal", type: 6, name: "Diagonal", year: "2015", place: "Avinguda Diagonal", lead: "The shadow of a plane tree leaf, in straight lines.",
       text: ["Four tiles make a leaf, and it also works if you lay them in any direction. The leaf is rough and sits two millimetres lower than the rest.", "It was drawn for the new Avinguda Diagonal, which is lined with plane trees."],
       design: "Terrades Arquitectes", maker: "Escofet", size: "20 × 20 × 4 cm", weight: "3.5 kg", see: "Avinguda Diagonal", drawn: "Escofet's plan of the tile", colours: [MOSS], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-DIAGONAL_2D.pdf",
       sources: [["Escofet, Diagonal", E + "producto/diagonal-en/"]] }

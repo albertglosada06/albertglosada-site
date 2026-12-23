@@ -1,8 +1,9 @@
 /* <site-closing>: the strip that ends every page of Labs, the same one as at the foot of albertglosada.com
-   (js/footer-lego.js in albertglosada-site): © year and name, linked to the site, made with ♥, and back to top.
+   (js/footer-lego.js in albertglosada-site): © year and name, linked to the site, made with ♥ (the hearts are those of css/site-components.css: same sizes, times and red), and back to top.
 
    Use:   <script type="module" src="closing.js"></script>   and   <site-closing></site-closing>   as the last thing of the page.
    Light pages: <site-closing light>. Pages that do not scroll: <site-closing still>, without "Back to top".
+   Air above it, on pages that scroll: 64px (--space-8) from the content to its line of text. 16 are its own padding, the page adds a margin-top of 48.
    It takes the font of the page and spans the box it is in. Colours: --closing-muted, --closing-text, --closing-strong.
 
    This file is the original. Each experiment is deployed from its own folder, so it carries a copy: edit here, then run shared/copy.sh. */
@@ -17,20 +18,23 @@ a,button{margin:-12px -8px;padding:12px 8px;border:0;border-radius:var(--radius-
 button{display:inline-flex;align-items:center;gap:6px}
 svg{display:block;flex:none}button svg{transition:transform .2s var(--ease-out,ease-out)}
 a:focus-visible,button:focus-visible{outline:var(--focus-width,2px) solid var(--s);outline-offset:-4px;color:var(--s)}
+a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
 .dot{margin:0 4px;opacity:.6}
-.heart{position:relative;display:inline-flex;margin:0 1px;transition:color .15s}
+.heart{position:relative;display:inline-flex;margin:0 1px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}.heart::after{content:"";position:absolute;inset:-13px}
 .heart>span{display:block;animation:beat 1.4s ease-in-out infinite}
-.heart i{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.8)}
-@media(hover:hover){a:hover,button:hover{color:var(--s)}button:hover svg{transform:translateY(-2px)}.heart:hover{color:#f0473c}.heart:hover i{animation:float 1.4s ease-out infinite}}
+.heart i{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.8)}.heart i svg{width:10px;height:10px}
+.heart:is(:hover,.on){color:#f0473c}.heart:is(:hover,.on) i{animation:float 1.4s ease-out infinite}
+@media(hover:hover){a:hover,button:hover{color:var(--s)}button:hover svg{transform:translateY(-2px)}}
 .heart i:nth-of-type(1){--x:-12px}.heart i:nth-of-type(2){--x:8px;animation-delay:.25s!important}.heart i:nth-of-type(3){--x:-4px;animation-delay:.5s!important}.heart i:nth-of-type(4){--x:14px;animation-delay:.75s!important}
-@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}60%{transform:scale(1)}}
-@keyframes float{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-34px) scale(.8)}}
+@keyframes beat{0%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(1)}30%{transform:scale(1.12)}42%{transform:scale(1)}}
+@keyframes float{0%{opacity:0;transform:translate(-50%,-20%) scale(.55)}15%{opacity:.9}70%{opacity:.5}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-55px) scale(1)}}
 @media(max-width:600px){p{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 customElements.define("site-closing", class extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return; const root = this.attachShadow({ mode: "open" }); this.setAttribute("role", "contentinfo");
-    root.innerHTML = `<style>${CSS}</style><p><a href="https://albertglosada.com/">© ${new Date().getFullYear()} Albert Garcia</a><span class="dot" aria-hidden="true">·</span><span>Made with</span><span class="heart" role="img" aria-label="love"><span>${HEART}</span>${`<i>${HEART}</i>`.repeat(4)}</span></p>${this.hasAttribute("still") ? "" : `<button type="button">Back to top${UP}</button>`}`;
+    root.innerHTML = `<style>${CSS}</style><p><span>© ${new Date().getFullYear()}</span><a href="https://albertglosada.com/">Albert Garcia</a><span class="dot" aria-hidden="true">·</span><span>Made with</span><span class="heart" role="img" aria-label="love"><span>${HEART}</span>${`<i>${HEART}</i>`.repeat(4)}</span></p>${this.hasAttribute("still") ? "" : `<button type="button">Back to top${UP}</button>`}`;
+    const heart = root.querySelector(".heart"); let calm = 0; heart.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; heart.classList.add("on"); clearTimeout(calm); calm = setTimeout(() => heart.classList.remove("on"), 2800); }); // with a finger: a tap lets them out, twice over
     root.querySelector("button")?.addEventListener("click", () => { scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const first = document.querySelector("a[href],button"); if (first && !this.contains(first)) first.focus({ preventScroll: true }); }); // keyboards go on from the top too
   }
 });
