@@ -265,17 +265,25 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
       var mid = sets.map(function (s, i) { var c = x + wide[i] * k / 2; x += (wide[i] + gap[i]) * k + (W - 2 * pad - sum * k) / 4; // all of it hangs from the middle of its tiles: the pile, the dot, the words
         s.forEach(function (t, q) { if (s.length > 1) stand(t, c + (q < 2 ? q - .5 : q - 3) * P * k, y - (q < 2 ? P * k : 0), k); else stand(t, c, y, k); }); return c; });
       mid.forEach(function (c, i) { var half = Math.min(104, i ? (c - mid[i - 1]) / 2 - 6 : c - 8, i < 4 ? (mid[i + 1] - c) / 2 - 6 : W - 8 - c); li[i].style.cssText = "left:" + (c - half) + "px;top:" + (y + 48) + "px;width:" + 2 * half + "px"; });
-      set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); return k;
+      set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); reach(sets, mid.map(function (c) { return (c - pad) / (W - 2 * pad); })); return k;
     }
     var best = null; [2, 3].forEach(function (c) { // two or three abreast, whichever leaves the tiles bigger
       var room = end - top - 16, tw = Math.max(132, Math.min(220, W * .36)), width = W - 2 * pad - 24 - tw - 24; li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
       var tall = function (k) { return sets.map(function (s, i) { return Math.max(th[i], (s.length > 1 ? (Math.ceil(5 / c) - 1) * P + 20.3 : height(s[0])) * k); }); }, total = function (k) { return tall(k).reduce(function (a, b) { return a + b; }, 48); };
       var k = Math.min(9, width / (c * P + 4.5)); while (k > 1.8 && total(k) > room) k -= .02; if (total(k) > room && c === 2) return; if (!best || k > best.k) best = { k: k, c: c, tw: tw, tall: tall(k), spare: Math.max(0, Math.min(room - total(k), 200)), used: total(k), room: room }; });
-    k = best.k; var yy = top + 8 + Math.max(0, best.room - best.used - best.spare) / 2, x0 = pad + 24 + best.tw + 24, y0 = yy, left = x0 + Math.max(0, (W - pad - x0 - (best.c * P + 4.5) * k) / 2) + 14.5 * k;
-    sets.forEach(function (s, i) { li[i].style.cssText = "left:" + (pad + 24) + "px;top:" + yy + "px;width:" + best.tw + "px"; if (i === 4) set("--h", yy - y0);
+    k = best.k; var tops = [], yy = top + 8 + Math.max(0, best.room - best.used - best.spare) / 2, x0 = pad + 24 + best.tw + 24, y0 = yy, left = x0 + Math.max(0, (W - pad - x0 - (best.c * P + 4.5) * k) / 2) + 14.5 * k;
+    sets.forEach(function (s, i) { li[i].style.cssText = "left:" + (pad + 24) + "px;top:" + yy + "px;width:" + best.tw + "px"; tops.push(yy); if (i === 4) set("--h", yy - y0);
       s.forEach(function (t, q) { stand(t, left + (q % best.c) * P * k, yy + (s.length > 1 ? (q / best.c | 0) * P * k + 20.3 * k : height(t) * k), k); }); yy += best.tall[i] + 12 + (LINE[i][3] * best.spare) / 110; });
-    set("--x", pad + 4); set("--y", y0 + 12); set("--w", 1); return k;
+    set("--x", pad + 4); set("--y", y0 + 12); set("--w", 1); reach(sets, tops.map(function (v) { return (v - y0) / (tops[4] - y0); })); return k;
   }
+  // the timeline grows: the line goes from 1904 to 2014, and what each year brought shows as the line gets there. The stone is drawn whole, once,
+  // and a veil of the colour of the table over each year goes away, so the graphics card has nothing to do meanwhile
+  var SPAN = 2800;
+  function reach(sets, part) { sets.forEach(function (s, i) {
+    var at = Math.max(0, SPAN * Math.acos(1 - 2 * clamp(part[i], 0, 1)) / Math.PI - 120), v = $("veils").children[i], a = 1e9, b = 1e9, c = 0, d = 0; // the moment in which the line, that starts and stops softly, is there
+    s.forEach(function (t) { var w = (hexed(t) ? 14.5 : 10) * t.k, h = (height(t) + 1.1) / 2 * t.k; a = Math.min(a, t.px - w); c = Math.max(c, t.px + w); b = Math.min(b, t.py - h); d = Math.max(d, t.py + h); });
+    v.style.cssText = "left:" + (a - 16) + "px;top:" + (b - 11) + "px;width:" + (c - a + 32) + "px;height:" + (d - b + 22) + "px;animation-delay:" + at + "ms"; $("years").children[i].style.animationDelay = at + "ms"; }); }
+  function grow(on) { var d = document.documentElement; clearTimeout(grow.end); if (on) { d.dataset.grow = ""; grow.end = setTimeout(function () { grow(false); }, SPAN + 900); } else delete d.dataset.grow; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, top = $("top").getBoundingClientRect().bottom + clamp(H * .04, 12, 32), n = 0;
     // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
@@ -301,7 +309,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     T.forEach(function (t, i) { var b = $("caps").children[i], w = (look === "time" && !hexed(t) ? 21 : 30) * t.k, h = height(t); b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - (h - 1.1) / 2 * t.k) + "px;width:" + w + "px;" + (look === "time" ? "height:" + h * t.k + "px;overflow:hidden;" : "") + "padding-top:" + (h * t.k + NEAR) + "px"; });
   }
   T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
-  LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); });
+  LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); $("veils").append(document.createElement("i")); });
   // from the grid to the line and back: the page fades out, the tiles change place unseen, the finished picture fades in.
   // They used to glide across, but their paths cross and halfway they were ghosts on top of each other (Albert, 23 Dec)
   var moving = 0, views = Array.from($("look").querySelectorAll("button"));
@@ -311,7 +319,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     clearTimeout(moving); var place = function () { look = d.dataset.look = v; stage(); captions(); }; if (mode !== "all" || still.matches) { place(); return; }
     d.dataset.moving = "out"; $("caps").inert = true; moving = setTimeout(function () {
       place(); rest(); V = Object.assign({}, goal); if (loaded) { crisp = true; drawTable(); } $("caps").inert = mode !== "all";
-      requestAnimationFrame(function () { requestAnimationFrame(function () { d.dataset.moving = "in"; moving = setTimeout(function () { delete d.dataset.moving; }, 500); }); }); }, 260); }
+      grow(v === "time"); requestAnimationFrame(function () { requestAnimationFrame(function () { d.dataset.moving = "in"; moving = setTimeout(function () { delete d.dataset.moving; }, 500); }); }); }, 260); }
   views.forEach(function (b, i) { b.onclick = function () { view2(i ? "time" : "tiles"); go("all"); }; });
   function put(id, text) { $(id).textContent = text; }
   function row(dl, k, v) { if (!v) return; var a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); }
@@ -330,7 +338,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var n = T.length, i = T.indexOf(t); put("prev", T[(i + n - 1) % n].name); put("next", T[(i + 1) % n].name);
   }
   function go(m, i, quiet) {
-    var from = mode; mode = m; if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
+    var from = mode; mode = m; if (m !== "all") grow(false); if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
     $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : pick === "time" ? "Timeline" : "All tiles");
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
