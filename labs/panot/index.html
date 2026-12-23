@@ -12,6 +12,7 @@
   <div id="title"><h1>Panot</h1><p><b>The tiles Barcelona walks on, one by one.</b> Pick one to turn it and read its history.</p></div>
 </header>
 <nav id="caps" aria-label="Tiles"></nav>
+<site-closing id="end" light still></site-closing>
 <div id="one" inert><div id="hours"><svg aria-hidden="true"><line x1="0" x2="220" y1="36.5" y2="36.5"/><path/></svg><i></i><input id="lamp" type="range" step="1" aria-label="Hour of the day, which moves the light"></div><output id="hour"></output></div>
 <article id="sheet" inert>
   <p id="year"></p><h2 id="name" tabindex="-1"></h2><p id="lead"></p>
@@ -22,6 +23,7 @@
   <h3>Characteristics</h3><dl id="facts"></dl>
   <h3>Sources</h3><div id="links"></div>
   <nav id="turnpage" aria-label="Other tiles"><button type="button" id="prev"></button><button type="button" id="next"></button></nav>
+  <site-closing light still></site-closing>
 </article>
 <div id="street" inert>
   <p id="hint" role="status"></p>
@@ -32,5 +34,6 @@
     <button type="button" id="reset" hidden>Reset</button>
   </div>
 </div>
+<script type="module" src="closing.js"></script>
 <script src="relief.js"></script><script src="tiles.js"></script><script src="panot.js"></script>
 </body></html>

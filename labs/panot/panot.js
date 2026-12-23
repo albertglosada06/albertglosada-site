@@ -263,7 +263,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
-    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], top = $("top").getBoundingClientRect().bottom + (narrow ? 16 : 20), foot = narrow ? 20 : 36, cap = narrow ? 48 : 60, pad = narrow ? 12 : 48;
+    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], top = $("top").getBoundingClientRect().bottom + (narrow ? 16 : 20), foot = 56 + (narrow ? 4 : 12), cap = narrow ? 48 : 60, pad = narrow ? 12 : 48;
     var cw = narrow ? 32 : 34, ch = 25, k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), ((H - top - foot) / rows.length - cap - (narrow ? 6 : 16)) / ch, 9)), dy = Math.min(ch * k + cap + 40, (H - top - foot) / rows.length), n = 0;
     var tilt = 16 * R, block = dy * rows.length, y0 = top + (H - top - foot - block) / 2;
     rows.forEach(function (c, r) { for (var q = 0; q < c; q++) { var t = T[n++]; t.x = (q - (c - 1) / 2) * cw; t.px = W / 2 + t.x * k; t.py = y0 + r * dy + (dy - cap) / 2; t.k = k; } });
@@ -297,7 +297,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   function go(m, i, quiet) {
     var from = mode; mode = m; if (i !== undefined) chosen = i; document.documentElement.dataset.view = m; var t = T[chosen];
-    $("caps").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
+    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
     if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
