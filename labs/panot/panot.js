@@ -306,6 +306,9 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
       var f = document.createElement("figure"), m = new Image(p[1], p[2]), c = document.createElement("figcaption"), a = link((p[4] ? p[4] + ", " : "© ") + p[5], p[6]);
       m.decoding = "async"; m.alt = p[3]; m.src = window.PHOTO[p[0]]; f.className = p[2] > p[1] ? "tall" : ""; c.append(p[3], a); f.append(m, c); return f; }));
     $("seen").hidden = !$("photos").firstChild; $("who").hidden = !t.who; if (t.who) { $("who").firstChild.textContent = t.who[0]; $("who").lastChild.textContent = t.who[1]; } // who drew it: only where there is something to tell
+    $("line").replaceChildren.apply($("line"), LINE.map(function (l) { // the moments of this tile have a full dot; the others take you to theirs
+      var li = document.createElement("li"), here = l[2].indexOf(t.id) >= 0, b = document.createElement(here ? "div" : "button"), y = document.createElement("span"); y.textContent = l[0]; b.append(y, l[1]); if (here) li.className = "here"; else { b.type = "button"; b.onclick = function () { open(T.findIndex(function (o) { return o.id === l[2][0]; })); }; }
+      li.style.setProperty("--years", l[3]); li.append(b); return li; }));
     var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Award", t.award); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
     $("colours").hidden = !t.colours || t.colours.length < 2; $("swatches").replaceChildren.apply($("swatches"), (t.colours || []).map(function (c) {
       var b = document.createElement("button"); b.type = "button"; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.setAttribute("aria-pressed", t.want === c[1] || String(t.want) === String(c[1])); b.style.setProperty("--c", "rgb(" + c[1].map(function (v) { return Math.round(Math.pow(v, 1 / 2.2) * 255); }) + ")");
@@ -314,7 +317,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var n = T.length, i = T.indexOf(t); put("prev", T[(i + n - 1) % n].name); put("next", T[(i + 1) % n].name);
   }
   function go(m, i, quiet) {
-    var from = mode; mode = m; if (i !== undefined) chosen = i; document.documentElement.dataset.view = m; var t = T[chosen];
+    var from = mode; mode = m; if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
     $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
@@ -409,14 +412,18 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   function wake() { awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
   function near(a, b) { return Math.abs(a - b); }
-  function settle(dt) { // the table: everything glides to its place
-    var e = still.matches ? 1 : 1 - Math.exp(-dt * 6.5), f = still.matches ? 1 : 1 - Math.exp(-dt * 14), rest = 0;
-    ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * e; });
-    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); V.f *= Math.exp(Math.log(goal.f / V.f) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
-    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f; var full = mode === "all" ? 0 : 1; rest += near(full, pool) * 10; pool += (full - pool) * e; // nine shadows together stain the table: in the collection only the contact stays
-    T.forEach(function (t, i) { var to = mode === "one" && i !== chosen ? 0 : 1; rest += near(to, t.show) * 10; t.show += (to - t.show) * (to ? e : f); if (near(to, t.show) < .004) t.show = to;
-      var g = i === chosen && mode === "one" ? t.goal : t.yaw; if (i !== chosen || mode !== "one") { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (i === chosen && mode === "one" ? f : e);
-      for (var c = 0; c < 3; c++) { rest += near(t.want[c], t.tint[c]) * 40; t.tint[c] += (t.want[c] - t.tint[c]) * e; } });
+  var jump = false; // from one tile to another: the old one goes, the camera changes place unseen, the new one comes
+  function settle(dt) { // the table: everything glides to its place, in turns. Opening: the other tiles go, then the camera comes close. Closing: the camera goes back, then the others return
+    var rate = function (v) { return still.matches ? 1 : 1 - Math.exp(-dt * v); }, e = rate(6.5), f = rate(14), one = mode === "one", rest = 0;
+    var others = T.reduce(function (m, t, i) { return i === chosen ? m : Math.max(m, t.show); }, 0), wait = one && others > .03;
+    if (jump && !wait) { V = Object.assign({}, goal); jump = false; }
+    var c = wait ? 0 : rate(8), back = one || near(Math.log(goal.f / goal.d), Math.log(V.f / V.d)) < .05;
+    ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * c; });
+    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * c); V.f *= Math.exp(Math.log(goal.f / V.f) * c); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : c);
+    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f; var full = one ? 1 : 0; rest += near(full, pool) * 10; pool += (full - pool) * c; // nine shadows together stain the table: in the collection only the contact stays
+    T.forEach(function (t, i) { var mine = i === chosen, end = one && !mine ? 0 : 1, to = mine ? (jump ? 0 : 1) : one || !back ? 0 : 1; rest += near(end, t.show) * 10; t.show += (to - t.show) * (to ? rate(9) : rate(24)); if (near(to, t.show) < .004) t.show = to;
+      var g = mine && one ? t.goal : t.yaw; if (!mine || !one) { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (mine && one ? f : e);
+      for (var k = 0; k < 3; k++) { rest += near(t.want[k], t.tint[k]) * 40; t.tint[k] += (t.want[k] - t.tint[k]) * e; } });
     return rest;
   }
   var crisp = false;
@@ -450,7 +457,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // for stills: PANOT.go("one", 3), then PANOT.still({ ... }) draws one finished frame
-  window.PANOT = { go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
+  window.PANOT = { go: function (m, i) { go(m, i, true); }, open: open, tick: function (dt) { cancelAnimationFrame(req); req = 1; settle(dt); crisp = false; drawTable(); }, still: function (s) {
     s = s || {}; cancelAnimationFrame(req); req = 1;
     if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
     else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) Object.assign(lampGoal, s.lamp); for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }

@@ -9,7 +9,7 @@
 <canvas id="floor" tabindex="0" role="application" aria-label="The tile. Arrow keys turn it. On the street they choose a tile, and Enter turns or swaps it."></canvas>
 <header id="top">
   <button type="button" id="back" hidden><span aria-hidden="true">←</span> <span id="backTo">All tiles</span></button>
-  <div id="title"><h1>Panot</h1><p>The tiles Barcelona walks on, one by one. Pick one to turn it and read its history.</p></div>
+  <div id="title"><h1>Panot</h1><p>Barcelona, told from the ground. Nine tiles, and what the city needed when each one was laid.</p></div>
 </header>
 <nav id="caps" aria-label="Tiles"></nav>
 <site-closing id="end" light still></site-closing>
@@ -17,9 +17,11 @@
 <article id="sheet" inert>
   <h2 id="name" tabindex="-1"></h2><p id="year"></p><p id="lead"></p>
   <div id="text"></div>
+  <!-- the order: the story, who drew it, the street today, when; then the object and the sources -->
+  <section id="who" hidden><h3></h3><p></p></section>
   <section id="seen"><h3>On the street</h3><div id="photos"></div></section>
   <button type="button" id="lay" class="dark">Lay it on a street</button>
-  <section id="who" hidden><h3></h3><p></p></section>
+  <h3>Timeline</h3><ol id="line"></ol>
   <section id="colours"><h3>Colours</h3><div id="swatches" role="group" aria-label="Colours"></div></section>
   <h3>Characteristics</h3><dl id="facts"></dl>
   <h3>Sources</h3><div id="links"></div>

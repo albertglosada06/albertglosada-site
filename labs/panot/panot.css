@@ -22,11 +22,12 @@ h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh)
 #title{display:grid;grid-template-columns:1fr min(424px,36vw);align-items:end}#title p{margin:0 0 7px;text-wrap:pretty}
 #back{position:absolute;left:calc(var(--space-6) - 12px);top:max(var(--space-5),env(safe-area-inset-top));height:40px;padding:0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s}
 /* the collection: one button over each tile, its name under it */
-#caps,#sheet,#one,#street,#title,#end{transition:opacity .3s var(--ease-out)}
+/* one thing after another, so nothing overlaps: what leaves goes at once; what comes waits for the tile to arrive (settle() in panot.js) */
+#caps,#sheet,#one,#street,#title,#end{transition:opacity .35s var(--ease-out) .35s}#caps,#title,#end{transition-delay:.5s}#back{animation:come .3s var(--ease-out) .3s both}@keyframes come{from{opacity:0}}
 #caps button{position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;border-radius:var(--radius-card);text-align:center}
 #caps strong{white-space:nowrap;color:var(--ink);font-weight:400;font-size:var(--type-label);line-height:var(--type-label-lh)}
 #caps span{color:var(--muted);font:var(--mono)}
-html:not([data-view=all]) :is(#caps,#title,#end),html:not([data-view=one]) :is(#sheet,#one),html:not([data-view=street]) #street{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+html:not([data-view=all]) :is(#caps,#title,#end),html:not([data-view=one]) :is(#sheet,#one),html:not([data-view=street]) #street{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
 /* the closing shared by every page of Labs (closing.js is a copy of shared/closing.js in albertglosada-labs) */
 #end{position:fixed;left:var(--space-6);right:var(--space-6);bottom:0}#sheet site-closing{margin-top:var(--space-7)}
 /* one tile */
@@ -42,6 +43,11 @@ h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-di
 #photos figcaption{margin-top:var(--space-2);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);text-wrap:pretty}#photos a{display:block;color:var(--muted);text-decoration:none}
 #lay{margin-top:var(--space-6)}#who p{margin:0;text-wrap:pretty}
 h3{margin:var(--space-8) 0 var(--space-4);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
+/* the timeline: the empty stretches are the years in between, to scale (1.5px a year) */
+#line{list-style:none;margin:0;padding:0}#line li{position:relative;padding:0 0 calc(var(--space-2) + var(--years)*1.5px) var(--space-5)}
+#line li::before{content:"";position:absolute;left:4px;top:13px;bottom:-13px;width:1px;background:var(--line-strong)}#line li:last-child::before{display:none}
+#line li::after{content:"";position:absolute;box-sizing:border-box;left:0;top:9px;width:9px;height:9px;border:1px solid var(--muted);border-radius:50%;background:var(--surface-subtle)}#line .here::after{border-color:var(--ink);background:var(--ink)}
+#line li>*{padding:0;display:grid;grid-template-columns:72px 1fr;width:100%;min-height:44px;align-items:start;text-align:left;text-wrap:pretty}#line span{color:var(--muted);font:var(--mono);line-height:var(--type-body-lh)}
 dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-body);line-height:var(--type-body-lh)}
 dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{color:var(--muted)}dd{color:var(--ink)}
 .dark{height:40px;padding:0 var(--space-4);border-radius:var(--radius-btn);background:var(--ink);color:var(--on-dark);font:500 var(--type-label)/var(--type-label-lh) "Geist Sans",system-ui,sans-serif;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:background-color .15s,transform .15s var(--ease-out)}
@@ -81,7 +87,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
 #clock{width:52px;font:var(--mono);color:var(--on-dark-text);text-align:right}
-@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
+@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#line button:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
 @media(pointer:coarse){#back,.dark,#bar button{height:44px}}
 /* phones, and any window taller than wide: the tile above, its page below */
 @media(max-width:759px),(max-aspect-ratio:9/10){
