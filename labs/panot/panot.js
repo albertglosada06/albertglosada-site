@@ -9,7 +9,23 @@
   var ramp = function (v, a, b) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   var cv = $("floor"), still = matchMedia("(prefers-reduced-motion:reduce)");
   var gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-  if (!gl) { $("hint").textContent = "This piece needs WebGL 2, which this browser does not offer."; return; }
+  /* ---------- the words: English in the page and in tiles.js, the other two in words.js ---------- */
+  // the language: the one chosen here before, or the first of the browser's that we have, or English
+  var TONGUES = [["ca", "Català"], ["es", "Español"], ["en", "English"]], spoken = function (l) { return TONGUES.some(function (t) { return t[0] === l; }); }, lang = (function () {
+    var l; try { l = localStorage.getItem("panot-lang"); } catch (e) {}
+    return spoken(l) ? l : (navigator.languages || [navigator.language || ""]).map(function (x) { return x.slice(0, 2).toLowerCase(); }).find(spoken) || "en"; })();
+  function w(s) { var e = lang !== "en" && WORDS[s]; return e ? e[lang === "es" ? 0 : 1] : s; }
+  function deep(o) { return typeof o === "string" ? w(o) : Array.isArray(o) && typeof o[0] !== "number" ? o.map(deep) : o; } // the numbers of a colour stay the same array
+  var FIRST = { tiles: TILES.map(function (t) { return Object.assign({}, t); }), line: LINE.slice(), nodes: [], labels: [] };
+  (function () { var n, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, function (n) { return /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || !n.data.trim() ? 2 : 1; });
+    while ((n = walk.nextNode())) FIRST.nodes.push([n, /^\s*/.exec(n.data)[0], n.data.trim().replace(/\s+/g, " "), /\s*$/.exec(n.data)[0]]);
+    document.querySelectorAll("[aria-label]").forEach(function (e) { FIRST.labels.push([e, e.getAttribute("aria-label")]); }); })();
+  function speak() { document.documentElement.lang = lang; FIRST.nodes.forEach(function (n) { n[0].data = n[1] + w(n[2]) + n[3]; }); FIRST.labels.forEach(function (l) { l[0].setAttribute("aria-label", w(l[1])); });
+    FIRST.tiles.forEach(function (t, i) { Object.keys(t).forEach(function (k) { TILES[i][k] = deep(t[k]); }); }); FIRST.line.forEach(function (l, i) { LINE[i] = deep(l); });
+    document.querySelectorAll("site-closing").forEach(function (c) { c.lang = lang; }); document.querySelectorAll(".lang").forEach(function (n) { n.setAttribute("aria-label", w("Language")); Array.from(n.children).forEach(function (b) { b.setAttribute("aria-pressed", b.lang === lang); }); }); }
+  document.querySelectorAll(".lang").forEach(function (n) { TONGUES.forEach(function (t) { var b = document.createElement("button"), a = document.createElement("abbr"), s = document.createElement("span"); b.type = "button"; b.lang = t[0]; b.setAttribute("aria-label", t[1]); s.textContent = t[1]; a.textContent = t[0].toUpperCase(); b.append(s, a); b.onclick = function () { turn(t[0]); }; n.append(b); }); });
+  speak(); var turn = function () {}; // filled in below, once there is something to lay out again
+  if (!gl) { $("hint").textContent = w("This piece needs WebGL 2, which this browser does not offer."); return; }
 
   // shared by the two views: the relief of a tile, its stone, and the prism it is cut from
   var HEAD = `#version 300 es
@@ -249,19 +265,19 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   var T = window.TILES, mode = "all", look = "tiles", pick = "tiles", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
   // f is the lens. The collection is seen from very far with a very long one, so the nine tiles are all seen from the same side; one tile, and the street, from close by
-  var P1 = { pool: 0 }, FOV = 3.6, FAR = 40, W, H, D, V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
-  function phone() { return W < 760 || W < H * .9; }
+  var P1 = { pool: 0 }, FOV = 3.6, FAR = 40, W, H, D, VH, PH, /* the height of the canvas, of the window and of the cover, which can be taller than the window */ V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
+  function phone() { return W < 760 || W < VH * .9; }
   var NEAR = 8; // from a tile to its name
   function height(t) { return (hexed(t) ? 24 : 19.2) + 1.1; } // what a tile takes on screen, in cm: its top seen from 16 degrees and a bit of its front
   function stand(t, x, y, k) { t.px = x; t.py = y - (height(t) + 1.1) / 2 * k; t.k = k; } // a tile with its front edge on the line y
   // the timeline: the tiles in the order in which the city laid them, on a line that runs across wide windows and down the middle of narrow ones.
   // The five of 1907 are piled together. The gaps grow with the years between, but are not to scale: 1904 and 1907 would fall on top of each other
-  function times(top, end, down) {
+  function times(top, foot, down) {
     var ol = $("years"), pad = down ? 16 : 32, li = Array.from(ol.children), sets = LINE.map(function (l) { return l[2].map(function (id) { return T.find(function (t) { return t.id === id; }); }); }), P = 23.2, k, set = function (n, v) { ol.style.setProperty(n, v + "px"); };
     ol.className = down ? "down" : "";
     if (!down) {
-      var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), add = function (a, b) { return a + b; }, sum = wide.concat(gap).reduce(add, 0), text = W < 600 ? 156 : 136; if (H < 480 && W < 760) pad = 16;
-      k = Math.min((W - 2 * pad) / sum, (end - top - text - 24) / (2 * P), 9); // on low windows the tiles are narrower than their words: each year keeps at least the width of its words
+      var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), add = function (a, b) { return a + b; }, sum = wide.concat(gap).reduce(add, 0), text = 136; if (W < 760) pad = 16, sum = wide.concat(gap).reduce(add, 0);
+      var want = Math.min((W - 2 * pad) / sum, 9), fit = (VH - foot - top - text - 24) / (2 * P); k = Math.min(want, fit); if (fit < want * .95) { k = want; PH = top + 2 * P * k + text + 24 + foot; } var end = PH - foot; // on low windows the tiles are narrower than their words: each year keeps at least the width of its words
       var room = wide.map(function (w) { return Math.max(w * k, 108); }), left = W - 2 * pad - room.reduce(add, 0), gaps = gap.reduce(add, 0) * k, part = Math.min(1, Math.max(0, left) / gaps), rest = (left - gaps * part) / 4;
       var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
       var mid = sets.map(function (s, i) { var c = x + room[i] / 2; x += room[i] + gap[i] * k * part + rest; // all of it hangs from the middle of its tiles: the pile, the dot, the words
@@ -270,11 +286,12 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
       set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); reach(sets, mid.map(function (c) { return (c - pad) / (W - 2 * pad); })); return k;
     }
     // upright: tiles to the left, the line down the middle of the page, words to the right, the three of them level with one another
-    var best = null, air = H < 700 ? 8 : W < 600 ? 20 : 32, axis = Math.round(W / 2), width = axis - pad - 20, tw = Math.min(220, W - axis - 24 - pad); li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
+    var best = null, end = VH - foot, air = W < 600 ? 20 : 32, axis = Math.round(W / 2), width = axis - pad - 20, tw = Math.min(220, W - axis - 24 - pad); li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
     [2, 3].forEach(function (c) { // the pile of 1907, two or three abreast, whichever leaves the tiles bigger
       var room = end - top - 16, tall = function (k) { return sets.map(function (s, i) { return Math.max(th[i], (s.length > 1 ? (Math.ceil(5 / c) - 1) * P + 20.3 : height(s[0])) * k); }); }, total = function (k) { return tall(k).reduce(function (a, b) { return a + b; }, 4 * air); };
       var k = Math.min(9, width / (c * P - 3.2)); while (k > 1.8 && total(k) > room) k -= .02; if (total(k) > room && c === 2) return; if (!best || k > best.k) best = { k: k, c: c, tall: tall(k), spare: Math.max(0, Math.min(room - total(k), 200)), used: total(k), room: room }; });
-    if (best.used > best.room) return 0; // it does not fit
+    var want = Math.min(4, width / (2 * P - 3.2)); // the tiles do not go under this size: the page grows instead, with the pile two abreast
+    if (best.k < want * .95 || best.used > best.room) { air = 28; var t2 = sets.map(function (s, i) { return Math.max(th[i], (s.length > 1 ? 2 * P + 20.3 : height(s[0])) * want); }), u = t2.reduce(function (a, b) { return a + b; }, 4 * air); best = { k: want, c: 2, tall: t2, spare: 72, used: u, room: u + 72 }; PH = top + best.room + 16 + foot; }
     k = best.k; var yy = top + 8 + Math.max(0, best.room - best.used - best.spare) / 2, left = pad + width / 2, rows = best.c === 2 ? [1, 2, 2] : [2, 3];
     var mids = sets.map(function (s, i) { var m = yy + best.tall[i] / 2, y = m, n = 0; yy += best.tall[i] + air + LINE[i][3] * best.spare / 110; li[i].style.cssText = "left:" + (axis + 24) + "px;top:" + (m - th[i] / 2) + "px;width:" + tw + "px";
       if (s.length === 1) stand(s[0], left, m + height(s[0]) / 2 * k, k);
@@ -290,26 +307,27 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     v.style.cssText = "left:" + (a - 16) + "px;top:" + (b - 11) + "px;width:" + (c - a + 32) + "px;height:" + (d - b + 22) + "px;animation-delay:" + at + "ms"; $("years").children[i].style.animationDelay = at + "ms"; }); }
   function grow(on) { var d = document.documentElement; clearTimeout(grow.end); if (on) { d.dataset.grow = ""; grow.end = setTimeout(function () { grow(false); }, SPAN + 900); } else delete d.dataset.grow; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
-    if (look === "tiles") { delete document.documentElement.dataset.tight; if (H < 480 && H - $("top").getBoundingClientRect().bottom - $("end").offsetHeight < 212) document.documentElement.dataset.tight = 1; } // two rows with their names do not fit under the words of the header
-    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, edge = H < 480 ? 12 : clamp(H * .06, 20, 48), top = $("top").getBoundingClientRect().bottom + edge, n = 0;
+    var narrow = W < VH * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : W < 760 ? 16 : 48, head = $("top").offsetHeight, foot = $("end").offsetHeight - 20, edge = clamp(VH * .06, 20, 48), n = 0;
     // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
-    // clearly belongs to the tile above it (Albert, 23 Dec); over the first row and under the last line there is the same air (Albert, 23 Dec),
-    // up to 48px, less on short windows; the 4 are what the letters leave empty in their line
-    var foot = $("end").offsetHeight - (H < 480 ? 8 : 16) + edge - 4, least = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
-    var tall = rows.map(function (c) { var m = 0; while (c--) m = Math.max(m, height(T[n++])); return m; }), sum = tall.reduce(function (a, v) { return a + v; }, 0); n = 0;
-    var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * least) / sum, 9)), used = sum * k + rows.length * text;
-    var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
-    var air = clamp((room - used) / (rows.length - 1), 0, narrow ? 56 : 64), y = top + Math.max(0, room - used - (rows.length - 1) * air) / 2;
-    if (look === "time") { // where the line does not fit, the page gives it first the words of its header and then the closing
-      var d = document.documentElement; for (var tight = narrow ? 0 : 2; tight < 3; tight++) { if (narrow) d.dataset.tight = tight; else delete d.dataset.tight;
-        k = times($("top").getBoundingClientRect().bottom + (H < 700 ? 12 : edge), $("end").offsetHeight ? H - foot + 16 : H, narrow); if (k) break; } k = k || 1.8; }
-    else rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) stand(T[n++], W / 2 + (q - (c - 1) / 2) * col, y, k); y += text + air; });
+    // clearly belongs to the tile above it (Albert, 23 Dec); over the first row and under the last line there is the same air (the 20 are the closing's own padding and what the letters leave empty)
+    var text = 48 + NEAR, least = clamp(VH * .045, 24, 40), tall = rows.map(function (c) { var m = 0; while (c--) m = Math.max(m, height(T[n++])); return m; }), sum = tall.reduce(function (a, v) { return a + v; }, 0), k; n = 0; PH = VH;
+    // the size of the tiles comes first (Albert, 23 Dec): as big as the width allows, and if the window is too low for that the cover scrolls
+    var want = Math.min((W - 2 * pad) / (cols * cw), 9), fit = (VH - head - foot - 2 * edge - rows.length * text - (rows.length - 1) * least) / sum;
+    if (look === "time") k = times(head + edge, foot + edge - 12, narrow);
+    else {
+      k = Math.min(want, fit); if (fit < want * .95) { k = want; edge = 44; least = 48; PH = head + foot + 2 * edge + sum * k + rows.length * text + (rows.length - 1) * least; }
+      var left = PH - head - foot - 2 * edge - sum * k - rows.length * text, air = clamp(left / (rows.length - 1), 0, narrow ? 56 : 64), y = head + edge + Math.max(0, left - (rows.length - 1) * air) / 2;
+      var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // small tiles: the columns still leave room for the names
+      rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) stand(T[n++], W / 2 + (q - (c - 1) / 2) * col, y, k); y += text + air; });
+    }
+    PH = Math.max(VH, Math.round(PH)); H = PH; var tilt = 16 * R;
     var g = { x: 0, y: 0, f: FAR, d: FAR * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
     T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row
       var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k, FAR); t.gx = hit(t.px, t.py, FAR)[0]; t.gy = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
   }
   function stage() { // where the camera goes for the view we are in
-    var g = grid();
+    var g = grid(); H = mode === "all" ? PH : VH; if (cv.height !== Math.round(H * D) || cv.width !== Math.round(W * D)) { cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
+    $("cover").style.setProperty("--cv", H + "px"); $("cover").style.setProperty("--ph", PH + "px");
     if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 100 : 128)) / 31);
       g = { x: t.gx, y: t.gy, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ((H - bh) + (ph ? 18 : 36)) / m, held: goal.held }; }
     goal = g;
@@ -317,8 +335,10 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function captions() {
     T.forEach(function (t, i) { var b = $("caps").children[i], w = (look === "time" && !hexed(t) ? 21 : 30) * t.k, h = height(t); b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - (h - 1.1) / 2 * t.k) + "px;width:" + w + "px;" + (look === "time" ? "height:" + h * t.k + "px;overflow:hidden;" : "") + "padding-top:" + (h * t.k + NEAR) + "px"; });
   }
-  T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
-  LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); $("veils").append(document.createElement("i")); });
+  T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
+  LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); li.append(y, ""); $("years").append(li); $("veils").append(document.createElement("i")); });
+  function names() { T.forEach(function (t, i) { var b = $("caps").children[i]; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; }); LINE.forEach(function (l, i) { var li = $("years").children[i]; li.firstChild.textContent = l[0]; li.lastChild.data = l[1]; }); }
+  names();
   // from the grid to the line and back: the page fades out, the tiles change place unseen, the finished picture fades in.
   // They used to glide across, but their paths cross and halfway they were ghosts on top of each other (Albert, 23 Dec)
   var moving = 0, views = Array.from($("look").querySelectorAll("button"));
@@ -339,21 +359,31 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
       var f = document.createElement("figure"), m = new Image(p[1], p[2]), c = document.createElement("figcaption"), a = link((p[4] ? p[4] + ", " : "© ") + p[5], p[6]);
       m.decoding = "async"; m.alt = p[3]; m.src = window.PHOTO[p[0]]; f.className = p[2] > p[1] ? "tall" : ""; c.append(p[3], a); f.append(m, c); return f; }));
     $("seen").hidden = !$("photos").firstChild; $("who").hidden = !t.who; if (t.who) { $("who").firstChild.textContent = t.who[0]; $("who").lastChild.textContent = t.who[1]; } // who drew it: only where there is something to tell
-    var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Award", t.award); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
+    var dl = $("facts"); dl.replaceChildren(); row(dl, w("Design"), t.design); row(dl, w("Made by"), t.maker); row(dl, w("Size"), t.size); row(dl, w("Weight"), t.weight); row(dl, w("Award"), t.award); row(dl, w("Where"), t.see); row(dl, w("Drawn from"), t.drawn);
     $("colours").hidden = !t.colours || t.colours.length < 2; $("swatches").replaceChildren.apply($("swatches"), (t.colours || []).map(function (c) {
       var b = document.createElement("button"); b.type = "button"; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.setAttribute("aria-pressed", t.want === c[1] || String(t.want) === String(c[1])); b.style.setProperty("--c", "rgb(" + c[1].map(function (v) { return Math.round(Math.pow(v, 1 / 2.2) * 255); }) + ")");
       b.onclick = function () { t.want = c[1].slice(); Array.from($("swatches").children).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); wake(); }; return b; }));
-    $("links").replaceChildren.apply($("links"), (t.sheet ? [link("Escofet's technical sheet", t.sheet)] : []).concat(t.sources.map(function (s) { return link(s[0], s[1]); })));
+    $("links").replaceChildren.apply($("links"), (t.sheet ? [link(w("Escofet's technical sheet"), t.sheet)] : []).concat(t.sources.map(function (s) { return link(s[0], s[1]); })));
     var n = T.length, i = T.indexOf(t); put("prev", T[(i + n - 1) % n].name); put("next", T[(i + 1) % n].name);
   }
+  function backName() { put("backTo", mode === "street" ? T[chosen].name : w(pick === "time" ? "Timeline" : "All tiles")); }
   function go(m, i, quiet) {
-    var from = mode; mode = m; if (m !== "all") grow(false); if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
-    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : pick === "time" ? "Timeline" : "All tiles");
+    var from = mode, h1 = H, s1 = $("cover").scrollTop; mode = m; if (m !== "all") grow(false); if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
+    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; backName();
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
-    if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
+    if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", w(t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it")); rail(); }
     if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
-    stage(); captions(); if (!quiet) { var h = "#" + (m === "all" ? (pick === "time" ? "timeline" : "") : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
+    stage(); captions(); if ((from === "all") !== (m === "all")) reframe(h1, s1, from); if (!quiet) { var h = "#" + (m === "all" ? (pick === "time" ? "timeline" : "") : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
     wake();
+  }
+  // between the cover and a tile the canvas changes height and the scroll goes to or from 0: the camera takes up the difference, so nothing moves on screen
+  var kept = 0;
+  function reframe(h1, s1, from) {
+    var s2 = 0, m1 = Math.min(W, h1), m2 = Math.min(W, H);
+    if (mode === "all") { var b = $("caps").children[chosen], top = b.offsetTop, low = top + b.offsetHeight; s2 = clamp(kept, low + 24 - VH, Math.max(0, top - 24)); s2 = clamp(s2, 0, PH - VH); } // the tile you come from is in sight
+    else { kept = s1; $("cover").style.setProperty("--gone", -s1 + "px"); }
+    $("cover").scrollTop = s2; if (from === "street" || mode === "street") return;
+    V.f *= m1 / m2; V.sx *= m1 / m2; V.sy = (V.sy * m1 + H - h1 + 2 * (s1 - s2)) / m2;
   }
   function open(i) { go("one", (i + T.length) % T.length); $("name").focus({ preventScroll: true }); }
   function shut() { if (mode === "street") go("one"); else { go("all"); $("caps").children[chosen].focus({ preventScroll: true }); } }
@@ -365,9 +395,12 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function gone() { clearTimeout(leaving); leaving = 0; $("about").close(); $("about").classList.remove("out"); }
   $("shut").onclick = leave; $("about").onclick = function (e) { if (e.target === this) leave(); }; $("about").addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
   // everyone whose photographs are on the pages, read from the pages themselves
-  (function () { var house = [], commons = []; T.forEach(function (t) { t.photos.forEach(function (p) { var l = p[5] === "Escofet" ? house : commons; if (p[4] && l.indexOf(p[4]) < 0) l.push(p[4]); }); });
-    var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
-    put("authors", list(["Escofet"].concat(house)) + ". From Wikimedia Commons: " + list(commons.sort()) + ". On its page, each photo links to its source."); })();
+  function credits() { var house = [], commons = []; T.forEach(function (t) { t.photos.forEach(function (p) { var l = p[5] === "Escofet" ? house : commons; if (p[4] && l.indexOf(p[4]) < 0) l.push(p[4]); }); });
+    var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + w(" and ") + a[a.length - 1]; };
+    put("authors", list(["Escofet"].concat(house)) + w(". From Wikimedia Commons: ") + list(commons.sort()) + w(". On its page, each photo links to its source.")); }
+  credits();
+  // another language, on the spot: the words change where they are and the tiles make room for them
+  turn = function (l) { if (l === lang) return; lang = l; try { localStorage.setItem("panot-lang", l); } catch (e) {} speak(); names(); credits(); backName(); if (mode === "one") { var y = $("sheet").scrollTop, all = $("sheet").scrollHeight; fill(T[chosen]); $("sheet").scrollTop = y > all / 2 ? 1e6 : y; } if (mode === "all") size(); else thumb(); };
   // its title fades as it goes under the bar, and then the bar takes it
   function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; var o = clamp(left / a.height * 1.6 - .5, 0, 1); h.style.opacity = o; $("page").style.setProperty("--title", o); $("page").style.setProperty("--top", clamp(1 - $("page").scrollTop / 32, 0, 1)); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
   $("page").addEventListener("scroll", bar, { passive: true });
@@ -382,7 +415,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); rest(); V = Object.assign({}, goal); /* the camera moves with the tiles, or the stone would land beside its drawing when the fonts arrive late (Albert, iPhone, 23 Dec) */ if (lines.length) trace(); rail(); wake(); }
+  function size() { W = innerWidth; H = VH = innerHeight; D = Math.min(2, devicePixelRatio || 1); view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); rest(); V = Object.assign({}, goal); /* the camera moves with the tiles, or the stone would land beside its drawing when the fonts arrive late (Albert, iPhone, 23 Dec) */ if (lines.length) trace(); rail(); wake(); }
   function rest() { T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.show = mode === "one" && t !== T[chosen] ? t.show : 1; t.turn = mode === "one" ? t.turn : t.yaw; t.vel = {}; }); }
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
@@ -457,7 +490,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   var t0 = performance.now(), last = 0, req = 0, awake = 0; function clock() { return (performance.now() - t0) / 1000; }
   var slow = 0;
   function pace(ms) { // a phone that cannot keep up gets fewer pixels, never fewer frames
-    slow = clamp(slow + (ms > 26 ? 1 : -.5), 0, 30); if (slow >= 30 && D > 1) { slow = 0; D = Math.max(1, D * .8); cv.width = W * D; cv.height = H * D; }
+    slow = clamp(slow + (ms > 26 ? 1 : -.5), 0, 30); if (slow >= 30 && D > 1) { slow = 0; D = Math.max(1, D * .8); cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
   }
   function wake() { if (!loaded) return; awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
   function near(a, b) { return Math.abs(a - b); }
