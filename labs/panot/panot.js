@@ -246,7 +246,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
 
   /* ---------- the collection ---------- */
-  var T = window.TILES, mode = "all", look = "tiles", chosen = -1, hexed = function (t) { return t.type >= HEX; };
+  var T = window.TILES, mode = "all", look = "tiles", pick = "tiles", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
   // f is the lens. The collection is seen from very far with a very long one, so the nine tiles are all seen from the same side; one tile, and the street, from close by
   var P1 = { pool: 0 }, FOV = 3.6, FAR = 40, W, H, D, V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
@@ -302,12 +302,16 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
   LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); });
-  // from the grid to the line and back: the words go, the tiles glide, the words come
+  // from the grid to the line and back: the page fades out, the tiles change place unseen, the finished picture fades in.
+  // They used to glide across, but their paths cross and halfway they were ghosts on top of each other (Albert, 23 Dec)
   var moving = 0, views = Array.from($("look").querySelectorAll("button"));
-  function thumb() { var b = views[look === "time" ? 1 : 0]; $("look").style.setProperty("--x", b.offsetLeft + "px"); $("look").style.setProperty("--w", b.offsetWidth + "px"); }
-  function view2(v) { if (v === look) return; look = v; if (mode === "all") chosen = -1; var d = document.documentElement; views.forEach(function (b, i) { b.setAttribute("aria-pressed", (i === 1) === (v === "time")); }); $("look").classList.toggle("on", loaded); thumb();
-    clearTimeout(moving); var place = function () { d.dataset.look = v; stage(); captions(); }; if (mode !== "all" || still.matches) { place(); return; }
-    d.dataset.moving = ""; $("caps").inert = true; moving = setTimeout(function () { place(); wake(); moving = setTimeout(function () { d.style.setProperty("--wait", "0s"); delete d.dataset.moving; $("caps").inert = mode !== "all"; moving = setTimeout(function () { d.style.removeProperty("--wait"); }, 600); }, 620); }, 160); }
+  function thumb() { var b = views[pick === "time" ? 1 : 0]; $("look").style.setProperty("--x", b.offsetLeft + "px"); $("look").style.setProperty("--w", b.offsetWidth + "px"); }
+  // pick is the view asked for; look, the one on screen: it changes only once nothing is visible
+  function view2(v) { if (v === pick) return; pick = v; if (mode === "all") chosen = -1; var d = document.documentElement; views.forEach(function (b, i) { b.setAttribute("aria-pressed", (i === 1) === (v === "time")); }); $("look").classList.toggle("on", loaded); thumb();
+    clearTimeout(moving); var place = function () { look = d.dataset.look = v; stage(); captions(); }; if (mode !== "all" || still.matches) { place(); return; }
+    d.dataset.moving = "out"; $("caps").inert = true; moving = setTimeout(function () {
+      place(); rest(); V = Object.assign({}, goal); if (loaded) { crisp = true; drawTable(); } $("caps").inert = mode !== "all";
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d.dataset.moving = "in"; moving = setTimeout(function () { delete d.dataset.moving; }, 500); }); }); }, 260); }
   views.forEach(function (b, i) { b.onclick = function () { view2(i ? "time" : "tiles"); go("all"); }; });
   function put(id, text) { $(id).textContent = text; }
   function row(dl, k, v) { if (!v) return; var a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); }
@@ -327,11 +331,11 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   function go(m, i, quiet) {
     var from = mode; mode = m; if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
-    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : look === "time" ? "Timeline" : "All tiles");
+    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : pick === "time" ? "Timeline" : "All tiles");
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
     if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
-    stage(); captions(); if (!quiet) { var h = "#" + (m === "all" ? (look === "time" ? "timeline" : "") : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
+    stage(); captions(); if (!quiet) { var h = "#" + (m === "all" ? (pick === "time" ? "timeline" : "") : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
     wake();
   }
   function open(i) { go("one", (i + T.length) % T.length); $("name").focus({ preventScroll: true }); }
@@ -343,7 +347,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); rest(); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
+  function rest() { T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.show = mode === "one" && t !== T[chosen] ? t.show : 1; t.turn = mode === "one" ? t.turn : t.yaw; t.vel = {}; }); }
   var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }

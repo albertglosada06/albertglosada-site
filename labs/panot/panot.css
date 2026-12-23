@@ -35,12 +35,12 @@ h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh)
 #caps strong{white-space:nowrap;color:var(--ink);font-weight:400;font-size:var(--type-label);line-height:var(--type-label-lh)}
 #caps span{color:var(--muted);font:var(--mono)}
 html:not([data-view=all]) :is(#caps,#years,#title,#end),html:not([data-view=one]) :is(#sheet,#one),html:not([data-view=street]) #street{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
-/* the timeline: its places are set in times() in panot.js. While the tiles glide from one view to the other there are no words */
+/* the timeline: its places are set in times() in panot.js. Between the two views everything fades together */
 #years{position:fixed;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 #years li{position:absolute;color:var(--ink);text-wrap:balance}#years span{display:block;color:var(--muted);font:var(--mono)}
 #years::before{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);background:var(--line-strong)}
 #years:not(.down) li{text-align:center}#years li::before{content:"";position:absolute;left:calc(50% - 4.5px);top:-29px;width:9px;height:9px;border-radius:50%;background:var(--ink)}#years.down li::before{left:-24px;top:8px}
-html[data-look=tiles] #years{visibility:hidden}html[data-look=time] #caps button>*{opacity:0}[data-moving] :is(#caps,#years){opacity:0;transition:opacity .2s}html:not([data-moving])[data-view=all] :is(#caps,#years){transition-delay:var(--wait,.55s)}
+html[data-look=tiles] #years{visibility:hidden}html[data-look=time] #caps button>*{opacity:0}html[data-moving][data-view=all] :is(#caps,#years,#floor.in){transition:opacity .45s cubic-bezier(.4,0,.2,1)}html[data-moving=out][data-view=all] :is(#caps,#years,#floor.in){opacity:0;transition:opacity .22s ease-out}
 /* the closing shared by every page of Labs (closing.js is a copy of shared/closing.js in albertglosada-labs) */
 #end{position:fixed;left:var(--space-6);right:var(--space-6);bottom:0}#sheet site-closing{margin-top:var(--space-7)}
 /* one tile */
