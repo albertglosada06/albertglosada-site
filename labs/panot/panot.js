@@ -364,6 +364,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   // its title fades as it goes under the bar, and then the bar takes it
   function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; h.style.opacity = clamp(left / a.height * 1.6 - .5, 0, 1); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
   $("page").addEventListener("scroll", bar, { passive: true });
+  // the flower of 1907 beside the title, from the drawings of trace.js: first the tile, then its disc and its petals
+  [[[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]]].concat(TRACE[0]).forEach(function (l, k) { var e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("pathLength", 1); e.setAttribute("d", "M" + l.map(function (p) { return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L")); e.style.setProperty("--at", .35 + k * .14 + "s"); $("mark").append(e); });
   $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); };
   addEventListener("popstate", gone);
   addEventListener("popstate", read);
