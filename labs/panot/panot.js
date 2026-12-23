@@ -373,9 +373,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); rest(); if (!sized) { V = Object.assign({}, goal); sized = 1; } if (lines.length) trace(); rail(); wake(); }
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); thumb(); stage(); captions(); rest(); V = Object.assign({}, goal); /* the camera moves with the tiles, or the stone would land beside its drawing when the fonts arrive late (Albert, iPhone, 23 Dec) */ if (lines.length) trace(); rail(); wake(); }
   function rest() { T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.show = mode === "one" && t !== T[chosen] ? t.show : 1; t.turn = mode === "one" ? t.turn : t.yaw; t.vel = {}; }); }
-  var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
   function hit(px, py, f) { f = f || FOV; var m = Math.min(W, H), x = (px * 2 - W) / m, y = (H - py * 2) / m, r = [x, cam[4] * y - cam[7] * f, cam[5] * y - cam[8] * f]; if (r[2] > -.01) return null; var t = -eye[2] / r[2]; return [eye[0] + r[0] * t, eye[1] + r[1] * t]; }
