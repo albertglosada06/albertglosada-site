@@ -1,36 +1,26 @@
-/* Panot: a stretch of Barcelona pavement in relief. One quad and one shader: every pixel finds its tile, reads the relief,
-   and is lit by the sun of the hour on the control. Units are centimetres. x < 0 is the square panot, x > 0 Gaudí's hexagon,
-   with a granite strip between them. Tapping flips a square tile to the next model (turned, they look the same) and turns a hexagon a sixth. */
+/* Panot: nine Barcelona paving tiles in relief, to look at one by one and to lay on a street. One quad and two shaders: every pixel
+   finds its tile, reads the relief and is lit. Units are centimetres; a tile's top is at z = 0 and it is 4 cm thick.
+   Views: "all" (the collection on a pale table), "one" (a tile to turn, with its page) and "street" (that tile laid, with sun and rain).
+   relief.js has the drawings, tiles.js the words. */
 (async function () {
   "use strict";
-  var R = Math.PI / 180, SQ = 20, AP = 12.5, SIDE = AP * 2 / Math.sqrt(3), STRIP = 15, G = 64, LAT = 41.39 * R;
+  var R = Math.PI / 180, SQ = 20, AP = 12.5, SIDE = AP * 2 / Math.sqrt(3), G = 64, LAT = 41.39 * R;
   var $ = function (id) { return document.getElementById(id); }, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var ramp = function (v, a, b) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   var cv = $("floor"), still = matchMedia("(prefers-reduced-motion:reduce)");
   var gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
   if (!gl) { $("hint").textContent = "This piece needs WebGL 2, which this browser does not offer."; return; }
 
-  var FS = `#version 300 es
+  // shared by the two views: the relief of a tile, its stone, and the prism it is cut from
+  var HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray;
 out vec4 o;
-uniform vec2 res; uniform vec3 eye; uniform mat3 cam; uniform float zoom, time, level, wet, over, focusOn, raining;
-uniform vec3 sunDir, sunCol, amb, skyA, skyB, skyC;
-uniform sampler2DArray maps; uniform sampler2D noise, cells; uniform float sizes[8], depths[8]; uniform vec2 rims[8];
-uniform int nAct; uniform vec4 actC[3]; uniform mat3 actM[3]; uniform vec4 actT[3]; // centre+isHex, matrix, new type/rot, old type/rot
-uniform vec4 taps[6]; uniform vec4 pick; uniform float dark;
-const float SQ=20., AP=12.5, SIDE=14.43376, STRIP=15.;
-
-struct Cell { vec2 c; float hex; float type; float rot; float seed; float gone; };
-vec2 hexRound(vec2 p){ // pointy hexagons: axial coordinates
-  float r=p.y/(1.5*SIDE), q=p.x/(2.*AP)-r*.5; float s=-q-r;
-  float rq=round(q), rr=round(r), rs=round(s); vec3 d=abs(vec3(rq-q,rr-r,rs-s));
-  if(d.x>d.y&&d.x>d.z) rq=-rr-rs; else if(d.y>d.z) rr=-rq-rs; return vec2(rq,rr); }
-Cell cellAt(vec2 p){
-  Cell c; ivec2 id;
-  if(p.x<0.){ vec2 i=floor(vec2(p.x+STRIP*.5,p.y)/SQ); c.c=(i+.5)*SQ-vec2(STRIP*.5,0.); c.hex=0.; id=ivec2(i)&63; }
-  else { vec2 h=hexRound(p); c.c=vec2((h.x+h.y*.5)*2.*AP,h.y*1.5*SIDE); c.hex=1.; id=(ivec2(h)&63)+ivec2(64,0); }
-  vec4 t=texelFetch(cells,id,0)*255.; c.type=floor(t.r+.5); c.rot=floor(t.g+.5); c.seed=t.b/255.; c.gone=t.a>128.?1.:0.; return c; }
+uniform vec2 res; uniform vec3 eye; uniform mat3 cam; uniform float zoom, time;
+uniform sampler2DArray maps; uniform sampler2D noise, stone, stoneN; uniform float sizes[9], depths[9]; uniform vec2 rims[9]; uniform vec3 sunDir, sunCol, amb;
+const float SQ=20., AP=12.5, SIDE=14.43376;
 float edge(vec2 l,float hex){ l=abs(l); return hex<.5? SQ*.5-max(l.x,l.y) : AP-max(l.x,l.x*.5+l.y*.8660254); }
+float away(vec2 l,float hex){ // true distance to the tile from outside it, so what surrounds a corner is round
+  if(hex<.5) return length(max(abs(l)-SQ*.5,0.)); l=abs(l.yx); l-=2.*min(dot(vec2(-.8660254,.5),l),0.)*vec2(-.8660254,.5); return max(0.,sign(l.y-AP)*length(l-vec2(clamp(l.x,-SIDE*.5,SIDE*.5),AP))); }
 mat2 turn(float hex,float r){ float a=-r*(hex<.5?1.5707963:1.0471976); return mat2(cos(a),-sin(a),sin(a),cos(a)); }
 
 // relief of a tile at a local point: height in cm (0 = top of the tile), slope, shade
@@ -44,24 +34,12 @@ Rel relief(vec2 l,float hex,float type,float rot,vec2 dx,vec2 dy){
   float q=clamp((e-.1)/(rim.x-.1),0.,1.); vec2 a=abs(l), nr=hex<.5?(a.x>a.y?vec2(sign(l.x),0.):vec2(0.,sign(l.y))):(a.x>a.x*.5+a.y*.8660254?vec2(sign(l.x),0.):vec2(sign(l.x)*.5,sign(l.y)*.8660254));
   r.g-=nr*rim.y*6.*q*(1.-q)/(rim.x-.1);
   return r; }
-float heightAt(vec2 p){ if(abs(p.x)<STRIP*.5) return 0.; Cell c=cellAt(p); if(c.gone>.5) return -4.; vec2 z=vec2(.03,0.);
-  return relief(p-c.c,c.hex,c.type,c.rot,z.xy,z.yx).h+(c.seed-.5)*.06; }
-
 float n2(vec2 p){ return texture(noise,p).r; }
-vec3 sky(vec3 d){
-  float up=clamp(d.z,0.,1.); vec3 c=mix(skyC,mix(skyB,skyA,smoothstep(.35,1.,up)),smoothstep(0.,.55,up));
-  vec2 q=d.xy/max(.25,d.z); float a=n2(q*.3+vec2(.13,.42)+time*.0012)*.62+n2(q*.85-time*.0017)*.26+n2(q*2.3)*.12;
-  float cl=smoothstep(mix(.5,.25,over),mix(.72,.55,over),a);
-  c*=.8; vec3 lit=amb*1.3+sunCol*.2; c=mix(c,lit*mix(1.,.62,over)*(1.15-.5*smoothstep(.5,.8,a)),cl*.85);
-  float s=max(0.,dot(d,sunDir)); c+=sunCol*(pow(s,900.)*7.+pow(s,40.)*.22+pow(s,9.)*.34*dark)*(1.-over*.9)*(1.-cl*.7); return c*1.05; }
 vec2 h22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
-vec2 ripples(vec2 p){ vec2 g=vec2(0.);
-  if(raining>.01) for(int k=0;k<3;k++){ float s=11.+float(k)*5.; vec2 q=p/s+float(k)*7.3, i=floor(q); vec2 r=h22(i+float(k)*31.);
-    float t=time*(.75+.2*float(k))+r.x*9.; vec2 r2=h22(i+floor(t)*13.7); t=fract(t); vec2 d=(q-i-.3-.4*r2)*s; float l=length(d)+1e-3, w=l-t*s*.3;
-    g+=d/l*sin(w*5.)*exp(-w*w*2.5)*(1.-t)*(1.-t)*raining*step(r2.x,.75); }
-  for(int k=0;k<6;k++){ float t=time-taps[k].z; if(t<0.||t>2.4) continue; vec2 d=p-taps[k].xy; float l=length(d)+1e-3, w=l-t*22.; g+=d/l*sin(w*1.5)*exp(-w*w*.05)*(1.-t/2.4)*.9; }
-  return g; }
-
+// a photographed concrete, 28 cm across: tone around its average and slope. Every tile takes a different piece of it
+struct Stone { vec3 tone; vec2 g; };
+Stone stoneAt(vec2 p,float seed){ float a=floor(seed*4.)*1.5707963; mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); vec2 u=m*p/28.+vec2(seed*7.31,seed*3.77);
+  Stone s; s.tone=texture(stone,u).rgb*2.; vec3 n=texture(stoneN,u).rgb*2.-1.; s.g=transpose(m)*vec2(-n.x,n.y)/max(.3,n.z); return s; }
 bool prism(vec3 ro,vec3 rd,float hex,out float tn,out vec3 nor){ // a tile, 4 cm thick, its top at z=0
   float a=-1e9,b=1e9; nor=vec3(0.); int n=hex<.5?2:3; 
   for(int i=0;i<4;i++){ if(i==n+1) break; vec3 ax; float lo,hi;
@@ -71,6 +49,37 @@ bool prism(vec3 ro,vec3 rd,float hex,out float tn,out vec3 nor){ // a tile, 4 cm
   tn=a; return a<b&&b>0.; }
 vec3 film(vec3 c){ c*=1.05; return pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2)); }
 
+`;
+  var FS = `uniform float level, wet, over, focusOn, raining, laidHex; uniform vec3 skyA, skyB, skyC, tint; uniform sampler2D cells;
+uniform int nAct; uniform vec4 actC[3]; uniform mat3 actM[3]; uniform vec4 actT[3]; // centre+isHex, matrix, new type/rot, old type/rot
+uniform vec4 taps[6]; uniform vec4 pick; uniform float dark;
+
+struct Cell { vec2 c; float hex; float type; float rot; float seed; float gone; };
+vec2 hexRound(vec2 p){ // pointy hexagons: axial coordinates
+  float r=p.y/(1.5*SIDE), q=p.x/(2.*AP)-r*.5; float s=-q-r;
+  float rq=round(q), rr=round(r), rs=round(s); vec3 d=abs(vec3(rq-q,rr-r,rs-s));
+  if(d.x>d.y&&d.x>d.z) rq=-rr-rs; else if(d.y>d.z) rr=-rq-rs; return vec2(rq,rr); }
+Cell cellAt(vec2 p){
+  Cell c; ivec2 id;
+  if(laidHex<.5){ vec2 i=floor(p/SQ); c.c=(i+.5)*SQ; c.hex=0.; id=ivec2(i)&63; }
+  else { vec2 h=hexRound(p); c.c=vec2((h.x+h.y*.5)*2.*AP,h.y*1.5*SIDE); c.hex=1.; id=(ivec2(h)&63)+ivec2(64,0); }
+  vec4 t=texelFetch(cells,id,0)*255.; c.type=floor(t.r+.5); c.rot=floor(t.g+.5); c.seed=t.b/255.; c.gone=t.a>128.?1.:0.; return c; }
+float heightAt(vec2 p){ Cell c=cellAt(p); if(c.gone>.5) return -4.; vec2 z=vec2(.03,0.);
+  return relief(p-c.c,c.hex,c.type,c.rot,z.xy,z.yx).h+(c.seed-.5)*.06; }
+
+vec3 sky(vec3 d){
+  float up=clamp(d.z,0.,1.); vec3 c=mix(skyC,mix(skyB,skyA,smoothstep(.35,1.,up)),smoothstep(0.,.55,up));
+  vec2 q=d.xy/max(.25,d.z); float a=n2(q*.3+vec2(.13,.42)+time*.0012)*.62+n2(q*.85-time*.0017)*.26+n2(q*2.3)*.12;
+  float cl=smoothstep(mix(.5,.25,over),mix(.72,.55,over),a);
+  c*=.8; vec3 lit=amb*1.3+sunCol*.2; c=mix(c,lit*mix(1.,.62,over)*(1.15-.5*smoothstep(.5,.8,a)),cl*.85);
+  float s=max(0.,dot(d,sunDir)); c+=sunCol*(pow(s,900.)*7.+pow(s,40.)*.22+pow(s,9.)*.34*dark)*(1.-over*.9)*(1.-cl*.7); return c*1.05; }
+vec2 ripples(vec2 p){ vec2 g=vec2(0.);
+  if(raining>.01) for(int k=0;k<3;k++){ float s=11.+float(k)*5.; vec2 q=p/s+float(k)*7.3, i=floor(q); vec2 r=h22(i+float(k)*31.);
+    float t=time*(.75+.2*float(k))+r.x*9.; vec2 r2=h22(i+floor(t)*13.7); t=fract(t); vec2 d=(q-i-.3-.4*r2)*s; float l=length(d)+1e-3, w=l-t*s*.3;
+    g+=d/l*sin(w*5.)*exp(-w*w*2.5)*(1.-t)*(1.-t)*raining*step(r2.x,.75); }
+  for(int k=0;k<6;k++){ float t=time-taps[k].z; if(t<0.||t>2.4) continue; vec2 d=p-taps[k].xy; float l=length(d)+1e-3, w=l-t*22.; g+=d/l*sin(w*1.5)*exp(-w*w*.05)*(1.-t/2.4)*.9; }
+  return g; }
+
 void main(){
   vec2 s=(gl_FragCoord.xy*2.-res)/min(res.x,res.y); vec3 rd=normalize(cam*vec3(s,-zoom));
   float t=-eye.z/rd.z; vec3 p=eye+rd*t; vec2 dx=dFdx(p.xy), dy=dFdy(p.xy);
@@ -79,20 +88,18 @@ void main(){
   for(int i=0;i<3;i++){ if(i>=nAct) break; mat3 im=transpose(actM[i]); vec3 ro=im*(eye-actC[i].xyz), r=im*rd; float tn; vec3 nn;
     if(prism(ro,r,actC[i].w,tn,nn)&&tn<best){ best=tn; vec3 q=ro+r*tn; held=true; hex=actC[i].w; N=actM[i]*nn; side=abs(nn.z)<.5?1.:0.;
       l=nn.z>0.?q.xy:vec2(q.x,-q.y); type=nn.z>0.?actT[i].x:actT[i].z; rot=nn.z>0.?actT[i].y:actT[i].w; p=eye+rd*tn; if(side>.5) l=vec2(q.x+q.y,q.z); } }
-  bool granite=!held&&abs(p.x)<STRIP*.5; Cell c;
+  Cell c;
   Rel r; r.h=0.; r.g=vec2(0.); r.ao=0.;
-  if(!held&&!granite){ c=cellAt(p.xy); l=p.xy-c.c; hex=c.hex; type=c.type; rot=c.rot; seed=c.seed;
+  if(!held){ c=cellAt(p.xy); l=p.xy-c.c; hex=c.hex; type=c.type; rot=c.rot; seed=c.seed;
     if(c.gone>.5){ hole=1.; vec2 q=p.xy+rd.xy/(-rd.z)*4.; if(edge(q-c.c,hex)<.1) side=1.; else { p=vec3(q,-4.); } } }
-  if(side<.5&&hole<.5&&!granite){ vec2 par=held?vec2(0.):rd.xy/(-rd.z); r=relief(l,hex,type,rot,dx,dy); l+=par*(-r.h)*.8; if(edge(l,hex)>0.) r=relief(l,hex,type,rot,dx,dy); p.xy+=held?vec2(0.):par*(-r.h)*.8; }
+  if(side<.5&&hole<.5){ vec2 par=held?vec2(0.):rd.xy/(-rd.z); r=relief(l,hex,type,rot,dx,dy); l+=par*(-r.h)*.8; if(edge(l,hex)>0.) r=relief(l,hex,type,rot,dx,dy); p.xy+=held?vec2(0.):par*(-r.h)*.8; }
   // concrete: sand grain, a few pale and dark aggregates, a stain here and there, no two tiles of the same batch
   vec2 mp=held?l+7.:p.xy; float fine=n2(mp*.047), mid=n2(mp*.011+.3), big=n2(p.xy*.0017+.6);
-  vec4 gr=texture(noise,mp*.093); float grain=gr.g-.5, speck=gr.b;
-  vec3 alb=mix(vec3(.285,.28,.268),vec3(.27,.292,.258),hex)*(1.+(seed-.5)*.2+(mid-.5)*.28+(big-.5)*.36+grain*.42);
-  alb=mix(alb,vec3(.5,.48,.44),speck*.35); float dust=smoothstep(.0,.8,-r.ao)*(.35+.9*mid)*(1.-hex*.4); alb=mix(alb,vec3(.47,.44,.375),clamp(dust,0.,.6)); alb*=1.+clamp(r.ao,0.,.4)*.2; 
-  if(granite){ alb=vec3(.3,.295,.29)*(1.+grain*1.5+(n2(p.xy*.31)-.5)*.5+(mid-.5)*.3); r.g=vec2(0.); float jy=abs(fract(p.y/60.)-.5)*60.; float e=min(STRIP*.5-abs(p.x),30.-jy); r.h=-.3*(1.-smoothstep(.06,.22,e)); alb*=mix(.35,1.,smoothstep(.03,.2,e)); }
-  float e=edge(l,hex); if(!granite&&side<.5&&hole<.5){ float j=1.-smoothstep(.1,.2,e+(fine-.5)*.12); alb=mix(alb,vec3(.42,.385,.32)*(.75+.5*fine)*(1.+grain*.5),j*.9); alb*=mix(.55,1.,smoothstep(.0,.035,e)); }
+  Stone st=stoneAt(held?l:p.xy-c.c,seed); float grain=st.tone.g-1.;
+  vec3 alb=tint*.82*st.tone*(1.+(seed-.5)*.2+(mid-.5)*.2+(big-.5)*.36); float dust=smoothstep(.0,.8,-r.ao)*(.35+.9*mid)*(1.-hex*.4); alb=mix(alb,vec3(.47,.44,.375),clamp(dust,0.,.6)); alb*=1.+clamp(r.ao,0.,.4)*.2; 
+  float e=edge(l,hex); if(side<.5&&hole<.5){ float j=1.-smoothstep(.1,.2,e+(fine-.5)*.12); alb=mix(alb,vec3(.42,.385,.32)*(.75+.5*fine)*(1.+grain*.5),j*.9); alb*=mix(.55,1.,smoothstep(.0,.035,e)); }
   if(hole>.5) alb=vec3(.33,.28,.21)*(.8+fine*.5); if(side>.5){ vec2 sq=held?l:p.xy; float pore=smoothstep(.62,.74,n2(sq*.043)); alb=vec3(.235,.23,.215)*(.7+n2(sq*.021)*.6)*(1.+grain*.7)*(1.-pore*.18)*(hole>.5?.35:1.); if(held) alb*=1.12-.3*smoothstep(-.6,-1.,l.y); }
-  if(side<.5&&hole<.5){ vec2 g=r.g+(vec2(n2(mp*.093+.002),n2(mp*.093+vec2(.5,.002)))-n2(mp*.093))*.0; g+=(gr.rg-.5)*.16; vec2 tilt=held?vec2(0.):(h22(vec2(seed*91.,seed*37.))-.5)*.022;
+  if(side<.5&&hole<.5){ vec2 g=r.g+vec2(0.); g+=st.g*.8; vec2 tilt=held?vec2(0.):(h22(vec2(seed*91.,seed*37.))-.5)*.022;
     vec3 ln=normalize(vec3(-g+tilt,1.)); if(held){ vec3 T=normalize(cross(vec3(0,1,0),N)+1e-4); N=normalize(T*ln.x+cross(N,T)*ln.y+N*ln.z); } else N=ln; }
   // sun, with the shadow the relief casts on itself
   float sh=1., tz=max(sunDir.z,.05); vec2 sd=sunDir.xy/tz;
@@ -111,19 +118,62 @@ void main(){
   if(w>.001){ vec2 g=ripples(p.xy)*.09+(vec2(n2(p.xy*.004+time*.002),n2(p.xy*.004-time*.0023+.4))-.5)*.02; float rim=(1.-smoothstep(0.,.07,dep)); g+=r.g*rim*.35;
     vec3 wn=normalize(vec3(-g,1.)); vec3 rr=reflect(rd,wn); rr.z=abs(rr.z); float f=.05+.95*pow(1.-max(0.,dot(-rd,wn)),4.); f=clamp(f*2.4+.2,0.,.9);
     col=mix(col,mix(col*.8,sky(rr),f),w); }
-  if(focusOn>.5&&!held&&distance(c.c,pick.xy)<1.&&!granite) col=mix(col,vec3(1.),.8*(1.-smoothstep(.25,.4,abs(e-.6))));
+  if(focusOn>.5&&!held&&distance(c.c,pick.xy)<1.) col=mix(col,vec3(1.),.8*(1.-smoothstep(.25,.4,abs(e-.6))));
   float v=length(gl_FragCoord.xy/res-.5); col*=1.-v*v*.55;
   col=film(col); col+=(h22(gl_FragCoord.xy).x-.5)/255.; o=vec4(col,1.); }`;
+
+  // the collection: every tile lies on a pale table. The ray walks down the real relief, so the grooves have walls and the edge is chipped by them
+  var PIECE = `
+uniform vec2 shift; uniform vec4 at[9]; uniform vec3 tint[9]; uniform float show[9]; uniform float detail; uniform int aa; uniform vec3 ground;
+float lod; 
+float H(vec2 l,int i,float hex){ vec2 z=vec2(exp2(lod)*sizes[i]/1024.,0.); return relief(l,hex,float(i),0.,z.xy,z.yx).h; }
+vec3 shade(vec2 px){
+  vec2 s=(px*2.-res)/min(res.x,res.y)-shift; vec3 rd=normalize(cam*vec3(s,-zoom)); float tf=(-4.-eye.z)/rd.z; vec3 pf=eye+rd*tf; float px1=2./(min(res.x,res.y)*zoom);
+  int id=-1; vec2 l; vec3 N=vec3(0,0,1); float z=0., best=1e9, side=0.; mat2 back=mat2(1.);
+  for(int i=0;i<9;i++){ if(show[i]<.004) continue; vec3 c=vec3(at[i].xy,-2.); float d=length(cross(c-eye,rd)); if(d>17.) continue;
+    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*(eye.xy-at[i].xy),eye.z), r=vec3(m*rd.xy,rd.z); float tn; vec3 nn;
+    if(!prism(ro,r,at[i].z,tn,nn)||tn>best) continue;
+    lod=max(0.,log2(tn*px1*1024./sizes[i])); vec3 q=ro+r*tn; float hz=H(q.xy,i,at[i].z);
+    if(abs(nn.z)<.5&&q.z<hz){ best=tn; id=i; l=q.xy; z=q.z; N=nn; side=1.; back=transpose(m); continue; }
+    float dt=min(1.05/max(.05,-r.z),46.)/detail, t=tn, t0=tn; bool in1=false;
+    for(float k=0.;k<detail;k++){ t0=t; t+=dt; vec3 w=ro+r*t; if(edge(w.xy,at[i].z)<.09) break; if(w.z<H(w.xy,i,at[i].z)){ in1=true; break; } }
+    if(!in1) continue; float b=t; for(int k=0;k<5;k++){ float h=(t0+b)*.5; vec3 w=ro+r*h; if(w.z<H(w.xy,i,at[i].z)) b=h; else t0=h; }
+    q=ro+r*b; best=b; id=i; l=q.xy; z=q.z; side=0.; back=transpose(m); }
+  // the table, with the tiles' shadow and the dark line where they touch it
+  vec3 sun=normalize(sunDir); float sh=0., occ=0.; float n=h22(px).x;
+  if(id<0||show[id]<.999) for(int i=0;i<9;i++){ if(show[i]<.004) continue; vec2 d2=pf.xy-at[i].xy; if(length(d2)>44.) continue;
+    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(.5*exp(-ed*1.7)+.13*exp(-ed*.42))*show[i]);
+    float c=0.; for(int k=0;k<10;k++){ float f=(float(k)+n)/10., g=f*39.; vec3 dir=normalize(sun+vec3(cos(g),sin(g),0.)*sqrt(f)*.13); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.1; } sh=max(sh,c*show[i]); }
+  vec3 table=ground*(1.-sh*vec3(.33,.325,.315))*(1.-occ*vec3(.8,.8,.78)*(1.-sh*.45));
+  if(id<0) return table;
+  float hex=at[id].z, seed=fract(float(id)*.371+.13), e=edge(l,hex); vec3 sl=vec3(transpose(back)*sun.xy,sun.z); float vis=1., ao=1.; vec3 alb=tint[id];
+  if(side<.5){ vec2 g0=vec2(exp2(lod)*sizes[id]/1024.,0.); Rel r=relief(l,hex,float(id),0.,g0.xy,g0.yx); Stone st=stoneAt(l,seed);
+    float mid=n2(l*.011+seed), fine=n2(l*.05+seed); float worn=clamp(1.+r.h*2.2,0.,1.);
+    alb*=st.tone*(1.+(mid-.5)*.22+(fine-.5)*.1); alb=mix(alb,alb*vec3(.80,.77,.71),(1.-worn)*.75);
+    float leaf=id==6?smoothstep(-.1,-.2,r.h)*step(.6,e):0.; N=normalize(vec3(-(r.g+st.g*mix(1.35,.9,worn)*(1.+leaf*1.6)),1.)); alb*=1.-leaf*.08; ao=1.+clamp(r.ao,-1.,0.)*.7; ao*=mix(.75,1.,smoothstep(.1,.5,e));
+    vec3 o0=vec3(l,z+.012); float top=max(0.,-z); if(top>.01) for(float k=1.;k<=14.;k++){ float f=k/14.; f*=f; vec3 w=o0+sl/max(sl.z,.08)*top*f; if(edge(w.xy,hex)<.1) break; vis=min(vis,1.-smoothstep(0.,.02+.05*f,H(w.xy,id,hex)-w.z)); } }
+  else { vec2 q=vec2(dot(l,vec2(-N.y,N.x)),z); Stone st=stoneAt(q*1.1+N.xy*9.,fract(seed+.4)); float pore=smoothstep(.66,.76,n2(q*.05+N.xy));
+    alb*=.9*st.tone*(1.-pore*.35)*(.94+.12*n2(q*.02+.3)); vec3 T=vec3(-N.y,N.x,0.); N=normalize(N-(T*st.g.x+vec3(0,0,1)*st.g.y)*1.2); ao=mix(.5,1.,smoothstep(-4.,-2.2,z)); }
+  float dif=max(0.,dot(N,sl)); vec3 bounce=vec3(.25,.246,.24)*max(0.,.55-.45*N.z);
+  vec3 col=alb*(sunCol*dif*vis+amb*ao*(.72+.28*N.z)+bounce*ao); vec3 v=-vec3(transpose(back)*rd.xy,rd.z); col+=sunCol*pow(max(0.,dot(N,normalize(sl+v))),22.)*vis*.018;
+  return mix(table,film(col),show[id]); }
+void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=shade(gl_FragCoord.xy+(vec2(x,y)+.5)/float(aa)-.5); c/=float(aa*aa); o=vec4(c+(h22(gl_FragCoord.xy).x-.5)/255.,1.); }`;
   function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  var prog = gl.createProgram();
-  gl.attachShader(prog, shader(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}"));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
-  var U = {}; for (var i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) { var nm = gl.getActiveUniform(prog, i).name; U[nm.replace("[0]", "")] = gl.getUniformLocation(prog, nm); }
+  function program(fs) {
+    var prog = gl.createProgram(), U = { prog: prog };
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}"));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, HEAD + fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    for (var i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) { var nm = gl.getActiveUniform(prog, i).name; U[nm.replace("[0]", "")] = gl.getUniformLocation(prog, nm); }
+    gl.useProgram(prog); gl.uniform1i(U.maps, 0); gl.uniform1i(U.noise, 1); gl.uniform1i(U.stone, 3); gl.uniform1i(U.stoneN, 4); if (U.cells) gl.uniform1i(U.cells, 2);
+    gl.uniform1fv(U.sizes, MODELS.map(function (m) { return m.size; })); gl.uniform1fv(U.depths, MODELS.map(function (m) { return m.depth; })); gl.uniform2fv(U.rims, MODELS.reduce(function (a, m) { return a.concat(m.rim); }, []));
+    return U;
+  }
+  gl.bindVertexArray(gl.createVertexArray());
+  var MODELS = RELIEF.tiles, HEX = RELIEF.hexFrom, N = RELIEF.N, OLD = 5; // the first five are the drawings of 1907
+  var P = program(PIECE), U = program(FS);
 
   /* ---------- textures ---------- */
-  var MODELS = RELIEF.square.concat([RELIEF.hex]), HEX = RELIEF.square.length, N = RELIEF.N;
   function wrap(target, w, mag, min) { gl.texParameteri(target, gl.TEXTURE_WRAP_S, w); gl.texParameteri(target, gl.TEXTURE_WRAP_T, w); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, min); }
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, N, N, MODELS.length);
@@ -131,6 +181,11 @@ void main(){
   HS.forEach(function (h, i) { gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, N, N, 1, gl.RGBA, gl.UNSIGNED_BYTE, RELIEF.pack(h)); });
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY); wrap(gl.TEXTURE_2D_ARRAY, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
   var aniso = gl.getExtension("EXT_texture_filter_anisotropic"); if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  // the stone, photographed: tone and slope
+  function photo(unit, src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, i);
+    gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.TEXTURE_2D, gl.REPEAT, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); ok(); }; i.onerror = no; i.src = src; }); }
+  await Promise.all([photo(3, window.STONE || "stone.jpg"), photo(4, window.STONE_N || "stone-slope.jpg")]);
   // tileable noise: r = soft clouds, g = sand grain, b = aggregates
   (function () {
     var S = 512, d = new Uint8Array(S * S * 4), rnd = seeded(7), f = new Float32Array(S * S), amp = .5, sum = 0;
@@ -144,39 +199,33 @@ void main(){
   function seeded(s) { return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   /* ---------- the pavement: 64 x 64 squares, 64 x 64 hexagons ---------- */
-  var cells = new Uint8Array(G * 2 * G * 4), KEY = "panot-1", first;
+  var cells = new Uint8Array(G * 2 * G * 4), first, laidType = 0;
   // Gaudí's creatures meet at the corners, so neighbours are laid a third of a turn apart
   function laid(q, r) { return ((((q - r) % 3) + 3) % 3) * 2; }
-  function lay() {
-    var rnd = seeded(3);
-    for (var y = 0; y < G; y++) for (var x = 0; x < G * 2; x++) { var i = (y * G * 2 + x) * 4, hx = x >= G, q = x - G, r = y; q = q > 31 ? q - 64 : q; r = r > 31 ? r - 64 : r;
-      cells[i] = hx ? HEX : 0; cells[i + 1] = hx ? laid(q, r) : 0; cells[i + 2] = rnd() * 255; cells[i + 3] = 0; }
-    first = cells.slice();
+  function lay(type) { // Poblenou and Diagonal are made to be laid in any direction
+    var rnd = seeded(3), any = type === 8 || type === 6; laidType = type;
+    for (var y = 0; y < G; y++) for (var x = 0; x < G * 2; x++) { var i = (y * G * 2 + x) * 4, hx = x >= G, q = x - G, r = y, seed = rnd() * 255, turn = rnd(); q = q > 31 ? q - 64 : q; r = r > 31 ? r - 64 : r;
+      cells[i] = type; cells[i + 1] = any ? turn * (hx ? 6 : 4) | 0 : hx ? laid(q, r) : 0; cells[i + 2] = seed; cells[i + 3] = 0; }
+    first = cells.slice(); acts = [];
   }
-  lay();
-  try { JSON.parse(localStorage.getItem(KEY) || "[]").forEach(function (e) { if (e[0] < G * 2 * G && e[1] < MODELS.length) { cells[e[0] * 4] = e[1]; cells[e[0] * 4 + 1] = e[2]; } }); } catch (e) {}
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, G * 2, G, 0, gl.RGBA, gl.UNSIGNED_BYTE, cells); wrap(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.NEAREST, gl.NEAREST);
   function upload() { gl.activeTexture(gl.TEXTURE2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, G * 2, G, gl.RGBA, gl.UNSIGNED_BYTE, cells); wake(); }
-  function save() {
-    var d = []; for (var i = 0; i < G * 2 * G; i++) if (cells[i * 4] !== first[i * 4] || cells[i * 4 + 1] !== first[i * 4 + 1]) d.push([i, cells[i * 4], cells[i * 4 + 1]]);
-    $("reset").hidden = !d.length; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-  }
+  function save() { var same = true; for (var i = 0; i < cells.length && same; i++) if ((i & 3) < 2 && cells[i] !== first[i]) same = false; $("reset").hidden = same; }
   function cellAt(x, y) {
-    if (Math.abs(x) < STRIP / 2) return null;
-    if (x < 0) { var a = Math.floor((x + STRIP / 2) / SQ), b = Math.floor(y / SQ); return { i: ((b & 63) * G * 2 + (a & 63)) * 4, x: (a + .5) * SQ - STRIP / 2, y: (b + .5) * SQ, hex: 0 }; }
+    if (laidType < HEX) { var a = Math.floor(x / SQ), b = Math.floor(y / SQ); return { i: ((b & 63) * G * 2 + (a & 63)) * 4, x: (a + .5) * SQ, y: (b + .5) * SQ, hex: 0 }; }
     var r = y / (1.5 * SIDE), q = x / (2 * AP) - r / 2, s = -q - r, rq = Math.round(q), rr = Math.round(r), rs = Math.round(s), dq = Math.abs(rq - q), dr = Math.abs(rr - r), ds = Math.abs(rs - s);
     if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
     return { i: ((rr & 63) * G * 2 + (rq & 63) + G) * 4, x: (rq + rr / 2) * 2 * AP, y: rr * 1.5 * SIDE, hex: 1 };
   }
 
   /* ---------- turn and swap: the tile comes out of its bed, turns, and goes back ---------- */
-  var acts = [], played = false;
+  var acts = [];
   function touch(c) {
-    if (!c || (c.hex && c.x < STRIP / 2 + AP)) return; // cut tiles at the strip stay put
+    if (!c) return;
     acts = acts.filter(function (a) { if (a.c.i !== c.i) return true; cells[a.c.i + 3] = 0; return false; });
     while (acts.length > 2) cells[acts.shift().c.i + 3] = 0;
-    var old = [cells[c.i], cells[c.i + 1]], swap = !c.hex;
-    if (swap) cells[c.i] = (old[0] + 1) % HEX; else cells[c.i + 1] = (old[1] + 1) % 6;
+    var old = [cells[c.i], cells[c.i + 1]], swap = old[0] < OLD; // turned, the old ones look the same: they swap for the next of the five
+    if (swap) cells[c.i] = (old[0] + 1) % OLD; else cells[c.i + 1] = (old[1] + 1) % (c.hex ? 6 : 4);
     save();
     if (!still.matches) { cells[c.i + 3] = 255; acts.push({ c: c, t: performance.now(), swap: swap, old: old, now: [cells[c.i], cells[c.i + 1]] }); }
     upload();
@@ -207,55 +256,107 @@ void main(){
     gl.uniform1f(U.dark, night); gl.uniform3fv(U.sunDir, dir); gl.uniform3fv(U.sunCol, col); gl.uniform3fv(U.amb, am); gl.uniform3fv(U.skyA, sk[0]); gl.uniform3fv(U.skyB, sk[1]); gl.uniform3fv(U.skyC, sk[2]);
   }
 
-  /* ---------- view ---------- */
-  var W, H, D, view = { x: -72, y: 0, d: 0 }, aim = { x: -72, y: 0 }, close = 1, TILT = 36 * R, FOV = 3.6, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); rail(); wake(); }
-  function camera() {
-    var d = view.d * close, c = Math.cos(TILT), s = Math.sin(TILT); eye = [view.x, view.y - s * d, c * d];
-    cam = [1, 0, 0, 0, c, s, 0, -s, c]; // right, up, back
+  /* ---------- the collection ---------- */
+  var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
+  T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
+  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34 }, lampGoal = { az: 140, el: 34 };
+  function phone() { return W < 760 || W < H * .9; }
+  function grid() { // rows like the maker's sheet: five and four, or three by three
+    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], top = $("top").getBoundingClientRect().bottom + (narrow ? 16 : 20), foot = narrow ? 20 : 36, cap = narrow ? 48 : 60, pad = narrow ? 12 : 48;
+    var cw = narrow ? 32 : 34, ch = 25, k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), ((H - top - foot) / rows.length - cap - (narrow ? 6 : 16)) / ch, 9)), dy = Math.min(ch * k + cap + 40, (H - top - foot) / rows.length), n = 0;
+    var tilt = 16 * R, block = dy * rows.length, y0 = top + (H - top - foot - block) / 2;
+    rows.forEach(function (c, r) { for (var q = 0; q < c; q++) { var t = T[n++]; t.x = (q - (c - 1) / 2) * cw; t.px = W / 2 + t.x * k; t.py = y0 + r * dy + (dy - cap) / 2; t.k = k; } });
+    var g = { x: 0, y: 0, d: FOV * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); T.forEach(function (t) { var p = hit(t.px, t.py); t.x = p[0]; t.y = p[1]; }); return g; // where that spot of the screen falls on the table
   }
+  function stage() { // where the camera goes for the view we are in
+    var g = grid();
+    if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 56 : 80)) / 31);
+      g = { x: t.x, y: t.y, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
+    goal = g;
+  }
+  function captions() {
+    T.forEach(function (t, i) { var b = $("caps").children[i], w = 30 * t.k; b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - 13.5 * t.k) + "px;width:" + w + "px;padding-top:" + (28.5 * t.k + 8) + "px"; });
+  }
+  T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
+  function put(id, text) { $(id).textContent = text; }
+  function row(dl, k, v) { if (!v) return; var a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); }
+  function link(text, href) { var a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text + " ↗"; return a; }
+  function fill(t) {
+    put("name", t.name); put("year", t.year); put("lead", t.lead); $("text").replaceChildren.apply($("text"), t.text.map(function (s) { var p = document.createElement("p"); p.textContent = s; return p; }));
+    var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
+    $("colours").hidden = !t.colours || t.colours.length < 2; $("swatches").replaceChildren.apply($("swatches"), (t.colours || []).map(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.setAttribute("aria-pressed", t.want === c[1] || String(t.want) === String(c[1])); b.style.setProperty("--c", "rgb(" + c[1].map(function (v) { return Math.round(Math.pow(v, 1 / 2.2) * 255); }) + ")");
+      b.onclick = function () { t.want = c[1].slice(); Array.from($("swatches").children).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); wake(); }; return b; }));
+    $("links").replaceChildren.apply($("links"), (t.sheet ? [link("Escofet's technical sheet", t.sheet)] : []).concat(t.sources.map(function (s) { return link(s[0], s[1]); })));
+    var n = T.length, i = T.indexOf(t); put("prev", T[(i + n - 1) % n].name); put("next", T[(i + 1) % n].name);
+  }
+  function go(m, i, quiet) {
+    var from = mode; mode = m; if (i !== undefined) chosen = i; document.documentElement.dataset.view = m; var t = T[chosen];
+    $("caps").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
+    if (m === "one") { fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
+    if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
+    if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
+    stage(); if (!quiet) { var h = "#" + (m === "all" ? "" : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
+    wake();
+  }
+  function open(i) { go("one", (i + T.length) % T.length); $("name").focus({ preventScroll: true }); }
+  function shut() { if (mode === "street") go("one"); else { go("all"); $("caps").children[chosen].focus({ preventScroll: true }); } }
+  $("back").onclick = shut; $("prev").onclick = function () { open(chosen - 1); }; $("next").onclick = function () { open(chosen + 1); }; $("lay").onclick = function () { go("street"); };
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
+  function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
+  addEventListener("popstate", read);
+  $("lamp").oninput = function () { lampGoal.az = 140 + +this.value * 1.0; lampGoal.el = 34 - Math.abs(+this.value) * .16; wake(); };
+
+  /* ---------- the street ---------- */
+  var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); if (!sized) { V = Object.assign({}, goal); sized = 1; } rail(); wake(); }
+  var sized = 0;
+  function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
+  function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
   function hit(px, py) { var m = Math.min(W, H), x = (px * 2 - W) / m, y = (H - py * 2) / m, r = [x, cam[4] * y - cam[7] * FOV, cam[5] * y - cam[8] * FOV]; if (r[2] > -.01) return null; var t = -eye[2] / r[2]; return [eye[0] + r[0] * t, eye[1] + r[1] * t]; }
   function bound() { aim.x = clamp(aim.x, -520, 520); aim.y = clamp(aim.y, -520, 520); }
 
   /* ---------- hands ---------- */
-  var fingers = new Map(), from = null, moved = 0, spread = 0, vel = [0, 0], taps = [], nTap = 0;
-  for (i = 0; i < 6; i++) taps.push(0, 0, -99, 0);
+  var fingers = new Map(), from = null, moved = 0, spread = 0, vel = [0, 0], taps = [], nTap = 0, key = null;
+  for (var i = 0; i < 6; i++) taps.push(0, 0, -99, 0);
   function drop(x, y) { taps.splice(nTap * 4, 4, x, y, clock(), 0); nTap = (nTap + 1) % 6; }
-  cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) { from = hit(e.clientX, e.clientY); moved = 0; vel = [0, 0]; aim.x = view.x; aim.y = view.y; } else moved = 99; spread = 0; key = null; wake(); });
+  cv.addEventListener("pointerdown", function (e) {
+    if (mode === "all") return; cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); key = null;
+    if (fingers.size === 1) { moved = 0; vel = [0, 0]; if (mode === "street") { from = hit(e.clientX, e.clientY); aim.x = view.x; aim.y = view.y; } } else moved = 99; spread = 0; wake(); });
   cv.addEventListener("pointermove", function (e) {
-    var f = fingers.get(e.pointerId); if (!f) return;
-    moved += Math.hypot(e.clientX - f[0], e.clientY - f[1]); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    var f = fingers.get(e.pointerId); if (!f) return; var mx = e.clientX - f[0], my = e.clientY - f[1];
+    moved += Math.hypot(mx, my); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (mode === "one") { cv.classList.add("held"); var t = T[chosen]; t.goal += mx * .009; goal.pitch = clamp(goal.pitch - my * .006, 0, 74 * R); goal.held = 1; vel = [mx * .009, 0]; wake(); return; }
     if (fingers.size === 2) { var p = Array.from(fingers.values()), s = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if (spread) close = clamp(close * spread / s, .4, 1.8); spread = s; }
-    else if (moved > 8 && from) { cv.classList.add("held"); var h = hit(e.clientX, e.clientY); if (h) { var dx = from[0] - h[0], dy = from[1] - h[1]; vel = [vel[0] * .6 + dx * .4, vel[1] * .6 + dy * .4]; aim.x += dx; aim.y += dy; bound(); view.x = aim.x; view.y = aim.y; camera(); if (level > .1 && Math.random() < .25) drop(h[0], h[1]); } }
+    else if (moved > 8 && from) { cv.classList.add("held"); var h = hit(e.clientX, e.clientY); if (h) { var dx = from[0] - h[0], dy = from[1] - h[1]; vel = [vel[0] * .6 + dx * .4, vel[1] * .6 + dy * .4]; aim.x += dx; aim.y += dy; bound(); view.x = aim.x; view.y = aim.y; streetCamera(); if (level > .1 && Math.random() < .25) drop(h[0], h[1]); } }
     wake();
   });
   function lift(e) {
     if (!fingers.delete(e.pointerId)) return; cv.classList.remove("held");
-    if (e.type === "pointerup" && moved <= 8) { var h = hit(e.clientX, e.clientY); if (h) { if (level > .05) drop(h[0], h[1]); touch(cellAt(h[0], h[1])); played = true; $("hint").textContent = ""; } }
+    if (mode === "one") { if (!fingers.size) T[chosen].goal += vel[0] * 6; wake(); return; }
+    if (e.type === "pointerup" && moved <= 8) { var h = hit(e.clientX, e.clientY); if (h) { if (level > .05) drop(h[0], h[1]); touch(cellAt(h[0], h[1])); put("hint", ""); } }
     else if (!fingers.size && moved > 8) { aim.x += vel[0] * 9; aim.y += vel[1] * 9; bound(); }
     if (fingers.size) { var p = fingers.values().next().value; from = hit(p[0], p[1]); vel = [0, 0]; }
-    side(aim.x > 0); wake();
+    wake();
   }
   cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
-  cv.addEventListener("wheel", function (e) { e.preventDefault(); if (e.ctrlKey) close = clamp(close * Math.exp(e.deltaY * .01), .4, 1.8); else { aim.x += e.deltaX * .12; aim.y -= e.deltaY * .12; bound(); side(aim.x > 0); } wake(); }, { passive: false });
-  var key = null;
+  cv.addEventListener("wheel", function (e) { if (mode !== "street") return; e.preventDefault(); if (e.ctrlKey) close = clamp(close * Math.exp(e.deltaY * .01), .4, 1.8); else { aim.x += e.deltaX * .12; aim.y -= e.deltaY * .12; bound(); } wake(); }, { passive: false });
   cv.addEventListener("keydown", function (e) {
     var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-    if (k) { if (!key) key = cellAt(aim.x, aim.y); else { var st = key.hex ? [25, 21.65] : [20, 20], nx = key.x + k[0] * st[0], n = cellAt(nx, key.y + k[1] * st[1]) || cellAt(nx + k[0] * 16, key.y); if (n) key = n; } aim.x = key.x; aim.y = key.y; bound(); side(aim.x > 0); }
+    if (mode === "one" && k) { T[chosen].goal += k[0] * .26; goal.pitch = clamp(goal.pitch - k[1] * .12, 0, 74 * R); goal.held = 1; }
+    else if (mode !== "street") return;
+    else if (k) { if (!key) key = cellAt(aim.x, aim.y); else { var st = key.hex ? [25, 21.65] : [20, 20]; key = cellAt(key.x + k[0] * st[0], key.y + k[1] * st[1]); } aim.x = key.x; aim.y = key.y; bound(); }
     else if ((e.key === "Enter" || e.key === " ") && key) touch(key); else return;
     e.preventDefault(); wake();
   });
   cv.addEventListener("blur", function () { key = null; wake(); });
-  function side(h) { $("toGaudi").setAttribute("aria-pressed", h); $("toFlower").setAttribute("aria-pressed", !h); if (!played) $("hint").textContent = h ? "Tap a tile to turn it" : "Tap a tile to flip it"; }
-  $("toFlower").onclick = function () { aim.x = -72; aim.y = view.y; side(false); wake(); };
-  $("toGaudi").onclick = function () { aim.x = 100; aim.y = view.y; side(true); wake(); };
   $("reset").onclick = function () { acts = []; cells.set(first); save(); upload(); };
   var pouring = false, level = 0, wet = 0, over = 0, drops = 0;
   $("rain").onclick = function () { pouring = !pouring; this.setAttribute("aria-pressed", pouring); wake(); };
 
   /* ---------- the day as the sun draws it ---------- */
   function rail() {
-    var w = $("rail").clientWidth, h = 40, p = 7, y = function (m) { return h - p - (sunAt(m)[2] + 1) / 1.96 * (h - 2 * p); }, d = [];
+    var w = $("rail").clientWidth; if (!w) return; var h = 40, p = 7, y = function (m) { return h - p - (sunAt(m)[2] + 1) / 1.96 * (h - 2 * p); }, d = [];
     for (var m = 0; m <= 1440; m += 20) d.push((p + m / 1440 * (w - 2 * p)).toFixed(1) + " " + y(m).toFixed(1));
     $("path").setAttribute("d", "M" + d.join("L")); var z = h - p - 1 / 1.96 * (h - 2 * p); [["x1", 0], ["x2", w], ["y1", z], ["y2", z]].forEach(function (q) { $("level").setAttribute(q[0], q[1]); });
     $("orb").style.transform = "translate(" + (p + minute / 1440 * (w - 2 * p)) + "px," + y(minute) + "px)"; $("orb").classList.toggle("up", sunAt(minute)[2] > 0);
@@ -272,27 +373,53 @@ void main(){
     slow = clamp(slow + (ms > 26 ? 1 : -.5), 0, 30); if (slow >= 30 && D > 1) { slow = 0; D = Math.max(1, D * .8); cv.width = W * D; cv.height = H * D; }
   }
   function wake() { awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
+  function near(a, b) { return Math.abs(a - b); }
+  function settle(dt) { // the table: everything glides to its place
+    var e = still.matches ? 1 : 1 - Math.exp(-dt * 6.5), f = still.matches ? 1 : 1 - Math.exp(-dt * 14), rest = 0;
+    ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * e; });
+    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
+    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; });
+    T.forEach(function (t, i) { var to = mode === "one" && i !== chosen ? 0 : 1; rest += near(to, t.show) * 10; t.show += (to - t.show) * (to ? e : f); if (near(to, t.show) < .004) t.show = to;
+      var g = i === chosen && mode === "one" ? t.goal : t.yaw; if (i !== chosen || mode !== "one") { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (i === chosen && mode === "one" ? f : e);
+      for (var c = 0; c < 3; c++) { rest += near(t.want[c], t.tint[c]) * 40; t.tint[c] += (t.want[c] - t.tint[c]) * e; } });
+    return rest;
+  }
+  var crisp = false;
   function frame(now) {
-    req = 0; if (now - last < 200) pace(now - last); var dt = clamp((now - last) / 1000, 0, .05); last = now; var e = 1 - Math.exp(-dt * 9);
-    if (still.matches) e = 1;
-    view.x += (aim.x - view.x) * e * .7; view.y += (aim.y - view.y) * e * .7; camera();
+    req = 0; if (now - last < 200) pace(now - last); var dt = clamp((now - last) / 1000, 0, .05); last = now;
+    if (mode !== "street") { // while it moves, one ray per pixel; once it rests, one last frame with four
+      var rest = settle(dt), on = rest > .03 || fingers.size; crisp = !on; drawTable(); if (on) req = requestAnimationFrame(frame); return; }
+    var e = still.matches ? 1 : 1 - Math.exp(-dt * 9);
+    view.x += (aim.x - view.x) * e * .7; view.y += (aim.y - view.y) * e * .7; streetCamera();
     if (Math.abs(goalMin - minute) > .2) { minute += (goalMin - minute) * e; rail(); awake = now + 400; } else minute = goalMin;
     level = clamp(level + (pouring ? dt / 16 : -dt / 45), 0, 1); wet = clamp(wet + (pouring ? dt / 3 : level > 0 ? 0 : -dt / 14), 0, 1);
     over += ((pouring ? 1 : 0) - over) * (1 - Math.exp(-dt * .9)); drops += ((pouring ? 1 : 0) - drops) * (1 - Math.exp(-dt * 1.4));
     draw(now);
     if (pouring || wet > 0 || over > .004 || acts.length || fingers.size || now < awake || Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > .02) req = requestAnimationFrame(frame);
   }
-  function draw(now) {
-    gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform3fv(U.eye, eye); gl.uniformMatrix3fv(U.cam, false, cam); gl.uniform1f(U.zoom, FOV);
-    gl.uniform1f(U.time, clock()); gl.uniform1f(U.level, ramp(level, 0, 1)); gl.uniform1f(U.wet, wet); gl.uniform1f(U.over, over); gl.uniform1f(U.raining, still.matches ? 0 : drops);
-    gl.uniform1i(U.maps, 0); gl.uniform1i(U.noise, 1); gl.uniform1i(U.cells, 2); gl.uniform1fv(U.sizes, MODELS.map(function (m) { return m.size; })); gl.uniform2fv(U.rims, MODELS.reduce(function (a, m) { return a.concat(m.rim); }, [])); gl.uniform1fv(U.depths, MODELS.map(function (m) { return m.depth; }));
-    light(); gl.uniform4fv(U.taps, taps); gl.uniform1f(U.focusOn, key ? 1 : 0); gl.uniform4f(U.pick, key ? key.x : 0, key ? key.y : 0, 0, 0);
-    var C = [], M = [], T = [], before = acts.length;
-    acts = acts.filter(function (a) { var p = pose(a, now); if (!p) { cells[a.c.i + 3] = 0; return false; } C.push(a.c.x, a.c.y, p.z, a.c.hex); M = M.concat(p.m); T.push(a.now[0], a.now[1], a.old[0], a.old[1]); return true; });
-    if (acts.length !== before) upload(); gl.uniform1i(U.nAct, acts.length); if (acts.length) { gl.uniform4fv(U.actC, C); gl.uniformMatrix3fv(U.actM, false, M); gl.uniform4fv(U.actT, T); }
+  function common(U) { gl.useProgram(U.prog); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform3fv(U.eye, eye); gl.uniformMatrix3fv(U.cam, false, cam); gl.uniform1f(U.zoom, FOV); }
+  function drawTable() {
+    camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
+    T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
+    gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); gl.uniform3f(P.sunCol, 2.15, 2.09, 1.98); gl.uniform3f(P.amb, .33, .337, .35); gl.uniform3f(P.ground, .961, .961, .953);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  // for stills: window.PANOT.set({minute, level, wet, over, drops, x, y, close})
-  window.PANOT = { set: function (s) { cancelAnimationFrame(req); req = 1; if ("minute" in s) { minute = goalMin = s.minute; rail(); } if ("level" in s) level = s.level; if ("wet" in s) wet = s.wet; if ("over" in s) over = s.over; if ("drops" in s) drops = s.drops; if ("close" in s) close = s.close; if ("x" in s) view.x = aim.x = s.x; if ("y" in s) view.y = aim.y = s.y; side(view.x > 0); camera(); draw(s.now || performance.now()); }, touch: function (x, y) { touch(cellAt(x, y)); } };
-  addEventListener("resize", size); side(false); save(); camera(); size(); window.PANOT.ready = true; cv.classList.add("in");
+  function draw(now) {
+    common(U); gl.uniform1f(U.laidHex, laidType >= HEX ? 1 : 0); gl.uniform3fv(U.tint, T[chosen].want);
+    gl.uniform1f(U.time, clock()); gl.uniform1f(U.level, ramp(level, 0, 1)); gl.uniform1f(U.wet, wet); gl.uniform1f(U.over, over); gl.uniform1f(U.raining, still.matches ? 0 : drops);
+    light(); gl.uniform4fv(U.taps, taps); gl.uniform1f(U.focusOn, key ? 1 : 0); gl.uniform4f(U.pick, key ? key.x : 0, key ? key.y : 0, 0, 0);
+    var C = [], M = [], Q = [], before = acts.length;
+    acts = acts.filter(function (a) { var p = pose(a, now); if (!p) { cells[a.c.i + 3] = 0; return false; } C.push(a.c.x, a.c.y, p.z, a.c.hex); M = M.concat(p.m); Q.push(a.now[0], a.now[1], a.old[0], a.old[1]); return true; });
+    if (acts.length !== before) upload(); gl.uniform1i(U.nAct, acts.length); if (acts.length) { gl.uniform4fv(U.actC, C); gl.uniformMatrix3fv(U.actM, false, M); gl.uniform4fv(U.actT, Q); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // for stills: PANOT.go("one", 3), then PANOT.still({ ... }) draws one finished frame
+  window.PANOT = { go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
+    s = s || {}; cancelAnimationFrame(req); req = 1;
+    if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
+    else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) lampGoal = s.lamp; for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
+  } };
+  addEventListener("resize", size); size(); read(); if (mode === "all") { document.documentElement.dataset.view = "all"; go("all", undefined, true); } else { V = Object.assign({}, goal); }
+  window.PANOT.ready = true; cv.classList.add("in");
 })();

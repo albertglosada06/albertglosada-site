@@ -1,23 +1,35 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-view="all"><head><meta charset="utf-8">
 <title>Panot</title>
-<meta name="claude:search" content="A playable stretch of city pavement in relief: the square flower panot and Gaudí's hexagonal tile. Tap tiles to turn or swap them, move the sun to rake light across the relief, and make it rain so water fills the grooves and reflects the sky.">
+<meta name="claude:search" content="Nine Barcelona paving tiles, redrawn one by one in relief: the flower and the other four drawings of 1907, Gaudí's hexagon, the striped crossing tile, Poblenou and Diagonal. Turn each tile, read its history, and see it laid on the street with sun and rain.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="panot.css">
 </head><body>
-<canvas id="floor" tabindex="0" role="application" aria-label="Pavement. Arrow keys choose a tile, Enter turns or swaps it."></canvas>
-<header>
-  <div><h1>Panot</h1><p id="hint">Tap a tile to flip it</p></div>
-  <div class="seg" role="group" aria-label="Pavement"><button type="button" id="toFlower" aria-pressed="true">Flower</button><button type="button" id="toGaudi" aria-pressed="false">Gaudí</button></div>
+<canvas id="floor" tabindex="0" role="application" aria-label="The tile. Arrow keys turn it. On the street they choose a tile, and Enter turns or swaps it."></canvas>
+<header id="top">
+  <button type="button" id="back" hidden><span aria-hidden="true">←</span> <span id="backTo">All tiles</span></button>
+  <div id="title"><h1>Panot</h1><p>The tiles Barcelona walks on, one by one. Pick one to turn it and read its history.</p></div>
 </header>
-<footer>
+<nav id="caps" aria-label="Tiles"></nav>
+<div id="one" inert><label for="lamp">Light</label><input id="lamp" type="range" min="-100" max="100" value="0"></div>
+<article id="sheet" inert>
+  <p id="year"></p><h2 id="name" tabindex="-1"></h2><p id="lead"></p>
+  <button type="button" id="lay" class="dark">See it on the street</button>
+  <div id="text"></div>
+  <section id="colours"><h3>Colours</h3><div id="swatches" role="group" aria-label="Colours"></div></section>
+  <h3>Characteristics</h3><dl id="facts"></dl>
+  <h3>Sources</h3><div id="links"></div>
+  <nav id="turnpage" aria-label="Other tiles"><button type="button" id="prev"></button><button type="button" id="next"></button></nav>
+</article>
+<div id="street" inert>
+  <p id="hint" role="status"></p>
   <div id="bar">
     <div id="rail"><svg aria-hidden="true"><line id="level"/><path id="path"/></svg><div id="orb"></div><input id="when" type="range" min="0" max="1439" step="1" aria-label="Time of day"></div>
     <output id="clock"></output>
     <button type="button" id="rain" aria-pressed="false">Rain</button>
     <button type="button" id="reset" hidden>Reset</button>
   </div>
-</footer>
-<script src="relief.js"></script><script src="panot.js"></script>
+</div>
+<script src="relief.js"></script><script src="tiles.js"></script><script src="panot.js"></script>
 </body></html>
