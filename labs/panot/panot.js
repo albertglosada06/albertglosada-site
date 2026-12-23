@@ -356,7 +356,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   // about the project. It leaves in turns too, so Escape and the cross wait for it before the dialog closes
   var leaving = 0; function leave() { if (leaving || !$("about").open) return; $("about").classList.add("out"); leaving = setTimeout(gone, still.matches ? 0 : 480); }
   function gone() { clearTimeout(leaving); leaving = 0; $("about").close(); $("about").classList.remove("out"); }
-  $("shut").onclick = leave; $("about").addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
+  $("shut").onclick = leave; $("about").onclick = function (e) { if (e.target === this) leave(); }; $("about").addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
   // everyone whose photographs are on the pages, read from the pages themselves
   (function () { var house = [], commons = []; T.forEach(function (t) { t.photos.forEach(function (p) { var l = p[5] === "Escofet" ? house : commons; if (p[4] && l.indexOf(p[4]) < 0) l.push(p[4]); }); });
     var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
