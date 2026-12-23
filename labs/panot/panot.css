@@ -23,10 +23,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #top button{pointer-events:auto}
 h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em}
 #title{display:grid;grid-template-columns:1fr min(424px,36vw) 1fr;column-gap:var(--space-5);align-items:center}#title p{margin:0;text-align:center;text-wrap:balance}
-/* the two ways of seeing the collection: the segmented control of the resume (js/resume-view.js, sizes of css/btn-compact.css) */
-#look{grid-column:-2/-1;justify-self:end;position:relative;display:grid;grid-auto-flow:column;box-sizing:border-box;height:36px;padding:3px;border-radius:var(--radius-btn);background:rgba(0,0,0,.06)}
-#look i{position:absolute;top:3px;bottom:3px;left:0;width:var(--w);transform:translateX(var(--x));border-radius:5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04)}#look.on i{transition:transform .5s var(--ease-in-out),width .5s var(--ease-in-out)}
-#look button{position:relative;height:100%;padding:0 var(--space-3);border-radius:5px;color:var(--text);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh);transition:color .2s}#look button::after{content:"";position:absolute;inset:-7px 0}#look [aria-pressed=true]{color:var(--ink)}
+/* the two ways of seeing the collection: two words on a hairline, like a printed contents line, with an ink rule under the one you are in.
+   Albert chose it over the segmented control of the resume, which felt digital here (23 Dec) */
+#look{grid-column:-2/-1;justify-self:end;position:relative;display:grid;grid-auto-flow:column;gap:20px;height:36px;box-shadow:inset 0 -1px var(--line-strong)}
+#look i{position:absolute;bottom:0;left:0;width:var(--w);height:1.5px;transform:translateX(var(--x));background:var(--ink)}#look.on i{transition:transform .5s var(--ease-in-out),width .5s var(--ease-in-out)}
+#look button{position:relative;height:100%;padding:0;color:var(--muted);font-size:var(--type-label);line-height:var(--type-label-lh);transition:color .2s}#look button::after{content:"";position:absolute;inset:-6px -10px}#look [aria-pressed=true]{color:var(--ink)}
 #back{position:absolute;left:calc(var(--space-6) - 12px);top:max(var(--space-5),env(safe-area-inset-top));height:40px;padding:0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s}
 /* the collection: one button over each tile, its name under it */
 /* one thing after another, so nothing overlaps: what leaves goes at once; what comes waits for the tile to arrive (settle() in panot.js) */
@@ -114,7 +115,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 @media(hover:hover){#shut:hover{background:var(--surface-subtle)}:is(#more,#about a):hover{text-decoration-color:currentColor}}
 /* phones, and any window taller than wide: the tile above, its page below */
 @media(max-width:759px),(max-aspect-ratio:9/10){
-  #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{grid-template-columns:1fr auto;column-gap:var(--space-4)}#title p{grid-area:2/1/3/3;text-align:left;text-wrap:pretty;margin:var(--space-2) 0 0}#look{height:44px;margin:0;align-self:center}
+  #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{grid-template-columns:1fr auto;column-gap:var(--space-4)}#title p{grid-area:2/1/3/3;text-align:left;text-wrap:pretty;margin:var(--space-2) 0 0}#look{height:40px}
   #more{margin-left:0}
   #end{left:var(--space-4);right:var(--space-4)}#back{left:var(--space-1);top:max(var(--space-2),env(safe-area-inset-top))}[data-view=street] #back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
   #sheet{left:0;top:46%;width:auto;padding:var(--space-5) var(--space-4) 0;border-top:1px solid var(--line);background:var(--surface-subtle)}
