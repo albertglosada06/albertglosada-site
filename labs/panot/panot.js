@@ -355,7 +355,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { view2(h[0] === "timeline" ? "time" : "tiles"); if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
   // about the project: Escape is the dialog's own; a press outside the sheet closes it too, and so does going back
   // its title fades as it goes under the bar, and then the bar takes it
-  function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; h.style.opacity = clamp(left / a.height * 1.6 - .5, 0, 1); $("page").classList.toggle("past", left < a.height * .3); }
+  function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; h.style.opacity = clamp(left / a.height * 1.6 - .5, 0, 1); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
   $("page").addEventListener("scroll", bar, { passive: true });
   $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); }; $("shut").onclick = function () { $("about").close(); }; $("about").onclick = function (e) { if (e.target === this) this.close(); };
   addEventListener("popstate", function () { $("about").close(); });
