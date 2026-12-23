@@ -252,7 +252,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function tones(alt) { var i = 0; while (i < SKIES.length - 2 && alt > SKIES[i + 1][0]) i++; var a = SKIES[i], b = SKIES[i + 1], t = clamp((alt - a[0]) / (b[0] - a[0]), 0, 1); return a.slice(1).map(function (c, n) { return c.map(function (v, j) { return v + (b[n + 1][j] - v) * t; }); }); }
   var minute = 0, goalMin = 0;
   function light() {
-    var s = sunAt(minute), alt = Math.asin(s[2]) / R, up = ramp(alt, -1, 7), night = 1 - ramp(alt, -9, -1), sk = tones(alt), low = 1 - ramp(alt, 2, 24);
+    var s = sunAt(minute); s = [-s[0], -s[1], s[2]]; /* the street looks south, like the light of a tile: with the sun at one's back the grooves read as ridges (Albert, 23 Dec) */ var alt = Math.asin(s[2]) / R, up = ramp(alt, -1, 7), night = 1 - ramp(alt, -9, -1), sk = tones(alt), low = 1 - ramp(alt, 2, 24);
     var z = Math.max(s[2], .1), len = Math.hypot(s[0], s[1]) || 1, f = Math.sqrt(1 - z * z) / len, d = [s[0] * f, s[1] * f, z], lamp = [-.3, .72, .62];
     var dir = night > .5 ? lamp : d, sun = [3.9, 3.6 - .8 * low, 3.2 - 1.7 * low].map(function (v) { return v * up; });
     var col = night > .5 ? [1.25, .93, .6].map(function (v) { return v * (night - .5) * 2; }) : sun;
@@ -406,7 +406,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   $("page").addEventListener("scroll", bar, { passive: true });
   // the flower of 1907 beside the title, from the drawings of trace.js: first the tile, then its disc and its petals
   [[[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]]].concat(TRACE[0]).forEach(function (l, k) { var e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("pathLength", 1); e.setAttribute("d", "M" + l.map(function (p) { return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L")); e.style.setProperty("--at", .35 + k * .14 + "s"); $("mark").append(e); });
-  $("more").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); };
+  $("more").onclick = $("more2").onclick = function () { $("about").showModal(); $("page").scrollTop = 0; bar(); };
   addEventListener("popstate", gone);
   addEventListener("popstate", read);
   // the canvas is only drawn when something changes, and a browser may drop its picture while the page is out of sight

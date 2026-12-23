@@ -115,7 +115,9 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 @media(pointer:coarse){#back,.dark,#bar button{height:44px}}
 /* about the project: on phones the whole screen, on wider windows a card over the blurred collection (Albert, 23 Dec: without them it did not read as a modal). The text comes in turns,
    with the lines of its years drawn one after another like the timeline (Albert, 23 Dec) */
-#more,#about a{position:relative;padding:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}#more{display:block;margin:var(--space-1) auto 0}#more::after{content:"";position:absolute;inset:-9px -12px}#about a{color:inherit}
+.more,#about a{position:relative;padding:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.more::after{content:"";position:absolute;inset:-9px -12px}
+/* the way into the project: under the phrase where the header is stacked; on wide windows in the middle of the closing, so the phrase stays in two lines (Albert, 23 Dec) */
+#more{display:none;margin:var(--space-1) 0 0}#more2{position:absolute;left:50%;top:18px;transform:translateX(-50%);color:var(--text);font-size:14px;line-height:20px;white-space:nowrap}#more2::after{inset:-12px}#about a{color:inherit}
 #about{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;outline:0;background:var(--surface-subtle);color:var(--ink);overflow:hidden}#about::backdrop{background:none}
 #about[open]{animation:come .35s var(--ease-in-out) both}#about.out{opacity:0;transition:opacity .35s var(--ease-in-out) .12s}#page{--g:var(--space-4);height:100%;background:var(--surface-subtle);overflow-y:auto;overscroll-behavior:contain;padding:0 var(--g) var(--space-8);scrollbar-width:thin}.out #page{opacity:0;transition:opacity .2s}
 #page>:not(#shutRow),#about dl div,#shut{animation:come .6s var(--ease-in-out) var(--at,.3s) backwards}#page>dl{animation:none!important}#about dl:first-of-type div{--at:calc(.42s + var(--n)*.1s)}#page>h2~p{--at:.36s}#page>dl~*{--at:.95s!important}
@@ -130,12 +132,12 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #about h2{margin-top:var(--space-5)}#mark{float:right;width:144px;height:144px;margin-top:var(--space-4);opacity:var(--title,1);pointer-events:none;overflow:visible;fill:none;stroke:var(--ink);stroke-width:.14}#mark path{stroke-dasharray:1 2;stroke-dashoffset:1.01;animation:draw 1.1s var(--ease-in-out) var(--at) forwards}#about p{margin:0;text-wrap:pretty}#about h2+p{margin-top:var(--space-6)}#about p+p{margin-top:var(--space-2)}#about h3{margin:var(--space-7) 0 var(--space-2)}
 #about dl{display:block;margin-top:var(--space-6)}#about h3+dl,#about h3+p+dl{margin-top:var(--space-4)}#about dl div{position:relative;display:grid;grid-template-columns:104px 1fr;padding:var(--space-3) 0}#about dl div::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:0 0;animation:reach .7s var(--ease-in-out) var(--at) backwards}#about :is(dt,dd){padding:0;border:0}#about dl:first-of-type dt{font:var(--mono);line-height:var(--type-body-lh)}#about dd{text-wrap:pretty}
 #about dl:first-of-type div:nth-child(1){--n:0}#about dl:first-of-type div:nth-child(2){--n:1}#about dl:first-of-type div:nth-child(3){--n:2}#about dl:first-of-type div:nth-child(4){--n:3}#about dl:first-of-type div:nth-child(5){--n:4}
-@media(hover:hover){#shut:hover{background:rgba(0,0,0,.05)}:is(#more,#about a):hover{text-decoration-color:currentColor}}
+@media(hover:hover){#shut:hover{background:rgba(0,0,0,.05)}:is(.more,#about a):hover{text-decoration-color:currentColor}}
 @media(pointer:coarse){#shut{width:44px;height:44px;margin-right:-16px;padding:12px}}
 /* phones, and any window taller than wide: the tile above, its page below */
 @media(max-width:759px),(max-aspect-ratio:9/10){
   #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{grid-template-columns:1fr auto;column-gap:var(--space-4)}#title p{grid-area:2/1/3/3;text-align:left;text-wrap:pretty;margin:var(--space-2) 0 0;max-width:424px}#look{height:40px}
-  #more{margin-left:0}
+  #more{display:block}#more2{display:none}
   #end{left:var(--space-4);right:var(--space-4)}#back{left:1px;top:max(var(--space-2),env(safe-area-inset-top))}[data-view=street] #back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
   #sheet{left:0;top:46%;width:auto;padding:var(--space-5) var(--space-4) 0;border-top:1px solid var(--line);background:var(--surface-subtle)}
   #one{right:0;bottom:calc(54% + 8px);height:44px}
