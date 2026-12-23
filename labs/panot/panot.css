@@ -57,7 +57,7 @@ html[data-look=tiles] #years{visibility:hidden}html[data-look=time] #caps button
 html:not([data-view=all]) :is(#caps,#years,#title,#end){translate:0 var(--gone,0)}
 #end{position:absolute;left:var(--space-6);right:var(--space-6);top:var(--ph,100%);transform:translateY(-100%)}#sheet site-closing{margin-top:var(--space-7)}
 /* the languages, at the right of the closing and in its size: whole names, two letters where the closing is narrow (phones, the page of a tile on small windows). All three in sight, never a menu (Albert, 23 Dec) */
-.lang{display:flex;margin:-12px -12px -12px 0}.lang button{padding:12px;color:var(--muted);font-size:14px;line-height:20px;transition:color .2s}.lang [aria-pressed=true]{color:var(--ink)}.lang abbr{display:none;text-decoration:none}site-closing{container-type:inline-size}@container (max-width:420px){.lang span{display:none}.lang abbr{display:inline}}
+.lang{display:flex;margin:-12px -12px -12px 0}.lang button{padding:12px;color:var(--muted);font-size:14px;line-height:20px;transition:color .2s}.lang [aria-pressed=true]{color:var(--ink)}.lang abbr{display:none;text-decoration:none}site-closing{container-type:inline-size}@container (max-width:420px){.lang{margin-right:-8px}.lang button{padding:12px 8px}.lang span{display:none}.lang abbr{display:inline}}@container (max-width:350px){.lang{flex-basis:100%;margin-left:-8px}}
 /* one tile */
 #sheet{position:fixed;right:0;top:0;bottom:0;width:min(496px,42vw);overflow-y:auto;overscroll-behavior:contain;padding:88px var(--space-7) 0 var(--space-5);scrollbar-width:thin}
 /* the opening: name with its year and place close under it, a pause, then the standfirst and the story */
