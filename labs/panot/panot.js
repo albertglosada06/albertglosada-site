@@ -298,7 +298,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function go(m, i, quiet) {
     var from = mode; mode = m; if (i !== undefined) chosen = i; document.documentElement.dataset.view = m; var t = T[chosen];
     $("caps").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
-    if (m === "one") { fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
+    if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
     if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
     stage(); if (!quiet) { var h = "#" + (m === "all" ? "" : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
@@ -310,7 +310,6 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
   function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
   addEventListener("popstate", read);
-  $("lamp").oninput = function () { lampGoal.az = 140 + +this.value; lampGoal.el = 34 - Math.abs(+this.value) * .12; wake(); };
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
@@ -368,8 +367,21 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var t = Math.round(minute); $("clock").textContent = ("0" + (t / 60 | 0)).slice(-2) + ":" + ("0" + t % 60).slice(-2);
   }
   $("when").oninput = function () { goalMin = +this.value; wake(); };
-  // it opens with the low sun of the afternoon, the light that brings the relief out
-  minute = 1439; while (sunAt(minute)[2] < Math.sin(21 * R) && minute > 720) minute--; goalMin = minute; $("when").value = minute;
+
+  /* ---------- the hour lights the tile ---------- */
+  // Today's sun, from sunrise to sunset, as you see it looking south: it comes up on the left and crosses to the right.
+  // Below 13 degrees the light stays at 13, or the relief would be all shadow. The street opens at the same hour.
+  var rise = 0, set = 1439, top = 0, clock2 = function (m) { return ("0" + (m / 60 | 0)).slice(-2) + ":" + ("0" + m % 60).slice(-2); };
+  while (sunAt(rise)[2] < .02) rise++; while (sunAt(set)[2] < .02) set--; for (var q = rise; q < set; q += 5) top = Math.max(top, sunAt(q)[2]);
+  function onArc(m) { return [8 + (m - rise) / (set - rise) * 204, 36 - sunAt(m)[2] / top * 26]; }
+  function lightAt(m) {
+    m = clamp(Math.round(m), rise, set); var s = sunAt(m), alt = Math.asin(s[2]) / R, p = onArc(m), az = Math.atan2(-s[1], -s[0]) / R; $("lamp").value = m; $("lamp").setAttribute("aria-valuetext", clock2(m)); $("hour").textContent = clock2(m);
+    $("hours").querySelector("i").style.transform = "translate(" + p[0] + "px," + p[1] + "px)"; lampGoal.az += ((az - lampGoal.az) % 360 + 540) % 360 - 180; lampGoal.el = Math.max(alt, 13); lampGoal.low = clamp(1 - (alt - 3) / 14, 0, 1); }
+  $("lamp").min = rise; $("lamp").max = set; (function () { var d = []; for (var m = rise; m <= set; m += 5) d.push(onArc(m).map(function (v) { return v.toFixed(1); }).join(" ")); $("hours").querySelector("path").setAttribute("d", "M" + d.join("L")); })();
+  $("lamp").oninput = function () { lightAt(+this.value); minute = goalMin = +this.value; $("when").value = minute; wake(); };
+  // it opens at the hour it is in Barcelona, or in the middle of the morning when the sun is down
+  (function () { var t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":"), now = t[0] * 60 + +t[1];
+    minute = goalMin = now > rise + 20 && now < set - 20 ? now : Math.round(rise + (set - rise) * .3); $("when").value = minute; lightAt(minute); Object.assign(lamp, lampGoal); })();
 
   /* ---------- draw only when something moves ---------- */
   var t0 = performance.now(), last = 0, req = 0, awake = 0; function clock() { return (performance.now() - t0) / 1000; }
@@ -408,7 +420,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
     var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 2.15 * pow, 2.09 * pow * (1 - .1 * lamp.low), 1.98 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .34, .346, .356); gl.uniform3f(P.ground, .961, .961, .953);
-    gl.drawArrays(gl.TRIANGLES, 0, 3); if (window.PANOT && window.PANOT.after) window.PANOT.after(mode);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
     common(U); gl.uniform1f(U.laidHex, laidType >= HEX ? 1 : 0); gl.uniform3fv(U.tint, T[chosen].want);
@@ -420,11 +432,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // for stills: PANOT.go("one", 3), then PANOT.still({ ... }) draws one finished frame
-  // light, wake, sunAt and spot (a point of the table around the chosen tile, in pixels) are for the light controls being tried out
-  window.PANOT = { light: lampGoal, wake: function () { wake(); }, sunAt: sunAt, spot: function (x, y, z) {
-    var m = Math.min(W, H), p = [x + T[chosen].x - eye[0], y + T[chosen].y - eye[1], z - eye[2]], up = cam[4] * p[1] + cam[5] * p[2], back = cam[7] * p[1] + cam[8] * p[2];
-    return [((-p[0] * FOV / back + V.sx) * m + W) / 2, (H - (-up * FOV / back + V.sy) * m) / 2]; },
-    go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
+  window.PANOT = { go: function (m, i) { go(m, i, true); }, open: open, still: function (s) {
     s = s || {}; cancelAnimationFrame(req); req = 1;
     if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
     else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) Object.assign(lampGoal, s.lamp); for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
