@@ -103,7 +103,7 @@ void main(){
     vec3 ln=normalize(vec3(-g+tilt,1.)); if(held){ vec3 T=normalize(cross(vec3(0,1,0),N)+1e-4); N=normalize(T*ln.x+cross(N,T)*ln.y+N*ln.z); } else N=ln; }
   // sun, with the shadow the relief casts on itself
   float sh=1., tz=max(sunDir.z,.05); vec2 sd=sunDir.xy/tz;
-  if(!held&&hole<.5){ float h0=r.h+(seed-.5)*.06, top=.06-h0; if(top>.01) for(int i=1;i<=9;i++){ float k=float(i)/9.; k*=k; float z=h0+top*k; float hh=heightAt(p.xy+sd*top*k); sh=min(sh,1.-smoothstep(0.,.05+.05*k,hh-z)); } }
+  if(!held&&hole<.5){ float h0=r.h+(seed-.5)*.06, top=.06-h0; if(top>.01) for(int i=1;i<=9;i++){ float k=float(i)/9.; k*=k; float z=h0+top*k; float hh=heightAt(p.xy+sd*top*k); sh=min(sh,1.-smoothstep(0.,.07+.16*k,hh-z)); } sh=mix(.24,1.,sh); }
   if(hole>.5) sh=smoothstep(.0,1.,edge(p.xy+sd*4.-c.c,hex));
   if(!held) for(int i=0;i<3;i++){ if(i>=nAct) break; mat3 im=transpose(actM[i]); float tn; vec3 nn; vec3 q=im*(p-actC[i].xyz), dd=im*sunDir; if(prism(q,dd,actC[i].w,tn,nn)) sh*=mix(.12,.62,smoothstep(1.,14.,tn)); }
   sh=mix(sh,1.,over*.75);
@@ -142,16 +142,16 @@ vec3 shade(vec2 px){
   // the table, with the tiles' shadow and the dark line where they touch it
   vec3 sun=normalize(sunDir); float sh=0., occ=0.; float n=h22(px).x;
   if(id<0||show[id]<.999) for(int i=0;i<9;i++){ if(show[i]<.004) continue; vec2 d2=pf.xy-at[i].xy; if(length(d2)>44.) continue;
-    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(.5*exp(-ed*1.7)+.13*exp(-ed*.42))*show[i]);
-    float c=0.; for(int k=0;k<10;k++){ float f=(float(k)+n)/10., g=f*39.; vec3 dir=normalize(sun+vec3(cos(g),sin(g),0.)*sqrt(f)*.13); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.1; } sh=max(sh,c*show[i]); }
-  vec3 table=ground*(1.-sh*vec3(.33,.325,.315))*(1.-occ*vec3(.8,.8,.78)*(1.-sh*.45));
+    float a=at[i].w; mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 ro=vec3(m*d2,-4.); float ed=away(ro.xy,at[i].z); occ=max(occ,(.42*exp(-ed*1.5)+.12*exp(-ed*.36))*show[i]);
+    float c=0.; for(int k=0;k<16;k++){ float f=(float(k)+n)/16., g=f*39.; vec3 dir=normalize(sun+vec3(cos(g),sin(g),0.)*sqrt(f)*.34); float tn; vec3 nn; if(prism(ro,vec3(m*dir.xy,dir.z),at[i].z,tn,nn)) c+=.0625; } sh=max(sh,c*show[i]); }
+  vec3 table=ground*(1.-sh*vec3(.17,.166,.158))*(1.-occ*vec3(.8,.8,.78)*(1.-sh*.45));
   if(id<0) return table;
   float hex=at[id].z, seed=fract(float(id)*.371+.13), e=edge(l,hex); vec3 sl=vec3(transpose(back)*sun.xy,sun.z); float vis=1., ao=1.; vec3 alb=tint[id];
   if(side<.5){ vec2 g0=vec2(exp2(lod)*sizes[id]/1024.,0.); Rel r=relief(l,hex,float(id),0.,g0.xy,g0.yx); Stone st=stoneAt(l,seed);
     float mid=n2(l*.011+seed), fine=n2(l*.05+seed); float worn=clamp(1.+r.h*2.2,0.,1.);
     alb*=st.tone*(1.+(mid-.5)*.22+(fine-.5)*.1); alb=mix(alb,alb*vec3(.80,.77,.71),(1.-worn)*.75);
     float leaf=id==6?smoothstep(-.1,-.2,r.h)*step(.6,e):0.; N=normalize(vec3(-(r.g+st.g*mix(1.35,.9,worn)*(1.+leaf*1.6)),1.)); alb*=1.-leaf*.08; ao=1.+clamp(r.ao,-1.,0.)*.7; ao*=mix(.75,1.,smoothstep(.1,.5,e));
-    vec3 o0=vec3(l,z+.012); float top=max(0.,-z); if(top>.01) for(float k=1.;k<=14.;k++){ float f=k/14.; f*=f; vec3 w=o0+sl/max(sl.z,.08)*top*f; if(edge(w.xy,hex)<.1) break; vis=min(vis,1.-smoothstep(0.,.02+.05*f,H(w.xy,id,hex)-w.z)); } }
+    vec3 o0=vec3(l,z+.012); float top=max(0.,-z); if(top>.01) for(float k=1.;k<=14.;k++){ float f=k/14.; f*=f; vec3 w=o0+sl/max(sl.z,.08)*top*f; if(edge(w.xy,hex)<.1) break; vis=min(vis,1.-smoothstep(0.,.05+.22*f,H(w.xy,id,hex)-w.z)); } vis=mix(.3,1.,vis); }
   else { vec2 q=vec2(dot(l,vec2(-N.y,N.x)),z); Stone st=stoneAt(q*1.1+N.xy*9.,fract(seed+.4)); float pore=smoothstep(.66,.76,n2(q*.05+N.xy));
     alb*=.9*st.tone*(1.-pore*.35)*(.94+.12*n2(q*.02+.3)); vec3 T=vec3(-N.y,N.x,0.); N=normalize(N-(T*st.g.x+vec3(0,0,1)*st.g.y)*1.2); ao=mix(.5,1.,smoothstep(-4.,-2.2,z)); }
   float dif=max(0.,dot(N,sl)); vec3 bounce=vec3(.25,.246,.24)*max(0.,.55-.45*N.z);
@@ -259,7 +259,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   /* ---------- the collection ---------- */
   var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
-  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34 }, lampGoal = { az: 140, el: 34 };
+  var FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 132, el: 41 }, lampGoal = { az: 132, el: 41 };
   function phone() { return W < 760 || W < H * .9; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], top = $("top").getBoundingClientRect().bottom + (narrow ? 16 : 20), foot = narrow ? 20 : 36, cap = narrow ? 48 : 60, pad = narrow ? 12 : 48;
@@ -305,7 +305,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
   function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
   addEventListener("popstate", read);
-  $("lamp").oninput = function () { lampGoal.az = 140 + +this.value * 1.0; lampGoal.el = 34 - Math.abs(+this.value) * .16; wake(); };
+  $("lamp").oninput = function () { lampGoal.az = 132 + +this.value; lampGoal.el = 41 - Math.abs(+this.value) * .16; wake(); };
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
@@ -364,7 +364,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   $("when").oninput = function () { goalMin = +this.value; wake(); };
   // it opens with the low sun of the afternoon, the light that brings the relief out
-  minute = 1439; while (sunAt(minute)[2] < Math.sin(15 * R) && minute > 720) minute--; goalMin = minute; $("when").value = minute;
+  minute = 1439; while (sunAt(minute)[2] < Math.sin(21 * R) && minute > 720) minute--; goalMin = minute; $("when").value = minute;
 
   /* ---------- draw only when something moves ---------- */
   var t0 = performance.now(), last = 0, req = 0, awake = 0; function clock() { return (performance.now() - t0) / 1000; }
@@ -402,7 +402,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
-    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); gl.uniform3f(P.sunCol, 2.15, 2.09, 1.98); gl.uniform3f(P.amb, .33, .337, .35); gl.uniform3f(P.ground, .961, .961, .953);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); gl.uniform3f(P.sunCol, 1.62, 1.58, 1.51); gl.uniform3f(P.amb, .55, .555, .56); gl.uniform3f(P.ground, .961, .961, .953);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
