@@ -129,7 +129,7 @@ float lod;
 float H(vec2 l,int i,float hex){ vec2 z=vec2(exp2(lod)*sizes[i]/1024.,0.); return relief(l,hex,float(i),0.,z.xy,z.yx).h; }
 // how much of the light a point of the relief sees. The light is wide, like a window, not a bulb: along five directions across it, how high the
 // relief stands against the light. So a shadow is born sharp at the foot of a wall and melts as it goes away from it
-const float WIDE=.36; // half its width, in radians
+const float WIDE=.2; // half its width, in radians
 float seen(vec3 p,vec3 sl,float top,int i,float hex,float n){ float el=asin(sl.z), az=atan(sl.y,sl.x), far=top/tan(max(el-WIDE,.14)), c=0.;
   for(float j=-2.;j<=2.;j++){ float a=az+(j+(n-.5)*.8)*WIDE*.42/max(.6,cos(el)); vec2 d=vec2(cos(a),sin(a)); float up=0.;
     for(float k=1.;k<=9.;k++){ float f=(k-.5*n)/9.; f*=f*far; vec2 w=p.xy+d*f; if(edge(w,hex)<.1) break; up=max(up,(H(w,i,hex)-p.z)/f); }
@@ -270,14 +270,21 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
   var pool = 0, FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
+  var NEAR = 8; // from a tile to its name
+  function height(t) { return (hexed(t) ? 24 : 19.2) + 1.1; } // what a tile takes on screen, in cm: its top seen from 16 degrees and a bit of its front
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, top = $("top").getBoundingClientRect().bottom + clamp(H * .04, 12, 32), n = 0;
-    // a cell is the tile (27 cm of table on screen) and its two lines of text; between the last line and the closing there are 64px, less on short windows
-    var text = 58, foot = $("end").offsetHeight - 16 + clamp(H * .08, 28, 64), tight = clamp(H * .02, 6, 16), room = H - foot - top, tilt = 16 * R;
-    var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), ((room - (rows.length - 1) * tight) / rows.length - text) / 27, 9)), cell = 27 * k + text, col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
-    var air = clamp((room - rows.length * cell) / (rows.length - 1), 0, narrow ? 32 : 40), y0 = top + Math.max(0, room - rows.length * cell - (rows.length - 1) * air) / 2;
-    rows.forEach(function (c, r) { for (var q = 0; q < c; q++) { var t = T[n++]; t.px = W / 2 + (q - (c - 1) / 2) * col; t.py = y0 + r * (cell + air) + 12 * k; t.k = k; } });
-    var g = { x: 0, y: 0, d: FOV * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); T.forEach(function (t) { var p = hit(t.px, t.py); t.x = p[0]; t.y = p[1]; }); return g; // where that spot of the screen falls on the table
+    // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
+    // clearly belongs to the tile above it (Albert, 23 Dec); between the last line and the closing there are 64px, less on short windows
+    var foot = $("end").offsetHeight - 16 + clamp(H * .08, 28, 64), tight = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
+    var tall = rows.map(function (c) { var m = 0; while (c--) m = Math.max(m, height(T[n++])); return m; }), sum = tall.reduce(function (a, v) { return a + v; }, 0); n = 0;
+    var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * tight) / sum, 9)), used = sum * k + rows.length * text;
+    var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
+    var air = clamp((room - used) / (rows.length - 1), 0, narrow ? 56 : 64), y = top + Math.max(0, room - used - (rows.length - 1) * air) / 2;
+    rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) { var t = T[n++]; t.px = W / 2 + (q - (c - 1) / 2) * col; t.py = y - (height(t) + 1.1) / 2 * k; t.k = k; } y += text + air; });
+    var g = { x: 0, y: 0, d: FOV * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
+    T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row: with perspective, rows near the eye would reach their names
+      var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k); t.x = hit(t.px, t.py)[0]; t.y = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
   }
   function stage() { // where the camera goes for the view we are in
     var g = grid();
@@ -286,7 +293,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     goal = g;
   }
   function captions() {
-    T.forEach(function (t, i) { var b = $("caps").children[i], w = 30 * t.k; b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - 13.5 * t.k) + "px;width:" + w + "px;padding-top:" + (28.5 * t.k + 8) + "px"; });
+    T.forEach(function (t, i) { var b = $("caps").children[i], w = 30 * t.k, h = height(t); b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - (h - 1.1) / 2 * t.k) + "px;width:" + w + "px;padding-top:" + (h * t.k + NEAR) + "px"; });
   }
   T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
   function put(id, text) { $(id).textContent = text; }
@@ -429,7 +436,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
-    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.72 * pow, 1.68 * pow * (1 - .1 * lamp.low), 1.6 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .66, .662, .664); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, pool);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.98 * pow, 1.93 * pow * (1 - .1 * lamp.low), 1.84 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .48, .483, .487); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, pool);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
