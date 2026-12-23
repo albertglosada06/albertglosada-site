@@ -303,8 +303,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   function stage() { // where the camera goes for the view we are in
     var g = grid();
-    if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 56 : 80)) / 31);
-      g = { x: t.gx, y: t.gy, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
+    if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 100 : 128)) / 31);
+      g = { x: t.gx, y: t.gy, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ((H - bh) + (ph ? 18 : 36)) / m, held: goal.held }; }
     goal = g;
   }
   function captions() {
@@ -433,11 +433,12 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   // Today's sun, from sunrise to sunset, as you see it looking south: it comes up on the left and crosses to the right.
   // Below 13 degrees the light stays at 13, or the relief would be all shadow. The street opens at the same hour.
   var rise = 0, set = 1439, top = 0, clock2 = function (m) { return ("0" + (m / 60 | 0)).slice(-2) + ":" + ("0" + m % 60).slice(-2); };
-  while (sunAt(rise)[2] < .02) rise++; while (sunAt(set)[2] < .02) set--; for (var q = rise; q < set; q += 5) top = Math.max(top, sunAt(q)[2]);
-  function onArc(m) { return [8 + (m - rise) / (set - rise) * 204, 36 - sunAt(m)[2] / top * 26]; }
+  while (sunAt(rise)[2] < -.0145) rise++; while (sunAt(set)[2] < -.0145) set--; /* the sun's edge on the horizon */ for (var q = rise; q < set; q += 5) top = Math.max(top, sunAt(q)[2]);
+  var arcW = clamp(innerWidth - 152, 120, 220); $("hours").style.width = arcW + "px"; put("dawn", clock2(rise)); put("dusk", clock2(set));
+  function onArc(m) { return [8 + (m - rise) / (set - rise) * (arcW - 16), 36 - sunAt(m)[2] / top * 26]; }
   function lightAt(m) {
     m = clamp(Math.round(m), rise, set); var s = sunAt(m), alt = Math.asin(s[2]) / R, p = onArc(m), az = Math.atan2(-s[1], -s[0]) / R; $("lamp").value = m; $("lamp").setAttribute("aria-valuetext", clock2(m)); $("hour").textContent = clock2(m);
-    $("hours").querySelector("i").style.transform = "translate(" + p[0] + "px," + p[1] + "px)"; lampGoal.az += ((az - lampGoal.az) % 360 + 540) % 360 - 180; lampGoal.el = Math.max(alt, 13); lampGoal.low = clamp(1 - (alt - 3) / 14, 0, 1); }
+    $("hours").querySelector("i").style.transform = $("hour").style.transform = "translate(" + p[0] + "px," + p[1] + "px)"; $("dawn").style.opacity = p[0] < 44 ? 0 : 1; $("dusk").style.opacity = p[0] > arcW - 44 ? 0 : 1; /* never the same hour twice */ lampGoal.az += ((az - lampGoal.az) % 360 + 540) % 360 - 180; lampGoal.el = Math.max(alt, 13); lampGoal.low = clamp(1 - (alt - 3) / 14, 0, 1); }
   $("lamp").min = rise; $("lamp").max = set; (function () { var d = []; for (var m = rise; m <= set; m += 5) d.push(onArc(m).map(function (v) { return v.toFixed(1); }).join(" ")); $("hours").querySelector("path").setAttribute("d", "M" + d.join("L")); })();
   $("lamp").oninput = function () { lightAt(+this.value); minute = goalMin = +this.value; $("when").value = minute; wake(); };
   // it opens at the hour it is in Barcelona, or in the middle of the morning when the sun is down

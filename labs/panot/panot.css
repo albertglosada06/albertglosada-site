@@ -84,7 +84,8 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #hours path{fill:none;stroke:rgba(0,0,0,.28);stroke-width:1.5}#hours line{stroke:var(--line-strong)}
 #hours i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--ink);pointer-events:none}
 #lamp{position:absolute;inset:0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}#hours:has(:focus-visible){outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}
-#hour{width:52px;color:var(--ink);font:var(--mono)}
+/* the first and the last hour of light at its ends, the chosen one over the sun */
+#dawn,#dusk{transition:opacity .2s;flex:none;align-self:flex-end;font:var(--mono)}#hour{position:absolute;left:0;top:-36px;width:60px;margin-left:-30px;color:var(--ink);font:var(--mono);text-align:center;pointer-events:none}
 /* the street, dark */
 [data-view=street] body{background:var(--ink)}
 [data-view=street]{--focus-color:#fff}
@@ -128,7 +129,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
   #more{margin-left:0}
   #end{left:var(--space-4);right:var(--space-4)}#back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
   #sheet{left:0;top:46%;width:auto;padding:var(--space-5) var(--space-4) 0;border-top:1px solid var(--line);background:var(--surface-subtle)}
-  #one{right:0;bottom:54%;height:44px}
+  #one{right:0;bottom:calc(54% + 8px);height:44px}
   #street{padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}#bar{width:100%;max-width:400px}#rail{flex:1}
 }
 /* the smallest phones, and phones on their side: the line needs the whole window */
