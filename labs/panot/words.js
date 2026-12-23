@@ -22,7 +22,7 @@ window.WORDS = {
   "An answer to Gaudí": ["Una respuesta a Gaudí", "Una resposta a Gaudí"],
   "The Diagonal, back on foot": ["La Diagonal, de nuevo a pie", "La Diagonal, un altre cop a peu"],
   // a tile's page: labels
-  "On the street": ["En la calle", "Al carrer"], "Lay it on a street": ["Ponerlo en una calle", "Posa’l en un carrer"], "Colours": ["Colores", "Colors"], "Characteristics": ["Características", "Característiques"], "Sources": ["Fuentes", "Fonts"],
+  "On the street": ["En la calle", "Al carrer"], "See it laid": ["Verlo puesto", "Veure’l posat"], "Colours": ["Colores", "Colors"], "Characteristics": ["Características", "Característiques"], "Sources": ["Fuentes", "Fonts"],
   "Design": ["Diseño", "Disseny"], "Made by": ["Fabricante", "Fabricant"], "Size": ["Medidas", "Mides"], "Weight": ["Peso", "Pes"], "Award": ["Premio", "Premi"], "Where": ["Dónde", "On"], "Drawn from": ["Dibujado a partir de", "Dibuixat a partir de"],
   "Escofet's technical sheet": ["Ficha técnica de Escofet", "Fitxa tècnica d’Escofet"],
   "Author unknown": ["Autor desconocido", "Autor desconegut"], "Escofet, for the 1907 contract": ["Escofet, para el concurso de 1907", "Escofet, per al concurs del 1907"], "Several makers": ["Varios fabricantes", "Diversos fabricants"],

@@ -31,13 +31,15 @@ h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh)
 #look i{position:absolute;bottom:0;left:0;width:var(--w);height:1.5px;transform:translateX(var(--x));background:var(--ink)}#look.on i{transition:transform .5s var(--ease-in-out),width .5s var(--ease-in-out)}
 #look button{position:relative;height:100%;padding:0;color:var(--muted);font-size:var(--type-label);line-height:var(--type-label-lh);transition:color .2s}#look button::after{content:"";position:absolute;inset:-6px -10px}#look [aria-pressed=true]{color:var(--ink)}
 /* back and the cross: no fill and no line, only the ink (Albert, 23 Dec). A 20px icon, 8px to its label, and the drawing itself on the margin of the text */
-#back{position:absolute;left:calc(var(--space-6) - 15px);top:max(var(--space-5),env(safe-area-inset-top));display:flex;align-items:center;gap:var(--space-2);height:40px;padding:0 var(--space-4) 0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s,transform .15s var(--ease-out)}
+/* what you do with the tile sits over the tile, one at each side: back on the left, laid on a street on the right */
+#lay{right:calc(min(496px,42vw) + var(--space-5) - 12px)}#back{left:calc(var(--space-6) - 15px)}#lay[hidden]{display:none}
+#back,#lay{position:absolute;top:max(var(--space-5),env(safe-area-inset-top));display:flex;align-items:center;gap:var(--space-2);height:40px;padding:0 var(--space-4) 0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s,transform .15s var(--ease-out)}
 /* Material Symbols Rounded 600, arrow_back */
 #back::before,#prev::before,#next::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}#next::after{transform:scaleX(-1)}
 :root{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m297.18-440.39 210.6 210.61q11.83 11.87 12.11 28.09.28 16.21-11.54 28.28-11.83 12.15-28.25 11.87-16.42-.29-28.45-12.11l-278-278q-6.08-6.23-9.23-13.5-3.16-7.28-3.16-14.91 0-7.64 3.16-14.87 3.15-7.23 9.23-13.42l278.57-278.56q12.67-11.83 28.49-11.83 15.81 0 27.64 11.83 11.82 12.39 11.82 28.31 0 15.92-11.82 27.82L297.18-519.61h477.34q16.89 0 28.53 11.33Q814.7-496.96 814.7-480t-11.65 28.28q-11.64 11.33-28.53 11.33H297.18Z'/%3E%3C/svg%3E")}
 /* the collection: one button over each tile, its name under it */
 /* one thing after another, so nothing overlaps: what leaves goes at once; what comes waits for the tile to arrive (settle() in panot.js) */
-#caps,#years,#sheet,#one,#street,#title,#end{transition:opacity .5s var(--ease-in-out) .4s}#caps,#years,#title,#end{transition-delay:.55s}#back{animation:come .5s var(--ease-in-out) .4s both}@keyframes come{from{opacity:0}}
+#caps,#years,#sheet,#one,#street,#title,#end{transition:opacity .5s var(--ease-in-out) .4s}#caps,#years,#title,#end{transition-delay:.55s}#back,#lay{animation:come .5s var(--ease-in-out) .4s both}@keyframes come{from{opacity:0}}
 #caps button{position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;border-radius:var(--radius-card);text-align:center}
 #caps strong{white-space:nowrap;color:var(--ink);font-weight:400;font-size:var(--type-label);line-height:var(--type-label-lh)}
 #caps span{color:var(--muted);font:var(--mono)}
@@ -69,7 +71,7 @@ h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-di
 #photos{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-3)}#photos figure{grid-column:span 2;margin:0}#photos .tall{grid-column:span 1}
 #photos img{display:block;width:100%;height:auto;background:var(--line)}
 #photos figcaption{margin-top:var(--space-2);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);text-wrap:pretty}#photos a{display:block;color:var(--muted);text-decoration:none}
-#lay{margin-top:var(--space-6)}#who p,#note p{margin:0;text-wrap:pretty}
+#who p,#note p{margin:0;text-wrap:pretty}
 h3{margin:var(--space-8) 0 var(--space-2);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
 /* the letters bring their own air above them, a photo, a swatch or a ruled list does not: 8px over text looks like 16px over those */
 h3+:not(p){margin-top:var(--space-4)}
@@ -77,7 +79,7 @@ h3+:not(p){margin-top:var(--space-4)}
 dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-body);line-height:var(--type-body-lh)}
 dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{color:var(--muted)}dd{color:var(--ink)}
 .dark{height:40px;padding:0 var(--space-4);border-radius:var(--radius-btn);background:var(--ink);color:var(--on-dark);font:500 var(--type-label)/var(--type-label-lh) "Geist Sans",system-ui,sans-serif;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:background-color .15s,transform .15s var(--ease-out)}
-#back:active,.dark:active,#turnpage button:active,#bar button:active{transform:scale(.96)}
+#back:active,#lay:active,.dark:active,#turnpage button:active,#bar button:active{transform:scale(.96)}
 #swatches{display:flex;gap:var(--space-2);margin-left:-6px}
 #swatches button{width:44px;height:44px;padding:6px;border-radius:50%}
 #swatches button::before{content:"";display:block;width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--line-strong)}
@@ -113,8 +115,8 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
 #clock{width:52px;font:var(--mono);color:var(--on-dark-text);text-align:right}
-@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#look button:hover,.lang button:hover{color:var(--ink)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
-@media(pointer:coarse){#back,.dark,#bar button{height:44px}}
+@media(hover:hover){#back:hover,#lay:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#look button:hover,.lang button:hover{color:var(--ink)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
+@media(pointer:coarse){#back,#lay,.dark,#bar button{height:44px}}
 /* about the project: on phones the whole screen, on wider windows a card over the blurred collection (Albert, 23 Dec: without them it did not read as a modal). The text comes in turns,
    with the lines of its years drawn one after another like the timeline (Albert, 23 Dec) */
 .more,#about a{position:relative;padding:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.more::after{content:"";position:absolute;inset:-9px -12px}
@@ -140,7 +142,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 @media(max-width:759px),(max-aspect-ratio:9/10){
   #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{grid-template-columns:1fr auto;column-gap:var(--space-4)}#title p{grid-area:2/1/3/3;text-align:left;text-wrap:pretty;margin:var(--space-2) 0 0;max-width:424px}#look{height:40px}
   #more{display:block}#more2{display:none}
-  #end{left:var(--space-4);right:var(--space-4)}#back{left:1px;top:max(var(--space-2),env(safe-area-inset-top))}[data-view=street] #back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
+  #end{left:var(--space-4);right:var(--space-4)}#back,#lay{top:max(var(--space-2),env(safe-area-inset-top))}#back{left:1px}#lay{right:0}[data-view=street] #back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
   #sheet{left:0;top:46%;width:auto;padding:var(--space-5) var(--space-4) 0;border-top:1px solid var(--line);background:var(--surface-subtle)}
   #one{right:0;bottom:calc(54% + 8px);height:44px}
   #street{padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}#bar{width:100%;max-width:400px}#rail{flex:1}
