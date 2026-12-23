@@ -1,6 +1,7 @@
 /* Labs · albertglosada.com/labs (22 Dec 2026)
    All content lives in the Notion page "Labs". The gesture is one callout per experiment:
      default callout = image(s), H2 with the link, one paragraph (question in bold, then what was learned), one grey line with date and tools.
+     A video next to the image plays as a silent loop, with the image as its first frame. A paragraph that is only a link is the row's button.
      Each is a row: text on the left, piece on the right (phones: piece first). Two images share the space, captions on top.
      The sky and the bricks (told by where their link goes) are played with in the row itself: js/labs-play.js.
      grey callout    = the closing: H2, one line, links. js/labs.js draws its pixels and adds the strip under it.
@@ -26,7 +27,7 @@ main.page__labs:not(#a):not(#b){
   & .notion-callout{position:relative;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:32px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
   & .notion-callout:not(.bg-gray-light){border-top:1px solid var(--line,#e5e5e5)!important}
   /* a row: text on the left, the piece on the right (one image, or two sharing the space) */
-  & .notion-callout__content{display:grid!important;grid-template-columns:var(--labs-text) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);min-height:var(--labs-h);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  & .notion-callout__content{display:grid!important;grid-template-columns:var(--labs-text) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);min-height:var(--labs-h);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   & .notion-callout__content>*{grid-column:1;box-sizing:border-box}
   & :is(.notion-image,.ag-labs-play){grid-area:1/2/-1/-1}
   & .notion-image:has(+.notion-image){grid-column:2}
@@ -50,6 +51,14 @@ main.page__labs:not(#a):not(#b){
   & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:8px 0 0!important;padding:0 40px 0 0!important;min-height:0!important;font-size:16px!important;line-height:26px!important;letter-spacing:0!important;color:var(--muted,#6b6b6b)!important}
   & .notion-callout .notion-text strong{font-weight:400!important;color:var(--ink,#111)!important}
   & .notion-callout .notion-text.color-gray{margin-top:12px!important;font:400 13px/20px "Geist Mono",monospace!important}
+
+  /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
+  & .notion-callout .notion-text.ag-labs-cta{margin-top:24px!important}
+  & .ag-labs-cta a.ag-labs-btn{position:relative;z-index:3;display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 18px!important;border:0!important;border-radius:var(--radius-btn,8px)!important;font-size:16px!important;line-height:20px!important;font-weight:500!important;text-decoration:none!important;opacity:1!important}
+  @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px}}
+  & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
+  & .ag-labs-film{cursor:pointer}
+  & .ag-labs-film video{display:block;width:100%;height:100%;object-fit:cover}
 
   /* pieces that can be used in their own card (js/labs-play.js). Their Notion images are the fallback: they only
      show if the piece has not started after 4s. */

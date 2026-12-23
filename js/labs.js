@@ -131,7 +131,7 @@
      The modal keeps the press and the click to itself, so this notes what the pointer or the keyboard was on last
      and acts when the modal opens. */
   function agents(root) {
-    var a = root.querySelector('h2 a[href$="/about/resume"]'), ours = false, was = false;
+    var a = root.querySelector('.notion-callout a[href$="/about/resume"]'), ours = false, was = false;
     if (!a) return;
     a.addEventListener("pointerover", function (e) { ours = true; e.agLabs = true; });
     a.addEventListener("focus", function () { ours = true; });
@@ -149,7 +149,7 @@
      address lands a screen above it, so the next page goes to its end and stays there until it settles. */
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest("main.page__labs h2 a[href*='#']");
+    var a = e.target.closest && e.target.closest("main.page__labs .notion-callout a[href*='#']");
     if (!a || a.pathname === location.pathname) return;
     e.preventDefault(); e.stopPropagation();
     try { sessionStorage.setItem("agLabsEnd", a.pathname); } catch (err) {}
@@ -173,7 +173,7 @@
   var here = document.currentScript && document.currentScript.src;
   function play(root) {
     var cards = [["sky", '/#block'], ["bricks", '/about#block']].map(function (k) {
-      var a = root.querySelector('.notion-callout h2 a[href*="' + k[1] + '"]');
+      var a = root.querySelector('.notion-callout a[href*="' + k[1] + '"]');
       return a && [k[0], a.closest(".notion-callout__content")];
     }).filter(Boolean);
     if (!cards.length || !here) return;
@@ -196,6 +196,36 @@
     s.src = here.replace(/labs(\.min)?\.js/, "labs-play$1.js"); s.onload = put; document.head.appendChild(s);
   }
 
+  /* A Notion video in an experiment becomes a silent loop that fills the piece. It plays while it is on screen; the image next
+     to it in Notion is its first frame, and all there is with reduced motion. A press on it does what the row's button does. */
+  function films(root) {
+    root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-callout__content").forEach(function (c) {
+      var from = c.querySelector(".notion-video video"), img = c.querySelector(".notion-image img"), src, host, v;
+      src = from && (from.currentSrc || from.src || (from.querySelector("source") || {}).src);
+      if (!src) return;
+      host = document.createElement("div"); host.className = "ag-labs-play ag-labs-film"; host.setAttribute("aria-hidden", "true");
+      v = document.createElement("video");
+      v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "none";
+      if (img) v.poster = img.currentSrc || img.src;
+      v.src = src; host.appendChild(v); c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
+      host.addEventListener("click", function () { var a = c.querySelector(".ag-labs-btn"); if (a) a.click(); });
+      var seen = false;
+      function run() { if (seen && !still.matches) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }
+      new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; run(); }, { threshold: .3 }).observe(host);
+      still.addEventListener("change", run);
+    });
+  }
+
+  /* A paragraph that is only a link is the experiment's button. "Play ..." gets the play icon. */
+  function buttons(root) {
+    root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-text").forEach(function (p) {
+      var a = p.querySelectorAll("a");
+      if (a.length !== 1 || a[0].textContent.trim() !== p.textContent.trim()) return;
+      p.classList.add("ag-labs-cta"); a[0].classList.add("ag-btn-dark", "ag-labs-btn");
+      if (/^Play\b/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg>');
+    });
+  }
+
   function mount() {
     var root = document.querySelector("main.page__labs article.notion-root");
     if (!root || root.hasAttribute("data-ag-labs")) return;
@@ -213,6 +243,8 @@
       var dot = document.createElement("span");
       end.data = end.data.slice(0, -1); dot.className = "ag-labs-dot"; dot.textContent = "."; name.appendChild(dot);
     }
+    buttons(root);
+    films(root);
     agents(root);
     play(root);
     var band = root.querySelector(".notion-callout.bg-gray-light");
