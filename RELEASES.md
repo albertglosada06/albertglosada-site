@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-23 | dist/labs.min.css (site HEAD, block "LABS") | 0d91f3b739b0d53b9cf96e6031bf9cffb8e9df89 | Descriptions of /labs (Albert's OK on a card): two sizes, title 24/30 (phones 20/28) and everything else 16/26 Geist Sans, one text colour, and the date line moved under the title (also in Notion). The script stays at b4208666. Was d0399941. |
 | 2026-12-23 | dist/labs.min.js (site BODY, line "LABS") | b4208666e84c435d60e23d68456dec30585de397 | "Play in 3D" on /labs opens in the same tab (Super opened the subdomain in a new one). The CSS stays at d0399941. |
 | 2026-12-23 | dist/labs.min.css (site HEAD, block "LABS") and dist/labs.min.js (site BODY, line "LABS"), which loads dist/labs-play.min.js | d0399941cc4d713debdd73cc5d01c98c1e7c747e | Rows of /labs (Albert's OK on a preview): each has its own button under the text instead of a linked title ("See it in place", "Play in 3D", "Read it as an agent"). The bricks row is a silent 13 s loop of the Sagrada Familia being built (Notion video, poster and caption) that leads to bricks.albertglosada.com; the flat draggable bricks leave /labs. Were 8c95118c. |
 | 2026-12-23 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | d0399941cc4d713debdd73cc5d01c98c1e7c747e | "Play in 3D" on the About board (Albert's OK): a tonal button 6 x 2 studs wide at the right, linking to bricks.albertglosada.com; no brick starts or lands on it. Was 179bc6c0. |
