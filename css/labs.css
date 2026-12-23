@@ -48,9 +48,9 @@ main.page__labs:not(#a):not(#b){
   & h2.notion-heading a::before{content:"";position:absolute;inset:0;z-index:2;border-radius:12px} /* the whole card is the link */
   & h2.notion-heading a:focus-visible{outline:none!important}
   & h2.notion-heading a:focus-visible::before{outline:2px solid var(--ink,#111);outline-offset:4px}
-  & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:8px 0 0!important;padding:0 40px 0 0!important;min-height:0!important;font-size:16px!important;line-height:26px!important;letter-spacing:0!important;color:var(--muted,#6b6b6b)!important}
-  & .notion-callout .notion-text strong{font-weight:400!important;color:var(--ink,#111)!important}
-  & .notion-callout .notion-text.color-gray{margin-top:12px!important;font:400 13px/20px "Geist Mono",monospace!important}
+  & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:8px 0 0!important;padding:0 40px 0 0!important;min-height:0!important;font-size:16px!important;line-height:26px!important;letter-spacing:0!important;color:var(--text,#4a4a4a)!important}
+  & .notion-callout .notion-text strong{font-weight:400!important;color:inherit!important}
+  & .notion-callout .notion-text.color-gray{color:var(--muted,#6b6b6b)!important}
 
   /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
   & .notion-callout .notion-text.ag-labs-cta{margin-top:24px!important}
@@ -124,7 +124,7 @@ main.page__labs:not(#a):not(#b){
     & h1.notion-heading strong{display:table;margin:0 0 8px -4px;font-size:72px!important;line-height:72px!important}
     & .notion-image figcaption{left:14px;top:14px}
     & .notion-image figcaption,& .notion-image figcaption *{font-size:11px!important}
-    & h2.notion-heading{padding:20px 0 0!important}
+    & h2.notion-heading{padding:20px 0 0!important;font-size:var(--type-title-4,20px)!important;line-height:var(--type-title-4-lh,28px)!important;letter-spacing:var(--type-title-4-ls,-.02em)!important}
     & .notion-callout .notion-text{padding:0!important}
     & .ag-labs-switch{bottom:14px}
     & .ag-labs-place{top:14px}
