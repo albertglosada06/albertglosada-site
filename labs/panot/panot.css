@@ -2,10 +2,10 @@
 @font-face{font-family:"Geist Mono";src:url("https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Serif";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2");font-weight:400;font-display:swap}
 /* Tokens copied from css/site-components.css: this page lives outside the site, so it cannot inherit them. */
-:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--surface-subtle:#f5f5f3;--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--radius-card:12px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--type-display:64px;--type-display-lh:68px;--type-body:16px;--type-body-lh:26px;--type-small:14px;--type-small-lh:22px;--type-label:14px;--type-label-lh:20px;--mono:400 var(--type-label)/var(--type-label-lh) "Geist Mono",ui-monospace,monospace;--focus-width:2px;--focus-offset:2px;--focus-color:#111}
+:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--surface-subtle:#f5f5f3;--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--radius-card:12px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--type-display:64px;--type-display-lh:68px;--type-body:16px;--type-body-lh:26px;--type-label:16px;--type-label-lh:24px;--mono:400 var(--type-label)/var(--type-label-lh) "Geist Mono",ui-monospace,monospace;--focus-width:2px;--focus-offset:2px;--focus-color:#111}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--surface-subtle);color:var(--text);font:400 var(--type-body)/var(--type-body-lh) "Geist Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:var(--surface-subtle);color:var(--ink);font:400 var(--type-body)/var(--type-body-lh) "Geist Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 #floor{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;opacity:0}
 #floor.in{opacity:1;transition:opacity .6s var(--ease-out)}
 [data-view=one] #floor{cursor:grab}[data-view=street] #floor{cursor:pointer}
@@ -13,13 +13,13 @@ html[data-view] #floor.held{cursor:grabbing}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 :is(button,input,a):focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}
 [hidden]{display:none!important}
-/* Type: one serif for the titles, one sans for the text, mono for years and hours. Three sizes (64, 16, 14) and one weight, 400;
-   only buttons and the section labels are 500. What matters is said with ink and greys, no other colour (Albert, 23 Dec). */
+/* Type: one serif for the titles, one sans for the text, mono for years and hours. Two sizes, the title and 16 (Albert, 23 Dec), and one weight, 400;
+   only buttons and the section labels are 500. Ink is for what you read, grey for the data (years, places, authors), no other colour (Albert, 23 Dec). */
 /* header */
 #top{position:fixed;left:0;right:0;top:0;padding:max(var(--space-5),env(safe-area-inset-top)) var(--space-6) 0;pointer-events:none;z-index:2}
 #top button{pointer-events:auto}
 h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em}
-#title{display:grid;grid-template-columns:1fr min(424px,36vw);align-items:end}#title p{margin:0 0 7px;text-wrap:pretty}#title b,#lead{color:var(--ink);font-weight:400}
+#title{display:grid;grid-template-columns:1fr min(424px,36vw);align-items:end}#title p{margin:0 0 7px;text-wrap:pretty}
 #back{position:absolute;left:calc(var(--space-6) - 12px);top:max(var(--space-5),env(safe-area-inset-top));height:40px;padding:0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s}
 /* the collection: one button over each tile, its name under it */
 #caps,#sheet,#one,#street,#title,#end{transition:opacity .3s var(--ease-out)}
@@ -34,7 +34,7 @@ html:not([data-view=all]) :is(#caps,#title,#end),html:not([data-view=one]) :is(#
 /* the opening: name with its year and place close under it, a pause, then the standfirst and the story */
 #year{margin:var(--space-3) 0 0;color:var(--muted);font:var(--mono)}
 h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em;text-wrap:balance;outline:0}
-#lead{margin:var(--space-7) 0 var(--space-4);text-wrap:balance}#text p{margin:0;text-wrap:pretty}#text p+p{margin-top:var(--space-4)}
+#lead{margin:var(--space-7) 0 var(--space-4);text-wrap:pretty}#text p{margin:0;text-wrap:pretty}#text p+p{margin-top:var(--space-4)}
 /* photographs: tall ones in pairs, the others across the column; what it shows in ink, who took it in grey.
    Square corners on purpose, like a printed page (Albert, 23 Dec): the site's 12px card radius does not apply here */
 #photos{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-3)}#photos figure{grid-column:span 2;margin:0}#photos .tall{grid-column:span 1}
@@ -42,7 +42,7 @@ h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-di
 #photos figcaption{margin-top:var(--space-2);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);text-wrap:pretty}#photos a{display:block;color:var(--muted);text-decoration:none}
 #lay{margin-top:var(--space-6)}
 h3{margin:var(--space-8) 0 var(--space-4);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
-dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-small);line-height:var(--type-small-lh)}
+dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-body);line-height:var(--type-body-lh)}
 dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{color:var(--muted)}dd{color:var(--ink)}
 .dark{height:40px;padding:0 var(--space-4);border-radius:var(--radius-btn);background:var(--ink);color:var(--on-dark);font:500 var(--type-label)/var(--type-label-lh) "Geist Sans",system-ui,sans-serif;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:background-color .15s,transform .15s var(--ease-out)}
 .dark:active,#turnpage button:active,#bar button:active{transform:scale(.96)}
@@ -50,7 +50,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #swatches button{width:44px;height:44px;padding:6px;border-radius:50%}
 #swatches button::before{content:"";display:block;width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--line-strong)}
 #swatches [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
-#links{display:flex;flex-direction:column;font-size:var(--type-small);line-height:var(--type-small-lh)}
+#links{display:flex;flex-direction:column;font-size:var(--type-body);line-height:var(--type-body-lh)}
 #links a{padding:var(--space-2) 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 #turnpage{display:flex;justify-content:space-between;gap:var(--space-2);margin-top:var(--space-6);border-top:1px solid var(--line);padding-top:var(--space-3)}
 #turnpage button{height:44px;padding:0 var(--space-3);margin:0 -12px;border-radius:var(--radius-btn);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s}
@@ -61,7 +61,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #hours path{fill:none;stroke:rgba(0,0,0,.28);stroke-width:1.5}#hours line{stroke:var(--line-strong)}
 #hours i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--ink);pointer-events:none}
 #lamp{position:absolute;inset:0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}#hours:has(:focus-visible){outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}
-#hour{width:44px;color:var(--ink);font:var(--mono)}
+#hour{width:52px;color:var(--ink);font:var(--mono)}
 /* the street, dark */
 [data-view=street] body{background:var(--ink)}
 [data-view=street]{--focus-color:#fff}
@@ -80,7 +80,7 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #orb.up{background:#ffe9bd}
 #rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
-#clock{width:44px;font:var(--mono);color:var(--on-dark-text);text-align:right}
+#clock{width:52px;font:var(--mono);color:var(--on-dark-text);text-align:right}
 @media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
 @media(pointer:coarse){#back,.dark,#bar button{height:44px}}
 /* phones, and any window taller than wide: the tile above, its page below */
