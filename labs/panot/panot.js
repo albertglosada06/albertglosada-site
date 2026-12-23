@@ -287,10 +287,11 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     v.style.cssText = "left:" + (a - 16) + "px;top:" + (b - 11) + "px;width:" + (c - a + 32) + "px;height:" + (d - b + 22) + "px;animation-delay:" + at + "ms"; $("years").children[i].style.animationDelay = at + "ms"; }); }
   function grow(on) { var d = document.documentElement; clearTimeout(grow.end); if (on) { d.dataset.grow = ""; grow.end = setTimeout(function () { grow(false); }, SPAN + 900); } else delete d.dataset.grow; }
   function grid() { // rows like the maker's sheet: five and four, or three by three
-    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, top = $("top").getBoundingClientRect().bottom + clamp(H * .04, 12, 32), n = 0;
+    var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, edge = clamp(H * .06, 20, 48), top = $("top").getBoundingClientRect().bottom + edge, n = 0;
     // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
-    // clearly belongs to the tile above it (Albert, 23 Dec); between the last line and the closing there are 64px, less on short windows
-    var foot = $("end").offsetHeight - 16 + clamp(H * .08, 28, 64), tight = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
+    // clearly belongs to the tile above it (Albert, 23 Dec); over the first row and under the last line there is the same air (Albert, 23 Dec),
+    // up to 48px, less on short windows; the 4 are what the letters leave empty in their line
+    var foot = $("end").offsetHeight - 16 + edge - 4, tight = clamp(H * .045, 12, 40), room = H - foot - top, tilt = 16 * R, text = 48 + NEAR;
     var tall = rows.map(function (c) { var m = 0; while (c--) m = Math.max(m, height(T[n++])); return m; }), sum = tall.reduce(function (a, v) { return a + v; }, 0); n = 0;
     var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * tight) / sum, 9)), used = sum * k + rows.length * text;
     var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
@@ -362,7 +363,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
     put("authors", list(["Escofet"].concat(house)) + ". From Wikimedia Commons: " + list(commons.sort()) + ". On its page, each photo links to its source."); })();
   // its title fades as it goes under the bar, and then the bar takes it
-  function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; h.style.opacity = clamp(left / a.height * 1.6 - .5, 0, 1); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
+  function bar() { var h = $("aboutName"), a = h.getBoundingClientRect(), left = a.bottom - $("shutRow").getBoundingClientRect().bottom; var o = clamp(left / a.height * 1.6 - .5, 0, 1); h.style.opacity = o; $("page").style.setProperty("--title", o); $("page").style.setProperty("--top", clamp(1 - $("page").scrollTop / 32, 0, 1)); $("page").classList.toggle("past", left < a.height * .3); $("page").classList.toggle("under", $("page").scrollTop > 0); }
   $("page").addEventListener("scroll", bar, { passive: true });
   // the flower of 1907 beside the title, from the drawings of trace.js: first the tile, then its disc and its petals
   [[[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]]].concat(TRACE[0]).forEach(function (l, k) { var e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("pathLength", 1); e.setAttribute("d", "M" + l.map(function (p) { return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L")); e.style.setProperty("--at", .35 + k * .14 + "s"); $("mark").append(e); });
