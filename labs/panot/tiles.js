@@ -23,6 +23,7 @@
   };
   var W1907 = [ESPARZA, ["betevé, El panot, paviment icònic de Barcelona", "https://beteve.cat/va-passar-aqui/panot-paviment-iconic-barcelona/"]];
   var MUD = ["El Nacional, La veritable història dels panots", "https://www.elnacional.cat/ca/societat/veritable-historia-panots-barcelona_595451_102.html"];
+  var LETTER = ["betevé, El panot de flor, l'aposta de l'Ajuntament per a la ciutat (2014)", "https://beteve.cat/societat/el-panot-de-flor-laposta-de-lajuntament-per-a-la-ciutat/"], SECRET = ["Barcelona Secreta, Panot B", "https://barcelonasecreta.com/panot-b/"];
   var STUDY = ["Els panots de Barcelona, research paper (2014)", "https://www.edubcn.cat/rcs_gene/treballs_recerca/2014-2015-09-2-TR_baixa.pdf"];
   // The thread of the whole piece (Albert, 23 Dec): each tile answers something the city needed at the time. The five of 1907 share one story, told in turns.
   window.TILES = [
@@ -30,29 +31,35 @@
       text: ["The streets of the Eixample had no proper paving, and when it rained they turned to mud. In 1903 a satirical weekly called Barcelona the city of mud.",
         "In 1907 the city chose five drawings to pave them, all on tiles 20 cm wide. The flower was one of the five, and Carrer de Fontanella was the first street laid with it, in 1908."],
       who: ["Nobody knows who drew it", "It is often credited to Josep Puig i Cadafalch, because the entrance of his Casa Amatller has a similar flower carved in stone. No document proves it."],
+      note: "That mud left a nickname. People from Barcelona are still called can fanga, the house of mud.",
       see: "All over the Eixample", drawn: "Photograph of new tiles, checked against the old Escofet catalogue, model 561", more: [MUD] }),
     old({ id: "circles", type: 1, name: "Four circles", model: 562, lead: "The pavement changed from door to door. The city needed one that did not.",
       text: ["Until then each owner paved the stretch in front of their own building, in their own way.",
         "The tender of 1907 asked for 10,000 m² of tiles of one size, 20 cm a side and 4 cm thick, with five drawings to lay. This is one of them, with a ring in each quarter."],
-      see: "A few old stretches of the Eixample" }),
+      note: "In 2021 the city paid about nine euros for a square metre of panots. That is 36 cents a tile.",
+      see: "A few old stretches of the Eixample", more: [MUD] }),
     old({ id: "skull", type: 2, name: "Skull", model: 563, lead: "Four rings and a star. People saw a skull in it.",
       text: ["The city had started with eighteen drawings, each meant for a street or a square. The tile makers objected, and in 1907 the list came down to five. This is one of those that stayed.",
         "The old catalogue only gave it a number. The street called it calavera, the skull. It is no longer made, so every one you find is an old one."],
-      see: "A few old stretches of the Eixample" }),
+      note: "Not every drawing takes hold. For the year 2000 the city made a tile with a letter B. It was hard to look after, and it stayed on a stretch of Carrer de Ganduxer.",
+      see: "A few old stretches of the Eixample", more: [LETTER, SECRET] }),
     old({ id: "rings", type: 3, name: "Rings", model: 564, lead: "Three circles, one inside the other.",
       text: ["Eight bidders wanted to make the new pavement. On 16 May 1907 Ramón Escobar won the contract for 42,000 pesetas, and it soon passed to Escofet, who made the tiles.",
         "Like the skull, this one is no longer made."],
-      see: "A few old stretches of the Eixample" }),
+      note: "In 1895 Escofet asked the city to pave with its tiles, and the city said no. Twelve years later it was making the ones for the Eixample.",
+      see: "A few old stretches of the Eixample", more: [MUD] }),
     old({ id: "squares", type: 4, name: "Four squares", model: 565, lead: "The quietest of the five, and the one the city kept using.",
       text: ["Of the five drawings of 1907, only this one and the flower are still laid today.", "People call it the chocolate bar. In 2014 it covered more of Barcelona than any other tile."],
+      note: "Panots of every kind cover some five million square metres of Barcelona. At 25 to the square metre, that makes about 125 million tiles.",
       see: "Almost any street" }),
     { id: "gaudi", type: 7, name: "Gaudí", year: "1904", place: "Passeig de Gràcia", lead: "A starfish, an ammonite and a sargassum, a third of each on every tile.",
       text: ["Gaudí drew it for the floors of Casa Batlló. The design was so complex that production ran late, and the tiles ended up in the service rooms of Casa Milà, on the same avenue.",
         "No tile shows a whole creature. You need seven of them together to see all three.",
         "It went out to the street in the 1970s, on Passeig de Gràcia, larger than the original, and many pieces broke. The one there today dates from 1997. It is smaller and thicker, with the relief turned inside out so that it wears better."],
       who: ["Antoni Gaudí, 1852–1926", "The architect of the Sagrada Família, Casa Batlló and Casa Milà. He took his forms from nature, and here he put the sea on the floor. He drew the tile, and Escofet made it then and still makes it today."], award: "Delta de Oro, 1961",
+      note: "Look for the small red pieces set into the pavement. They mark the Barcelona Modernisme Route, which passes Gaudí’s houses.",
       design: "Antoni Gaudí", maker: "Escofet", size: "28.9 × 25 × 4.65 cm", weight: "4.8 kg", see: "Passeig de Gràcia, Casa Milà", drawn: "Escofet's plan of the tile", colours: [MOSS, PEARL, ANTH, RED], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-GAUDI_2D.pdf",
-      sources: [["La Pedrera, The floors", "https://www.lapedrera.com/en/blog/floors-la-pedrera"], ["Museu Nacional d'Art de Catalunya, Pavement for Casa Milà", "https://www.museunacional.cat/en/node/151460"], STUDY, ["Escofet, Gaudí", E + "producto/gaudi-en/"], ["Escofet, The true story of Gaudí's panot", E + "stories/the-true-story-of-gaudis-panot/"]] },
+      sources: [["La Pedrera, The floors", "https://www.lapedrera.com/en/blog/floors-la-pedrera"], ["Museu Nacional d'Art de Catalunya, Pavement for Casa Milà", "https://www.museunacional.cat/en/node/151460"], STUDY, ["Escofet, Gaudí", E + "producto/gaudi-en/"], ["Escofet, The true story of Gaudí's panot", E + "stories/the-true-story-of-gaudis-panot/"], ["Ruta del Modernisme de Barcelona", "https://rutadelmodernisme.com/modernisme-route/"]] },
     { id: "striped", type: 5, name: "Striped", year: "Undated", place: "Pedestrian crossings", lead: "A pavement that you read with your feet.",
       text: ["In the late 1970s Barcelona began to mark its crossings for people who cannot see them, with a tile of raised dots, often pink.",
         "The grooved tile came later. Its channels can be felt underfoot or with a cane, and they lead to the crossing. The sources used here say neither who drew it nor when it was first laid."],
