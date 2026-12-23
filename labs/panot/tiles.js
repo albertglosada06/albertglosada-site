@@ -71,14 +71,13 @@
       design: "Terradas Arquitectes", maker: "Escofet", size: "20 × 20 × 4 cm", weight: "3.5 kg", see: "Avinguda Diagonal", drawn: "Escofet's plan of the tile", colours: [MOSS], sheet: "https://www.escofet.com/wp-content/uploads/2025/02/PANOT-DIAGONAL_2D.pdf",
       sources: [["Ajuntament de Barcelona, El nou panot Diagonal (2014)", "https://ajuntament.barcelona.cat/premsa/2014/10/09/comenca-la-instal%C2%B7lacio-del-nou-panot-diagonal-un-paviment-innovador-en-estetica-i-funcionalitat/"], ["betevé, La Diagonal ja llueix els primers panots propis", "https://beteve.cat/societat/la-diagonal-lluira-un-panot-propi-que-recrea-la-fulla-del-platan/"], ["La Casa de la Arquitectura, Terradas Arquitectes", "https://lacasadelaarquitectura.es/recurso/terradas-arquitectes-estudio/1584f43c-63e0-4952-99ad-f302451098cb"], ["Escofet, Diagonal", E + "producto/diagonal-en/"]] }
   ];
-  // The timeline that every page shows: when, what happened, the tiles it speaks of, and the years until the next one, which set the distance between them
+  // The timeline of the cover: when, what the city needed, the tiles that answered it, and the years until the next one, which open the gap between them
   window.LINE = [
-    ["1904", "Gaudí draws a floor for Casa Batlló.", ["gaudi"], 3],
-    ["1907", "The Eixample needs a pavement. The city chooses five drawings.", ["flower", "circles", "skull", "rings", "squares"], 66],
-    ["1970s", "The crossings are marked for blind people, and Gaudí's tile goes out to Passeig de Gràcia.", ["striped", "gaudi"], 24],
-    ["1997", "Gaudí's tile is made again, to last.", ["gaudi"], 16],
-    ["2013", "Mariscal answers Gaudí in Poblenou.", ["poblenou"], 1],
-    ["2014", "The Diagonal goes back to people on foot.", ["diagonal"], 0]
+    ["1904", "A floor for Casa Batlló", ["gaudi"], 3],
+    ["1907", "A pavement for the Eixample", ["flower", "skull", "circles", "rings", "squares"], 68],
+    ["1970s", "Crossings for blind people", ["striped"], 38],
+    ["2013", "An answer to Gaudí", ["poblenou"], 1],
+    ["2014", "The Diagonal, back on foot", ["diagonal"], 0]
   ];
   window.TILES.forEach(function (t) { t.photos = PHOTOS[t.id] || []; });
   window.TINT = { old: [.285, .277, .26], pearl: PEARL[1] };

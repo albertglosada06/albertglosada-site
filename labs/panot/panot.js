@@ -266,13 +266,35 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
 
   /* ---------- the collection ---------- */
-  var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
+  var T = window.TILES, mode = "all", look = "tiles", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
   // f is the lens. The collection is seen from very far with a very long one, so the nine tiles are all seen from the same side; one tile, and the street, from close by
-  var pool = 0, FOV = 3.6, FAR = 40, W, H, D, V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
+  var P1 = { pool: 0 }, FOV = 3.6, FAR = 40, W, H, D, V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
   var NEAR = 8; // from a tile to its name
   function height(t) { return (hexed(t) ? 24 : 19.2) + 1.1; } // what a tile takes on screen, in cm: its top seen from 16 degrees and a bit of its front
+  function stand(t, x, y, k) { t.px = x; t.py = y - (height(t) + 1.1) / 2 * k; t.k = k; } // a tile with its front edge on the line y
+  // the timeline: the tiles in the order in which the city laid them, on a line that runs across wide windows and down narrow ones.
+  // The five of 1907 are piled together. The gaps grow with the years between, but are not to scale: 1904 and 1907 would fall on top of each other
+  function times(top, end, down) {
+    var ol = $("years"), pad = down ? 16 : 32, li = Array.from(ol.children), sets = LINE.map(function (l) { return l[2].map(function (id) { return T.find(function (t) { return t.id === id; }); }); }), P = 23.2, k, set = function (n, v) { ol.style.setProperty(n, v + "px"); };
+    ol.className = down ? "down" : "";
+    if (!down) {
+      var wide = sets.map(function (s) { return s.length > 1 ? 3 * P - 3 : hexed(s[0]) ? 29 : 20; }), gap = LINE.map(function (l, i) { return i < 4 ? 13 + l[3] * .3 : 0; }), sum = wide.concat(gap).reduce(function (a, b) { return a + b; }, 0), text = 136;
+      k = Math.min((W - 2 * pad) / (sum + 6), (end - top - text - 24) / (2 * P), 9); var x = pad, y = top + (end - top - text - 2 * P * k) / 2 + 2 * P * k;
+      sets.forEach(function (s, i) { var w = wide[i] * k; li[i].style.cssText = "left:" + x + "px;top:" + (y + 48) + "px;width:" + Math.min(208, i < 4 ? w + gap[i] * k - 12 : W - 8 - x) + "px";
+        s.forEach(function (t, q) { if (s.length > 1) stand(t, x + (10 + (q < 2 ? q : q - 2) * P) * k, y - (q < 2 ? P * k : 0), k); else stand(t, x + w / 2, y, k); }); x += w + gap[i] * k; });
+      set("--x", pad); set("--y", y + 23); set("--w", W - 2 * pad); set("--h", 1); return k;
+    }
+    var best = null; [2, 3].forEach(function (c) { // two or three abreast, whichever leaves the tiles bigger
+      var room = end - top - 16, tw = Math.max(132, Math.min(220, W * .36)), width = W - 2 * pad - 24 - tw - 24; li.forEach(function (l) { l.style.cssText = "width:" + tw + "px"; }); var th = li.map(function (l) { return l.offsetHeight; });
+      var tall = function (k) { return sets.map(function (s, i) { return Math.max(th[i], (s.length > 1 ? (Math.ceil(5 / c) - 1) * P + 20.3 : height(s[0])) * k); }); }, total = function (k) { return tall(k).reduce(function (a, b) { return a + b; }, 48); };
+      var k = Math.min(9, width / (c * P + 4.5)); while (k > 1.8 && total(k) > room) k -= .02; if (total(k) > room && c === 2) return; if (!best || k > best.k) best = { k: k, c: c, tw: tw, tall: tall(k), spare: Math.max(0, Math.min(room - total(k), 200)), used: total(k), room: room }; });
+    k = best.k; var yy = top + 8 + Math.max(0, best.room - best.used - best.spare) / 2, x0 = pad + 24 + best.tw + 24, y0 = yy, left = x0 + Math.max(0, (W - pad - x0 - (best.c * P + 4.5) * k) / 2) + 14.5 * k;
+    sets.forEach(function (s, i) { li[i].style.cssText = "left:" + (pad + 24) + "px;top:" + yy + "px;width:" + best.tw + "px"; if (i === 4) set("--h", yy - y0);
+      s.forEach(function (t, q) { stand(t, left + (q % best.c) * P * k, yy + (s.length > 1 ? (q / best.c | 0) * P * k + 20.3 * k : height(t) * k), k); }); yy += best.tall[i] + 12 + (LINE[i][3] * best.spare) / 110; });
+    set("--x", pad + 4); set("--y", y0 + 12); set("--w", 1); return k;
+  }
   function grid() { // rows like the maker's sheet: five and four, or three by three
     var narrow = W < H * 1.05, rows = narrow ? [3, 3, 3] : [5, 4], cols = rows[0], cw = narrow ? 32 : 34, pad = narrow ? 12 : 48, top = $("top").getBoundingClientRect().bottom + clamp(H * .04, 12, 32), n = 0;
     // a row is its tiles, standing on one line, and close under them their two lines of text. What is left goes between the rows, so that every name
@@ -282,21 +304,29 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var k = Math.max(1.5, Math.min((W - 2 * pad) / (cols * cw), (room - rows.length * text - (rows.length - 1) * tight) / sum, 9)), used = sum * k + rows.length * text;
     var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
     var air = clamp((room - used) / (rows.length - 1), 0, narrow ? 56 : 64), y = top + Math.max(0, room - used - (rows.length - 1) * air) / 2;
-    rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) { var t = T[n++]; t.px = W / 2 + (q - (c - 1) / 2) * col; t.py = y - (height(t) + 1.1) / 2 * k; t.k = k; } y += text + air; });
+    if (look === "time") k = times(top, H - foot + 16, narrow);
+    else rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) stand(T[n++], W / 2 + (q - (c - 1) / 2) * col, y, k); y += text + air; });
     var g = { x: 0, y: 0, f: FAR, d: FAR * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
     T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row
-      var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k, FAR); t.x = hit(t.px, t.py, FAR)[0]; t.y = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
+      var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k, FAR); t.gx = hit(t.px, t.py, FAR)[0]; t.gy = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
   }
   function stage() { // where the camera goes for the view we are in
     var g = grid();
     if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 56 : 80)) / 31);
-      g = { x: t.x, y: t.y, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
+      g = { x: t.gx, y: t.gy, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
     goal = g;
   }
   function captions() {
-    T.forEach(function (t, i) { var b = $("caps").children[i], w = 30 * t.k, h = height(t); b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - (h - 1.1) / 2 * t.k) + "px;width:" + w + "px;padding-top:" + (h * t.k + NEAR) + "px"; });
+    T.forEach(function (t, i) { var b = $("caps").children[i], w = (look === "time" && !hexed(t) ? 21 : 30) * t.k, h = height(t); b.style.cssText = "left:" + (t.px - w / 2) + "px;top:" + (t.py - (h - 1.1) / 2 * t.k) + "px;width:" + w + "px;" + (look === "time" ? "height:" + h * t.k + "px;overflow:hidden;" : "") + "padding-top:" + (h * t.k + NEAR) + "px"; });
   }
   T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<strong></strong><span></span>"; b.firstChild.textContent = t.name; b.lastChild.textContent = t.year; b.onclick = function () { open(i); }; $("caps").appendChild(b); });
+  LINE.forEach(function (l) { var li = document.createElement("li"), y = document.createElement("span"); y.textContent = l[0]; li.append(y, l[1]); $("years").append(li); });
+  // from the grid to the line and back: the words go, the tiles glide, the words come
+  var moving = 0;
+  function view2(v) { if (v === look) return; look = v; if (mode === "all") chosen = -1; var d = document.documentElement; Array.from($("look").children).forEach(function (b, i) { b.setAttribute("aria-pressed", (i === 1) === (v === "time")); });
+    clearTimeout(moving); var place = function () { d.dataset.look = v; stage(); captions(); }; if (mode !== "all" || still.matches) { place(); return; }
+    d.dataset.moving = ""; $("caps").inert = true; moving = setTimeout(function () { place(); wake(); moving = setTimeout(function () { d.style.setProperty("--wait", "0s"); delete d.dataset.moving; $("caps").inert = mode !== "all"; moving = setTimeout(function () { d.style.removeProperty("--wait"); }, 600); }, 620); }, 160); }
+  Array.from($("look").children).forEach(function (b, i) { b.onclick = function () { view2(i ? "time" : "tiles"); go("all"); }; });
   function put(id, text) { $(id).textContent = text; }
   function row(dl, k, v) { if (!v) return; var a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); }
   function link(text, href) { var a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text + " ↗"; return a; }
@@ -306,9 +336,6 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
       var f = document.createElement("figure"), m = new Image(p[1], p[2]), c = document.createElement("figcaption"), a = link((p[4] ? p[4] + ", " : "© ") + p[5], p[6]);
       m.decoding = "async"; m.alt = p[3]; m.src = window.PHOTO[p[0]]; f.className = p[2] > p[1] ? "tall" : ""; c.append(p[3], a); f.append(m, c); return f; }));
     $("seen").hidden = !$("photos").firstChild; $("who").hidden = !t.who; if (t.who) { $("who").firstChild.textContent = t.who[0]; $("who").lastChild.textContent = t.who[1]; } // who drew it: only where there is something to tell
-    $("line").replaceChildren.apply($("line"), LINE.map(function (l) { // the moments of this tile have a full dot; the others take you to theirs
-      var li = document.createElement("li"), here = l[2].indexOf(t.id) >= 0, b = document.createElement(here ? "div" : "button"), y = document.createElement("span"); y.textContent = l[0]; b.append(y, l[1]); if (here) li.className = "here"; else { b.type = "button"; b.onclick = function () { open(T.findIndex(function (o) { return o.id === l[2][0]; })); }; }
-      li.style.setProperty("--years", l[3]); li.append(b); return li; }));
     var dl = $("facts"); dl.replaceChildren(); row(dl, "Design", t.design); row(dl, "Made by", t.maker); row(dl, "Size", t.size); row(dl, "Weight", t.weight); row(dl, "Award", t.award); row(dl, "Where", t.see); row(dl, "Drawn from", t.drawn);
     $("colours").hidden = !t.colours || t.colours.length < 2; $("swatches").replaceChildren.apply($("swatches"), (t.colours || []).map(function (c) {
       var b = document.createElement("button"); b.type = "button"; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.setAttribute("aria-pressed", t.want === c[1] || String(t.want) === String(c[1])); b.style.setProperty("--c", "rgb(" + c[1].map(function (v) { return Math.round(Math.pow(v, 1 / 2.2) * 255); }) + ")");
@@ -318,23 +345,23 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   }
   function go(m, i, quiet) {
     var from = mode; mode = m; if (i !== undefined) { if (from === "one" && m === "one" && i !== chosen) jump = true; chosen = i; } if (m !== "one") jump = false; document.documentElement.dataset.view = m; var t = T[chosen];
-    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : "All tiles");
+    $("caps").inert = $("end").inert = m !== "all"; $("sheet").inert = m !== "one"; $("one").inert = m !== "one"; $("street").inert = m !== "street"; $("back").hidden = m === "all"; put("backTo", m === "street" ? t.name : look === "time" ? "Timeline" : "All tiles");
     if (m === "one") { lightAt(goalMin); fill(t); $("sheet").scrollTop = 0; goal.held = 0; t.goal = t.yaw; }
     if (m === "street") { lay(t.type); upload(); save(); view.x = aim.x = 0; view.y = aim.y = 0; close = 1; pouring = false; level = wet = over = drops = 0; $("rain").setAttribute("aria-pressed", false); put("hint", t.type < OLD ? "Tap a tile to swap it for another of 1907" : "Tap a tile to turn it"); rail(); }
     if (from === "street" || m === "street") { cv.classList.remove("in"); void cv.offsetWidth; cv.classList.add("in"); stage(); V = Object.assign({}, goal); T.forEach(function (x, k) { x.show = m === "one" && k !== chosen ? 0 : 1; }); }
-    stage(); if (!quiet) { var h = "#" + (m === "all" ? "" : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
+    stage(); captions(); if (!quiet) { var h = "#" + (m === "all" ? (look === "time" ? "timeline" : "") : t.id + (m === "street" ? "/street" : "")); try { if (location.hash !== h && (h !== "#" || location.hash)) history[from === "all" ? "pushState" : "replaceState"](null, "", h === "#" ? location.pathname + location.search : h); } catch (e) {} }
     wake();
   }
   function open(i) { go("one", (i + T.length) % T.length); $("name").focus({ preventScroll: true }); }
   function shut() { if (mode === "street") go("one"); else { go("all"); $("caps").children[chosen].focus({ preventScroll: true }); } }
   $("back").onclick = shut; $("prev").onclick = function () { open(chosen - 1); }; $("next").onclick = function () { open(chosen + 1); }; $("lay").onclick = function () { go("street"); };
   addEventListener("keydown", function (e) { if (e.key === "Escape" && mode !== "all") shut(); });
-  function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
+  function read() { var h = location.hash.slice(1).split("/"), i = T.findIndex(function (t) { return t.id === h[0]; }); if (i < 0) { view2(h[0] === "timeline" ? "time" : "tiles"); if (mode !== "all") go("all", undefined, true); } else go(h[1] === "street" ? "street" : "one", i, true); }
   addEventListener("popstate", read);
 
   /* ---------- the street ---------- */
   var view = { x: 0, y: 0, d: 0 }, aim = { x: 0, y: 0 }, close = 1, TILT = 36 * R, eye, cam;
-  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); if (!sized) { V = Object.assign({}, goal); sized = 1; } rail(); wake(); }
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; view.d = clamp(W < H ? 178 : 270, 100, 400); stage(); captions(); T.forEach(function (t) { t.x = t.gx; t.y = t.gy; t.vel = {}; }); if (!sized) { V = Object.assign({}, goal); sized = 1; } rail(); wake(); }
   var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
@@ -413,17 +440,23 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function wake() { awake = performance.now() + 400; if (!req) req = requestAnimationFrame(frame); }
   function near(a, b) { return Math.abs(a - b); }
   var jump = false; // from one tile to another: the old one goes, the camera changes place unseen, the new one comes
-  function settle(dt) { // the table: everything glides to its place, in turns. Opening: the other tiles go, then the camera comes close. Closing: the camera goes back, then the others return
-    var rate = function (v) { return still.matches ? 1 : 1 - Math.exp(-dt * v); }, e = rate(6.5), f = rate(14), one = mode === "one", rest = 0;
-    var others = T.reduce(function (m, t, i) { return i === chosen ? m : Math.max(m, t.show); }, 0), wait = one && others > .03;
+  // Everything that glides hangs from a spring without bounce: it leaves slowly and arrives slowly. o.vel keeps the speeds; w is how stiff it is, and it takes about 6 / w seconds
+  function glide(o, k, to, w, dt) { var s = o.vel || (o.vel = {}), v = s[k] || 0, x = o[k] - to, m = (v + w * x) * dt, e = Math.exp(-w * dt); if (still.matches) { o[k] = to; s[k] = 0; } else { o[k] = to + (x + m) * e; s[k] = (v - w * m) * e; } return near(o[k], to); }
+  function settle(dt) { // the table: everything goes to its place, in turns. Opening: the other tiles go, then the camera comes close. Closing: the camera goes back, then the others return
+    var rate = function (v) { return still.matches ? 1 : 1 - Math.exp(-dt * v); }, f = rate(14), w = 8, one = mode === "one", rest = 0;
+    var others = T.reduce(function (m, t, i) { return i === chosen ? m : Math.max(m, t.show); }, 0), wait = one && others > (jump ? .03 : .2);
     if (jump && !wait) { V = Object.assign({}, goal); jump = false; }
-    var c = wait ? 0 : rate(8), back = one || near(Math.log(goal.f / goal.d), Math.log(V.f / V.d)) < .05;
-    ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * c; });
-    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * c); V.f *= Math.exp(Math.log(goal.f / V.f) * c); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : c);
-    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f; var full = one ? 1 : 0; rest += near(full, pool) * 10; pool += (full - pool) * c; // nine shadows together stain the table: in the collection only the contact stays
-    T.forEach(function (t, i) { var mine = i === chosen, end = one && !mine ? 0 : 1, to = mine ? (jump ? 0 : 1) : one || !back ? 0 : 1; rest += near(end, t.show) * 10; t.show += (to - t.show) * (to ? rate(9) : rate(24)); if (near(to, t.show) < .004) t.show = to;
-      var g = mine && one ? t.goal : t.yaw; if (!mine || !one) { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (mine && one ? f : e);
-      for (var k = 0; k < 3; k++) { rest += near(t.want[k], t.tint[k]) * 40; t.tint[k] += (t.want[k] - t.tint[k]) * e; } });
+    if (!wait) { V.zoom = Math.log(V.d); V.lens = Math.log(V.f);
+      rest += glide(V, "x", goal.x, w, dt) + glide(V, "y", goal.y, w, dt) + (glide(V, "sx", goal.sx, w, dt) + glide(V, "sy", goal.sy, w, dt)) * 60 + glide(V, "zoom", Math.log(goal.d), w, dt) * 40 + glide(V, "lens", Math.log(goal.f), w, dt) * 40;
+      if (goal.held) { rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * f; V.vel.pitch = 0; } else rest += glide(V, "pitch", goal.pitch, w, dt) * 40;
+      rest += glide(P1, "pool", one ? 1 : 0, w, dt) * 10; V.d = Math.exp(V.zoom); V.f = Math.exp(V.lens); } else rest = 1; // nine shadows together stain the table: in the collection only the contact stays
+    // from the grid to the line their paths cross: they fade while they travel, and come back as they arrive
+    var far = T.reduce(function (m, t) { return Math.max(m, near(t.x, t.gx) + near(t.y, t.gy)); }, 0), back = one || near(Math.log(goal.f / goal.d), Math.log(V.f / V.d)) < (chosen < 0 ? .4 : .12) && far < 34;
+    ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f;
+    T.forEach(function (t, i) { var mine = i === chosen, to = mine ? (jump ? 0 : 1) : one || !back ? 0 : 1; rest += (glide(t, "show", to, to ? 9 : 20, dt) + near(to, one && !mine ? 0 : 1)) * 10; if (near(to, t.show) < .004) t.show = to;
+      rest += glide(t, "x", t.gx, w, dt) + glide(t, "y", t.gy, w, dt);
+      if (mine && one) { rest += near(t.goal, t.turn) * 40; t.turn += (t.goal - t.turn) * f; t.vel.turn = 0; } else { t.turn -= Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; rest += glide(t, "turn", t.yaw, w, dt) * 40; }
+      for (var k = 0; k < 3; k++) { rest += near(t.want[k], t.tint[k]) * 40; t.tint[k] += (t.want[k] - t.tint[k]) * rate(6.5); } });
     return rest;
   }
   var crisp = false;
@@ -444,7 +477,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     camera(V.x, V.y, V.d, V.pitch); common(P, V.f); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
-    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.98 * pow, 1.93 * pow * (1 - .1 * lamp.low), 1.84 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .48, .483, .487); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, pool);
+    var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.98 * pow, 1.93 * pow * (1 - .1 * lamp.low), 1.84 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .48, .483, .487); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, P1.pool);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
@@ -462,6 +495,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     if (mode === "street") { if ("minute" in s) { minute = goalMin = s.minute; rail(); } level = s.level || 0; wet = s.wet || 0; over = s.over || 0; drops = s.drops || 0; if (s.close) close = s.close; view.x = aim.x = s.x || 0; view.y = aim.y = s.y || 0; streetCamera(); draw(s.now || performance.now()); }
     else { if ("pitch" in s) { goal.pitch = s.pitch; } if ("turn" in s) T[chosen].goal = T[chosen].yaw + s.turn; if (s.lamp) Object.assign(lampGoal, s.lamp); for (var k = 0; k < 200; k++) settle(.05); crisp = true; drawTable(); }
   } };
-  addEventListener("resize", size); size(); read(); if (mode === "all") { document.documentElement.dataset.view = "all"; go("all", undefined, true); } else { V = Object.assign({}, goal); }
+  addEventListener("resize", size); size(); read(); if (document.fonts) document.fonts.ready.then(size); // the letters change the height of the header, and with it where the tiles go
+  if (mode === "all") { document.documentElement.dataset.view = "all"; go("all", undefined, true); } else { V = Object.assign({}, goal); }
   window.PANOT.ready = true; cv.classList.add("in");
 })();

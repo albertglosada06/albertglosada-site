@@ -2,7 +2,7 @@
 @font-face{font-family:"Geist Mono";src:url("https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Serif";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2");font-weight:400;font-display:swap}
 /* Tokens copied from css/site-components.css: this page lives outside the site, so it cannot inherit them. */
-:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--surface-subtle:#f5f5f3;--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--radius-card:12px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--type-display:64px;--type-display-lh:68px;--type-body:16px;--type-body-lh:26px;--type-label:16px;--type-label-lh:24px;--mono:400 var(--type-label)/var(--type-label-lh) "Geist Mono",ui-monospace,monospace;--focus-width:2px;--focus-offset:2px;--focus-color:#111}
+:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--surface-subtle:#f5f5f3;--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--radius-btn:8px;--radius-card:12px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--type-display:64px;--type-display-lh:68px;--type-body:16px;--type-body-lh:26px;--type-label:16px;--type-label-lh:24px;--mono:400 var(--type-label)/var(--type-label-lh) "Geist Mono",ui-monospace,monospace;--focus-width:2px;--focus-offset:2px;--focus-color:#111}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--surface-subtle);color:var(--ink);font:400 var(--type-body)/var(--type-body-lh) "Geist Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -19,15 +19,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #top{position:fixed;left:0;right:0;top:0;padding:max(var(--space-5),env(safe-area-inset-top)) var(--space-6) 0;pointer-events:none;z-index:2}
 #top button{pointer-events:auto}
 h1{margin:0;color:var(--ink);font:400 var(--type-display)/var(--type-display-lh) "Geist Serif","Times New Roman",serif;letter-spacing:-.02em}
-#title{display:grid;grid-template-columns:1fr min(424px,36vw);align-items:end}#title p{margin:0 0 7px;text-wrap:pretty}
+#title{display:grid;grid-template-columns:1fr min(424px,36vw) auto;column-gap:var(--space-7);align-items:end}#title p{margin:0 0 7px;text-wrap:pretty}
+/* the two ways of seeing the collection: the one you are in is in ink */
+#look{grid-column:-2/-1;display:flex;gap:var(--space-5);margin-bottom:-3px}#look button{height:44px;padding:0 6px;margin:0 -6px;color:var(--muted);font-size:var(--type-label);line-height:var(--type-label-lh);transition:color .2s}#look [aria-pressed=true]{color:var(--ink)}
 #back{position:absolute;left:calc(var(--space-6) - 12px);top:max(var(--space-5),env(safe-area-inset-top));height:40px;padding:0 var(--space-3);border-radius:var(--radius-btn);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);transition:background-color .15s}
 /* the collection: one button over each tile, its name under it */
 /* one thing after another, so nothing overlaps: what leaves goes at once; what comes waits for the tile to arrive (settle() in panot.js) */
-#caps,#sheet,#one,#street,#title,#end{transition:opacity .35s var(--ease-out) .35s}#caps,#title,#end{transition-delay:.5s}#back{animation:come .3s var(--ease-out) .3s both}@keyframes come{from{opacity:0}}
+#caps,#years,#sheet,#one,#street,#title,#end{transition:opacity .5s var(--ease-in-out) .4s}#caps,#years,#title,#end{transition-delay:.55s}#back{animation:come .5s var(--ease-in-out) .4s both}@keyframes come{from{opacity:0}}
 #caps button{position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;border-radius:var(--radius-card);text-align:center}
 #caps strong{white-space:nowrap;color:var(--ink);font-weight:400;font-size:var(--type-label);line-height:var(--type-label-lh)}
 #caps span{color:var(--muted);font:var(--mono)}
-html:not([data-view=all]) :is(#caps,#title,#end),html:not([data-view=one]) :is(#sheet,#one),html:not([data-view=street]) #street{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
+html:not([data-view=all]) :is(#caps,#years,#title,#end),html:not([data-view=one]) :is(#sheet,#one),html:not([data-view=street]) #street{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+/* the timeline: its places are set in times() in panot.js. While the tiles glide from one view to the other there are no words */
+#years{position:fixed;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+#years li{position:absolute;color:var(--ink);text-wrap:balance}#years span{display:block;color:var(--muted);font:var(--mono)}
+#years::before{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);background:var(--line-strong)}
+#years li::before{content:"";position:absolute;left:0;top:-29px;width:9px;height:9px;border-radius:50%;background:var(--ink)}#years.down li::before{left:-24px;top:8px}
+html[data-look=tiles] #years{visibility:hidden}html[data-look=time] #caps button>*{opacity:0}[data-moving] :is(#caps,#years){opacity:0;transition:opacity .2s}html:not([data-moving])[data-view=all] :is(#caps,#years){transition-delay:var(--wait,.55s)}
 /* the closing shared by every page of Labs (closing.js is a copy of shared/closing.js in albertglosada-labs) */
 #end{position:fixed;left:var(--space-6);right:var(--space-6);bottom:0}#sheet site-closing{margin-top:var(--space-7)}
 /* one tile */
@@ -44,10 +52,6 @@ h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-di
 #lay{margin-top:var(--space-6)}#who p{margin:0;text-wrap:pretty}
 h3{margin:var(--space-8) 0 var(--space-4);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
 /* the timeline: the empty stretches are the years in between, to scale (1.5px a year) */
-#line{list-style:none;margin:0;padding:0}#line li{position:relative;padding:0 0 calc(var(--space-2) + var(--years)*1.5px) var(--space-5)}
-#line li::before{content:"";position:absolute;left:4px;top:13px;bottom:-13px;width:1px;background:var(--line-strong)}#line li:last-child::before{display:none}
-#line li::after{content:"";position:absolute;box-sizing:border-box;left:0;top:9px;width:9px;height:9px;border:1px solid var(--muted);border-radius:50%;background:var(--surface-subtle)}#line .here::after{border-color:var(--ink);background:var(--ink)}
-#line li>*{padding:0;display:grid;grid-template-columns:72px 1fr;width:100%;min-height:44px;align-items:start;text-align:left;text-wrap:pretty}#line span{color:var(--muted);font:var(--mono);line-height:var(--type-body-lh)}
 dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-body);line-height:var(--type-body-lh)}
 dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{color:var(--muted)}dd{color:var(--ink)}
 .dark{height:40px;padding:0 var(--space-4);border-radius:var(--radius-btn);background:var(--ink);color:var(--on-dark);font:500 var(--type-label)/var(--type-label-lh) "Geist Sans",system-ui,sans-serif;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transition:background-color .15s,transform .15s var(--ease-out)}
@@ -87,14 +91,16 @@ dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{colo
 #rail input{position:absolute;inset:-2px 0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #rail:has(input:focus-visible){outline:var(--focus-width) solid #fff;outline-offset:var(--focus-offset);border-radius:4px}
 #clock{width:52px;font:var(--mono);color:var(--on-dark-text);text-align:right}
-@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#line button:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
+@media(hover:hover){#back:hover,#turnpage button:hover{background:rgba(0,0,0,.05)}[data-view=street] #back:hover{background:var(--ink-hover)}.dark:hover{background:var(--ink-hover)}#links a:hover,#photos a:hover{text-decoration:underline;text-underline-offset:3px}#bar button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.08);color:var(--on-dark)}#look button:hover{color:var(--ink)}#caps button:hover strong{text-decoration:underline;text-underline-offset:3px}}
 @media(pointer:coarse){#back,.dark,#bar button{height:44px}}
 /* phones, and any window taller than wide: the tile above, its page below */
 @media(max-width:759px),(max-aspect-ratio:9/10){
-  #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{display:block}#title p{margin:var(--space-2) 0 0}
+  #top{padding:max(var(--space-4),env(safe-area-inset-top)) var(--space-4) 0}h1,h2{font-size:48px;line-height:52px}#year{margin-top:var(--space-2)}#lead{margin-top:var(--space-6)}h3{margin-top:var(--space-7)}#title{grid-template-columns:1fr auto}#title p{grid-area:2/1/3/3;margin:var(--space-2) 0 0}#look{gap:var(--space-4)}
   #end{left:var(--space-4);right:var(--space-4)}#back{left:var(--space-1);top:max(var(--space-2),env(safe-area-inset-top))}[data-view=street] #back{left:var(--space-4);top:max(var(--space-4),env(safe-area-inset-top))}
   #sheet{left:0;top:46%;width:auto;padding:var(--space-5) var(--space-4) 0;border-top:1px solid var(--line);background:var(--surface-subtle)}
   #one{right:0;bottom:54%;height:44px}
   #street{padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}#bar{width:100%;max-width:400px}#rail{flex:1}
 }
+/* the smallest phones, and phones on their side: the line needs the whole window */
+@media(max-height:620px) and (max-aspect-ratio:9/10),(max-height:480px){[data-look=time] :is(#title p,#end){display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
