@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-23 | dist/labs.min.js (site BODY, line "LABS") | b4208666e84c435d60e23d68456dec30585de397 | "Play in 3D" on /labs opens in the same tab (Super opened the subdomain in a new one). The CSS stays at d0399941. |
 | 2026-12-23 | dist/labs.min.css (site HEAD, block "LABS") and dist/labs.min.js (site BODY, line "LABS"), which loads dist/labs-play.min.js | d0399941cc4d713debdd73cc5d01c98c1e7c747e | Rows of /labs (Albert's OK on a preview): each has its own button under the text instead of a linked title ("See it in place", "Play in 3D", "Read it as an agent"). The bricks row is a silent 13 s loop of the Sagrada Familia being built (Notion video, poster and caption) that leads to bricks.albertglosada.com; the flat draggable bricks leave /labs. Were 8c95118c. |
 | 2026-12-23 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | d0399941cc4d713debdd73cc5d01c98c1e7c747e | "Play in 3D" on the About board (Albert's OK): a tonal button 6 x 2 studs wide at the right, linking to bricks.albertglosada.com; no brick starts or lands on it. Was 179bc6c0. |
 | 2026-12-23 | dist/labs.min.css (site HEAD, block "LABS") and dist/labs.min.js (site BODY, line "LABS"), which loads dist/labs-play.min.js | 8c95118c946aff5daf5a9e929adfefbd2d96e6d2 | Sky card of /labs (Albert): the skyline is two flat, solid silhouettes, hills and town, with nothing showing through; Tibidabo stands on a terrace on a rounded summit. Was adc0e231. |
