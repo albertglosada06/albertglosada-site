@@ -70,7 +70,9 @@ h2{margin:0 0 0 -2px;color:var(--ink);font:400 var(--type-display)/var(--type-di
 #photos img{display:block;width:100%;height:auto;background:var(--line)}
 #photos figcaption{margin-top:var(--space-2);color:var(--ink);font-size:var(--type-label);line-height:var(--type-label-lh);text-wrap:pretty}#photos a{display:block;color:var(--muted);text-decoration:none}
 #lay{margin-top:var(--space-6)}#who p,#note p{margin:0;text-wrap:pretty}
-h3{margin:var(--space-8) 0 var(--space-4);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
+h3{margin:var(--space-8) 0 var(--space-2);color:var(--ink);font-weight:500;font-size:var(--type-label);line-height:var(--type-label-lh)}
+/* the letters bring their own air above them, a photo, a swatch or a ruled list does not: 8px over text looks like 16px over those */
+h3+:not(p){margin-top:var(--space-4)}
 /* the timeline: the empty stretches are the years in between, to scale (1.5px a year) */
 dl{display:grid;grid-template-columns:104px 1fr;margin:0;font-size:var(--type-body);line-height:var(--type-body-lh)}
 dt,dd{margin:0;padding:var(--space-2) 0;border-top:1px solid var(--line)}dt{color:var(--muted)}dd{color:var(--ink)}
