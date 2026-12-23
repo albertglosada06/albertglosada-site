@@ -268,7 +268,8 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   /* ---------- the collection ---------- */
   var T = window.TILES, mode = "all", chosen = -1, hexed = function (t) { return t.type >= HEX; };
   T.forEach(function (t) { t.yaw = hexed(t) ? Math.PI / 6 : 0; t.turn = t.goal = t.yaw; t.show = 1; t.tint = t.want = (t.colours ? t.colours[0][1] : TINT.old).slice(); });
-  var pool = 0, FOV = 3.6, W, H, D, V = { x: 0, y: 0, d: 900, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
+  // f is the lens. The collection is seen from very far with a very long one, so the nine tiles are all seen from the same side; one tile, and the street, from close by
+  var pool = 0, FOV = 3.6, FAR = 40, W, H, D, V = { x: 0, y: 0, f: FAR, d: 9000, pitch: 0, sx: 0, sy: 0 }, goal = Object.assign({}, V), lamp = { az: 140, el: 34, low: 0 }, lampGoal = { az: 140, el: 34, low: 0 }; // low: 0 white light, 1 the warm light of a sun near the horizon
   function phone() { return W < 760 || W < H * .9; }
   var NEAR = 8; // from a tile to its name
   function height(t) { return (hexed(t) ? 24 : 19.2) + 1.1; } // what a tile takes on screen, in cm: its top seen from 16 degrees and a bit of its front
@@ -282,14 +283,14 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     var col = Math.min((W - 2 * pad) / cols, Math.max(cw * k * 1.25, 100)); // short windows make small tiles: the columns still leave room for the names
     var air = clamp((room - used) / (rows.length - 1), 0, narrow ? 56 : 64), y = top + Math.max(0, room - used - (rows.length - 1) * air) / 2;
     rows.forEach(function (c, r) { y += tall[r] * k; for (var q = 0; q < c; q++) { var t = T[n++]; t.px = W / 2 + (q - (c - 1) / 2) * col; t.py = y - (height(t) + 1.1) / 2 * k; t.k = k; } y += text + air; });
-    var g = { x: 0, y: 0, d: FOV * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
-    T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row: with perspective, rows near the eye would reach their names
-      var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k); t.x = hit(t.px, t.py)[0]; t.y = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
+    var g = { x: 0, y: 0, f: FAR, d: FAR * Math.min(W, H) / (2 * k), pitch: tilt, sx: 0, sy: 0 }; camera(0, 0, g.d, tilt); 
+    T.forEach(function (t) { // its front edge, 4 cm below its top, falls exactly on the line of the row
+      var low = hit(t.px, t.py + (height(t) + 1.1) / 2 * t.k, FAR); t.x = hit(t.px, t.py, FAR)[0]; t.y = eye[1] + (low[1] - eye[1]) * (eye[2] + 4) / eye[2] + (hexed(t) ? AP : SQ / 2); }); return g;
   }
   function stage() { // where the camera goes for the view we are in
     var g = grid();
     if (mode === "one") { var t = T[chosen], ph = phone(), m = Math.min(W, H), bw = ph ? W : W - $("sheet").offsetWidth, bh = ph ? H * .46 : H, span = Math.min(bw / 40, (bh - (ph ? 56 : 80)) / 31);
-      g = { x: t.x, y: t.y, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
+      g = { x: t.x, y: t.y, f: FOV, d: FOV * m / (2 * span), pitch: goal.held ? goal.pitch : 38 * R, sx: (bw - W) / m, sy: ph ? (H - bh) / m - 24 / m : 0, held: goal.held }; }
     goal = g;
   }
   function captions() {
@@ -334,7 +335,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   var sized = 0;
   function camera(x, y, d, tilt) { var c = Math.cos(tilt), s = Math.sin(tilt); eye = [x, y - s * d, c * d]; cam = [1, 0, 0, 0, c, s, 0, -s, c]; } // right, up, back
   function streetCamera() { camera(view.x, view.y, view.d * close, TILT); }
-  function hit(px, py) { var m = Math.min(W, H), x = (px * 2 - W) / m, y = (H - py * 2) / m, r = [x, cam[4] * y - cam[7] * FOV, cam[5] * y - cam[8] * FOV]; if (r[2] > -.01) return null; var t = -eye[2] / r[2]; return [eye[0] + r[0] * t, eye[1] + r[1] * t]; }
+  function hit(px, py, f) { f = f || FOV; var m = Math.min(W, H), x = (px * 2 - W) / m, y = (H - py * 2) / m, r = [x, cam[4] * y - cam[7] * f, cam[5] * y - cam[8] * f]; if (r[2] > -.01) return null; var t = -eye[2] / r[2]; return [eye[0] + r[0] * t, eye[1] + r[1] * t]; }
   function bound() { aim.x = clamp(aim.x, -520, 520); aim.y = clamp(aim.y, -520, 520); }
 
   /* ---------- hands ---------- */
@@ -411,7 +412,7 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
   function settle(dt) { // the table: everything glides to its place
     var e = still.matches ? 1 : 1 - Math.exp(-dt * 6.5), f = still.matches ? 1 : 1 - Math.exp(-dt * 14), rest = 0;
     ["x", "y", "sx", "sy"].forEach(function (k) { rest += near(goal[k], V[k]) * (k[0] === "s" ? 60 : 1); V[k] += (goal[k] - V[k]) * e; });
-    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
+    rest += near(Math.log(goal.d / V.d), 0) * 40; V.d *= Math.exp(Math.log(goal.d / V.d) * e); V.f *= Math.exp(Math.log(goal.f / V.f) * e); rest += near(goal.pitch, V.pitch) * 40; V.pitch += (goal.pitch - V.pitch) * (goal.held ? f : e);
     ["az", "el"].forEach(function (k) { rest += near(lampGoal[k], lamp[k]) * .3; lamp[k] += (lampGoal[k] - lamp[k]) * f; }); lamp.low += (lampGoal.low - lamp.low) * f; var full = mode === "all" ? 0 : 1; rest += near(full, pool) * 10; pool += (full - pool) * e; // nine shadows together stain the table: in the collection only the contact stays
     T.forEach(function (t, i) { var to = mode === "one" && i !== chosen ? 0 : 1; rest += near(to, t.show) * 10; t.show += (to - t.show) * (to ? e : f); if (near(to, t.show) < .004) t.show = to;
       var g = i === chosen && mode === "one" ? t.goal : t.yaw; if (i !== chosen || mode !== "one") { var w = Math.round((t.turn - t.yaw) / (Math.PI * 2)) * Math.PI * 2; t.turn -= w; } rest += near(g, t.turn) * 40; t.turn += (g - t.turn) * (i === chosen && mode === "one" ? f : e);
@@ -431,9 +432,9 @@ void main(){ vec3 c=vec3(0.); for(int y=0;y<aa;y++) for(int x=0;x<aa;x++) c+=sha
     draw(now);
     if (pouring || wet > 0 || over > .004 || acts.length || fingers.size || now < awake || Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > .02) req = requestAnimationFrame(frame);
   }
-  function common(U) { gl.useProgram(U.prog); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform3fv(U.eye, eye); gl.uniformMatrix3fv(U.cam, false, cam); gl.uniform1f(U.zoom, FOV); }
+  function common(U, f) { gl.useProgram(U.prog); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform3fv(U.eye, eye); gl.uniformMatrix3fv(U.cam, false, cam); gl.uniform1f(U.zoom, f || FOV); }
   function drawTable() {
-    camera(V.x, V.y, V.d, V.pitch); common(P); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
+    camera(V.x, V.y, V.d, V.pitch); common(P, V.f); gl.uniform2f(P.shift, V.sx, V.sy); var by = [];
     T.forEach(function (t) { by[t.type] = t; }); gl.uniform4fv(P.at, by.reduce(function (a, t) { return a.concat([t.x, t.y, hexed(t) ? 1 : 0, t.turn]); }, []));
     gl.uniform3fv(P.tint, by.reduce(function (a, t) { return a.concat(t.tint); }, [])); gl.uniform1fv(P.show, by.map(function (t) { return t.show; })); gl.uniform1f(P.detail, mode === "one" ? 26 : 12); gl.uniform1i(P.aa, crisp ? 2 : 1);
     var a = lamp.az * R, l = lamp.el * R; gl.uniform3f(P.sunDir, Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)); var pow = clamp(.559 / Math.sin(l), .8, 1.7); gl.uniform3f(P.sunCol, 1.98 * pow, 1.93 * pow * (1 - .1 * lamp.low), 1.84 * pow * (1 - .3 * lamp.low)); gl.uniform3f(P.amb, .48, .483, .487); gl.uniform3f(P.ground, .961, .961, .953); gl.uniform1f(P.pool, pool);
