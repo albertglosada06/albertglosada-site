@@ -39,7 +39,7 @@ html:not([data-view=all]) :is(#caps,#years,#title,#end),html:not([data-view=one]
 #years{position:fixed;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 #years li{position:absolute;color:var(--ink);text-wrap:balance}#years span{display:block;color:var(--muted);font:var(--mono)}
 #years::before{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);background:var(--line-strong)}
-#years:not(.down) li{text-align:center}#years li::before{content:"";position:absolute;left:calc(50% - 4.5px);top:-29px;width:9px;height:9px;border-radius:50%;background:var(--ink)}#years.down li::before{left:-24px;top:8px}
+#years:not(.down) li{text-align:center}#years li::before{content:"";position:absolute;left:calc(50% - 4.5px);top:-29px;width:9px;height:9px;border-radius:50%;background:var(--ink)}#years.down li::before{left:-28px;top:calc(50% - 4.5px)}
 /* it grows with the years: see reach() in panot.js */
 #veils{display:none}#veils i{position:fixed;background:var(--surface-subtle);pointer-events:none}[data-grow] #veils{display:block}
 [data-grow] #years::before{animation:reach 2.8s cubic-bezier(.37,0,.63,1) both;transform-origin:0 0}@keyframes reach{from{transform:scale(0,1)}}[data-grow] #years.down::before{animation-name:reach-down}@keyframes reach-down{from{transform:scale(1,0)}}
