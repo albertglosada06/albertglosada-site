@@ -1,7 +1,7 @@
-/* Labs, playable piece · albertglosada.com/labs
+/* Labs, playable piece · albertglosada.com/lab
    The Barcelona sky can be used inside its own row (day / night switch, specks that make way for the pointer, a shooting
    star on click at night). A smaller, self-contained version of js/footer-sky.js, which is tied to the closing of its page.
-   js/labs.js loads this file only on /labs and calls __agLabsPlay.sky(host), where host is an empty box of the piece's
+   js/labs.js loads this file only on /lab and calls __agLabsPlay.sky(host), where host is an empty box of the piece's
    size. It returns nothing and stops by itself when its box leaves the page.
    Reduced motion: a still sky, instant switch. It sleeps off screen. Styles in css/labs.css. */
 (function () {

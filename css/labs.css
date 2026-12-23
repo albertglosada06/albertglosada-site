@@ -1,4 +1,4 @@
-/* Labs · albertglosada.com/labs (22 Dec 2026)
+/* Labs · albertglosada.com/lab (22 Dec 2026)
    All content lives in the Notion page "Labs". The gesture is one callout per experiment:
      default callout = image(s), H2, one paragraph (question in bold, then what was learned), one grey line with date and tools.
      A video next to the image plays as a silent loop, with the image as its first frame. A paragraph that is only a link is the row's button.
@@ -9,7 +9,7 @@
    :not(#a):not(#b) only adds weight: the site style is full of !important rules on Notion classes. */
 @font-face{font-family:"Geist Pixel";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");font-display:swap}
 
-main.page__labs:not(#a):not(#b){
+main:is(.page__lab,.page__labs):not(#a):not(#b){
   max-width:none!important;width:100%!important;padding:0!important;margin:0!important;overflow-x:clip;background:#fff;
   & :is(.notion-header,.notion-heading__anchor,.site-footer,.notion-callout__icon,.notion-callout__content>.notion-semantic-string:empty,.notion-root>.notion-text:empty){display:none!important}
 
