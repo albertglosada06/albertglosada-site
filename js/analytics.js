@@ -21,15 +21,16 @@
     if (!payload || !payload.url) return payload;
     var url = new URL(payload.url, location.href), path = url.pathname, labels = new URLSearchParams();
     if (sub) {
-      var view = url.hash.slice(1);
+      var view = url.hash.slice(1).split("/"); // "#tenth/<drawing>/street": what a visitor draws is never sent
       path = "/lab/" + sub + (path === "/" ? "" : path.replace(/\/$/, ""));
-      if (/^[a-z0-9-]{1,30}(\/[a-z0-9-]{1,30})?$/.test(view)) path += "/" + view; // a longer one is data, not a view
+      if (/^[a-z0-9-]{1,30}$/.test(view[0])) path += "/" + view[0] + (view.length > 1 && view[view.length - 1] === "street" ? "/street" : "");
     }
     url.searchParams.forEach(function (value, key) { if (/^utm_/.test(key)) labels.set(key, value); });
     if (!payload.name) { // a page view: the same page twice in a row is one
       if (path === last) return false;
       last = path;
     }
+    if (payload.referrer) payload.referrer = payload.referrer.split("#")[0];
     var query = labels.toString();
     payload.url = path + (query ? "?" + query : "");
     return payload;
