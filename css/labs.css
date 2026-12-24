@@ -41,6 +41,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   /* a row can bring its own phone picture: a first image with the caption "Phone" in Notion (its alt). Only one of the two shows. */
   & .notion-callout__content:has(img[alt="Phone"]) .notion-image{grid-area:1/2/-1/-1;border-radius:var(--radius-card,12px)!important}
   & .notion-callout__content:has(img[alt="Phone"]) .notion-image::after{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+  & .notion-callout__content:has(img[alt="Phone"]) .notion-image img{object-position:center}
   & .notion-image:has(img[alt="Phone"]){display:none!important}
   & .notion-image:has(img[alt="Phone"]) figcaption{display:none!important}
   & .ag-labs-open{cursor:pointer}
