@@ -27,6 +27,7 @@
     pause: "M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z",
     play: "M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"
   };
+  var TALL = matchMedia("(max-width:768px),(min-width:901px)"); // where the picture captioned "Phone" fits better: the same widths as in the CSS
   var still = matchMedia("(prefers-reduced-motion:reduce)"), data = null, drawings = {};
 
   function el(tag, cls, parent, text) {
@@ -76,12 +77,12 @@
     var stage = el("div", "ag-hl-stage", box), wrap = el("div", "ag-hl-names", box), list = el("ul", "", wrap);
     var rows = d.items.map(function (it) {
       var r = { item: it, li: el("li", "", list), piece: el(it.href ? "a" : "div", "ag-hl-piece", stage) };
-      if (it.href) { r.piece.href = it.href; r.piece.tabIndex = -1; r.piece.setAttribute("aria-hidden", "true"); } // the link in the text is the one for keyboards and screen readers
+      if (it.href) { out(r.piece, it.href); r.piece.tabIndex = -1; r.piece.setAttribute("aria-hidden", "true"); } // the link in the text is the one for keyboards and screen readers
       r.btn = el("button", "ag-hl-row", r.li); r.btn.type = "button";
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
       r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, it.text);
-      if (it.href) el("a", "ag-hl-go", r.text, it.label).href = it.href;
+      if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label); out(go, it.href); el("span", "", go, "\u2197").setAttribute("aria-hidden", "true"); }
       var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
       if (it.video) {
         r.piece.classList.add("ag-hl-loose");
@@ -90,17 +91,25 @@
         r.video.preload = "none"; r.video.src = it.video;
         r.from = START[(/([^/]+)\.\w+$/.exec(it.video) || [])[1]] || 0;
       }
-      var pic = el("picture", "", host), src = it.phone && el("source", "", pic);
-      if (src) { src.media = "(max-width:768px),(min-width:901px)"; src.srcset = it.phone; r.piece.classList.add("has-phone"); }
-      var img = el("img", "", pic); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
-      if (!it.video) [it.img, it.phone].forEach(function (u) { draw(r, host, u); });
+      var img = el("img", "", host); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt;
+      /* the picture and its drawing are chosen together, here and not by a <picture>: Safari kept the wide stone under the drawing of the tall one */
+      var views = [it.img, it.phone].map(function (u) { return u && { url: u, svg: !it.video && draw(r, host, u) }; });
+      if (it.phone) r.piece.classList.add("has-phone");
+      function choose() {
+        var on = views[it.phone && TALL.matches ? 1 : 0];
+        views.forEach(function (v) { if (v && v.svg) v.svg.style.display = v === on ? "block" : "none"; });
+        img.src = on.url;
+      }
+      choose(); if (it.phone) TALL.addEventListener("change", choose);
       return r;
     });
-    var pp = el("button", "ag-hl-pp", wrap); pp.type = "button";
+    var pp = el("button", "ag-hl-pp", box); pp.type = "button";
     el("a", "ag-btn-light ag-hl-btn", box, x["Lab button"] || "Visit the Lab").href = "/lab";
     pill(stage);
     return { el: s, rows: rows, stage: stage, pp: pp };
   }
+
+  function out(a, href) { a.href = href; a.target = "_blank"; a.rel = "noopener"; } // the projects are sites of their own: another tab, and the arrow says so
 
   /* the "View" pill of the case cards (js/home-head.js makes it and moves it with the pointer): here it is only shown */
   function pill(stage) {
@@ -115,11 +124,12 @@
     var name = (/([^/]+)\.\w+(\?|$)/.exec(url || "") || [])[1], d = drawings[name];
     if (!d) return;
     var svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "ag-hl-lines" + (url === r.item.phone ? " is-phone" : "")); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "ag-hl-lines"); svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("viewBox", "0 0 " + d.size.join(" ")); svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
     d.lines.forEach(function (l) { var p = document.createElementNS(SVG, "path"); p.setAttribute("pathLength", 1); p.setAttribute("d", l[1]); p.style.animationDelay = l[0] * 1.6 + "ms"; svg.appendChild(p); });
     host.appendChild(svg); host.style.background = d.ground; r.drawn = true;
     new ResizeObserver(function () { var b = host.getBoundingClientRect(); if (b.width) svg.style.strokeWidth = 1 / Math.max(b.width / d.size[0], b.height / d.size[1]); }).observe(host); // 1px at any size
+    return svg;
   }
 
   /* ---------- how it moves ---------- */
@@ -150,7 +160,7 @@
         if (old.video) old.video.pause();
         if (old !== r) setTimeout(function () { if (rows[now] !== old) bar(old, 0); }, 450); // empties once it has faded out
       }
-      now = i; t = 0; mode = "clock"; ui.el.style.setProperty("--hl-i", i); // the pause button goes with the open name
+      now = i; t = 0; mode = "clock";
       r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
       bar(r, done ? 1 : 0);
       if (r.drawn) { r.piece.classList.remove("is-drawing"); if (!done) { void r.piece.offsetWidth; r.piece.classList.add("is-drawing"); } }
