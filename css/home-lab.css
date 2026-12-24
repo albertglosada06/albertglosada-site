@@ -43,6 +43,8 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & .ag-hl-loose img{transition:opacity .3s}
   & .ag-hl-loose:not(.is-moving) video,& .ag-hl-loose.is-moving img{opacity:0}
   & .ag-hl-frame{position:absolute;left:64px;right:24px;top:50%;translate:0 -50%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-card,12px);container-type:inline-size;-webkit-user-select:none;user-select:none}
+  /* Safari only: the platform trims every lazy image 0.6px a side (img[loading="lazy"]{clip-path:inset(.6px)}), which cuts the ends of the round corners */
+  & .ag-hl-stage img{clip-path:none!important}
   & .ag-hl-frame img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
 
   @media (max-width:900px){
