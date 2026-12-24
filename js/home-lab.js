@@ -1,0 +1,219 @@
+/* HOME LAB · the Lab section of the home (Albert, 24 Dec 2026)
+   A black band between Snippets and "What I bring": the names on the left, one piece on the right. The line above each
+   name is a progress bar; when it fills, the next piece comes in. A name can be picked, and the pause button stops it all.
+   Nothing is typed here: title, line, names, texts, images and videos come from the Notion page "Lab" (read from /lab), so
+   a new experiment there is a new row here. The button's label is the line "Lab button: ..." of the Home texts callout.
+   - an experiment with a video: its bar follows the video (it lasts what the video lasts, 10 s at most); the rest, 7 s
+   - the sky is the live piece of /lab (js/labs-play.js, fetched only when the section is near)
+   - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
+   Styles in css/home-lab.css, loaded from here. TEST: only with ?lab=1 (kept in the tab, ?lab=0 off). */
+(function () {
+  "use strict";
+  if (window.__agHomeLab) return;
+  window.__agHomeLab = true;
+  try {
+    var q = /[?&]lab=([01])/.exec(location.search);
+    if (q) q[1] === "1" ? sessionStorage.setItem("agLab", "1") : sessionStorage.removeItem("agLab");
+    if (sessionStorage.getItem("agLab") !== "1") return;
+  } catch (e) { return; }
+
+  var here = document.currentScript.src, TIME = 7000, LONGEST = 10, WAIT = 2500;
+  /* where a loop starts here, in seconds: the bricks loop opens on the finished building and takes it apart first */
+  var START = { "bricks-loop": 4.2 };
+  var ICON = {
+    pause: "M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z",
+    play: "M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"
+  };
+  var still = matchMedia("(prefers-reduced-motion:reduce)"), data = null;
+
+  function el(tag, cls, parent, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function words(e) { return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }
+
+  /* ---------- the Lab page, as data ---------- */
+  function first(c) { // the first sentence of the description: neither the grey date line nor the paragraph that is only a link
+    var p = [].filter.call(c.querySelectorAll("p.notion-text:not(.color-gray)"), function (p) { var a = p.querySelector("a"); return words(p) && !(a && words(a) === words(p)); })[0];
+    return (/^.*?[.?!](?=\s|$)/.exec(words(p)) || [words(p)])[0];
+  }
+  function read(html) {
+    var art = new DOMParser().parseFromString(html, "text/html").querySelector("article.notion-root");
+    var h1 = art && art.querySelector("h1"), name = h1 && h1.querySelector("strong");
+    if (!name) return null;
+    var title = words(name), items = [];
+    art.querySelectorAll(".notion-callout:not(.bg-gray-light)").forEach(function (c) {
+      var h = c.querySelector("h2"), imgs = c.querySelectorAll(".notion-image img"), img = imgs[imgs.length - 1], v = c.querySelector(".notion-video source[src], .notion-video video[src]");
+      if (!h || !img) return;
+      items.push({
+        name: words(h).replace(/\s*\u2197$/, ""), text: first(c),
+        img: img.getAttribute("src").replace(/\?width=\d+$/, "?width=2400"), alt: img.alt === "image" ? "" : img.alt,
+        video: v && v.getAttribute("src"),
+        sky: !v && !!c.querySelector('a[href*="/#block"]') // the same sign js/labs.js uses
+      });
+    });
+    items.sort(function (a, b) { return !!b.video - !!a.video; }); // what moves goes first; the rest, in the page's order
+    return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
+  }
+
+  /* ---------- the section ---------- */
+  function build(d) {
+    var s = el("section", "ag-hl"), box = el("div", "ag-hl-in", s), head = el("div", "ag-hl-head", box);
+    var h = el("h2", "", head, d.title.replace(/\.$/, "")), x = window.__HTX && window.__HTX().s || {};
+    h.id = "ag-hl-title"; s.setAttribute("aria-labelledby", h.id);
+    if (/\.$/.test(d.title)) el("span", "ag-hl-dot", h, ".");
+    el("p", "", head, d.line);
+    var stage = el("div", "ag-hl-stage", box), list = el("ul", "ag-hl-list", box), foot = el("div", "ag-hl-foot", box);
+    var rows = d.items.map(function (it) {
+      var r = { item: it, li: el("li", "", list), piece: el("div", "ag-hl-piece", stage) };
+      r.btn = el("button", "ag-hl-row", r.li); r.btn.type = "button";
+      r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
+      el("span", "ag-hl-name", r.btn, it.name);
+      r.text = el("span", "", el("span", "ag-hl-text", r.btn), it.text);
+      var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
+      if (it.video) {
+        r.piece.classList.add("ag-hl-loose");
+        r.video = el("video", "", host); r.video.muted = r.video.playsInline = true;
+        r.video.setAttribute("muted", ""); r.video.setAttribute("playsinline", ""); r.video.setAttribute("aria-hidden", "true");
+        r.video.preload = "none"; r.video.src = it.video;
+        r.from = START[(/([^/]+)\.\w+$/.exec(it.video) || [])[1]] || 0;
+      }
+      var img = el("img", "", host); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
+      r.host = host;
+      return r;
+    });
+    var a = el("a", "ag-btn-light ag-hl-btn", foot, x["Lab button"] || "Visit the Lab"); a.href = "/lab";
+    var pp = el("button", "ag-hl-pp", foot); pp.type = "button";
+    return { el: s, rows: rows, pp: pp };
+  }
+
+  /* ---------- how it moves ---------- */
+  function run(ui) {
+    var rows = ui.rows, pp = ui.pp, now = -1, playing = !still.matches, full = !playing, visible = false, seen = false, t = 0, last = 0, raf = 0, mode = "clock";
+    function bar(r, v) { r.fill.style.transform = "scaleX(" + v + ")"; }
+    function running() { return playing && visible && !document.hidden; }
+    function end(r) { return Math.min(r.video.duration || 0, r.from + LONGEST); }
+
+    /* If the video cannot play (blocked or too slow) the clock takes over and the image stays. */
+    function roll(r) {
+      mode = "wait";
+      try { r.video.currentTime = r.from; } catch (e) {}
+      var p = r.video.play();
+      if (p) p.catch(function (e) { if (e.name !== "AbortError" && rows[now] === r) mode = "clock"; });
+    }
+    rows.forEach(function (r) {
+      if (r.video) r.video.addEventListener("timeupdate", function () {
+        if (rows[now] !== r || mode !== "wait" || r.video.paused || r.video.seeking || r.video.currentTime < r.from - .1) return;
+        mode = "video"; r.piece.classList.add("is-moving");
+      });
+    });
+
+    function select(i, done) {
+      var old = rows[now], r = rows[i];
+      if (old) {
+        old.li.classList.remove("is-on"); old.piece.classList.remove("is-on"); old.btn.removeAttribute("aria-current");
+        if (old.video) old.video.pause();
+        if (old !== r) setTimeout(function () { if (rows[now] !== old) bar(old, 0); }, 450); // empties once it has faded out
+      }
+      now = i; t = 0; mode = "clock";
+      r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
+      bar(r, done ? 1 : 0);
+      if (r.video) { r.piece.classList.remove("is-moving"); if (!done && visible) roll(r); }
+    }
+    function frame(ts) {
+      raf = 0;
+      if (!ui.el.isConnected || !running()) return;
+      t += Math.min(ts - last, 60); last = ts;
+      if (mode === "wait" && t > WAIT) { mode = "clock"; t = 0; rows[now].video.pause(); }
+      var r = rows[now], v = mode === "video" ? (r.video.ended ? 1 : (r.video.currentTime - r.from) / (end(r) - r.from)) : mode === "wait" ? 0 : t / TIME;
+      bar(r, Math.max(0, Math.min(v, 1)));
+      if (v >= 1) select((now + 1) % rows.length);
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() { // starts or stops everything after a change
+      pp.innerHTML = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="' + ICON[playing ? "pause" : "play"] + '"/></svg>';
+      pp.setAttribute("aria-label", playing ? "Pause" : "Play");
+      var r = rows[now];
+      if (running()) {
+        if (mode === "video") r.video.play().catch(function () {});
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      } else if (r.video) r.video.pause();
+    }
+    pp.addEventListener("click", function () { playing = !playing; if (playing && full) { full = false; select(now); } sync(); });
+    rows.forEach(function (r, i) { r.btn.addEventListener("click", function () { full = !playing; select(i, full); sync(); }); });
+
+    /* every text opens to the height of the tallest one, so the section never changes size */
+    function measure() {
+      var h = Math.max.apply(null, rows.map(function (r) { var g = document.createRange(); g.selectNodeContents(r.text); return g.getBoundingClientRect().height; }));
+      ui.el.style.setProperty("--hl-t", Math.ceil(h / 26) * 26 + "px");
+    }
+    measure(); new ResizeObserver(measure).observe(ui.el);
+    if (document.fonts) document.fonts.ready.then(measure);
+    select(0, full); sync();
+    new IntersectionObserver(function (es) {
+      visible = es[es.length - 1].isIntersecting;
+      if (visible && !seen) { seen = true; if (playing) select(now); }
+      sync();
+    }, { threshold: .3 }).observe(ui.el);
+    document.addEventListener("visibilitychange", sync);
+  }
+
+  /* The live sky takes the place of its image. */
+  function sky(ui) {
+    var r = ui.rows.filter(function (r) { return r.item.sky; })[0];
+    if (!r) return;
+    function put() {
+      if (!window.__agLabsPlay || !r.host.isConnected) return;
+      window.__agLabsPlay.sky(r.host); r.host.classList.add("is-live");
+    }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[es.length - 1].isIntersecting) return;
+      io.disconnect();
+      if (window.__agLabsPlay) return put();
+      var j = el("script"); j.src = here.replace(/home-lab(\.min)?\.js/, "labs-play$1.js"); j.onload = put; document.head.appendChild(j);
+    }, { rootMargin: "600px" });
+    io.observe(ui.el);
+  }
+
+  /* It starts exactly where the grey band of the projects ends. Both are positioned from the article, so nothing here
+     depends on the scroll reveals (see "home jumped seconds after loading", 22 Dec 2026). */
+  function dock(s) {
+    var band = document.querySelector("main.page__index .ht-caseband"), art = s.closest("article");
+    if (!band) return;
+    function fit() {
+      var gap = band.offsetTop + band.offsetHeight - s.offsetTop;
+      if (Math.abs(gap) >= 1) s.style.setProperty("margin-top", (parseFloat(getComputedStyle(s).marginTop) || 0) + gap + "px", "important");
+    }
+    fit(); new ResizeObserver(fit).observe(band); new ResizeObserver(fit).observe(art);
+  }
+
+  var born = 0;
+  function mount() {
+    var main = document.querySelector("main.page__index"), snips = main && main.querySelector(".ht-snips"), after = main && main.querySelector(".ht-rbh");
+    if (!main || main.querySelector(".ag-hl")) return;
+    if (!snips || !after || !main.querySelector(".ht-caseband") || !data) { if (Date.now() - born < 15000) setTimeout(mount, 120); return; }
+    // before the empty lines and the anchor that lead to "What I bring"
+    var at = after, prev;
+    while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
+    var ui = build(data);
+    at.parentNode.insertBefore(ui.el, at);
+    dock(ui.el); run(ui); sky(ui);
+  }
+  function begin() {
+    if (!document.querySelector("main.page__index")) return;
+    born = Date.now(); mount();
+    if (data || begin.asked) return;
+    begin.asked = true;
+    var css = el("link"); css.rel = "stylesheet"; css.href = here.replace(/js(?=\/home-lab\.js)/, "css").replace(/\.js(?=$|\?)/, ".css");
+    Promise.all([
+      new Promise(function (ok, no) { css.onload = ok; css.onerror = no; document.head.appendChild(css); }),
+      fetch("/lab").then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+    ]).then(function (r) { data = read(r[1]); }).catch(function () { begin.asked = false; }); // without the page there is no section
+  }
+  begin();
+  document.addEventListener("routeChangeComplete", function () { requestAnimationFrame(begin); });
+  window.addEventListener("popstate", function () { requestAnimationFrame(begin); });
+})();
