@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-24 | dist/labs.min.css (site HEAD, block "LABS") | e2afe46219504cf35e5ca9f2916b5488c27e3b33 | /lab on tablets, 769 to 1024px (Albert's OK on a card): the piece goes on top at full width and the text below, as on phones. The script stays at ace6c79b. Was 0a06467e. |
 | 2026-12-24 | dist/analytics.min.js (site BODY, block "VISITS") | 70ee769a5b32b18a7ddb1d8d8791500cb5148596 | `?stats=off` stops counting Albert's own browser on every address at once (Albert's OK): one cookie, set only by that link and renewed on each visit. Visitors still get no cookies. Was e4c63cb9. |
 | 2026-12-24 | dist/analytics.min.js (site BODY, new block "VISITS") | e4c63cb9eaf718edc397c01ba81b06bdfe6733bb | LIVE FOR EVERYONE (Albert's OK on a card): visits counted with Umami, without cookies. Google Analytics (G-0P9ZHRL979) disconnected in Super's options. `?stats=off` stops counting your own browser. The Lab subdomains carry the same file (albertglosada-labs). |
 | 2026-12-24 | dist/labs.min.css (site HEAD, block "LABS") | 0a06467e9a7c3549733fd7b563d0629df83d0d61 | /lab: on tablets Panot's picture is cropped from the centre, so no tile is cut. The script stays at ace6c79b. Was ace6c79b. |
