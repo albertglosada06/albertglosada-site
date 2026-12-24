@@ -6,6 +6,8 @@
    - an experiment with a video: its bar follows the video (it lasts what the video lasts, 10 s at most); the rest, 7 s
    - Panot comes in as its own site loads: the drawings trace themselves and the stone appears under them (8 s). The lines are
      dist/home-lab-panot.json, laid over the pictures of the Lab page by scripts/home-lab; with another picture there is no drawing
+   - the piece opens its project, with the same "View" pill by the pointer as the case cards; the link in the text is the
+     row's own link on the Lab page (its button there), label included
    - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
    Styles in css/home-lab.css, loaded from here. TEST: only with ?lab=1 (kept in the tab, ?lab=0 off). */
 (function () {
@@ -38,8 +40,10 @@
 
   /* ---------- the Lab page, as data ---------- */
   function big(i) { return i.getAttribute("src").replace(/\?width=\d+$/, "?width=2400"); }
-  function first(c) { // the first sentence of the description: neither the grey date line nor the paragraph that is only a link
-    var p = [].filter.call(c.querySelectorAll("p.notion-text:not(.color-gray)"), function (p) { var a = p.querySelector("a"); return words(p) && !(a && words(a) === words(p)); })[0];
+  function only(p) { var a = p.querySelector("a[href]"); return a && words(a) === words(p) ? a : null; } // a paragraph that is only a link
+  function texts(c) { return [].slice.call(c.querySelectorAll("p.notion-text:not(.color-gray)")); }
+  function first(c) { // the first sentence of the description: neither the grey date line nor the link
+    var p = texts(c).filter(function (p) { return words(p) && !only(p); })[0];
     return (/^.*?[.?!](?=\s|$)/.exec(words(p)) || [words(p)])[0];
   }
   function read(html) {
@@ -51,7 +55,9 @@
       var h = c.querySelector("h2"), imgs = c.querySelectorAll(".notion-image img"), img = imgs[imgs.length - 1], v = c.querySelector(".notion-video source[src], .notion-video video[src]");
       if (!h || !img) return;
       var phone = imgs.length > 1 && /^phone$/i.test(imgs[0].alt) && imgs[0]; // a first image captioned "Phone" is the picture for phones
+      var go = texts(c).map(only).filter(Boolean)[0];
       items.push({
+        href: go && go.getAttribute("href"), label: words(go),
         name: words(h).replace(/\s*\u2197$/, ""), text: first(c),
         img: big(img), phone: phone && big(phone), alt: img.alt === "image" ? "" : img.alt,
         video: v && v.getAttribute("src")
@@ -67,13 +73,15 @@
     h.id = "ag-hl-title"; s.setAttribute("aria-labelledby", h.id);
     if (/\.$/.test(d.title)) el("span", "ag-hl-dot", h, ".");
     el("p", "", head, d.line);
-    var stage = el("div", "ag-hl-stage", box), list = el("ul", "ag-hl-list", box), foot = el("div", "ag-hl-foot", box);
+    var stage = el("div", "ag-hl-stage", box), wrap = el("div", "ag-hl-names", box), list = el("ul", "", wrap);
     var rows = d.items.map(function (it) {
-      var r = { item: it, li: el("li", "", list), piece: el("div", "ag-hl-piece", stage) };
+      var r = { item: it, li: el("li", "", list), piece: el(it.href ? "a" : "div", "ag-hl-piece", stage) };
+      if (it.href) { r.piece.href = it.href; r.piece.tabIndex = -1; r.piece.setAttribute("aria-hidden", "true"); } // the link in the text is the one for keyboards and screen readers
       r.btn = el("button", "ag-hl-row", r.li); r.btn.type = "button";
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
-      r.text = el("span", "", el("span", "ag-hl-text", r.btn), it.text);
+      r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, it.text);
+      if (it.href) el("a", "ag-hl-go", r.text, it.label).href = it.href;
       var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
       if (it.video) {
         r.piece.classList.add("ag-hl-loose");
@@ -83,14 +91,23 @@
         r.from = START[(/([^/]+)\.\w+$/.exec(it.video) || [])[1]] || 0;
       }
       var pic = el("picture", "", host), src = it.phone && el("source", "", pic);
-      if (src) { src.media = "(max-width:768px)"; src.srcset = it.phone; r.piece.classList.add("has-phone"); }
+      if (src) { src.media = "(max-width:768px),(min-width:901px)"; src.srcset = it.phone; r.piece.classList.add("has-phone"); }
       var img = el("img", "", pic); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
       if (!it.video) [it.img, it.phone].forEach(function (u) { draw(r, host, u); });
       return r;
     });
-    var a = el("a", "ag-btn-light ag-hl-btn", foot, x["Lab button"] || "Visit the Lab"); a.href = "/lab";
-    var pp = el("button", "ag-hl-pp", foot); pp.type = "button";
+    var pp = el("button", "ag-hl-pp", wrap); pp.type = "button";
+    el("a", "ag-btn-light ag-hl-btn", box, x["Lab button"] || "Visit the Lab").href = "/lab";
+    pill(stage);
     return { el: s, rows: rows, stage: stage, pp: pp };
+  }
+
+  /* the "View" pill of the case cards (js/home-head.js makes it and moves it with the pointer): here it is only shown */
+  function pill(stage) {
+    function show(on) { var v = document.querySelector(".ht-vp"); if (v) v.classList.toggle("is-lab", !!on); }
+    stage.addEventListener("mousemove", function (e) { show(e.target.closest("a")); }, { passive: true });
+    stage.addEventListener("mouseleave", function () { show(false); });
+    window.addEventListener("scroll", function () { if (!stage.matches(":hover")) show(false); }, { passive: true });
   }
 
   /* the drawing of a picture, as large as the picture: one SVG over it, so the lines are sharp on any screen */
@@ -133,7 +150,7 @@
         if (old.video) old.video.pause();
         if (old !== r) setTimeout(function () { if (rows[now] !== old) bar(old, 0); }, 450); // empties once it has faded out
       }
-      now = i; t = 0; mode = "clock";
+      now = i; t = 0; mode = "clock"; ui.el.style.setProperty("--hl-i", i); // the pause button goes with the open name
       r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
       bar(r, done ? 1 : 0);
       if (r.drawn) { r.piece.classList.remove("is-drawing"); if (!done) { void r.piece.offsetWidth; r.piece.classList.add("is-drawing"); } }
@@ -165,8 +182,7 @@
 
     /* every text opens to the height of the tallest one, so the section never changes size */
     function measure() {
-      var h = Math.max.apply(null, rows.map(function (r) { var g = document.createRange(); g.selectNodeContents(r.text); return g.getBoundingClientRect().height; }));
-      ui.el.style.setProperty("--hl-t", Math.ceil(h / 26) * 26 + "px");
+      ui.el.style.setProperty("--hl-t", Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.text.offsetHeight; }))) + "px");
     }
     measure(); new ResizeObserver(measure).observe(ui.el);
     if (document.fonts) document.fonts.ready.then(measure);

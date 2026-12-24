@@ -65,6 +65,9 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
   & .notion-callout .notion-text.ag-labs-cta{margin-top:24px!important}
   & .ag-labs-cta a.ag-labs-btn{position:relative;z-index:3;display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 18px!important;border:0!important;border-radius:var(--radius-btn,8px)!important;font-size:16px!important;line-height:20px!important;font-weight:500!important;text-decoration:none!important;opacity:1!important}
+  & .ag-labs-cta a.ag-labs-btn:not(#ag){background-image:none!important} /* the site draws the underline of text links as a background: on the button it was a hard line at the foot */
+  /* on white the light family's bottom shade (.18, made for dark bands) reads as a stroke: softer here (Albert) */
+  & .ag-labs-cta a.ag-labs-btn:not(#ag)::before{background:linear-gradient(transparent 55%,rgba(0,0,0,.08)) border-box}
   @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px}}
   & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
   & .ag-labs-film{cursor:pointer}
@@ -120,6 +123,17 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   & .ag-labs-strip button{pointer-events:auto;margin:0 -8px;padding:12px 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
   & .ag-labs-strip button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
   @media (hover:hover){& .ag-labs-strip button:hover{color:#fff}}
+
+  /* tablets: the text column would be too narrow next to the piece, so the piece goes on top, whole, as on phones */
+  @media (min-width:769px) and (max-width:1024px){
+    & .notion-root{--labs-h:calc((100vw - 48px)*.5625)}
+    & .notion-callout:not(.bg-gray-light){border:0!important;padding:0 0 var(--space-8,64px)!important}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;min-height:0}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content>*{grid-column:1/-1}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content :is(.notion-image,.ag-labs-play){grid-area:1/1/2/-1!important}
+    & .notion-callout:not(.bg-gray-light) h2.notion-heading{padding-top:var(--space-5,24px)!important}
+    & .notion-callout:not(.bg-gray-light) .notion-text{padding-right:0!important}
+  }
 
   @media (max-width:768px){
     & .notion-root{--labs-h:clamp(300px,58vw,440px);padding-top:72px!important}
