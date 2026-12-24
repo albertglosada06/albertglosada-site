@@ -4,6 +4,8 @@
    Nothing is typed here: title, line, names, texts, images and videos come from the Notion page "Lab" (read from /lab), so
    a new experiment there is a new row here. The button's label is the line "Lab button: ..." of the Home texts callout.
    - an experiment with a video: its bar follows the video (it lasts what the video lasts, 10 s at most); the rest, 7 s
+   - Panot comes in as its own site loads: the drawings trace themselves and the stone appears under them (8 s). The lines are
+     dist/home-lab-panot.json, laid over the pictures of the Lab page by scripts/home-lab; with another picture there is no drawing
    - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
    Styles in css/home-lab.css, loaded from here. TEST: only with ?lab=1 (kept in the tab, ?lab=0 off). */
 (function () {
@@ -16,14 +18,14 @@
     if (sessionStorage.getItem("agLab") !== "1") return;
   } catch (e) { return; }
 
-  var here = document.currentScript.src, TIME = 7000, LONGEST = 10, WAIT = 2500;
+  var SVG = "http://www.w3.org/2000/svg", here = document.currentScript.src, TIME = 7000, DRAWN = 8000, LONGEST = 10, WAIT = 2500;
   /* where a loop starts here, in seconds: the bricks loop opens on the finished building and takes it apart first */
   var START = { "bricks-loop": 4.2 };
   var ICON = {
     pause: "M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z",
     play: "M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"
   };
-  var still = matchMedia("(prefers-reduced-motion:reduce)"), data = null;
+  var still = matchMedia("(prefers-reduced-motion:reduce)"), data = null, drawings = {};
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -83,18 +85,31 @@
       var pic = el("picture", "", host), src = it.phone && el("source", "", pic);
       if (src) { src.media = "(max-width:768px)"; src.srcset = it.phone; r.piece.classList.add("has-phone"); }
       var img = el("img", "", pic); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
+      if (!it.video) [it.img, it.phone].forEach(function (u) { draw(r, host, u); });
       return r;
     });
     var a = el("a", "ag-btn-light ag-hl-btn", foot, x["Lab button"] || "Visit the Lab"); a.href = "/lab";
     var pp = el("button", "ag-hl-pp", foot); pp.type = "button";
-    return { el: s, rows: rows, pp: pp };
+    return { el: s, rows: rows, stage: stage, pp: pp };
+  }
+
+  /* the drawing of a picture, as large as the picture: one SVG over it, so the lines are sharp on any screen */
+  function draw(r, host, url) {
+    var name = (/([^/]+)\.\w+(\?|$)/.exec(url || "") || [])[1], d = drawings[name];
+    if (!d) return;
+    var svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "ag-hl-lines" + (url === r.item.phone ? " is-phone" : "")); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("viewBox", "0 0 " + d.size.join(" ")); svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    d.lines.forEach(function (l) { var p = document.createElementNS(SVG, "path"); p.setAttribute("pathLength", 1); p.setAttribute("d", l[1]); p.style.animationDelay = l[0] * 1.6 + "ms"; svg.appendChild(p); });
+    host.appendChild(svg); host.style.background = d.ground; r.drawn = true;
+    new ResizeObserver(function () { var b = host.getBoundingClientRect(); if (b.width) svg.style.strokeWidth = 1 / Math.max(b.width / d.size[0], b.height / d.size[1]); }).observe(host); // 1px at any size
   }
 
   /* ---------- how it moves ---------- */
   function run(ui) {
     var rows = ui.rows, pp = ui.pp, now = -1, playing = !still.matches, full = !playing, visible = false, seen = false, t = 0, last = 0, raf = 0, mode = "clock";
     function bar(r, v) { r.fill.style.transform = "scaleX(" + v + ")"; }
-    function running() { return playing && visible && !document.hidden; }
+    function running() { return playing && visible && seen && !document.hidden; }
     function end(r) { return Math.min(r.video.duration || 0, r.from + LONGEST); }
 
     /* If the video cannot play (blocked or too slow) the clock takes over and the image stays. */
@@ -121,6 +136,7 @@
       now = i; t = 0; mode = "clock";
       r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
       bar(r, done ? 1 : 0);
+      if (r.drawn) { r.piece.classList.remove("is-drawing"); if (!done) { void r.piece.offsetWidth; r.piece.classList.add("is-drawing"); } }
       if (r.video) { r.piece.classList.remove("is-moving"); if (!done && visible) roll(r); }
     }
     function frame(ts) {
@@ -128,7 +144,7 @@
       if (!ui.el.isConnected || !running()) return;
       t += Math.min(ts - last, 60); last = ts;
       if (mode === "wait" && t > WAIT) { mode = "clock"; t = 0; rows[now].video.pause(); }
-      var r = rows[now], v = mode === "video" ? (r.video.ended ? 1 : (r.video.currentTime - r.from) / (end(r) - r.from)) : mode === "wait" ? 0 : t / TIME;
+      var r = rows[now], v = mode === "video" ? (r.video.ended ? 1 : (r.video.currentTime - r.from) / (end(r) - r.from)) : mode === "wait" ? 0 : t / (r.drawn ? DRAWN : TIME);
       bar(r, Math.max(0, Math.min(v, 1)));
       if (v >= 1) select((now + 1) % rows.length);
       raf = requestAnimationFrame(frame);
@@ -137,6 +153,8 @@
       pp.innerHTML = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="' + ICON[playing ? "pause" : "play"] + '"/></svg>';
       pp.setAttribute("aria-label", playing ? "Pause" : "Play");
       var r = rows[now];
+      ui.el.classList.toggle("is-running", running()); // off screen the drawing waits; paused, it goes straight to the stone
+      if (!playing) r.piece.classList.remove("is-drawing");
       if (running()) {
         if (mode === "video") r.video.play().catch(function () {});
         if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -154,10 +172,13 @@
     if (document.fonts) document.fonts.ready.then(measure);
     select(0, full); sync();
     new IntersectionObserver(function (es) {
-      visible = es[es.length - 1].isIntersecting;
-      if (visible && !seen) { seen = true; if (playing) select(now); }
-      sync();
+      visible = es[es.length - 1].isIntersecting; sync();
     }, { threshold: .3 }).observe(ui.el);
+    var first = new IntersectionObserver(function (es) { // the first piece starts when half of it is in sight
+      if (!es[es.length - 1].isIntersecting) return;
+      first.disconnect(); seen = true; if (playing) select(now); sync();
+    }, { threshold: .5 });
+    first.observe(ui.stage);
     document.addEventListener("visibilitychange", sync);
   }
 
@@ -193,7 +214,8 @@
     var css = el("link"); css.rel = "stylesheet"; css.href = here.replace(/js(?=\/home-lab\.js)/, "css").replace(/\.js(?=$|\?)/, ".css");
     Promise.all([
       new Promise(function (ok, no) { css.onload = ok; css.onerror = no; document.head.appendChild(css); }),
-      fetch("/lab").then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+      fetch("/lab").then(function (r) { if (!r.ok) throw r.status; return r.text(); }),
+      fetch(here.replace(/home-lab(\.min)?\.js.*$/, "home-lab-panot.json")).then(function (r) { return r.json(); }).then(function (d) { drawings = d; }).catch(function () {}) // without them, the still
     ]).then(function (r) { data = read(r[1]); }).catch(function () { begin.asked = false; }); // without the page there is no section
   }
   begin();

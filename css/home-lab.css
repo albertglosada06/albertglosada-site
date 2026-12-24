@@ -46,6 +46,13 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   /* Safari only: the platform trims every lazy image 0.6px a side (img[loading="lazy"]{clip-path:inset(.6px)}), which cuts the ends of the round corners */
   & .ag-hl-stage img{clip-path:none!important}
   & .ag-hl-frame img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
+  /* Panot: the drawing first, the stone after, as its own site loads */
+  & .ag-hl-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted,#6b6b6b);opacity:0;pointer-events:none}
+  & .is-phone{display:none}
+  & .is-drawing path{stroke-dasharray:1 2;animation:ag-hl-draw 1.3s var(--ease-in-out,ease-in-out) both}
+  & .is-drawing .ag-hl-lines{animation:ag-hl-lines .9s var(--ease-in-out,ease-in-out) 2.8s both}
+  & .is-drawing img{animation:ag-hl-stone 1s var(--ease-in-out,ease-in-out) 2.4s both}
+  &:not(.is-running) .is-drawing :is(path,img,svg){animation-play-state:paused}
 
   @media (max-width:900px){
     & .ag-hl-in{display:block;min-height:0}
@@ -68,7 +75,12 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   @media (max-width:768px){
     &:has(.has-phone) .ag-hl-stage{height:calc(100vw - 16px);max-height:520px}
     & .has-phone .ag-hl-frame{aspect-ratio:1;max-width:472px}
+    & .has-phone .ag-hl-lines{display:none}
+    & .has-phone .is-phone{display:block}
   }
   @media (prefers-reduced-motion:reduce){& *{animation:none!important;transition:none!important}}
 }
 @keyframes ag-hl-blink{60%{opacity:0}}
+@keyframes ag-hl-draw{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
+@keyframes ag-hl-lines{from{opacity:1}to{opacity:0}}
+@keyframes ag-hl-stone{from{opacity:0}}
