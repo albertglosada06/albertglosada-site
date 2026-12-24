@@ -82,7 +82,7 @@
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
       r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, it.text);
-      if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label); out(go, it.href); el("span", "", go, "\u2197").setAttribute("aria-hidden", "true"); }
+      if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label + "\u00a0"); out(go, it.href); el("span", "", go, "\u2197").setAttribute("aria-hidden", "true"); }
       var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
       if (it.video) {
         r.piece.classList.add("ag-hl-loose");
