@@ -1,19 +1,22 @@
 /* Visits · albertglosada.com and its Lab subdomains (24 Dec 2026)
-   One Umami website for every address, so a visit can be followed from a subdomain to the portfolio. No cookies.
+   One Umami website for every address, so a visit can be followed from a subdomain to the portfolio. No cookies for visitors.
    The same file lives in albertglosada-labs as shared/analytics.js: change both together.
    - Only runs on the public addresses (albertgl.com is the planned new domain), never on previews.
    - Every home is "/", so a subdomain reports as /lab/<name>, and its #views as /lab/<name>/<view>.
    - From the address only the utm_* labels are kept: test flags and click ids are dropped.
-   - ?stats=off stops counting this browser on this address (Albert's own visits); ?stats=on counts it again. */
+   - ?stats=off stops counting this browser on every address (Albert's own visits); ?stats=on counts it again. */
 (function () {
   var host = location.hostname;
   if (!/(^|\.)albert(glosada|gl)\.com$/.test(host) || window.agVisit) return;
 
-  var stats = /[?&]stats=(on|off)\b/.exec(location.search);
-  if (stats) try {
-    if (stats[1] === "off") localStorage.setItem("umami.disabled", "1");
-    else localStorage.removeItem("umami.disabled");
+  // Albert's own browsers: one cookie for every address, set only by ?stats=off and renewed on each visit (Safari keeps it 7 days)
+  var stats = (/[?&]stats=(on|off)\b/.exec(location.search) || [])[1], off = /(^|; )agStats=off\b/.test(document.cookie);
+  try { // the first version kept it per address
+    if (localStorage.getItem("umami.disabled")) { off = true; localStorage.removeItem("umami.disabled"); }
   } catch (e) {}
+  if (stats) off = stats === "off";
+  if (off || stats) document.cookie = "agStats=off; domain=." + host.split(".").slice(-2).join(".") + "; path=/; max-age=" + (off ? 34560000 : 0) + "; secure; samesite=lax";
+  if (off) return;
 
   var parts = host.split("."), sub = parts.length > 2 && parts[0] !== "www" ? parts[0] : "", last;
 
