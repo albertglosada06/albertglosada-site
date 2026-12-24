@@ -210,12 +210,17 @@
     });
   }
 
-  /* A paragraph that is only a link is the experiment's button. "Play ..." gets the play icon. */
+  /* A paragraph that is only a link is the experiment's button, in the light style: there is one per row, so none is the page's
+     primary action. "Play ..." gets the play icon, and a press on the row's image does the same. */
   function buttons(root) {
     root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-text").forEach(function (p) {
       var a = p.querySelectorAll("a");
       if (a.length !== 1 || a[0].textContent.trim() !== p.textContent.trim()) return;
-      p.classList.add("ag-labs-cta"); a[0].classList.add("ag-btn-dark", "ag-labs-btn");
+      p.classList.add("ag-labs-cta"); a[0].classList.add("ag-btn-light", "ag-labs-btn");
+      p.parentNode.querySelectorAll(".notion-image").forEach(function (i) {
+        i.classList.add("ag-labs-open");
+        i.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); a[0].click(); }, true);
+      });
       if (/(^|\.)albertglosada\.com$/.test(a[0].hostname)) a[0].removeAttribute("target"); // Super opens the subdomains in a new tab; they have their own way back to Labs
       if (/^Play\b/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg>');
     });
@@ -227,6 +232,7 @@
     // wait for React to take over the page, or it would undo what we add
     if (!Object.keys(root).some(function (k) { return k.indexOf("__reactFiber") === 0; }) && Date.now() - born < 4000) return void setTimeout(mount, 80);
     root.setAttribute("data-ag-labs", "");
+    root.querySelectorAll('.notion-image img[alt="Phone"]').forEach(function (i) { i.setAttribute("aria-hidden", "true"); }); // the alt only marks it for css/labs.css
     root.querySelectorAll('.notion-image img[alt="image"]').forEach(function (i) { i.alt = ""; }); // the title next to it says what it is
     root.querySelectorAll("h2 a").forEach(function (a) { // "Name ↗": the arrow gets its own smaller, grey span
       var t = a.lastChild, m = t && t.nodeType === 3 && /^(.*?)\s*\u2197$/.exec(t.data), s;
