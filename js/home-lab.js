@@ -4,7 +4,6 @@
    Nothing is typed here: title, line, names, texts, images and videos come from the Notion page "Lab" (read from /lab), so
    a new experiment there is a new row here. The button's label is the line "Lab button: ..." of the Home texts callout.
    - an experiment with a video: its bar follows the video (it lasts what the video lasts, 10 s at most); the rest, 7 s
-   - the sky is the live piece of /lab (js/labs-play.js, fetched only when the section is near)
    - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
    Styles in css/home-lab.css, loaded from here. TEST: only with ?lab=1 (kept in the tab, ?lab=0 off). */
 (function () {
@@ -36,6 +35,7 @@
   function words(e) { return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }
 
   /* ---------- the Lab page, as data ---------- */
+  function big(i) { return i.getAttribute("src").replace(/\?width=\d+$/, "?width=2400"); }
   function first(c) { // the first sentence of the description: neither the grey date line nor the paragraph that is only a link
     var p = [].filter.call(c.querySelectorAll("p.notion-text:not(.color-gray)"), function (p) { var a = p.querySelector("a"); return words(p) && !(a && words(a) === words(p)); })[0];
     return (/^.*?[.?!](?=\s|$)/.exec(words(p)) || [words(p)])[0];
@@ -48,14 +48,13 @@
     art.querySelectorAll(".notion-callout:not(.bg-gray-light)").forEach(function (c) {
       var h = c.querySelector("h2"), imgs = c.querySelectorAll(".notion-image img"), img = imgs[imgs.length - 1], v = c.querySelector(".notion-video source[src], .notion-video video[src]");
       if (!h || !img) return;
+      var phone = imgs.length > 1 && /^phone$/i.test(imgs[0].alt) && imgs[0]; // a first image captioned "Phone" is the picture for phones
       items.push({
         name: words(h).replace(/\s*\u2197$/, ""), text: first(c),
-        img: img.getAttribute("src").replace(/\?width=\d+$/, "?width=2400"), alt: img.alt === "image" ? "" : img.alt,
-        video: v && v.getAttribute("src"),
-        sky: !v && !!c.querySelector('a[href*="/#block"]') // the same sign js/labs.js uses
+        img: big(img), phone: phone && big(phone), alt: img.alt === "image" ? "" : img.alt,
+        video: v && v.getAttribute("src")
       });
     });
-    items.sort(function (a, b) { return !!b.video - !!a.video; }); // what moves goes first; the rest, in the page's order
     return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
   }
 
@@ -81,8 +80,9 @@
         r.video.preload = "none"; r.video.src = it.video;
         r.from = START[(/([^/]+)\.\w+$/.exec(it.video) || [])[1]] || 0;
       }
-      var img = el("img", "", host); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
-      r.host = host;
+      var pic = el("picture", "", host), src = it.phone && el("source", "", pic);
+      if (src) { src.media = "(max-width:768px)"; src.srcset = it.phone; r.piece.classList.add("has-phone"); }
+      var img = el("img", "", pic); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt; img.src = it.img;
       return r;
     });
     var a = el("a", "ag-btn-light ag-hl-btn", foot, x["Lab button"] || "Visit the Lab"); a.href = "/lab";
@@ -161,23 +161,6 @@
     document.addEventListener("visibilitychange", sync);
   }
 
-  /* The live sky takes the place of its image. */
-  function sky(ui) {
-    var r = ui.rows.filter(function (r) { return r.item.sky; })[0];
-    if (!r) return;
-    function put() {
-      if (!window.__agLabsPlay || !r.host.isConnected) return;
-      window.__agLabsPlay.sky(r.host); r.host.classList.add("is-live");
-    }
-    var io = new IntersectionObserver(function (es) {
-      if (!es[es.length - 1].isIntersecting) return;
-      io.disconnect();
-      if (window.__agLabsPlay) return put();
-      var j = el("script"); j.src = here.replace(/home-lab(\.min)?\.js/, "labs-play$1.js"); j.onload = put; document.head.appendChild(j);
-    }, { rootMargin: "600px" });
-    io.observe(ui.el);
-  }
-
   /* It starts exactly where the grey band of the projects ends. Both are positioned from the article, so nothing here
      depends on the scroll reveals (see "home jumped seconds after loading", 22 Dec 2026). */
   function dock(s) {
@@ -200,7 +183,7 @@
     while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
     var ui = build(data);
     at.parentNode.insertBefore(ui.el, at);
-    dock(ui.el); run(ui); sky(ui);
+    dock(ui.el); run(ui);
   }
   function begin() {
     if (!document.querySelector("main.page__index")) return;

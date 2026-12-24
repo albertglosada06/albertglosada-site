@@ -38,36 +38,12 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & .ag-hl-piece{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s var(--ease-out,ease-out),visibility 0s .5s}
   & .ag-hl-piece.is-on{opacity:1;visibility:visible;transition:opacity .5s var(--ease-out,ease-out),visibility 0s}
   /* a video stands loose on the band: its own ground is the same ink, and the edges fade in case a browser shifts it */
-  & .ag-hl-loose>*{position:absolute;left:50%;top:50%;width:118%;max-width:none!important;height:auto!important;aspect-ratio:2176/1216;object-fit:cover;translate:-50% -50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+  & picture{display:contents}
+  & .ag-hl-loose :is(video,img){position:absolute;left:50%;top:50%;width:118%;max-width:none!important;height:auto!important;aspect-ratio:2176/1216;object-fit:cover;translate:-50% -50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
   & .ag-hl-loose img{transition:opacity .3s}
   & .ag-hl-loose:not(.is-moving) video,& .ag-hl-loose.is-moving img{opacity:0}
   & .ag-hl-frame{position:absolute;left:64px;right:24px;top:50%;translate:0 -50%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-card,12px);container-type:inline-size;-webkit-user-select:none;user-select:none}
-  & .ag-hl-frame>img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
-  & .ag-hl-frame.is-live>img{display:none}
-
-  /* the live sky, as on /lab (css/labs.css) */
-  & .ag-labs-sky{position:absolute;inset:0;display:block;width:100%;height:100%}
-  & .ag-labs-clock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;white-space:pre;pointer-events:none}
-  & .ag-labs-place{position:absolute;top:24px;left:0;right:0;font:400 12px/32px "Geist Mono",monospace;text-align:center}
-  & .ag-labs-time{font:400 19cqw/1 "Geist Mono",monospace;font-weight:300;letter-spacing:-.06em;margin-right:.06em}
-  & .ag-labs-time i{position:relative;top:-.07em;margin:0 -.1em}
-  & .ag-labs-city{position:absolute;left:50%;bottom:0;display:block;width:max(100%,620px);height:auto;transform:translateX(-50%);pointer-events:none}
-  & .ag-labs-city path{transition:fill .9s,opacity .9s}
-  & .ag-labs-city .hills{fill:#0c1322}
-  & .ag-labs-city .town{fill:#070d18}
-  & .is-day .ag-labs-city .hills{fill:#0a566d}
-  & .is-day .ag-labs-city .town{fill:#074052}
-  & .ag-labs-city .lights{fill:#ffdcae;opacity:.55}
-  & .is-day .ag-labs-city .lights{opacity:0}
-  & .ag-labs-clock i{font-style:normal;animation:ag-hl-colon 1s linear infinite}
-  & .ag-labs-switch{position:absolute;left:calc(50% - 30px);bottom:24px;box-sizing:border-box;width:60px;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2);color:rgba(255,255,255,.65);cursor:pointer}
-  & .ag-labs-switch::after{content:"";position:absolute;inset:-6px}
-  & .ag-labs-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
-  & .ag-labs-switch :is(b,span){position:absolute;left:2px;top:2px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:color .3s}
-  & .ag-labs-switch span+span{left:30px}
-  & .ag-labs-switch b{border-radius:6px;background:rgba(255,255,255,.2);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transform:translateX(28px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-  & .is-day .ag-labs-switch b{transform:none}
-  & :is(.is-day .ag-labs-switch b+span,.ag-hl-frame:not(.is-day) .ag-labs-switch span+span){color:#fff}
+  & .ag-hl-frame img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
 
   @media (max-width:900px){
     & .ag-hl-in{display:block;min-height:0}
@@ -75,7 +51,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & h2{font-size:56px!important;line-height:56px!important}
     & .ag-hl-head p{font-size:18px;line-height:26px}
     & .ag-hl-stage{height:min(76vw,480px);margin:8px -24px 0}
-    & .ag-hl-loose>*{width:min(125%,860px)}
+    & .ag-hl-loose :is(video,img){width:min(125%,860px)}
     & .ag-hl-frame{left:24px;margin:0 auto;max-width:720px}
     & .ag-hl-list{margin-top:8px}
     & .ag-hl-name{padding:12px 0;font-size:20px;line-height:28px}
@@ -85,10 +61,12 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-btn{height:44px}
     & .ag-hl-pp{width:44px;height:44px;margin-right:-12px}
     & .ag-hl-pp::after{display:none}
-    & .ag-labs-switch{bottom:10px}
-    & .ag-labs-place{top:8px}
+  }
+  /* a piece with its own picture for phones shows it whole, across the column */
+  @media (max-width:768px){
+    &:has(.has-phone) .ag-hl-stage{height:calc(100vw - 16px);max-height:520px}
+    & .has-phone .ag-hl-frame{aspect-ratio:1;max-width:472px}
   }
   @media (prefers-reduced-motion:reduce){& *{animation:none!important;transition:none!important}}
 }
 @keyframes ag-hl-blink{60%{opacity:0}}
-@keyframes ag-hl-colon{0%,45%{opacity:1}55%,90%{opacity:.25}100%{opacity:1}}
