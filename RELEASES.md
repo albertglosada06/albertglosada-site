@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-24 | dist/home-lab.min.js (home BODY, last line), which loads dist/home-lab.min.css | d1a44a633972166bf5de5fd023d2f4f6cec0d3a5 | TEST behind ?lab=1, replaces 826eefdd: Safari trimmed the lazy images 0.6px a side and nicked their round corners. Without the flag nothing changes. PR #86. |
 | 2026-12-24 | dist/home-lab.min.js (home BODY, last line), which loads dist/home-lab.min.css | 826eefdd0dd922bc1556ddd1f7c7acef713f28a1 | TEST behind ?lab=1, replaces 312739d5: follows the new Lab page (Panot, then Bricks), uses the picture captioned "Phone" on phones, and drops the sky code. Without the flag nothing changes. PR #86. |
 | 2026-12-24 | dist/home-lab.min.js (home BODY, last line), which loads dist/home-lab.min.css and dist/labs-play.min.js | 312739d5a2b15103bba5c940ac11808c41a0f4f0 | TEST behind ?lab=1 (sessionStorage agLab, ?lab=0 off; Albert's OK on a card): the Lab section of the home, a black band after Snippets with progress bars, read from the Notion page "Lab". Without the flag nothing changes. PR #86. |
 | 2026-12-24 | dist/labs.min.css (site HEAD, block "LABS") | 0a06467e9a7c3549733fd7b563d0629df83d0d61 | /lab: on tablets Panot's picture is cropped from the centre, so no tile is cut. The script stays at ace6c79b. Was ace6c79b. |
