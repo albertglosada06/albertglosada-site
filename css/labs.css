@@ -13,7 +13,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   max-width:none!important;width:100%!important;padding:0!important;margin:0!important;overflow-x:clip;background:#fff;
   & :is(.notion-header,.notion-heading__anchor,.site-footer,.notion-callout__icon,.notion-callout__content>.notion-semantic-string:empty,.notion-root>.notion-text:empty){display:none!important}
 
-  & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;--labs-text:clamp(208px,22vw,304px);--labs-h:clamp(340px,42.2vw,608px);box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:112px 24px 0!important}
+  & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;--labs-text:336px;--labs-h:clamp(340px,calc((100vw - 48px - var(--labs-text))*.5625),594px);box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:112px 24px 0!important}
 
   /* hero */
   & h1.notion-heading{margin:0 0 64px!important;padding:0!important;font-size:28px!important;line-height:36px!important;font-weight:350!important;letter-spacing:-.02em!important;color:#8c8c8c!important;white-space:pre-line}
