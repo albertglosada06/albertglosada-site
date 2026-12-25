@@ -184,8 +184,14 @@
         if (old !== r) setTimeout(function () { if (rows[now] !== old) bar(old, 0); }, 450); // empties once it has faded out
       }
       now = i; t = 0; mode = "clock";
-      var held = document.activeElement === pp;
-      r.btn.after(pp); if (held) pp.focus({ preventScroll: true }); // the pause goes with the active row
+      if (pp.previousSibling !== r.btn) { // the pause goes with the active row: it fades out of one and into the other
+        var held = document.activeElement === pp, gone = old && !still.matches && pp.cloneNode(true);
+        if (gone) {
+          gone.classList.add("is-leaving"); gone.setAttribute("aria-hidden", "true"); gone.tabIndex = -1;
+          pp.replaceWith(gone); setTimeout(function () { gone.remove(); }, 200);
+        }
+        r.btn.after(pp); if (held) pp.focus({ preventScroll: true });
+      }
       r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
       bar(r, done ? 1 : 0);
       if (r.drawn) { r.piece.classList.remove("is-drawing"); if (!done) { void r.piece.offsetWidth; r.piece.classList.add("is-drawing"); } }
