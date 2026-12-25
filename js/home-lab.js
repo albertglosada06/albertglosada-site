@@ -132,13 +132,15 @@
     return svg;
   }
 
-  /* It comes out of the blur on the way down like the rest of the home (.reveal-blur in the home style, same distance as
-     js/home-head.js), block by block in reading order. What is already on screen, or above, stays as it is. */
+  /* It comes out of the blur on the way down like the rest of the home (.reveal-blur in the home style), block by block in
+     reading order, the names one by one. It starts once a block is well inside the screen, the picture with a quarter of it
+     showing: started at the edge, as the cases do, it was over before it could be seen (Albert, 25 Dec).
+     What is already on screen, or above, stays as it is. */
   function reveal(s) {
     if (still.matches) return;
     var last = 0, seen = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
-        if (!e.isIntersecting) return;
+        if (!e.isIntersecting || e.target.matches(".ag-hl-stage") && e.intersectionRatio < .25) return;
         seen.unobserve(e.target);
         var now = performance.now(), at = last = Math.max(now, last + 90); // side by side they come one after the other
         setTimeout(function () {
@@ -146,8 +148,8 @@
           setTimeout(function () { e.target.classList.remove("reveal-blur", "is-visible"); }, 900); // nothing of it is left behind
         }, at - now);
       });
-    }, { rootMargin: "0px 0px 5% 0px" });
-    s.querySelectorAll("h2,.ag-hl-head p,.ag-hl-btn,.ag-hl-stage,.ag-hl-names").forEach(function (b) {
+    }, { rootMargin: "0px 0px -12% 0px", threshold: [0, .25] });
+    s.querySelectorAll("h2,.ag-hl-head p,.ag-hl-btn,.ag-hl-stage,.ag-hl-names li").forEach(function (b) {
       if (b.getBoundingClientRect().top < innerHeight) return;
       b.classList.add("reveal-blur"); seen.observe(b);
     });
