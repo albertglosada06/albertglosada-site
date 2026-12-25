@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | b3a787639d8330a8e26df6795a4c0300c3882f2a | TEST only (?lab=1): the progress bar no longer stretches when its turn ends; the pause fades. Was 06ab4a42. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) + dist/lab-dark.min.js (site HEAD, LAB DARK TEST) | 06ab4a42f90b32ae35f0dc5bb400cf2a10c022bb | TEST only (?lab=1, ?dark=1): Familia Nuri as a third row, from dist/lab-draft.html. Were a0bef399 and 95d83ce9. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | a0bef3998c8da5c1a99c8a0599aae8bec86163a8 | TEST only (?lab=1): the pause has the size, icon and hover of the Snippets one. Was f902f7a4. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | f902f7a4c9a67022b58ba0d8140a6400442bd822 | TEST only (?lab=1): 9px of air between the bar and the pause's hover ground. Was 314eb93b. |
