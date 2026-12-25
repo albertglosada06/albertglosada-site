@@ -245,6 +245,12 @@
     fit(); new ResizeObserver(fit).observe(band); new ResizeObserver(fit).observe(art);
   }
 
+  /* TEST only: rows still being tried, not in Notion (dist/lab-draft.html), read as if they closed the Lab page */
+  function drafts() {
+    var folder = here.replace(/js\/home-lab\.js.*$/, "dist/").replace(/[^/]*$/, "");
+    return fetch(folder + "lab-draft.html").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return t.split("{here}").join(folder); }).catch(function () { return ""; });
+  }
+
   var born = 0;
   function mount() {
     var main = document.querySelector("main.page__index"), snips = main && main.querySelector(".ht-snips"), after = main && main.querySelector(".ht-rbh");
@@ -266,8 +272,9 @@
     Promise.all([
       new Promise(function (ok, no) { css.onload = ok; css.onerror = no; document.head.appendChild(css); }),
       fetch("/lab").then(function (r) { if (!r.ok) throw r.status; return r.text(); }),
-      fetch(here.replace(/home-lab(\.min)?\.js.*$/, "home-lab-panot.json")).then(function (r) { return r.json(); }).then(function (d) { drawings = d; }).catch(function () {}) // without them, the still
-    ]).then(function (r) { data = read(r[1]); }).catch(function () { begin.asked = false; }); // without the page there is no section
+      fetch(here.replace(/home-lab(\.min)?\.js.*$/, "home-lab-panot.json")).then(function (r) { return r.json(); }).then(function (d) { drawings = d; }).catch(function () {}), // without them, the still
+      drafts()
+    ]).then(function (r) { data = read(r[1].replace(/<\/article>(?![\s\S]*<\/article>)/, function (end) { return r[3] + end; })); }).catch(function () { begin.asked = false; }); // without the page there is no section
   }
   begin();
   document.addEventListener("routeChangeComplete", function () { requestAnimationFrame(begin); });

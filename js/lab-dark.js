@@ -63,10 +63,34 @@
     }, { threshold: .4 }).observe(box);
     still.addEventListener("change", turn);
   }
+  /* Rows still being tried, not in Notion (dist/lab-draft.html): placed after the last one and finished as js/labs.js does with
+     a video row. Goes away with the test. */
+  function drafts(root) {
+    var folder = file.replace(/[^/]+$/, "");
+    fetch(folder + "lab-draft.html").then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
+      var t = document.createElement("template"), rows = root.querySelectorAll(".notion-callout:not(.bg-gray-light)"), last = rows[rows.length - 1];
+      t.innerHTML = html.split("{here}").join(folder);
+      if (!last || !root.isConnected) return;
+      t.content.querySelectorAll(".notion-callout").forEach(function (row) {
+        var c = row.querySelector(".notion-callout__content"), from = c.querySelector("video"), a = c.querySelector("p > a"), host = document.createElement("div"), v = document.createElement("video");
+        a.parentNode.classList.add("ag-labs-cta"); a.classList.add("ag-btn-light", "ag-labs-btn");
+        host.className = "ag-labs-play ag-labs-film";
+        v.muted = v.loop = v.playsInline = true; v.preload = "none"; v.poster = c.querySelector("img").getAttribute("src"); v.src = from.getAttribute("src");
+        ["muted", "playsinline"].forEach(function (k) { v.setAttribute(k, ""); }); v.setAttribute("aria-hidden", "true");
+        c.querySelector(".notion-video").remove(); host.appendChild(v); c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
+        host.addEventListener("click", function () { a.click(); });
+        last.after(row); last = row;
+        new IntersectionObserver(function (es) {
+          if (es[es.length - 1].isIntersecting && !still.matches) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause();
+        }, { threshold: .3 }).observe(host);
+      });
+    }).catch(function () {});
+  }
   function draws() {
     var root = document.querySelector("main.page__lab article[data-ag-labs]"); // js/labs.js is done with it
     if (!root || root.hasAttribute("data-ag-drawn")) return;
     root.setAttribute("data-ag-drawn", "");
+    drafts(root);
     drawings = drawings || fetch(file).then(function (r) { return r.json(); });
     drawings.then(function (all) {
       root.querySelectorAll(".notion-image").forEach(function (box) {
