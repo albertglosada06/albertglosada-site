@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/lab-dark.min.js (site HEAD, last block "LAB DARK TEST") | 5b0bb58027a23632651bf4d23959341fe4b5a95e | TEST (Albert's OK on a card): /lab in black with its navbar, phone menu and resume modal, only with `?dark=1` (kept for the tab; `?dark=0` off). Nobody else downloads the file. |
 | 2026-12-25 | Super navbar (no code) | - | "Lab" added to the menu, between Projects and About, linking to /lab (Albert's OK on a card). |
 | 2026-12-24 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | 0079f905e7b1ed06b068d98d20fd91b30db75f8a | The footer strip is exactly as wide as the window (Albert's OK on a card): it was 2px wider, so the home could be dragged sideways on phones. A 1px shadow on each side covers the half pixel at odd widths. Was d0399941. |
 | 2026-12-24 | dist/home-lab.min.js (home BODY, last line), which loads dist/home-lab.min.css and dist/home-lab-panot.json | 48f8492b01e711e99bc609074ba926ccc94764ac | TEST behind ?lab=1, replaces f0b8363e: the arrow of the project links is underlined with its text. Without the flag nothing changes. PR #86. |
