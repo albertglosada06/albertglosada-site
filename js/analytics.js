@@ -109,6 +109,10 @@
     return [lab(sub === "panot" && IDS[el.id] || words || "Button")];
   }
 
+  // The project cards of the home, with their place: "1 noa-evidence"
+  var CARDS = ".notion-collection-card__anchor[href^='/work/']";
+  function card(el) { return [].indexOf.call(document.querySelectorAll(CARDS), el) + 1 + " " + project(el.getAttribute("href")); }
+
   function click(el) {
     if (sub) return labClick(el);
     var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "", data = el.dataset, slides;
@@ -141,7 +145,7 @@
       var to = new URL(href, location.href), lab = /^(\w+)\.albert(glosada|gl)\.com$/.exec(to.hostname);
       if (lab && lab[1] !== "www") return ["Open experiment", { name: lab[1] }];
       if (to.hostname !== host) return ["Open link", { to: to.hostname.replace(/^www\./, "") + to.pathname.replace(/\/$/, "") }];
-      if (/^\/work\/./.test(to.pathname)) return ["Open project", { project: project(to.pathname) }];
+      if (/^\/work\/./.test(to.pathname)) return ["Open project", el.matches(CARDS) ? { project: project(to.pathname), card: card(el) } : { project: project(to.pathname) }];
       return ["Open page", { to: to.pathname + (to.pathname === location.pathname ? to.hash : "") }];
     }
     return ["Button", { button: label || text(el) }]; // any other button, new ones included
@@ -243,6 +247,30 @@
     else if (work) once("Finish case", { project: project() });
     else once("Reach the footer", { page: CLOSINGS[path] });
   }, 500);
+
+  // Which project cards draw people in: seen (half of it on screen for a second), looked at (in the middle of the screen for three)
+  // and opened (Open project). Comparing the three per place tells the pull of a project from the pull of being first
+  var cards = {};
+  if (!sub) setInterval(function () {
+    if (document.hidden || location.pathname !== "/") return;
+    [].forEach.call(document.querySelectorAll(CARDS), function (el) {
+      var box = el.getBoundingClientRect(), name = card(el), ticks = cards[name] || (cards[name] = { seen: 0, looked: 0 });
+      var wide = Math.min(box.right, innerWidth) - Math.max(box.left, 0), high = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+      ticks.seen = wide > 0 && high > 0 && wide * high > box.width * box.height / 2 ? ticks.seen + 1 : 0;
+      ticks.looked = box.left < innerWidth / 2 && box.right > innerWidth / 2 && box.top < innerHeight / 2 && box.bottom > innerHeight / 2 ? ticks.looked + 1 : 0;
+      if (ticks.seen > 2) once("See project card", { card: name });
+      if (ticks.looked > 6) once("Look at project card", { card: name });
+    });
+  }, 500);
+
+  // Time on each page, in steps, because Umami only knows how long a whole visit lasts. It stops while the tab is out of sight
+  var STEPS = { 10: "10 s", 30: "30 s", 60: "1 min", 180: "3 min", 300: "5 min", 600: "10 min" }, spent = {};
+  setInterval(function () {
+    var page = sub ? "/lab/" + sub : last;
+    if (!page || document.hidden || locked()) return;
+    spent[page] = (spent[page] || 0) + 1;
+    if (STEPS[spent[page]]) track("Time on page", { time: (page === "/" ? "Home" : page) + " " + STEPS[spent[page]] });
+  }, 1000);
 
   // The pixels of Lab's closing light up under the pointer: they count once someone plays with them, not when they cross to a button
   var played = 0, before;
