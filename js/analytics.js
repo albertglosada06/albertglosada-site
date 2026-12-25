@@ -57,14 +57,15 @@
     return text(name);
   }
 
-  // The section an element is in, as the case index names it: it says which video or carousel of the page it is
+  // The sections of a case, as its index names them. The two older cases have no index: their big headings
+  function sections() {
+    var links = document.querySelectorAll(".ag-toc-sheet a[href^='#']");
+    if (!links.length) return [].map.call(document.querySelectorAll(".parent-page__work .notion-root > h1:not(.portfolio-dark-copy)"), function (h) { return { h: h, name: text(h) }; });
+    return [].map.call(links, function (link) { return { h: document.getElementById(link.getAttribute("href").slice(1)), name: indexText(link) }; }).filter(function (s) { return s.h; });
+  }
+  // The section an element is in: it says which video or carousel of the page it is
   function section(el) {
-    var found = "";
-    document.querySelectorAll(".ag-toc-sheet a[href^='#']").forEach(function (link) {
-      var h = document.getElementById(link.getAttribute("href").slice(1));
-      if (h && h.compareDocumentPosition(el) & 4) found = indexText(link);
-    });
-    return found;
+    return sections().reduce(function (found, s) { return s.h.compareDocumentPosition(el) & 4 ? s.name : found; }, "");
   }
   function carousel(el) {
     if (el.closest(".cc")) return "Cabify projects";
@@ -145,14 +146,16 @@
     }
     return ["Button", { button: label || text(el) }]; // any other button, new ones included
   }
+  var hover;
   addEventListener("click", function (e) { // on window and capturing, so it runs before the page's own handlers
     var at = e.composedPath()[0], el = at.closest && at.closest("a[href], button, .super-navbar__menu-open"), what = el && click(el);
     // Clicks made by scripts don't count, except the picture of an experiment, which presses its button
-    if (what && (e.isTrusted || what[0] === "Open experiment")) track(what[0], what[1]);
+    if (!what || (!e.isTrusted && what[0] !== "Open experiment")) return;
+    if (what[0] === "Open case index") clearTimeout(hover); // not again as a hover
+    track(what[0], what[1]);
   }, true);
 
   // With a mouse the case index and the word notes open on hover: count them once they have stayed open, not when the pointer just passes over
-  var hover;
   addEventListener("pointerover", function (e) {
     var el = e.target.closest && e.target.closest(".ag-toc-pill[aria-expanded='false'], .ht-tw");
     if (!el || (e.pointerType === "touch" && !el.matches(".ht-tw"))) return;
@@ -218,23 +221,39 @@
     if (e.key === "Enter" && e.target.closest) password(e.target.closest(".agpw-field"));
   }, true);
 
-  // How far people read a case. A section counts after two seconds in it, so the ones passed by on a fast scroll or a jump from the index don't
-  var reading, since = 0;
+  // How far people get. A section of a case counts after two seconds on screen, so the ones passed by on a fast scroll or a jump
+  // from the index don't. The home, About and Lab count who reaches their closing, where the sky, the bricks and the pixels are
+  var CLOSINGS = { "/": "Home", "/about": "About", "/lab": "Lab" }, place = "", since = 0;
   if (!sub) setInterval(function () {
-    if (document.hidden || !/^\/work\/./.test(location.pathname) || locked()) return void (since = 0);
-    var closing = document.querySelector(".portfolio-dark-lead-in"), now = ""; // the dark closing; a case without it ends at the foot of the page
-    if (scrollY > innerHeight && (closing ? closing.getBoundingClientRect().top < innerHeight * .8 : scrollY + innerHeight > document.documentElement.scrollHeight - 100)) now = "end";
-    else document.querySelectorAll(".ag-toc-sheet a[href^='#']").forEach(function (link, i) {
-      var h = document.getElementById(link.getAttribute("href").slice(1));
-      if (h && h.getBoundingClientRect().top < innerHeight * .66) now = ("0" + (i + 1)).slice(-2) + " " + indexText(link);
-    });
-    now = now && project() + " " + now; // the case goes with the section, because Umami lists the sections of every case together
-    since = now === reading ? since + 1 : 0;
-    reading = now;
-    if (!now || since < 4) return;
-    if (/ end$/.test(now)) once("Finish case", { project: project() });
-    else once("Read section", { section: now });
+    var path = location.pathname.replace(/(.)\/$/, "$1"), work = /^\/work\/./.test(path), left = document.documentElement.scrollHeight - scrollY - innerHeight, seen = [], now, dark;
+    if (document.hidden || !(work || CLOSINGS[path]) || (work && locked())) return void (since = 0);
+    if (work) {
+      dark = document.querySelector(".portfolio-dark-lead-in"); // the dark closing; a case without it ends at the foot of the page
+      if (scrollY > innerHeight && (dark ? dark.getBoundingClientRect().top < innerHeight * .8 : left < 100)) seen = ["end"];
+      else sections().forEach(function (s, i) {
+        var top = s.h.getBoundingClientRect().top, name = project() + " " + ("0" + (i + 1)).slice(-2) + " " + s.name; // with the case, because Umami lists the sections of every case together
+        if (top < innerHeight * .66) seen = top > 0 ? seen.concat(name) : [name]; // the one being read, and any short one still on screen
+      });
+    } else if (scrollY > innerHeight / 2 && left < innerHeight * .3) seen = ["end"];
+    now = seen.length ? path + seen[seen.length - 1] : "";
+    since = now && now === place ? since + 1 : 0;
+    place = now;
+    if (since < 4) return;
+    if (seen[0] !== "end") seen.forEach(function (name) { once("Read section", { section: name }); });
+    else if (work) once("Finish case", { project: project() });
+    else once("Reach the footer", { page: CLOSINGS[path] });
   }, 500);
+
+  // The pixels of Lab's closing light up under the pointer: they count once someone plays with them, not when they cross to a button
+  var played = 0, before;
+  function pixels(e) { return !sub && e.target.closest && e.target.closest(".notion-callout.bg-gray-light") && document.querySelector(".ag-labs-px") && !e.target.closest("a, button"); }
+  addEventListener("pointermove", function (e) {
+    if (!pixels(e)) return void (before = null);
+    if (before) played += Math.hypot(e.clientX - before.x, e.clientY - before.y);
+    before = { x: e.clientX, y: e.clientY };
+    if (played > 1500) once("Play with the pixels");
+  }, quiet);
+  addEventListener("click", function (e) { if (e.isTrusted && pixels(e)) once("Play with the pixels"); }, true);
 
   var tag = document.createElement("script");
   tag.src = "https://cloud.umami.is/script.js";
