@@ -1,9 +1,11 @@
 /* Visits · albertglosada.com and its Lab subdomains (24 Dec 2026)
    One Umami website for every address, so a visit can be followed from a subdomain to the portfolio. No cookies for visitors.
-   The same file lives in albertglosada-labs as shared/analytics.js: change both together.
+   The same file lives in albertglosada-labs as shared/analytics.js. The click names below are for the
+   portfolio, so that copy can go without them; change the rest in both together.
    - Only runs on the public addresses (albertgl.com is the planned new domain), never on previews.
    - Every home is "/", so a subdomain reports as /lab/<name>, and its #views as /lab/<name>/<view>.
    - From the address only the utm_* labels are kept: test flags and click ids are dropped.
+   - Clicks that do not change the page are counted by name: resume, PDF, email, LinkedIn, case index, next project.
    - ?stats=off stops counting this browser on every address (Albert's own visits); ?stats=on counts it again. */
 (function () {
   var host = location.hostname;
@@ -43,6 +45,38 @@
   if (sub) addEventListener("hashchange", function () {
     if (window.umami) umami.track(function (visit) { visit.url = location.href; return visit; });
   });
+
+  // The name of a click worth counting, and its detail. Names show as they are in Umami, under Events
+  function click(el) {
+    var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "";
+    if (/^mailto:/i.test(href)) return ["Email"];
+    if (/linkedin\.com\/in\/albertglosada/i.test(href)) return ["LinkedIn"]; // not the people of a case's team
+    if (/resume[^/]*\.pdf(\?|$)/i.test(href)) return ["Download resume PDF"];
+    if (/\/about\/resume\/?$/.test(href)) return ["Open resume"];
+    if (/^copy email/i.test(label)) return ["Copy email"];
+    if (el.matches('[role="tab"][data-v="ai"][aria-selected="false"]')) return ["Resume for agents"];
+    if (el.matches(".ag-toc-pill[aria-expanded='false']")) return ["Open case index"];
+    if (el.matches(".ag-next, .ag-un")) return ["Next project", { from: el.matches(".ag-un") ? "index" : "card" }];
+    if (el.matches(".ag-toc-sheet a")) {
+      var name = el.cloneNode(true), number = name.querySelector(".n");
+      if (number) number.remove();
+      return ["Case index section", { section: name.textContent.trim() }];
+    }
+  }
+  addEventListener("click", function (e) { // on window and capturing, so it runs before the page's own handlers
+    var el = e.isTrusted && e.target.closest && e.target.closest("a, button"), what = el && window.umami && click(el);
+    if (what) umami.track(what[0], what[1]);
+  }, true);
+  // With a mouse the case index opens on hover, before any click: count it once it has stayed open, not when the pointer just passes over
+  var hover;
+  addEventListener("pointerover", function (e) {
+    var pill = e.pointerType !== "touch" && e.target.closest && e.target.closest(".ag-toc-pill[aria-expanded='false']");
+    if (!pill) return;
+    clearTimeout(hover);
+    hover = setTimeout(function () {
+      if (window.umami && pill.getAttribute("aria-expanded") === "true") umami.track("Open case index");
+    }, 600);
+  }, true);
 
   var tag = document.createElement("script");
   tag.src = "https://cloud.umami.is/script.js";
