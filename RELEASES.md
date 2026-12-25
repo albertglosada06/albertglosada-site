@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 309cfb133cd55a6b81964d986faa2717c1c7c3cb | TEST only (?lab=1): the band's reveal starts well inside the screen, names one by one. Was 853174c7. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 853174c796e3e40a7c54717fe6cecdc0d4a555b1 | TEST only (?lab=1): the band comes out of the blur on scroll like the rest of the home. Was 95d83ce9. |
 | 2026-12-25 | dist/lab-dark.min.js (site HEAD, "LAB DARK TEST") and dist/home-lab.min.js (home BODY, last line) | 95d83ce9b0ef8dad7524bc3d7094f347bb64f28f | TESTS only (?dark=1 and ?lab=1): on /lab Panot draws itself and its picture is no longer cut on phones; on the home the pause sits in the active row. Were 5b0bb580 and 48f8492b. |
 | 2026-12-25 | Super navbar (no code) | - | "Lab" taken out of the menu again (Albert, 19:58) until the page is ready; /lab itself stays public. |
