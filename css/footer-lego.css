@@ -21,15 +21,19 @@ html.ag-lego-on .site-footer.ag-strip::after {
   top: 0;
   bottom: -4px;
   left: 50%;
-  width: calc(100vw + 2px); /* +2px: at odd widths a centred 100vw box falls half a pixel short */
+  /* exactly the window, never wider: a wider box lets iPhones drag the page sideways. At odd widths a centred
+     100vw box falls half a pixel short, so a 1px shadow on each side (it adds no scroll width) covers it */
+  --ag-strip-bg: #0b0b0b;
+  width: 100vw;
+  box-shadow: -1px 0 var(--ag-strip-bg), 1px 0 var(--ag-strip-bg);
   transform: translateX(-50%);
-  background: #0b0b0b;
+  background: var(--ag-strip-bg);
   z-index: -1;
   pointer-events: none;
 }
 /* without the board (home, cases) the strip is the same black as the band: two near-blacks
    only make sense on About, where the darker strip is the base the plate sits on (Albert 12-15) */
-html.ag-lego-on:not(.ag-has-board) .site-footer.ag-strip::after { background: #111; }
+html.ag-lego-on:not(.ag-has-board) .site-footer.ag-strip::after { --ag-strip-bg: #111; }
 html.ag-lego-on .site-footer.ag-strip .site-footer__heart,
 html.ag-lego-on .site-footer.ag-strip .site-footer__floating-heart { color: #8a8a8a !important; transition: color .15s; }
 /* hover: the big heart and the little ones it lets out turn brick red (Albert 12-11) */
@@ -175,12 +179,13 @@ html.ag-has-wall .ag-board::before { top: 0; }
   pointer-events: none;
 }
 .ag-ghost.bad { border-color: rgba(240, 71, 60, .8); }
-/* "Play in 3D": the site's tonal button on a smooth piece of 6 x 2 studs, the same black as the tile under the copy */
+/* "Play in 3D": the site's tonal button with the sizes of the closing's other buttons (44px, 40px with a mouse, like
+   btn-compact.css), on the black of the tile under the copy so the studs don't show through. The script puts it on the
+   middle line of its two rows of studs. */
 .ag-play {
   position: absolute;
   z-index: 6;
-  width: 144px;
-  height: 48px;
+  transform: translateY(-50%);
   border-radius: var(--radius-btn, 8px);
   background: #141414;
   box-shadow: 0 1px 1.5px rgba(0, 0, 0, .7), 2px 5px 10px rgba(0, 0, 0, .45);
@@ -189,16 +194,23 @@ html.ag-has-wall .ag-board::before { top: 0; }
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
+  gap: var(--space-2, 8px);
+  height: 44px;
+  padding: 0 20px;
   border-radius: inherit;
   font-size: 16px;
   line-height: 20px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
+}
+.ag-play svg { flex: none; }
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  .ag-play > a.ag-btn-tonal { height: 40px; }
+}
+@media (max-width: 739px) {
+  .ag-play > a.ag-btn-tonal { gap: 6px; padding: 0 var(--space-2, 8px); }
+  .ag-play-more { display: none; }
 }
 .ag-board.holding .ag-play { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
