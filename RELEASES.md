@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/password-page.min.js (site BODY) | 19e9d2908d3408b2404830451f820c58bae1d4b4 | One password opens every case (Albert's OK on a card): once a case unlocks, the same password is tried on the others, one after another. Super still checks each one. Was 8ebefbf2. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | 3209f1df6f837877f6dd2262472c0d8844d86516 | Home project cards: seen, looked at and opened, with their place (Albert asked which cases draw people in and whether it is the order or the topic). Time on page in steps, 10 s to 10 min. Was 5609a6de. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | 5609a6ded7e08e2a872d9844a5978835a9a4319f | Counts who reaches the footer of the home, About and Lab, and who plays with Lab's pixels (Albert asked for it; the bricks and the sky switch counted already). Cases: short sections count, and the two older ones without an index count too. Was ecc84196. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | ecc841963c2d44bbe72d4b884c69294270d242c1 | How far people read each case (Albert's OK): Read section after two seconds in it, and Finish case. Nothing visible changes. Was cf4bfd60. |
