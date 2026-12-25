@@ -25,6 +25,7 @@
     if (!payload || !payload.url) return payload;
     var url = new URL(payload.url, location.href), path = url.pathname, labels = new URLSearchParams();
     if (sub) {
+      if (payload.name) url.hash = location.hash; // Umami does not notice a change of #view, so an action would keep the previous one
       var view = url.hash.slice(1).split("/"); // "#tenth/<drawing>/street": what a visitor draws is never sent
       path = "/lab/" + sub + (path === "/" ? "" : path.replace(/\/$/, ""));
       if (/^[a-z0-9-]{1,30}$/.test(view[0])) path += "/" + view[0] + (view.length > 1 && view[view.length - 1] === "street" ? "/street" : "");
@@ -47,7 +48,7 @@
   });
 
   // What people do on a page. The names show as they are in Umami, under Events; the detail says which one
-  function track(name, detail) { if (window.umami) umami.track(name, detail); }
+  function track(name, detail) { if (window.umami) umami.track(name.slice(0, 50), detail); } // Umami cuts names at 50
   function text(el) { return el.textContent.replace(/\s+/g, " ").trim().slice(0, 60); }
 
   function indexText(link) { // the section's name without its number
@@ -75,11 +76,40 @@
   // Playing with something counts once per page, not once per press
   var done = {};
   function once(name, detail) {
-    var key = location.pathname + name + JSON.stringify(detail || "");
+    var key = location.pathname + location.hash + name + JSON.stringify(detail || "");
     if (window.umami && !done[key]) { done[key] = true; track(name, detail); }
   }
 
+  // Lab subdomains: "Bricks: Undo", "Panot: View on street". Buttons whose words change with the language, or with each piece, have a fixed name here
+  var IDS = { lay: "View on street", back: "Back", backTo: "Back", fold: "Resize the tile", more: "About this project", more2: "About this project", prev: "Previous tile",
+    next: "Next tile", rain: "Rain", reset: "Reset", shut: "Close", slidesShut: "Close", write: "Email", lamp: "Hour of the day", when: "Time of day" };
+  var DATA = { open: "Open restaurant", place: "Open restaurant", pin: "Map pin", go: "Carousel dots", step: "Carousel arrows", view: "View", v: "View", mode: "See as", k: "Change colour" };
+  function lab(what) { return sub.charAt(0).toUpperCase() + sub.slice(1) + ": " + what; }
+  function labClick(el) {
+    var href = el.getAttribute("href") || "", key, words;
+    if (el.closest(".lang")) return [lab("Language"), { to: el.lang || text(el) }];
+    if (/^(tel|mailto):/i.test(href)) return [lab(sub === "restaurants" ? "Contact restaurant" : "Email"), sub === "restaurants" ? { by: /^tel/i.test(href) ? "phone" : "email" } : undefined];
+    if (href.charAt(0) === "#") return null; // a view of the page, counted as a visit to it
+    if (href) {
+      var to = new URL(href, location.href), other = /^(?:(\w+)\.)?albert(glosada|gl)\.com$/.exec(to.hostname);
+      if (to.hostname === host) return null;
+      if (other) return other[1] && other[1] !== "www" ? ["Open experiment", { name: other[1] }] : ["Go to the portfolio", { to: to.pathname }];
+      return ["Open link", { to: to.hostname.replace(/^www\./, "") + to.pathname.replace(/\/$/, "") }];
+    }
+    if (sub === "panot" && el.closest("#look")) return [lab("View"), { to: el === el.parentNode.querySelector("button") ? "grid" : "timeline" }];
+    if (sub === "panot" && el.closest("#caps")) return [lab("Open tile")];
+    if (sub === "panot" && el.closest("#step")) return [lab("Photo arrows")];
+    if (sub === "panot" && el.closest("figure")) return [lab("Open photo")];
+    if (sub === "panot" && el.closest("#swatches")) return [lab("Change colour")];
+    if (sub === "bricks" && el.matches(".pc")) return [lab("Add a brick")];
+    if (sub === "bricks" && el.closest("#ideas")) return [lab("Open idea"), { idea: el.dataset.i || text(el) }];
+    for (key in DATA) if (el.dataset[key]) return [lab(DATA[key]), { to: el.dataset[key] }];
+    words = el.getAttribute("aria-label") || text(el);
+    return [lab(sub === "panot" && IDS[el.id] || words || "Button")];
+  }
+
   function click(el) {
+    if (sub) return labClick(el);
     var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "", data = el.dataset, slides;
     var menu = el.closest(".super-navbar, .super-navigation-menu__items-wrapper, .ag-mc-box"), from = { from: menu ? "menu" : "page" };
     var contact = /^mailto:/i.test(href) ? "Email" : /^copy email/i.test(label) ? "Copy email" :
@@ -116,7 +146,7 @@
     return ["Button", { button: label || text(el) }]; // any other button, new ones included
   }
   addEventListener("click", function (e) { // on window and capturing, so it runs before the page's own handlers
-    var el = e.target.closest && e.target.closest("a[href], button, .super-navbar__menu-open"), what = el && click(el);
+    var at = e.composedPath()[0], el = at.closest && at.closest("a[href], button, .super-navbar__menu-open"), what = el && click(el);
     // Clicks made by scripts don't count, except the picture of an experiment, which presses its button
     if (what && (e.isTrusted || what[0] === "Open experiment")) track(what[0], what[1]);
   }, true);
@@ -133,24 +163,28 @@
     }, 600);
   }, true);
 
-  // Swiping or dragging a carousel, and picking up a LEGO brick
+  if (sub) addEventListener("change", function (e) { // the sliders: that they are used, not where they stop
+    if (e.target.matches("input[type='range']")) once(lab(sub === "panot" && IDS[e.target.id] || e.target.getAttribute("aria-label") || "Slider"));
+  }, true);
+
+  // Swiping or dragging a carousel or the scene of an experiment, and picking up a LEGO brick
   var press;
   function start(e) {
-    var at = e.touches ? e.touches[0] : e, slides = e.target.closest && carousel(e.target);
+    var at = e.touches ? e.touches[0] : e, slides = e.target.closest && (sub ? e.target.closest("canvas, #gap") && lab("Drag the scene") : carousel(e.target));
     press = slides && { x: at.clientX, y: at.clientY, slides: slides };
     if (e.target.closest && e.target.closest(".ag-bricks > *")) once("Play with bricks");
   }
   function move(e) {
     if (!press) return;
     var at = e.touches ? e.touches[0] : e, x = Math.abs(at.clientX - press.x);
-    if (x > 30 && x > Math.abs(at.clientY - press.y)) { once("Use carousel", { carousel: press.slides }); press = null; }
+    if (x > 30 && x > Math.abs(at.clientY - press.y)) { sub ? once(press.slides) : once("Use carousel", { carousel: press.slides }); press = null; }
   }
   var quiet = { capture: true, passive: true };
   ["touchstart", "pointerdown"].forEach(function (type) { addEventListener(type, start, quiet); });
   ["touchmove", "pointermove"].forEach(function (type) { addEventListener(type, move, quiet); });
   ["touchend", "pointerup"].forEach(function (type) { addEventListener(type, function () { press = null; }, quiet); });
   addEventListener("wheel", function (e) {
-    var slides = Math.abs(e.deltaX) > 4 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.target.closest && carousel(e.target);
+    var slides = !sub && Math.abs(e.deltaX) > 4 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.target.closest && carousel(e.target);
     if (slides) once("Use carousel", { carousel: slides });
   }, quiet);
 
