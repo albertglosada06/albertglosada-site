@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | f902f7a4c9a67022b58ba0d8140a6400442bd822 | TEST only (?lab=1): 9px of air between the bar and the pause's hover ground. Was 314eb93b. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 314eb93b3ef40bb577661689ab510a6acc008834 | TEST only (?lab=1): the pause sits on the active row's line and the bar ends before it. Was 309cfb13. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 309cfb133cd55a6b81964d986faa2717c1c7c3cb | TEST only (?lab=1): the band's reveal starts well inside the screen, names one by one. Was 853174c7. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 853174c796e3e40a7c54717fe6cecdc0d4a555b1 | TEST only (?lab=1): the band comes out of the blur on scroll like the rest of the home. Was 95d83ce9. |
