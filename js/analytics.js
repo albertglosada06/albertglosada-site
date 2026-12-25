@@ -1,11 +1,10 @@
 /* Visits · albertglosada.com and its Lab subdomains (24 Dec 2026)
    One Umami website for every address, so a visit can be followed from a subdomain to the portfolio. No cookies for visitors.
-   The same file lives in albertglosada-labs as shared/analytics.js. The click names below are for the
-   portfolio, so that copy can go without them; change the rest in both together.
+   The same file lives in albertglosada-labs as shared/analytics.js: change both together.
    - Only runs on the public addresses (albertgl.com is the planned new domain), never on previews.
    - Every home is "/", so a subdomain reports as /lab/<name>, and its #views as /lab/<name>/<view>.
    - From the address only the utm_* labels are kept: test flags and click ids are dropped.
-   - Clicks that do not change the page are counted by name: resume, PDF, email, LinkedIn, case index, next project.
+   - Every button, link and carousel is counted by name (see click). What people type is never sent.
    - ?stats=off stops counting this browser on every address (Albert's own visits); ?stats=on counts it again. */
 (function () {
   var host = location.hostname;
@@ -34,6 +33,7 @@
     if (!payload.name) { // a page view: the same page twice in a row is one
       if (path === last) return false;
       last = path;
+      gate();
     }
     if (payload.referrer) payload.referrer = payload.referrer.split("#")[0];
     var query = labels.toString();
@@ -46,36 +46,142 @@
     if (window.umami) umami.track(function (visit) { visit.url = location.href; return visit; });
   });
 
-  // The name of a click worth counting, and its detail. Names show as they are in Umami, under Events
+  // What people do on a page. The names show as they are in Umami, under Events; the detail says which one
+  function track(name, detail) { if (window.umami) umami.track(name, detail); }
+  function text(el) { return el.textContent.replace(/\s+/g, " ").trim().slice(0, 60); }
+
+  function indexText(link) { // the section's name without its number
+    var name = link.cloneNode(true), number = name.querySelector(".n");
+    if (number) number.remove();
+    return text(name);
+  }
+
+  // The section an element is in, as the case index names it: it says which video or carousel of the page it is
+  function section(el) {
+    var found = "";
+    document.querySelectorAll(".ag-toc-sheet a[href^='#']").forEach(function (link) {
+      var h = document.getElementById(link.getAttribute("href").slice(1));
+      if (h && h.compareDocumentPosition(el) & 4) found = indexText(link);
+    });
+    return found;
+  }
+  function carousel(el) {
+    if (el.closest(".cc")) return "Cabify projects";
+    if (el.closest(".ht-snips")) return "Snippets";
+    var box = el.closest(".notion-callout");
+    if (el.closest(".ag-st") || (box && box.querySelector(".portfolio-carousel-btn"))) return section(el) || "Case images"; // .ag-st: its dots
+  }
+
+  // Playing with something counts once per page, not once per press
+  var done = {};
+  function once(name, detail) {
+    var key = location.pathname + name + JSON.stringify(detail || "");
+    if (window.umami && !done[key]) { done[key] = true; track(name, detail); }
+  }
+
   function click(el) {
-    var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "";
-    if (/^mailto:/i.test(href)) return ["Email"];
-    if (/linkedin\.com\/in\/albertglosada/i.test(href)) return ["LinkedIn"]; // not the people of a case's team
+    var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "", data = el.dataset, slides;
+    var menu = el.closest(".super-navbar, .super-navigation-menu__items-wrapper, .ag-mc-box"), from = { from: menu ? "menu" : "page" };
+    var contact = /^mailto:/i.test(href) ? "Email" : /^copy email/i.test(label) ? "Copy email" :
+      /linkedin\.com\/in\/albertglosada/i.test(href) ? "LinkedIn" : ""; // not the people of a case's team
+    // On a locked case, contacting Albert most likely means asking for its password
+    if (contact) return locked() ? ["Contact from password page", { project: project(), by: contact }] : [contact, from];
+
     if (/resume[^/]*\.pdf(\?|$)/i.test(href)) return ["Download resume PDF"];
-    if (/\/about\/resume\/?$/.test(href)) return ["Open resume"];
-    if (/^copy email/i.test(label)) return ["Copy email"];
-    if (el.matches('[role="tab"][data-v="ai"][aria-selected="false"]')) return ["Resume for agents"];
-    if (el.matches(".ag-toc-pill[aria-expanded='false']")) return ["Open case index"];
+    if (/\/about\/resume\/?$/.test(href)) return ["Open resume", from];
+    if (el.matches(".ag-rv-a[data-a='copy']")) return ["Copy resume .md"];
+    if (el.matches(".ag-rv-a[data-a='down']")) return ["Download resume .md"];
+    if (el.matches("[role='tab'][data-v]")) return el.getAttribute("aria-selected") === "true" ? null : [data.v === "ai" ? "Resume for agents" : "Resume for humans"];
+
+    if (el.matches(".ag-toc-pill")) return el.getAttribute("aria-expanded") === "false" ? ["Open case index"] : null;
     if (el.matches(".ag-next, .ag-un")) return ["Next project", { from: el.matches(".ag-un") ? "index" : "card" }];
-    if (el.matches(".ag-toc-sheet a")) {
-      var name = el.cloneNode(true), number = name.querySelector(".n");
-      if (number) number.remove();
-      return ["Case index section", { section: name.textContent.trim() }];
+    if (el.matches(".ag-toc-sheet a")) return ["Case index section", { section: indexText(el) }];
+
+    if (el.matches(".agpw-btn")) return null; // counted with its result, below
+    if (el.matches(".super-navbar__menu-open")) return ["Open phone menu"];
+    if (menu && href) return ["Menu", { to: el.matches(".super-navbar__logo") ? "Home" : text(el) }];
+    if (el.matches(".ag-skytoggle")) return ["Sky switch", { to: el.matches(".is-day") ? "night" : "day" }];
+    if (el.matches(".agl-word")) return ["LEGO word"];
+    if (/^(play|pause|restart) video$/i.test(label)) return [label, { section: carousel(el) || section(el) }];
+    if (el.matches("button") && !/autoplay/i.test(label) && (slides = carousel(el))) return void once("Use carousel", { carousel: slides });
+
+    if (/^(blob|data|javascript):/.test(href)) return null;
+    if (href) {
+      var to = new URL(href, location.href), lab = /^(\w+)\.albert(glosada|gl)\.com$/.exec(to.hostname);
+      if (lab && lab[1] !== "www") return ["Open experiment", { name: lab[1] }];
+      if (to.hostname !== host) return ["Open link", { to: to.hostname.replace(/^www\./, "") + to.pathname.replace(/\/$/, "") }];
+      if (/^\/work\/./.test(to.pathname)) return ["Open project", { project: project(to.pathname) }];
+      return ["Open page", { to: to.pathname + (to.pathname === location.pathname ? to.hash : "") }];
     }
+    return ["Button", { button: label || text(el) }]; // any other button, new ones included
   }
   addEventListener("click", function (e) { // on window and capturing, so it runs before the page's own handlers
-    var el = e.isTrusted && e.target.closest && e.target.closest("a, button"), what = el && window.umami && click(el);
-    if (what) umami.track(what[0], what[1]);
+    var el = e.target.closest && e.target.closest("a[href], button, .super-navbar__menu-open"), what = el && click(el);
+    // Clicks made by scripts don't count, except the picture of an experiment, which presses its button
+    if (what && (e.isTrusted || what[0] === "Open experiment")) track(what[0], what[1]);
   }, true);
-  // With a mouse the case index opens on hover, before any click: count it once it has stayed open, not when the pointer just passes over
+
+  // With a mouse the case index and the word notes open on hover: count them once they have stayed open, not when the pointer just passes over
   var hover;
   addEventListener("pointerover", function (e) {
-    var pill = e.pointerType !== "touch" && e.target.closest && e.target.closest(".ag-toc-pill[aria-expanded='false']");
-    if (!pill) return;
+    var el = e.target.closest && e.target.closest(".ag-toc-pill[aria-expanded='false'], .ht-tw");
+    if (!el || (e.pointerType === "touch" && !el.matches(".ht-tw"))) return;
     clearTimeout(hover);
     hover = setTimeout(function () {
-      if (window.umami && pill.getAttribute("aria-expanded") === "true") umami.track("Open case index");
+      if (el.matches(".ht-tw")) { if (el.matches(":hover")) once("Word note", { word: text(el) }); }
+      else if (el.getAttribute("aria-expanded") === "true") track("Open case index");
     }, 600);
+  }, true);
+
+  // Swiping or dragging a carousel, and picking up a LEGO brick
+  var press;
+  function start(e) {
+    var at = e.touches ? e.touches[0] : e, slides = e.target.closest && carousel(e.target);
+    press = slides && { x: at.clientX, y: at.clientY, slides: slides };
+    if (e.target.closest && e.target.closest(".ag-bricks > *")) once("Play with bricks");
+  }
+  function move(e) {
+    if (!press) return;
+    var at = e.touches ? e.touches[0] : e, x = Math.abs(at.clientX - press.x);
+    if (x > 30 && x > Math.abs(at.clientY - press.y)) { once("Use carousel", { carousel: press.slides }); press = null; }
+  }
+  var quiet = { capture: true, passive: true };
+  ["touchstart", "pointerdown"].forEach(function (type) { addEventListener(type, start, quiet); });
+  ["touchmove", "pointermove"].forEach(function (type) { addEventListener(type, move, quiet); });
+  ["touchend", "pointerup"].forEach(function (type) { addEventListener(type, function () { press = null; }, quiet); });
+  addEventListener("wheel", function (e) {
+    var slides = Math.abs(e.deltaX) > 4 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.target.closest && carousel(e.target);
+    if (slides) once("Use carousel", { carousel: slides });
+  }, quiet);
+
+  // Locked cases: who reaches the password page, and whether they get in. What they type is never sent
+  function locked() { return !!document.querySelector(".super-password-protection"); }
+  function project(path) { return (path || location.pathname).split("/")[2]; }
+  var arriving, waiting;
+  function gate() { // on every page view. It has to stay for a second: with the password already given it can show for an instant
+    var path = location.pathname, seen = 0, tries = 0;
+    clearInterval(arriving);
+    if (!/^\/work\/./.test(path)) return;
+    arriving = setInterval(function () {
+      seen = locked() ? seen + 1 : 0;
+      if (seen > 3 && location.pathname === path) once("Password page", { project: project() });
+      if (seen > 3 || ++tries > 40) clearInterval(arriving);
+    }, 300);
+  }
+  function password(field) {
+    var input = field && field.querySelector("input"), path = location.pathname, tries = 0;
+    if (!input || !input.value || waiting) return;
+    waiting = setInterval(function () {
+      var here = location.pathname === path, result = here && (!locked() ? "Unlock case" : field.matches(".is-error") ? "Wrong password" : "");
+      if (result) track(result, { project: project() });
+      if (result || !here || ++tries > 48) waiting = clearInterval(waiting);
+    }, 250);
+  }
+  addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".agpw-btn")) password(e.target.closest(".agpw-field"));
+  }, true);
+  addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.closest) password(e.target.closest(".agpw-field"));
   }, true);
 
   var tag = document.createElement("script");
