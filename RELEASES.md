@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | 3209f1df6f837877f6dd2262472c0d8844d86516 | Home project cards: seen, looked at and opened, with their place (Albert asked which cases draw people in and whether it is the order or the topic). Time on page in steps, 10 s to 10 min. Was 5609a6de. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | 5609a6ded7e08e2a872d9844a5978835a9a4319f | Counts who reaches the footer of the home, About and Lab, and who plays with Lab's pixels (Albert asked for it; the bricks and the sky switch counted already). Cases: short sections count, and the two older ones without an index count too. Was ecc84196. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | ecc841963c2d44bbe72d4b884c69294270d242c1 | How far people read each case (Albert's OK): Read section after two seconds in it, and Finish case. Nothing visible changes. Was cf4bfd60. |
 | 2026-12-25 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | 664a74e588f6fdccb854dde037372bced9ac7324 | "Play in 3D" (Albert's OK on a card): 24px from the right edge at every width, in line with the menu icon (it was up to 46 on phones), and the hover fade and press of the closing's LinkedIn button. Was 3f518cb9. |
