@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/lab-dark.min.js (site HEAD, "LAB DARK TEST") and dist/home-lab.min.js (home BODY, last line) | 95d83ce9b0ef8dad7524bc3d7094f347bb64f28f | TESTS only (?dark=1 and ?lab=1): on /lab Panot draws itself and its picture is no longer cut on phones; on the home the pause sits in the active row. Were 5b0bb580 and 48f8492b. |
 | 2026-12-25 | Super navbar (no code) | - | "Lab" taken out of the menu again (Albert, 19:58) until the page is ready; /lab itself stays public. |
 | 2026-12-25 | dist/lab-dark.min.js (site HEAD, last block "LAB DARK TEST") | 5b0bb58027a23632651bf4d23959341fe4b5a95e | TEST (Albert's OK on a card): /lab in black with its navbar, phone menu and resume modal, only with `?dark=1` (kept for the tab; `?dark=0` off). Nobody else downloads the file. |
 | 2026-12-25 | Super navbar (no code) | - | "Lab" added to the menu, between Projects and About, linking to /lab (Albert's OK on a card). |
