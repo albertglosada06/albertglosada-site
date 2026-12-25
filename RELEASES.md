@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | a0bef3998c8da5c1a99c8a0599aae8bec86163a8 | TEST only (?lab=1): the pause has the size, icon and hover of the Snippets one. Was f902f7a4. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | f902f7a4c9a67022b58ba0d8140a6400442bd822 | TEST only (?lab=1): 9px of air between the bar and the pause's hover ground. Was 314eb93b. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 314eb93b3ef40bb577661689ab510a6acc008834 | TEST only (?lab=1): the pause sits on the active row's line and the bar ends before it. Was 309cfb13. |
 | 2026-12-25 | dist/home-lab.min.js (home BODY, last line) | 309cfb133cd55a6b81964d986faa2717c1c7c3cb | TEST only (?lab=1): the band's reveal starts well inside the screen, names one by one. Was 853174c7. |
