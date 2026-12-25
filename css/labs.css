@@ -24,8 +24,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   @media (prefers-reduced-motion:reduce){& .ag-labs-dot{animation:none}}
 
   /* experiment */
-  & .notion-callout{position:relative;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:32px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-  & .notion-callout:not(.bg-gray-light){border-top:1px solid var(--line,#e5e5e5)!important}
+  & .notion-callout{position:relative;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:0 0 var(--space-8,64px)!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
   /* a row: text on the left, the piece on the right (one image, or two sharing the space) */
   & .notion-callout__content{display:grid!important;grid-template-columns:var(--labs-text) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);min-height:var(--labs-h);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   & .notion-callout__content>*{grid-column:1;box-sizing:border-box}
@@ -127,7 +126,6 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   /* tablets: the text column would be too narrow next to the piece, so the piece goes on top, whole, as on phones */
   @media (min-width:769px) and (max-width:1024px){
     & .notion-root{--labs-h:calc((100vw - 48px)*.5625)}
-    & .notion-callout:not(.bg-gray-light){border:0!important;padding:0 0 var(--space-8,64px)!important}
     & .notion-callout:not(.bg-gray-light) .notion-callout__content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;min-height:0}
     & .notion-callout:not(.bg-gray-light) .notion-callout__content>*{grid-column:1/-1}
     & .notion-callout:not(.bg-gray-light) .notion-callout__content :is(.notion-image,.ag-labs-play){grid-area:1/1/2/-1!important}
