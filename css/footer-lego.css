@@ -185,7 +185,8 @@ html.ag-has-wall .ag-board::before { top: 0; }
 .ag-play {
   position: absolute;
   z-index: 6;
-  transform: translateY(-50%);
+  translate: 0 -50%;
+  transition: scale .15s ease-out;
   border-radius: var(--radius-btn, 8px);
   background: #141414;
   box-shadow: 0 1px 1.5px rgba(0, 0, 0, .7), 2px 5px 10px rgba(0, 0, 0, .45);
@@ -203,7 +204,10 @@ html.ag-has-wall .ag-board::before { top: 0; }
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
+  transition: background-color .15s ease-out;
 }
+/* the press of the closing's other buttons; the black tile shrinks with the button */
+.ag-play:active { scale: .96; }
 .ag-play svg { flex: none; }
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
   .ag-play > a.ag-btn-tonal { height: 40px; }
@@ -228,7 +232,7 @@ html.ag-has-wall .ag-board::before { top: 0; }
      the first version scaled them from the board's corner, so they seemed to come in from the left) */
   .ag-board:not(.ag-in) .ag-br { opacity: 0; translate: 0 -22px; }
   .ag-board:not(.ag-in) .ag-sh { opacity: 0; }
-  .ag-play { transition: opacity .3s var(--ease-out, ease-out) .3s; }
+  .ag-play { transition: opacity .3s var(--ease-out, ease-out) .3s, scale .15s ease-out; }
   .ag-board:not(.ag-in) .ag-play { opacity: 0; }
   /* only while appearing, so it never slows down a brick being dragged or snapping into place */
   .ag-board.ag-in:not(.ag-done) .ag-br { transition: opacity .18s ease, translate .38s cubic-bezier(.34, 1.45, .55, 1); }

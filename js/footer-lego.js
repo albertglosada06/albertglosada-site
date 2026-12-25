@@ -159,14 +159,13 @@
   function onTile(b, c, r) {
     return !!tile && c < tile.c1 && c + b.w > tile.c0 && r - b.h + 1 <= tile.r1 && r >= tile.r0;
   }
-  // "Play in 3D" stands on 7 x 2 studs (phones 3 x 2), one stud from the right edge and one row above the strip;
-  // "air" = studs to keep around it
-  var PLAY = { w: 7, h: 2, r: 3 };
+  // "Play in 3D" stands at the page margin (24px from the right edge at every width), two rows high and one row above
+  // the strip. c and end = the studs under it (set in build), w = its width in px; "air" = studs to keep around it
+  var PLAY = { gap: 24, w: 148, c: 0, end: 0, h: 2, r: 3 };
   // a 2 x 2 brick seen from the corner
   var BRICK = '<svg width="24" height="24" aria-hidden="true" viewBox="-1.85 -1.6 3.7 3.7" fill="currentColor"><path d="M0.00 -1.20L1.73 -0.20L0.00 0.80L-1.73 -0.20Z" opacity=".95"/><path d="M-1.73 -0.20L0.00 0.80L0.00 2.00L-1.73 1.00Z" opacity=".62"/><path d="M1.73 -0.20L0.00 0.80L0.00 2.00L1.73 1.00Z" opacity=".38"/><path d="M-0.36 -0.7v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="-0.96" rx="0.36" ry="0.21" fill="#fff"/><path d="M0.51 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-1.23 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="-0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-0.36 0.3v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="0.04" rx="0.36" ry="0.21" fill="#fff"/></svg>';
   function onPlay(c, r, w, h, air) {
-    var c0 = cols - 1 - PLAY.w;
-    return c < c0 + PLAY.w + air && c + w > c0 - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
+    return c < PLAY.end + air && c + w > PLAY.c - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
   }
   function okAt(b, c, r) {
     var z = levelAt(b, c, r);
@@ -273,14 +272,15 @@
 
   function buildBricks() {
     var W = board.clientWidth; H = board.clientHeight; cols = Math.floor(W / U); rows = Math.round(H / U); maxr = rows - 2;
-    PLAY.w = matchMedia("(max-width:739px)").matches ? 3 : 7;
+    PLAY.w = matchMedia("(max-width:739px)").matches ? 68 : 148;
+    PLAY.c = Math.floor((W - PLAY.gap - PLAY.w) / U); PLAY.end = Math.ceil((W - PLAY.gap) / U);
     var key = cols + "x" + rows;
     if (key === built) return;
     built = key;
     var layer = board.querySelector(".ag-bricks");
     layer.innerHTML = ""; bricks = []; held = null;
     var play = board.querySelector(".ag-play");
-    play.style.right = W - (cols - 1) * U + "px"; play.style.top = H - (PLAY.r - PLAY.h / 2) * U + "px";
+    play.style.right = PLAY.gap + "px"; play.style.top = H - (PLAY.r - PLAY.h / 2) * U + "px";
     layout().forEach(function (d) {
       var b = { w: d.w, h: d.h, col: d.col, c: d.c, r: d.r, z: 0, el: document.createElement("div"), sh: document.createElement("div") };
       b.el.className = "ag-br"; b.sh.className = "ag-sh";
