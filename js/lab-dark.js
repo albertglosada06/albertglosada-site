@@ -30,8 +30,54 @@
       a.classList.toggle("ag-btn-dark", !light);
     });
   }
+
+  /* Panot's picture draws itself, lines first and stone after, 8 s a turn, as in the Lab section of the home (js/home-lab.js):
+     same lines (dist/home-lab-panot.json), one SVG over each picture. It sleeps off screen; with reduced motion, only the stone. */
+  var SVG = "http://www.w3.org/2000/svg", TURN = 8000, still = matchMedia("(prefers-reduced-motion:reduce)"), drawings;
+  var file = document.currentScript.src.replace(/lab-dark(\.min)?\.js.*$/, "home-lab-panot.json");
+  function draw(box, d) {
+    var svg = document.createElementNS(SVG, "svg"), seen = false, timer = 0;
+    svg.setAttribute("class", "ag-labs-lines"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("viewBox", "0 0 " + d.size.join(" ")); svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    d.lines.forEach(function (l) {
+      var p = document.createElementNS(SVG, "path");
+      p.setAttribute("pathLength", 1); p.setAttribute("d", l[1]); p.style.animationDelay = l[0] * 1.6 + "ms"; svg.appendChild(p);
+    });
+    box.appendChild(svg);
+    box.style.setProperty("background", d.ground, "important");
+    new ResizeObserver(function () { // 1px at any size
+      var b = box.getBoundingClientRect();
+      if (b.width) svg.style.strokeWidth = 1 / Math.max(b.width / d.size[0], b.height / d.size[1]);
+    }).observe(box);
+    function turn() {
+      clearTimeout(timer);
+      box.classList.remove("is-drawing");
+      if (!seen || still.matches || !box.isConnected) return;
+      void box.offsetWidth;
+      box.classList.add("is-drawing");
+      timer = setTimeout(turn, TURN);
+    }
+    new IntersectionObserver(function (es) {
+      var on = es[es.length - 1].isIntersecting;
+      if (on !== seen) { seen = on; turn(); }
+    }, { threshold: .4 }).observe(box);
+    still.addEventListener("change", turn);
+  }
+  function draws() {
+    var root = document.querySelector("main.page__lab article[data-ag-labs]"); // js/labs.js is done with it
+    if (!root || root.hasAttribute("data-ag-drawn")) return;
+    root.setAttribute("data-ag-drawn", "");
+    drawings = drawings || fetch(file).then(function (r) { return r.json(); });
+    drawings.then(function (all) {
+      root.querySelectorAll(".notion-image").forEach(function (box) {
+        var img = box.querySelector("img"), name = img && (/([^/]+)\.\w+(\?|$)/.exec(img.getAttribute("src") || "") || [])[1];
+        if (all[name]) draw(box, all[name]);
+      });
+    }).catch(function () { drawings = null; }); // without the lines, the still picture
+  }
   function watch() {
-    new MutationObserver(buttons).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { buttons(); draws(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ag-labs"] });
+    draws();
     wide.addEventListener("change", buttons);
   }
   if (document.body) watch(); else document.addEventListener("DOMContentLoaded", watch);

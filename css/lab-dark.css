@@ -25,6 +25,23 @@ html.ag-lab-dark:has(main.page__lab){
     & .ag-labs-cta a.ag-labs-btn:focus-visible{outline-color:var(--on-dark,#fff)!important}
   }
 
+  /* Panot's picture draws itself: the lines first, the stone after, as on its own site and on the home (js/lab-dark.js) */
+  & main.page__lab:not(#a):not(#b):not(#c){
+    & .notion-image img{clip-path:none!important}
+    & .ag-labs-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted,#6b6b6b);opacity:0;pointer-events:none}
+    & .is-drawing path{stroke-dasharray:1 2;animation:ag-labs-draw 1.3s var(--ease-in-out,ease-in-out) both}
+    & .is-drawing .ag-labs-lines{animation:ag-labs-lines .9s var(--ease-in-out,ease-in-out) 2.8s both}
+    & .is-drawing img{animation:ag-labs-stone 1s var(--ease-in-out,ease-in-out) 2.4s both,ag-labs-gone .5s ease-in-out 7.5s forwards} /* it fades before the next turn */
+    /* phones: the piece keeps the picture's own shape (684 x 600), so no tile is cut near the edge */
+    @media (max-width:500px){& .notion-root{--labs-h:calc((100vw - 48px)*.8772)}}
+    /* small tablets: the wide picture, whole; the tall one lost its first and last rows */
+    @media (min-width:501px) and (max-width:768px){
+      & .notion-root{--labs-h:calc((100vw - 48px)*.5625)}
+      & .notion-callout__content:has(img[alt="Phone"]) .notion-image:has(img[alt="Phone"]){display:none!important}
+      & .notion-callout__content:has(img[alt="Phone"]) .notion-image:not(:has(img[alt="Phone"])){display:block!important}
+    }
+  }
+
   /* navbar */
   & .super-navbar{--navbar-background-color:var(--surface-ink,#111);--navbar-text-color:var(--on-dark,#fff);--portfolio-nav-hover-bg:rgba(255,255,255,.12);--focus-color:var(--on-dark,#fff);background:var(--surface-ink,#111)!important;color:var(--on-dark,#fff)!important}
   & .super-navbar :is(.super-navbar__logo,.super-navbar__logo-text,.super-navbar__item,.super-navbar__button){color:var(--on-dark,#fff)}
@@ -62,3 +79,7 @@ html.ag-lab-dark:has(main.page__lab){
 @media (prefers-reduced-motion:no-preference){
   html.ag-lab-dark.ag-lab-fade:has(main.page__lab),html.ag-lab-dark.ag-lab-fade:has(main.page__lab) :is(body,.super-navbar){transition:background-color .5s var(--ease-in-out,cubic-bezier(.65,0,.35,1))}
 }
+@keyframes ag-labs-draw{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
+@keyframes ag-labs-lines{from{opacity:1}to{opacity:0}}
+@keyframes ag-labs-stone{from{opacity:0}to{opacity:1}}
+@keyframes ag-labs-gone{to{opacity:0}}

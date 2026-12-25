@@ -103,7 +103,7 @@
       choose(); if (it.phone) TALL.addEventListener("change", choose);
       return r;
     });
-    var pp = el("button", "ag-hl-pp", box); pp.type = "button";
+    var pp = el("button", "ag-hl-pp"); pp.type = "button";
     el("a", "ag-btn-light ag-hl-btn", box, x["Lab button"] || "Visit the Lab").href = "/lab";
     pill(stage);
     return { el: s, rows: rows, stage: stage, pp: pp };
@@ -161,6 +161,8 @@
         if (old !== r) setTimeout(function () { if (rows[now] !== old) bar(old, 0); }, 450); // empties once it has faded out
       }
       now = i; t = 0; mode = "clock";
+      var held = document.activeElement === pp;
+      r.btn.after(pp); if (held) pp.focus({ preventScroll: true }); // the pause goes with the active row
       r.li.classList.add("is-on"); r.piece.classList.add("is-on"); r.btn.setAttribute("aria-current", "true");
       bar(r, done ? 1 : 0);
       if (r.drawn) { r.piece.classList.remove("is-drawing"); if (!done) { void r.piece.offsetWidth; r.piece.classList.add("is-drawing"); } }
