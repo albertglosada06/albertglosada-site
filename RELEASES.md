@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | 664a74e588f6fdccb854dde037372bced9ac7324 | "Play in 3D" (Albert's OK on a card): 24px from the right edge at every width, in line with the menu icon (it was up to 46 on phones), and the hover fade and press of the closing's LinkedIn button. Was 3f518cb9. |
 | 2026-12-25 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | 3f518cb9b67e4c1e45067eef0db9735cbdc803e8 | The "Play in 3D" button of the About board has the sizes of the closing's other buttons (40px on desktop, 44 on touch; it was 48) and a brick instead of the play triangle, which read as a video (Albert). Phones: brick + "3D" only, half as wide. Keeps the live strip width fix (0079f905, cherry-picked; it was not in main). |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | cf4bfd607724fa3e42d22dfd067d1f60ba7dedd0 | Same file as the Lab subdomains, which now count every action too (Albert asked for it; albertglosada-labs @7a1dca2, PR #33). Nothing changes on this site. Was d6749f72. |
 | 2026-12-25 | dist/site-body.min.js (site BODY, block "SITE SCRIPTS") | c3c93eea406f0e98e1adfde551194f7004328a19 | "Download .md" in the resume downloads the file again (Albert's OK on a card). The script that opens internal links took the download for a page and sent the tab to raw text. Was 844cd7b9. |
