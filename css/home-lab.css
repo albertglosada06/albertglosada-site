@@ -9,6 +9,8 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   /* the text column is as tall as the picture: the title starts at its top edge and the names end at its foot */
   & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:clamp(64px,calc((100svh - 664px)/2),140px);position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / 5fr 7fr}
   & .ag-hl-head{grid-area:head}
+  /* the home's scroll reveal, over the transitions these blocks have of their own */
+  & .reveal-blur{transition:opacity .8s ease,filter .8s ease,transform .8s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}
   & h2{margin:0 0 0 -3px;padding:0;font:400 72px/72px "Geist Pixel","Geist Mono",monospace!important;letter-spacing:-.02em!important;color:inherit}
   & .ag-hl-dot{animation:ag-hl-blink 1.2s step-end infinite}
   & .ag-hl-head p{margin:var(--space-3,12px) 0 0;max-width:420px;font-size:20px;line-height:28px;font-weight:400;letter-spacing:-.02em;color:var(--on-dark-text,rgba(255,255,255,.72))}

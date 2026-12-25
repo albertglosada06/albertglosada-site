@@ -132,6 +132,27 @@
     return svg;
   }
 
+  /* It comes out of the blur on the way down like the rest of the home (.reveal-blur in the home style, same distance as
+     js/home-head.js), block by block in reading order. What is already on screen, or above, stays as it is. */
+  function reveal(s) {
+    if (still.matches) return;
+    var last = 0, seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        seen.unobserve(e.target);
+        var now = performance.now(), at = last = Math.max(now, last + 90); // side by side they come one after the other
+        setTimeout(function () {
+          e.target.classList.add("is-visible");
+          setTimeout(function () { e.target.classList.remove("reveal-blur", "is-visible"); }, 900); // nothing of it is left behind
+        }, at - now);
+      });
+    }, { rootMargin: "0px 0px 5% 0px" });
+    s.querySelectorAll("h2,.ag-hl-head p,.ag-hl-btn,.ag-hl-stage,.ag-hl-names").forEach(function (b) {
+      if (b.getBoundingClientRect().top < innerHeight) return;
+      b.classList.add("reveal-blur"); seen.observe(b);
+    });
+  }
+
   /* ---------- how it moves ---------- */
   function run(ui) {
     var rows = ui.rows, pp = ui.pp, now = -1, playing = !still.matches, full = !playing, visible = false, seen = false, t = 0, last = 0, raf = 0, mode = "clock";
@@ -232,7 +253,7 @@
     while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
     var ui = build(data);
     at.parentNode.insertBefore(ui.el, at);
-    dock(ui.el); run(ui);
+    dock(ui.el); reveal(ui.el); run(ui);
   }
   function begin() {
     if (!document.querySelector("main.page__index")) return;
