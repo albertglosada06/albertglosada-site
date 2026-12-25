@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS") | 7ed1a7b35905a89458eaeda376d95ab5c7dfe27e | Clicks that do not change the page are counted too (Albert's OK): resume, PDF, email, LinkedIn, case index and next project. The block is now the FIRST in the slot and must stay there: the resume modal stops its clicks, so a script placed after it never sees them. Was 70ee769a. |
 | 2026-12-24 | dist/labs.min.css (site HEAD, block "LABS") | 2c7c8b00e1db2e5a7cfaf6e78c86446892c5e9de | /lab (Albert's OK on two cards). Tablets, 769 to 1024px: the piece goes on top at full width and the text below, as on phones. Row buttons: the text-link underline no longer shows at their foot, and their bottom shade is softer on white (.08, was .18). The script stays at ace6c79b. Was 0a06467e. |
 | 2026-12-24 | dist/analytics.min.js (site BODY, block "VISITS") | 70ee769a5b32b18a7ddb1d8d8791500cb5148596 | `?stats=off` stops counting Albert's own browser on every address at once (Albert's OK): one cookie, set only by that link and renewed on each visit. Visitors still get no cookies. Was e4c63cb9. |
 | 2026-12-24 | dist/analytics.min.js (site BODY, new block "VISITS") | e4c63cb9eaf718edc397c01ba81b06bdfe6733bb | LIVE FOR EVERYONE (Albert's OK on a card): visits counted with Umami, without cookies. Google Analytics (G-0P9ZHRL979) disconnected in Super's options. `?stats=off` stops counting your own browser. The Lab subdomains carry the same file (albertglosada-labs). |
