@@ -76,7 +76,7 @@
   // Playing with something counts once per page, not once per press
   var done = {};
   function once(name, detail) {
-    var key = location.pathname + location.hash + name + JSON.stringify(detail || "");
+    var key = location.pathname + (sub ? location.hash : "") + name + JSON.stringify(detail || "");
     if (window.umami && !done[key]) { done[key] = true; track(name, detail); }
   }
 
@@ -217,6 +217,24 @@
   addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.closest) password(e.target.closest(".agpw-field"));
   }, true);
+
+  // How far people read a case. A section counts after two seconds in it, so the ones passed by on a fast scroll or a jump from the index don't
+  var reading, since = 0;
+  if (!sub) setInterval(function () {
+    if (document.hidden || !/^\/work\/./.test(location.pathname) || locked()) return void (since = 0);
+    var closing = document.querySelector(".portfolio-dark-lead-in"), now = ""; // the dark closing; a case without it ends at the foot of the page
+    if (scrollY > innerHeight && (closing ? closing.getBoundingClientRect().top < innerHeight * .8 : scrollY + innerHeight > document.documentElement.scrollHeight - 100)) now = "end";
+    else document.querySelectorAll(".ag-toc-sheet a[href^='#']").forEach(function (link, i) {
+      var h = document.getElementById(link.getAttribute("href").slice(1));
+      if (h && h.getBoundingClientRect().top < innerHeight * .66) now = ("0" + (i + 1)).slice(-2) + " " + indexText(link);
+    });
+    now = now && project() + " " + now; // the case goes with the section, because Umami lists the sections of every case together
+    since = now === reading ? since + 1 : 0;
+    reading = now;
+    if (!now || since < 4) return;
+    if (/ end$/.test(now)) once("Finish case", { project: project() });
+    else once("Read section", { section: now });
+  }, 500);
 
   var tag = document.createElement("script");
   tag.src = "https://cloud.umami.is/script.js";
