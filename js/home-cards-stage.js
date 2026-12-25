@@ -8,6 +8,8 @@
  *   ?hcs=l  layout of c on white cards (today's colours)
  *   ?hcs=i  today's home, photo inset 6px in the card (card 12, photo 6)
  *   ?hcs=j  same with card 16, inset 8, photo 8
+ *   ?hcs=k  today's cards untouched, only Cabify as a row of three from 1181px (photo on top,
+ *           full-bleed); narrower screens keep today's carousel
  *   ?hcs=0  off
  *   ?hts=40 card titles and big numbers at today's title size (40), default 44
  *   ?hm=1   big result number (works with or without ?hcs), ?hm=0 off
@@ -22,12 +24,12 @@
       if (m) { if (m[1] === "0") ss.removeItem(key); else ss.setItem(key, m[1]); }
       return ss.getItem(key);
     }
-    var V = flag("hcs", "agHcs", "[acijl0]"), HM = flag("hm", "agHm", "[01]");
+    var V = flag("hcs", "agHcs", "[acijkl0]"), HM = flag("hm", "agHm", "[01]");
     // ?hts=40 = today's card title size (40/44), default 44/50 = hero H1 and "Selected work".
     var T40 = flag("hts", "agHts", "40|44|0") === "40";
     var TFS = T40 ? 40 : 44, TLH = T40 ? 44 : 50, TLS = T40 ? "-.05em" : "-.03em";
     if (!V && !HM) return;
-    if ((V === "c" || V === "l") && !/[?&]cc=0\b/.test(q)) {
+    if ((V === "c" || V === "l" || (V === "k" && window.matchMedia("(min-width:1181px)").matches)) && !/[?&]cc=0\b/.test(q)) {
       location.replace(location.pathname + (q ? q + "&" : "?") + "cc=0" + location.hash);
       return;
     }
@@ -93,6 +95,21 @@
       var CR = V === "i" ? 12 : 16;
       css += C + "," + C + " > .ht-cardborder{border-radius:" + CR + "px!important}" +
         C + " :is(.notion-collection-card__cover,video.ht-cv){box-sizing:border-box!important;background:transparent!important}";
+    }
+
+    // ?hcs=k: only the layout of the Cabify cards changes. Colours, radius, hairline, text sizes,
+    // icon rows and hover stay as today; the title scales 40/44 -> 28/32 to fit the column.
+    if (V === "k") {
+      css +=
+        "@media (min-width:1181px){" +
+        G + "{flex-direction:row!important;flex-wrap:wrap!important;column-gap:16px!important}" +
+        G + " > :not([id^=block-work-cabify]){flex:0 0 100%!important;width:100%!important}" +
+        CAB + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
+        CAB + " .notion-collection-card__cover{order:0!important;flex:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3!important;border-radius:12px 12px 0 0!important}" +
+        CAB + " .notion-collection-card__content{order:1!important;flex:1 1 auto!important;width:100%!important;height:auto!important;padding:32px!important;border-radius:0 0 12px 12px!important}" +
+        CAB + " .notion-property__title," + CAB + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.05em!important}" +
+        // Room between the subtitle and the icon rows when the text fills the card.
+        CAB + " .property-49655b40{margin-bottom:24px!important}}";
     }
 
     if (TRIO) {
