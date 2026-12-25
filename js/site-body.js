@@ -225,6 +225,9 @@ try {
     /* Only links to this site */
     if (url.origin !== location.origin) return;
 
+    /* Downloads (the resume's "Download .md" makes a blob: link) are the browser's job, not a page to open */
+    if (link.hasAttribute("download") || url.protocol === "blob:") return;
+
     /* =====================================
        PROJECTS / ANCHORS
        ===================================== */
