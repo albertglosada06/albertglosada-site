@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-25 | dist/footer-lego.min.js + .min.css (site BODY, line "FOOTER LEGO") | 93c39036ba53f6a19b9a8633a9a5d7bb86675e5e | The "Play in 3D" button of the About board has the sizes of the closing's other buttons (40px on desktop, 44 on touch; it was 48) and a brick instead of the play triangle, which read as a video (Albert). Phones: brick + "3D" only, half as wide. Was 0079f905. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | cf4bfd607724fa3e42d22dfd067d1f60ba7dedd0 | Same file as the Lab subdomains, which now count every action too (Albert asked for it; albertglosada-labs @7a1dca2, PR #33). Nothing changes on this site. Was d6749f72. |
 | 2026-12-25 | dist/site-body.min.js (site BODY, block "SITE SCRIPTS") | c3c93eea406f0e98e1adfde551194f7004328a19 | "Download .md" in the resume downloads the file again (Albert's OK on a card). The script that opens internal links took the download for a page and sent the tab to raw text. Was 844cd7b9. |
 | 2026-12-25 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | d6749f7288c5b053102f2450400acd3a255d5aae | Every action counts by name (Albert asked for it): copying and downloading the resume .md, menu, projects, carousels, videos, bricks, sky switch, external links and any other button. Locked cases: who reaches the password page, wrong passwords, unlocks and contacts from it, each with its project. Was 7ed1a7b3. |
