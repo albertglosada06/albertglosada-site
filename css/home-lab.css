@@ -6,7 +6,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   background:var(--surface-ink,#111);color:var(--on-dark,#fff);font-family:"Geist Sans",system-ui,sans-serif;overflow:hidden;
   & *{box-sizing:border-box;min-width:0}
   /* the pause sits on the active row's line, centred on it: the bar gives way and ends just before it (Albert, 25 Dec).
-     Small and grey, so the name leads; its drawing ends flush with the other lines */
+     Same round button as in Snippets (32px, soft ground on hover), only grey, so the name leads; its drawing ends flush with the other lines */
   /* the text column is as tall as the picture: the title starts at its top edge and the names end at its foot */
   & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:clamp(64px,calc((100svh - 664px)/2),140px);position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / 5fr 7fr}
   & .ag-hl-head{grid-area:head}
@@ -29,12 +29,12 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & .ag-hl-go{display:inline-block;margin-top:var(--space-1,4px);padding:4px 0;color:var(--on-dark,#fff)!important;font-weight:500;text-decoration:underline 1px!important;text-decoration-color:var(--on-dark-muted,rgba(255,255,255,.55))!important;text-underline-offset:4px;background:none!important;transition:text-decoration-color .2s}
   /* divider = progress bar */
   & .ag-hl-bar{position:absolute;left:0;right:0;top:0;height:2px;border-radius:var(--radius-full,999px);background:rgba(255,255,255,.16);overflow:hidden;transition:right .3s var(--ease-out,ease-out)}
-  & .is-on .ag-hl-bar{right:calc(var(--space-5,24px) + var(--space-1,4px))} /* clear of the pause's round ground on hover */
+  & .is-on .ag-hl-bar{right:var(--space-6,32px)} /* clear of the pause's round ground on hover */
   & .ag-hl-bar i{position:absolute;inset:0;background:var(--on-dark,#fff);transform:scaleX(0);transform-origin:0 0;opacity:0;transition:opacity .4s}
   & .is-on .ag-hl-bar i{opacity:1;transition:none}
   & .ag-hl-btn{grid-area:btn;justify-self:start;display:inline-flex!important;align-items:center;height:40px;margin-top:var(--space-5,24px);padding:0 16px;border-radius:var(--radius-btn,8px);font-size:16px;line-height:24px;font-weight:500;text-decoration:none!important;white-space:nowrap}
-  & .ag-hl-pp{position:absolute;z-index:1;right:-9px;top:-13px;display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:var(--radius-full,999px);background:none;color:var(--on-dark-muted,rgba(255,255,255,.55));cursor:pointer;transition:background-color .2s,color .2s,scale .2s}
-  & .ag-hl-pp::after{content:"";position:absolute;inset:-8px}
+  & .ag-hl-pp{position:absolute;z-index:1;right:-11px;top:-15px;display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--radius-full,999px);background:none;color:var(--on-dark-muted,rgba(255,255,255,.55));cursor:pointer;transition:background-color .2s,color .2s,scale .2s}
+  & .ag-hl-pp::after{content:"";position:absolute;inset:-6px}
   & .ag-hl-pp:active{scale:.96}
   & .ag-hl-pp svg{width:20px;height:20px;fill:currentColor}
   & :is(.ag-hl-row,.ag-hl-pp,.ag-hl-btn,.ag-hl-go):focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff)!important;outline-offset:var(--focus-offset,2px)!important}
@@ -74,7 +74,9 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-text>div{padding-bottom:12px}
     & .ag-hl-go{padding:9px 0}
     & .ag-hl-btn{height:44px;margin-top:20px}
-    & .ag-hl-pp{width:44px;height:44px;right:-17px;top:-21px}
+    & .ag-hl-pp{width:44px;height:44px;right:-18px;top:-21px}
+    & .ag-hl-pp svg{width:16px;height:16px}
+    & .is-on .ag-hl-bar{right:var(--space-5,24px)}
     & .ag-hl-pp::after{display:none}
   }
   /* a piece with its own picture for phones shows it whole, across the column */
