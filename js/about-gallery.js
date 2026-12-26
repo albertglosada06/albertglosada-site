@@ -38,7 +38,7 @@ try {
 
     const CSS = `
 main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
-  position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:120px 0 0 calc(50% - 50vw)!important;padding:0!important}
+  position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:calc(var(--space-7,48px) + var(--space-6,32px)) 0 0 calc(50% - 50vw)!important;padding:0!important}
 .ag-gal-view{overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ag-gal-view.is-drag{cursor:grabbing}
 .ag-gal-track{display:flex;width:max-content;will-change:transform}
@@ -62,7 +62,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
   .ag-gal .ag-gal-item.is-on .ag-gal-cap,.ag-gal:has(.ag-gal-btn:focus-visible) .ag-gal-cap{opacity:1}
 }
 @media (max-width:768px){
-  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-4,16px);margin-top:72px!important}
+  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-4,16px);margin-top:var(--space-7,48px)!important}
 }
 @media (prefers-reduced-motion:reduce){.ag-gal .ag-gal-cap{transition:none}}`;
 
