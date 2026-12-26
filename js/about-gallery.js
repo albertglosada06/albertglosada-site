@@ -2,8 +2,8 @@
  * ABOUT GALLERY: a row of photos that drifts on its own, right before "Experience" on /about.
  * TEST: does nothing without ?gal=1 (kept for the tab in sessionStorage agGal; ?gal=0 turns it off).
  *
- * Content lives in Notion: every image placed at the top level of the About page, between the story and
- * the "Experience" title, joins the row in page order, and its Notion caption is its caption.
+ * Content lives in Notion, in the page Components > About photos (/components/about-photos): every image
+ * there joins the row in page order, and its Notion caption is its caption. Same idea as closings.js.
  * While there are none, the test shows grey placeholders in the rhythm of Albert's sketch.
  *
  * - Horizontal photos are lower, vertical ones taller; all share the same bottom edge, so captions share one line.
@@ -14,6 +14,7 @@
 try {
   (() => {
     const KEY = "agGal";
+    const SRC = "/components/about-photos";
     const flag = /[?&]gal=([01])/.exec(location.search);
     let on = flag && flag[1];
     try {
@@ -72,23 +73,18 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       return n;
     };
 
-    // The images in Notion between the story and Experience
-    function read(root, title) {
-      const out = [];
-      for (const b of [...root.children]) {
-        if (b === title) break;
-        if (!b.classList.contains("notion-image")) continue;
-        const img = b.querySelector("img");
-        const full = b.querySelector("[data-full-size]");
-        const src = (full && full.getAttribute("data-full-size")) || (img && img.src);
-        if (!src) continue;
-        const cap = b.querySelector(".notion-caption,figcaption");
-        const w = +img.getAttribute("width"), h = +img.getAttribute("height");
-        out.push({ src, img, r: w && h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" });
-        b.style.setProperty("display", "none", "important");
-      }
-      return out;
+    // The images of the Notion page, in order
+    function parse(html) {
+      const root = new DOMParser().parseFromString(html, "text/html").querySelector(".notion-root");
+      if (!root) return [];
+      return [...root.querySelectorAll(".notion-image")].map(b => {
+        const img = b.querySelector("img"), full = b.querySelector("[data-full-size]"), cap = b.querySelector(".notion-caption,figcaption");
+        const src = (full && full.getAttribute("data-full-size")) || (img && img.getAttribute("src"));
+        const w = img ? +img.getAttribute("width") : 0, h = img ? +img.getAttribute("height") : 0;
+        return { src, alt: (img && img.getAttribute("alt")) || "", r: w && h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" };
+      }).filter(d => d.src);
     }
+    const photos = fetch(SRC, { credentials: "same-origin" }).then(r => r.ok ? r.text() : "").then(parse).catch(() => []);
 
     function item(d) {
       const li = el("li", "ag-gal-item"), fig = el("figure", "ag-gal-fig"), box = el("div", "ag-gal-box"), pic = el("div", "ag-gal-pic");
@@ -101,8 +97,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         const img = el("img");
         // 828px wide covers the biggest photo at 2x; Super resizes its own uploads
         img.src = /assets\.super\.so/.test(d.src) ? d.src.split("?")[0] + "?width=828" : d.src;
-        const alt = d.img.getAttribute("alt") || "";
-        img.alt = alt && alt !== "image" && alt !== d.cap ? alt : "";
+        img.alt = d.alt !== "image" && d.alt !== d.cap ? d.alt : "";
         img.decoding = "async";
         img.draggable = false;
         if (!d.r) img.addEventListener("load", () => shape(img.naturalWidth / img.naturalHeight));
@@ -265,13 +260,13 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       measure();
     }
 
-    function build() {
+    async function build() {
+      let data = await photos;
       const main = document.querySelector("main.page__about.at-ready");
       const root = main && main.querySelector(".notion-root");
       if (!root || root.querySelector(":scope > .ag-gal")) return;
       const title = root.querySelector(":scope > .at-h"); // "Experience", built by about-body.js
       if (!title) return;
-      let data = read(root, title);
       if (!data.length) data = SAMPLE.map(([s, cap]) => ({ cap, r: s === "v" ? .73 : 1.46 }));
       if (!document.getElementById("ag-gal-css")) {
         const st = el("style");
