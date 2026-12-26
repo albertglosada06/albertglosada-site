@@ -79,7 +79,9 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       if (!root) return [];
       return [...root.querySelectorAll(".notion-image")].map(b => {
         const img = b.querySelector("img"), full = b.querySelector("[data-full-size]"), cap = b.querySelector(".notion-caption,figcaption");
-        const src = (full && full.getAttribute("data-full-size")) || (img && img.getAttribute("src"));
+        // Right after an edit Super still points to Notion's own signed address (the img src); minutes later, to its copy
+        const own = full && full.getAttribute("data-full-size");
+        const src = own && /assets\.super\.so/.test(own) ? own : (img && img.getAttribute("src")) || own;
         const w = img ? +img.getAttribute("width") : 0, h = img ? +img.getAttribute("height") : 0;
         return { src, alt: (img && img.getAttribute("alt")) || "", r: w && h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" };
       }).filter(d => d.src);
@@ -96,7 +98,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       if (d.src) {
         const img = el("img");
         // 828px wide covers the biggest photo at 2x; Super resizes its own uploads
-        img.src = /assets\.super\.so/.test(d.src) ? d.src.split("?")[0] + "?width=828" : d.src;
+        img.dataset.src = /assets\.super\.so/.test(d.src) ? d.src.split("?")[0] + "?width=828" : d.src;
         img.alt = d.alt !== "image" && d.alt !== d.cap ? d.alt : "";
         img.decoding = "async";
         img.draggable = false;
@@ -117,7 +119,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
     function run(sec, view, track, first, btn) {
       const still = matchMedia("(prefers-reduced-motion:reduce)");
       let x = 0, width = 0, speed = 0, throwV = 0, last = 0, raf = 0;
-      let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0;
+      let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0, close = false;
 
       const measure = () => {
         width = first.getBoundingClientRect().width;
@@ -130,8 +132,13 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
           c.querySelectorAll(".is-on").forEach(n => n.classList.remove("is-on"));
           track.append(c);
         }
+        if (close) load();
         draw();
       };
+      const load = () => track.querySelectorAll("img[data-src]").forEach(i => {
+        i.src = i.dataset.src;
+        i.removeAttribute("data-src");
+      });
       const draw = () => {
         if (width) x = ((x % width) + width) % width;
         track.style.transform = `translate3d(${-x}px,0,0)`;
@@ -253,6 +260,14 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         seen = es[es.length - 1].isIntersecting;
         wake();
       }).observe(view);
+      // The photos load when the row is about a screen away
+      const near = new IntersectionObserver(es => {
+        if (!es[es.length - 1].isIntersecting) return;
+        near.disconnect();
+        close = true;
+        load();
+      }, { rootMargin: "800px 0px" });
+      near.observe(view);
       const ro = new ResizeObserver(measure);
       ro.observe(view);
       ro.observe(first);
