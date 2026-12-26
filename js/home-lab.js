@@ -28,6 +28,7 @@
     play: "M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"
   };
   var TALL = matchMedia("(max-width:768px),(min-width:901px)"); // where the picture captioned "Phone" fits better: the same widths as in the CSS
+  var WIDE = matchMedia("(min-width:1281px)"); // where the frame is clearly wider than the tall picture; below, the opened one would lose its margins
   var still = matchMedia("(prefers-reduced-motion:reduce)"), data = null, drawings = {};
 
   function el(tag, cls, parent, text) {
@@ -71,6 +72,9 @@
     art.querySelectorAll("[data-ag-line]").forEach(function (p) { // TEST only: the home's lines, from dist/lab-draft.html
       items.forEach(function (it) { if (it.name === p.getAttribute("data-ag-line")) it.line = words(p); });
     });
+    art.querySelectorAll("[data-ag-home]").forEach(function (i) { // TEST only: a picture made for the wide frame of the home, same file
+      items.forEach(function (it) { if (it.name === i.getAttribute("data-ag-home")) it.home = i.getAttribute("data-src"); });
+    });
     return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
   }
 
@@ -100,14 +104,14 @@
       }
       var img = el("img", "", host); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt;
       /* the picture and its drawing are chosen together, here and not by a <picture>: Safari kept the wide stone under the drawing of the tall one */
-      var views = [it.img, it.phone].map(function (u) { return u && { url: u, svg: !it.video && draw(r, host, u) }; });
+      var views = [it.img, it.phone, it.home].map(function (u) { return u && { url: u, svg: !it.video && draw(r, host, u) }; });
       if (it.phone) r.piece.classList.add("has-phone");
       function choose() {
-        var on = views[it.phone && TALL.matches ? 1 : 0];
+        var on = views[it.home && WIDE.matches ? 2 : it.phone && TALL.matches ? 1 : 0];
         views.forEach(function (v) { if (v && v.svg) v.svg.style.display = v === on ? "block" : "none"; });
         img.src = on.url;
       }
-      choose(); if (it.phone) TALL.addEventListener("change", choose);
+      choose(); if (it.phone) TALL.addEventListener("change", choose); if (it.home) WIDE.addEventListener("change", choose);
       return r;
     });
     var pp = el("button", "ag-hl-pp"); pp.type = "button"; // both icons are always there: one fades into the other

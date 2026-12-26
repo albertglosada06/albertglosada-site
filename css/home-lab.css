@@ -8,7 +8,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   /* the pause sits on the active row's line, centred on it: the bar gives way and ends just before it (Albert, 25 Dec).
      Same round button as in Snippets (32px, soft ground on hover), only grey, so the name leads; its drawing ends flush with the other lines */
   /* the text column is as tall as the picture: the title starts at its top edge and the names end at its foot */
-  & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:clamp(64px,calc((100svh - 664px)/2),140px);position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / 5fr 7fr}
+  & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:clamp(64px,calc((100svh - 664px)/2),140px);position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / min(420px,41.7%) minmax(0,1fr)} /* the names are as wide as the line under the title, and the piece takes the rest (Albert, 26 Dec) */
   & .ag-hl-head{grid-area:head}
   /* the home's scroll reveal, over the transitions these blocks have of their own */
   & .reveal-blur{transition:opacity .8s ease,filter .8s ease,transform .8s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}
@@ -60,13 +60,14 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
      the edges fade too, in case a browser shifts its colour */
   & .ag-hl-loose{overflow:hidden;background:var(--surface-ink,#111)}
   & .ag-hl-loose :is(video,img){mix-blend-mode:lighten}
-  & .ag-hl-loose :is(video,img){position:absolute;left:50%;top:50%;width:118%;max-width:none!important;height:auto!important;aspect-ratio:2176/1216;object-fit:cover;translate:-50% -50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+  & .ag-hl-loose :is(video,img){position:absolute;left:50%;top:50%;width:min(118%,1070px);max-width:none!important;height:auto!important;aspect-ratio:2176/1216;object-fit:cover;translate:-50% -50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+  /* 1070 = as tall as the stage: any wider and its foot is cut */
   & .ag-hl-loose img{transition:opacity .3s}
   & .ag-hl-loose:not(.is-moving) video,& .ag-hl-loose.is-moving img{opacity:0}
   & .ag-hl-frame{position:absolute;left:64px;right:var(--hl-edge,24px);top:50%;translate:0 -50%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-card,12px);container-type:inline-size;-webkit-user-select:none;user-select:none}
   /* Safari only: the platform trims every lazy image 0.6px a side (img[loading="lazy"]{clip-path:inset(.6px)}), which cuts the ends of the round corners */
   & .ag-hl-stage img{clip-path:none!important}
-  & .has-phone .ag-hl-frame{left:auto;width:min(100% - 88px,684px);aspect-ratio:1368/1200} /* 684 = the picture at 2x */
+  & .has-phone .ag-hl-frame{left:auto;width:calc(100% - var(--hl-edge,24px) - clamp(var(--space-8,64px),7vw,96px));max-width:876px;aspect-ratio:1368/1200;max-height:600px} /* 876x600 = the picture at 2x; narrower, it loses ground at the sides */
   & .ag-hl-frame img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
   /* Panot: the drawing first, the stone after, as its own site loads */
   & .ag-hl-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted,#6b6b6b);opacity:0;pointer-events:none}
@@ -82,7 +83,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-stage{height:min(76vw,480px);margin:8px calc(-1*var(--hl-edge,24px)) 0}
     & .ag-hl-loose :is(video,img){width:min(125%,860px)}
     & .ag-hl-loose::before{width:min(80%,548px)}
-    & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;margin:0 auto;max-width:720px;aspect-ratio:16/9}
+    & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;margin:0 auto;max-width:720px;max-height:none;aspect-ratio:16/9}
     & .ag-hl-names{margin:8px 0 0}
     & .ag-hl-name{padding:12px 0;font-size:20px;line-height:28px}
     & .is-on .ag-hl-text{margin-top:-8px}
