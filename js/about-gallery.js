@@ -52,7 +52,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
 .ag-gal .ag-gal-pic.is-empty{background:var(--line,rgba(0,0,0,.1))}
 .ag-gal .ag-gal-pic img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;-webkit-user-drag:none}
 .ag-gal .ag-gal-pic:not(.is-empty)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}
-.ag-gal .ag-gal-cap{width:0;min-width:100%;box-sizing:border-box;margin:0!important;padding:var(--space-3,12px) 0 0!important;min-height:var(--cap);font-size:var(--type-label,14px)!important;line-height:var(--type-label-lh,20px)!important;font-weight:400!important;color:var(--muted,#6b6b6b)!important;text-align:left!important;text-wrap:pretty}
+.ag-gal .ag-gal-cap{width:0;min-width:100%;box-sizing:border-box;margin:0!important;padding:var(--space-3,12px) var(--space-2,8px) 0 0!important;min-height:var(--cap);font-size:var(--type-label,14px)!important;line-height:var(--type-label-lh,20px)!important;font-weight:400!important;color:var(--muted,#6b6b6b)!important;text-align:left!important;text-wrap:pretty}
 .ag-gal-btn{position:absolute!important;right:var(--space-5,24px);bottom:100%;margin-bottom:var(--space-3,12px);height:44px;padding:0 var(--space-4,16px);border:0;border-radius:var(--radius-btn,8px);font-family:inherit;font-size:var(--type-label,14px);font-weight:500;line-height:1;cursor:pointer}
 .ag-gal-btn:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
 .ag-gal-btn:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}
@@ -63,7 +63,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
   .ag-gal .ag-gal-item.is-on .ag-gal-cap,.ag-gal:has(.ag-gal-btn:focus-visible) .ag-gal-cap{opacity:1}
 }
 @media (max-width:768px){
-  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-4,16px);margin-top:var(--space-7,48px)!important}
+  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-2,8px);margin-top:var(--space-7,48px)!important}
 }
 @media (prefers-reduced-motion:reduce){.ag-gal .ag-gal-cap{transition:none}}`;
 
