@@ -29,8 +29,13 @@
     var T40 = flag("hts", "agHts", "40|44|0") === "40";
     var TFS = T40 ? 40 : 44, TLH = T40 ? 44 : 50, TLS = T40 ? "-.05em" : "-.03em";
     if (!V && !HM) return;
-    if ((V === "c" || V === "l" || (V === "k" && window.matchMedia("(min-width:1181px)").matches)) && !/[?&]cc=0\b/.test(q)) {
+    if ((V === "c" || V === "l") && !/[?&]cc=0\b/.test(q)) {
       location.replace(location.pathname + (q ? q + "&" : "?") + "cc=0" + location.hash);
+      return;
+    }
+    // k never needs cc=0 (the row is made out of the carousel itself): drop it from old links.
+    if (V === "k" && /[?&]cc=0\b/.test(q)) {
+      location.replace(location.pathname + (q.replace(/([?&])cc=0(&|$)/, function (m, a, b) { return b ? a : ""; })) + location.hash);
       return;
     }
     var html = document.documentElement;
@@ -99,17 +104,20 @@
 
     // ?hcs=k: only the layout of the Cabify cards changes. Colours, radius, hairline, text sizes,
     // icon rows and hover stay as today; the title scales 40/44 -> 28/32 to fit the column.
+    // The carousel stays in the page at every width; from 1181px its track is shown as a row, so
+    // phones and tablets always keep today's carousel, also after a resize.
     if (V === "k") {
+      var TR = P + " .cc-track", K = TR + " > .notion-collection-card[id^=block-work-cabify]";
       css +=
         "@media (min-width:1181px){" +
-        G + "{flex-direction:row!important;flex-wrap:wrap!important;column-gap:16px!important}" +
-        G + " > :not([id^=block-work-cabify]){flex:0 0 100%!important;width:100%!important}" +
-        CAB + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
-        CAB + " .notion-collection-card__cover{order:0!important;flex:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3!important;border-radius:12px 12px 0 0!important}" +
-        CAB + " .notion-collection-card__content{order:1!important;flex:1 1 auto!important;width:100%!important;height:auto!important;padding:32px!important;border-radius:0 0 12px 12px!important}" +
-        CAB + " .notion-property__title," + CAB + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.05em!important}" +
+        TR + "{gap:16px!important;overflow:visible!important;scroll-snap-type:none!important;cursor:auto!important}" +
+        P + " .cc .cc-ctl{display:none!important}" +
+        K + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
+        K + " .notion-collection-card__cover{order:0!important;flex:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3!important;border-radius:12px 12px 0 0!important}" +
+        K + " .notion-collection-card__content{order:1!important;flex:1 1 auto!important;width:100%!important;height:auto!important;padding:32px!important;border-radius:0 0 12px 12px!important}" +
+        K + " .notion-property__title," + K + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.05em!important}" +
         // Room between the subtitle and the icon rows when the text fills the card.
-        CAB + " .property-49655b40{margin-bottom:24px!important}}";
+        K + " .property-49655b40{margin-bottom:24px!important}}";
     }
 
     if (TRIO) {
@@ -203,7 +211,28 @@
       });
     }
 
+    // ?hcs=k from 1181px: every Cabify card is a normal link. The carousel marks the cards that only
+    // peek (.cc-peek: no hover, first click just scrolls) and lets the mouse drag the track.
+    function rowOfThree() {
+      var box = document.querySelector("main.page__index .cc"), wide = window.matchMedia("(min-width:1181px)");
+      if (!box || box._hcsRow) return;
+      box._hcsRow = true;
+      var cards = [].slice.call(box.querySelectorAll(".cc-track > .notion-collection-card"));
+      function clean() {
+        if (wide.matches) cards.forEach(function (c) { if (c.classList.contains("cc-peek")) c.classList.remove("cc-peek"); });
+      }
+      cards.forEach(function (c) { new MutationObserver(clean).observe(c, { attributes: true, attributeFilter: ["class"] }); });
+      box.addEventListener("pointerdown", function (e) { if (wide.matches && e.pointerType === "mouse") e.stopPropagation(); }, true);
+      wide.addEventListener("change", function () {
+        if (wide.matches) return clean();
+        cards.forEach(function (c, i) { c.classList.toggle("cc-peek", i > 0); });
+        box.querySelector(".cc-track").scrollLeft = 0;
+      });
+      clean();
+    }
+
     function apply() {
+      if (V === "k") rowOfThree();
       if (!document.getElementById("hcs-style")) document.head.appendChild(st);
       var cards = document.querySelectorAll("main.page__index .notion-collection-gallery.large > .notion-collection-card:not(.ht-sn)");
       var big = 0;
