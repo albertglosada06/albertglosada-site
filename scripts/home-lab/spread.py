@@ -1,6 +1,6 @@
 """Opens the three columns of Panot's tall picture (the one captioned "Phone" on /lab) to fill the wider frame of the home band.
 The stones keep their size, so they stay at 2x; only plain ground is added between them. Its drawing is moved with them.
-Usage: python3 spread.py panot-phone.webp dist/lab-home-panot.webp dist/home-lab-panot.json   (needs numpy and Pillow)"""
+Usage: python3 spread.py panot-phone.webp dist/panot-phone-wide.webp dist/home-lab-panot.json   (needs numpy and Pillow)"""
 import json, os, re, sys
 import numpy as np
 from PIL import Image
