@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | Super navbar + Notion home (no code) | - | "Projects" is now "Case studies" in the menu, and the home's title "Selected work" too (Albert's OK on a card). Same block and same address (#projects); the cases stay under /work. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | c571118147bd169b921101bd0feaf4154e004f76 | LIVE FOR EVERYONE (Albert, 23:41): the Lab section on the home, a black band after Snippets with Panot and Bricks, read from /lab. Its button and Panot's line are in the Home texts callout of Notion. `?lab=1` now only adds what is still a test: Familia Nuri and "How I work". To take it down, remove the line. Was eb6c8a27 (test). |
 | 2026-12-26 | Super navbar (no code) | - | "Lab" back in the menu, between Projects and About, linking to /lab (Albert, 23:41). |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | eb6c8a27b56126501a1536471df994c39c536e66 | TEST only (?lab=1): on desktop the names and their bars are 420px wide, as the line under the title (were 580), and the piece takes the rest: Panot up to 876x600 (was 684x600) with a picture of its own (dist/lab-home-panot.webp), videos up to 1070 (were 986). Was 64cbfb06. |
