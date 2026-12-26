@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/resume-modal.min.js (site BODY, line "RESUME MODAL") | 78167779693066020a31a340ed814f71ad07aa7d | LIVE FOR EVERYONE (Albert's OK on a card): when a dark closing (or the home's Lab band) is in the window as the resume opens, the light veil is denser (.92, was .45), so it no longer shows as a grey block. /lab keeps its dark veil (css/labs.css). Was 102fcddf. |
 | 2026-12-26 | dist/labs.min.css (site HEAD, block "LAB") + dist/labs.min.js (site BODY, block "LABS") | 3510add162fd1d23164222cd1cb9692f8fc46d91 | /lab is black for everyone (Albert's OK on a card): page, navbar, phone menu and resume modal over it, and Panot draws itself (dist/home-lab-panot.json). The HEAD block "LAB DARK TEST" (?dark=1, @06ab4a42) is removed. Lab stays out of the menu, and Familia Nuri out of the page. Were a7b860e0 (css) and ace6c79b (js): repin both to go back to white. |
 | 2026-12-25 | dist/labs.min.css (site HEAD, block "LABS") | a7b860e05d21e0f7d2a884f355b349ea9faf4612 | /lab from 1025px up (Albert's OK on a card): no lines between the pieces, 64px of air between them as on tablets. The script stays at ace6c79b. Was 2efc394d. |
 | 2026-12-25 | dist/labs.min.css (site HEAD, block "LABS") | 2efc394d899a3fbafe7c1918f947245d25e4ea23 | /lab from 1025px up (Albert's OK on a card, seen on his iPad on its side): the text column next to the piece is 336px (was 22vw, 208 to 304) and the piece keeps 16:9. The script stays at ace6c79b. Was 2c7c8b00. |
