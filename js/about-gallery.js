@@ -1,0 +1,296 @@
+/*
+ * ABOUT GALLERY: a row of photos that drifts on its own, right before "Experience" on /about.
+ * TEST: does nothing without ?gal=1 (kept for the tab in sessionStorage agGal; ?gal=0 turns it off).
+ *
+ * Content lives in Notion: every image placed at the top level of the About page, between the story and
+ * the "Experience" title, joins the row in page order, and its Notion caption is its caption.
+ * While there are none, the test shows grey placeholders in the rhythm of Albert's sketch.
+ *
+ * - Horizontal photos are lower, vertical ones taller; all share the same bottom edge, so captions share one line.
+ * - Mouse: the photo under the pointer stops the row and shows its caption. Touch: captions always show.
+ * - Drag or trackpad moves it by hand. Tap stops and resumes. Keyboard: a Pause button appears on focus.
+ * - Reduced motion: it never moves on its own.
+ */
+try {
+  (() => {
+    const KEY = "agGal";
+    const flag = /[?&]gal=([01])/.exec(location.search);
+    let on = flag && flag[1];
+    try {
+      if (on) sessionStorage.setItem(KEY, on);
+      else on = sessionStorage.getItem(KEY);
+    } catch (e) {}
+    if (on !== "1") return;
+
+    const SPEED = 40; // px per second
+    const DRAG = 6; // px before a press counts as a drag
+
+    // Placeholders for the test only: [shape, caption]. Subjects come from the page's own text.
+    const SAMPLE = [
+      ["h", "Building with LEGO"],
+      ["v", "Teaching in Barcelona"],
+      ["h", "Dinner with friends"],
+      ["h", "Cycling in l'Empordà"],
+      ["v", "On the padel court"],
+      ["h", "Miniatures"],
+      ["v", "Packaging days"]
+    ];
+
+    const CSS = `
+main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
+  position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:120px 0 0 calc(50% - 50vw)!important;padding:0!important}
+.ag-gal-view{overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ag-gal-view.is-drag{cursor:grabbing}
+.ag-gal-track{display:flex;width:max-content;will-change:transform}
+.ag-gal-set{display:flex;flex:none;align-items:flex-start;margin:0;padding:0;list-style:none}
+.ag-gal-item{flex:none;margin:0 var(--gap) 0 0!important;padding:0!important;pointer-events:none}
+.ag-gal-fig{display:block;margin:0!important;padding:0!important}
+.ag-gal-box{display:flex;align-items:flex-end;height:var(--v)}
+.ag-gal .ag-gal-pic{position:relative;display:block;height:var(--h);aspect-ratio:var(--r);border-radius:var(--radius-card,12px);overflow:hidden;background:var(--surface-sunken,#f0f0f0);pointer-events:auto}
+.ag-gal .is-v .ag-gal-pic{height:var(--v)}
+.ag-gal .ag-gal-pic.is-empty{background:var(--line,rgba(0,0,0,.1))}
+.ag-gal .ag-gal-pic img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;-webkit-user-drag:none}
+.ag-gal .ag-gal-pic:not(.is-empty)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}
+.ag-gal .ag-gal-cap{width:0;min-width:100%;box-sizing:border-box;margin:0!important;padding:var(--space-3,12px) 0 0!important;min-height:var(--cap);font-size:var(--type-label,14px)!important;line-height:var(--type-label-lh,20px)!important;font-weight:400!important;color:var(--muted,#6b6b6b)!important;text-align:left!important;text-wrap:pretty}
+.ag-gal-btn{position:absolute!important;right:var(--space-5,24px);bottom:100%;margin-bottom:var(--space-3,12px);height:44px;padding:0 var(--space-4,16px);border:0;border-radius:var(--radius-btn,8px);font-family:inherit;font-size:var(--type-label,14px);font-weight:500;line-height:1;cursor:pointer}
+.ag-gal-btn:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
+.ag-gal-btn:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}
+/* With a mouse the caption waits for the hover. Its line is always kept, so nothing moves; the margin below gives that line back. */
+@media (hover:hover) and (pointer:fine){
+  main.page__about .notion-root > .ag-gal{margin-bottom:-32px!important}
+  .ag-gal .ag-gal-cap{opacity:0;transition:opacity 150ms var(--ease-out,cubic-bezier(.22,1,.36,1))}
+  .ag-gal .ag-gal-item.is-on .ag-gal-cap,.ag-gal:has(.ag-gal-btn:focus-visible) .ag-gal-cap{opacity:1}
+}
+@media (max-width:768px){
+  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-4,16px);margin-top:72px!important}
+}
+@media (prefers-reduced-motion:reduce){.ag-gal .ag-gal-cap{transition:none}}`;
+
+    const el = (tag, cls) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      return n;
+    };
+
+    // The images in Notion between the story and Experience
+    function read(root, title) {
+      const out = [];
+      for (const b of [...root.children]) {
+        if (b === title) break;
+        if (!b.classList.contains("notion-image")) continue;
+        const img = b.querySelector("img");
+        const full = b.querySelector("[data-full-size]");
+        const src = (full && full.getAttribute("data-full-size")) || (img && img.src);
+        if (!src) continue;
+        const cap = b.querySelector(".notion-caption,figcaption");
+        const w = +img.getAttribute("width"), h = +img.getAttribute("height");
+        out.push({ src, img, r: w && h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" });
+        b.style.setProperty("display", "none", "important");
+      }
+      return out;
+    }
+
+    function item(d) {
+      const li = el("li", "ag-gal-item"), fig = el("figure", "ag-gal-fig"), box = el("div", "ag-gal-box"), pic = el("div", "ag-gal-pic");
+      const shape = r => {
+        pic.style.setProperty("--r", r);
+        li.classList.toggle("is-v", r < 1);
+      };
+      shape(d.r || 1.5);
+      if (d.src) {
+        const img = el("img");
+        // 828px wide covers the biggest photo at 2x; Super resizes its own uploads
+        img.src = /assets\.super\.so/.test(d.src) ? d.src.split("?")[0] + "?width=828" : d.src;
+        const alt = d.img.getAttribute("alt") || "";
+        img.alt = alt && alt !== "image" && alt !== d.cap ? alt : "";
+        img.decoding = "async";
+        img.draggable = false;
+        if (!d.r) img.addEventListener("load", () => shape(img.naturalWidth / img.naturalHeight));
+        pic.append(img);
+      } else pic.classList.add("is-empty");
+      box.append(pic);
+      fig.append(box);
+      if (d.cap) {
+        const c = el("figcaption", "ag-gal-cap");
+        c.textContent = d.cap;
+        fig.append(c);
+      }
+      li.append(fig);
+      return li;
+    }
+
+    function run(sec, view, track, first, btn) {
+      const still = matchMedia("(prefers-reduced-motion:reduce)");
+      let x = 0, width = 0, speed = 0, throwV = 0, last = 0, raf = 0;
+      let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0;
+
+      const measure = () => {
+        width = first.getBoundingClientRect().width;
+        if (!width) return;
+        const need = Math.ceil(view.clientWidth / width) + 1;
+        while (track.children.length > need) track.lastChild.remove();
+        while (track.children.length < need) {
+          const c = first.cloneNode(true);
+          c.setAttribute("aria-hidden", "true");
+          c.querySelectorAll(".is-on").forEach(n => n.classList.remove("is-on"));
+          track.append(c);
+        }
+        draw();
+      };
+      const draw = () => {
+        if (width) x = ((x % width) + width) % width;
+        track.style.transform = `translate3d(${-x}px,0,0)`;
+      };
+      const label = () => {
+        btn.textContent = paused ? "Play" : "Pause";
+        btn.setAttribute("aria-label", (paused ? "Play" : "Pause") + " the photo row");
+      };
+      const tick = now => {
+        raf = 0;
+        if (!sec.isConnected) return;
+        const dt = Math.min(64, now - (last || now)) / 1000;
+        last = now;
+        const goal = paused || hover || focus || drag || now - wheelAt < 600 ? 0 : SPEED;
+        speed += (goal - speed) * (1 - Math.exp(-dt * 8)); // eases to a stop and back
+        if (!goal && speed < .5) speed = 0;
+        throwV *= Math.exp(-dt * 4);
+        if (Math.abs(throwV) < 4) throwV = 0;
+        if (!drag && (speed || throwV)) {
+          x += (speed + throwV) * dt;
+          draw();
+        }
+        if (goal || speed || throwV || now - wheelAt < 600) go();
+      };
+      const go = () => {
+        if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick);
+      };
+      const wake = () => {
+        if (!raf) last = 0;
+        go();
+      };
+      const point = it => {
+        if (it === hover) return;
+        hover && hover.classList.remove("is-on");
+        hover = it;
+        hover && hover.classList.add("is-on");
+        wake();
+      };
+
+      view.addEventListener("pointerover", e => {
+        if (e.pointerType === "mouse" && !drag) point(e.target.closest(".ag-gal-item"));
+      });
+      view.addEventListener("pointerleave", e => {
+        if (e.pointerType === "mouse" && !drag) point(null);
+      });
+      view.addEventListener("pointerdown", e => {
+        if (e.button) return;
+        drag = { id: e.pointerId, from: e.clientX, at: x, px: e.clientX, t: e.timeStamp, v: 0, moved: false, touch: e.pointerType !== "mouse" };
+        throwV = 0;
+      });
+      const move = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = e.clientX - drag.from;
+        if (!drag.moved) {
+          if (Math.abs(d) < DRAG) return;
+          drag.moved = true;
+          view.classList.add("is-drag");
+          try { view.setPointerCapture(drag.id); } catch (_) {}
+        }
+        const dt = e.timeStamp - drag.t;
+        if (dt > 0) drag.v = .7 * (drag.px - e.clientX) / dt * 1000 + .3 * drag.v;
+        drag.px = e.clientX;
+        drag.t = e.timeStamp;
+        x = drag.at - d;
+        draw();
+      };
+      const drop = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const g = drag;
+        drag = null;
+        view.classList.remove("is-drag");
+        if (g.moved) {
+          if (!still.matches && e.type === "pointerup" && e.timeStamp - g.t < 80) throwV = Math.max(-2400, Math.min(2400, g.v));
+          if (!g.touch) {
+            const under = document.elementFromPoint(e.clientX, e.clientY);
+            point(under && view.contains(under) ? under.closest(".ag-gal-item") : null);
+          }
+        } else if (g.touch && e.type === "pointerup") {
+          paused = !paused;
+          label();
+        }
+        wake();
+      };
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", drop);
+      addEventListener("pointercancel", drop);
+
+      view.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault(); // no "back" gesture while moving the row
+        x += e.deltaX;
+        throwV = 0;
+        wheelAt = performance.now();
+        draw();
+        wake();
+      }, { passive: false });
+
+      btn.addEventListener("click", () => {
+        paused = !paused;
+        focus = false;
+        label();
+        wake();
+      });
+      btn.addEventListener("focus", () => {
+        focus = btn.matches(":focus-visible");
+        wake();
+      });
+      btn.addEventListener("blur", () => {
+        focus = false;
+        wake();
+      });
+      still.addEventListener("change", () => {
+        paused = still.matches;
+        label();
+        wake();
+      });
+      document.addEventListener("visibilitychange", wake);
+      new IntersectionObserver(es => {
+        seen = es[es.length - 1].isIntersecting;
+        wake();
+      }).observe(view);
+      const ro = new ResizeObserver(measure);
+      ro.observe(view);
+      ro.observe(first);
+      label();
+      measure();
+    }
+
+    function build() {
+      const main = document.querySelector("main.page__about.at-ready");
+      const root = main && main.querySelector(".notion-root");
+      if (!root || root.querySelector(":scope > .ag-gal")) return;
+      const title = root.querySelector(":scope > .at-h"); // "Experience", built by about-body.js
+      if (!title) return;
+      let data = read(root, title);
+      if (!data.length) data = SAMPLE.map(([s, cap]) => ({ cap, r: s === "v" ? .73 : 1.46 }));
+      if (!document.getElementById("ag-gal-css")) {
+        const st = el("style");
+        st.id = "ag-gal-css";
+        st.textContent = CSS;
+        document.head.append(st);
+      }
+      const sec = el("section", "ag-gal"), view = el("div", "ag-gal-view"), track = el("div", "ag-gal-track"), set = el("ul", "ag-gal-set"), btn = el("button", "ag-gal-btn ag-btn-light");
+      sec.setAttribute("aria-label", "Photos");
+      btn.type = "button";
+      data.forEach(d => set.append(item(d)));
+      track.append(set);
+      view.append(track);
+      sec.append(btn, view);
+      root.insertBefore(sec, title);
+      run(sec, view, track, set, btn);
+    }
+
+    document.addEventListener("at-ready", build);
+    build();
+  })();
+} catch (e) {}
