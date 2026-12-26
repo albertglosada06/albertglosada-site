@@ -45,6 +45,17 @@
     a.__agi = 1; a.textContent = a.textContent.replace(/\s*\u2197\s*$/, "");
     a.insertAdjacentHTML("beforeend", svgHtml("arrow-outward", 16, "ag-out"));
   }
+  // About, links in the text ("View resume →"): the arrow typed in Notion becomes the rounded icon (.ag-i, css/icons.css)
+  function link(a){
+    var n = a.lastChild, m, i;
+    while (n && !(n.nodeType === 3 && n.data.trim())) n = n.nodeType === 1 && n.classList.contains("ag-i") ? null : n.previousSibling;
+    if (!n || !(m = /^([^]*?)\s*([\u2192\u2197])\s*$/.exec(n.data))) return;
+    n.data = m[1] + "\u00a0"; // only the text changes: React keeps its node
+    i = document.createElement("span"); i.setAttribute("aria-hidden", "true");
+    i.className = "ag-i ag-i--arrow-" + (m[2] === "\u2192" ? "forward" : "outward");
+    i.style.margin = m[2] === "\u2192" ? "0 -2px" : "0 -3px"; // the air of the drawing, so that the line ends with the arrow
+    a.insertBefore(i, n.nextSibling);
+  }
   var raf = 0;
   function scan(){
     raf = 0;
@@ -52,6 +63,7 @@
     document.querySelectorAll(".ht-prev").forEach(function(b){ arrowBtn(b, "arrow-back"); });
     document.querySelectorAll(".ht-next").forEach(function(b){ arrowBtn(b, "arrow-forward"); });
     document.querySelectorAll("main.page__index .ht-ghost, .at-ghost").forEach(ghost);
+    document.querySelectorAll("main.page__about .notion-text a.notion-link").forEach(link);
   }
   function req(){ if (!raf) raf = requestAnimationFrame(scan); }
   // Wait until React has hydrated the page (article.notion-root carries a __reactFiber key):
