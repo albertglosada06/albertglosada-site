@@ -63,11 +63,13 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
 
   /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
   & .notion-callout .notion-text.ag-labs-cta{margin-top:24px!important}
-  & .ag-labs-cta a.ag-labs-btn{position:relative;z-index:3;display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 18px!important;border:0!important;border-radius:var(--radius-btn,8px)!important;font-size:16px!important;line-height:20px!important;font-weight:500!important;text-decoration:none!important;opacity:1!important}
+  & .notion-callout .notion-text.ag-labs-cta:has(a+a){display:flex;flex-wrap:wrap;gap:var(--space-2,8px);padding-right:0!important}
+  & .ag-labs-cta a.ag-labs-btn{position:relative;z-index:3;display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 20px!important;border:0!important;border-radius:var(--radius-btn,8px)!important;font-size:16px!important;line-height:20px!important;font-weight:500!important;text-decoration:none!important;opacity:1!important;transition:background-color .15s ease-out,scale .15s ease-out!important}
+  & .ag-labs-cta a.ag-labs-btn:active{scale:.96} /* size, press and fade of the closing's buttons */
   & .ag-labs-cta a.ag-labs-btn:not(#ag){background-image:none!important} /* the site draws the underline of text links as a background: on the button it was a hard line at the foot */
   /* on white the light family's bottom shade (.18, made for dark bands) reads as a stroke: softer here (Albert) */
-  & .ag-labs-cta a.ag-labs-btn:not(#ag)::before{background:linear-gradient(transparent 55%,rgba(0,0,0,.08)) border-box}
-  @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px}}
+  & .ag-labs-cta a.ag-labs-btn.ag-btn-light:not(#ag)::before{background:linear-gradient(transparent 55%,rgba(0,0,0,.08)) border-box}
+  @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px;padding:0 22px!important}}
   & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
   & .ag-labs-film{cursor:pointer}
   & .ag-labs-name{position:absolute;left:24px;bottom:20px;color:var(--on-dark-text,rgba(255,255,255,.72));font:400 12px/20px "Geist Mono",monospace;pointer-events:none}
@@ -186,7 +188,7 @@ html:root:has(main:is(.page__lab,.page__labs)){
     /* the card's edge, over whatever the piece paints */
     & .notion-callout:not(.bg-gray-light) :is(.notion-image,.ag-labs-play,.ag-labs-film)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line-on-dark)!important;pointer-events:none}
     /* the closing's "Email me" button, with its whole bottom shade: the softer one in labs.css is for white */
-    & .ag-labs-cta a.ag-labs-btn:not(#d)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 40%,transparent 80%,rgba(0,0,0,.18)) border-box}
+    & .ag-labs-cta a.ag-labs-btn.ag-btn-light:not(#d)::before{background:linear-gradient(rgba(255,255,255,.2),transparent 40%,transparent 80%,rgba(0,0,0,.18)) border-box}
     & .ag-labs-cta a.ag-labs-btn:focus-visible{outline-color:var(--on-dark,#fff)!important}
   }
 

@@ -210,13 +210,15 @@
     });
   }
 
-  /* A paragraph that is only a link is the experiment's button, in the light style: there is one per row, so none is the page's
-     primary action. "Play ..." gets the play icon, and a press on the row's image does the same. */
+  /* A paragraph that is only links is the experiment's buttons: the first in the light style, any other (the case study) in the
+     tonal one, the same pair as in the closing. "Play ..." gets the play icon, and a press on the row's image does the same. */
   function buttons(root) {
     root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-text").forEach(function (p) {
-      var a = p.querySelectorAll("a");
-      if (a.length !== 1 || a[0].textContent.trim() !== p.textContent.trim()) return;
-      p.classList.add("ag-labs-cta"); a[0].classList.add("ag-btn-light", "ag-labs-btn");
+      var a = p.querySelectorAll("a"), words = "";
+      a.forEach(function (l) { words += l.textContent; });
+      if (!a.length || words.replace(/\s/g, "") !== p.textContent.replace(/\s/g, "")) return;
+      p.classList.add("ag-labs-cta");
+      a.forEach(function (l, i) { l.classList.add(i ? "ag-btn-tonal" : "ag-btn-light", "ag-labs-btn"); });
       p.parentNode.querySelectorAll(".notion-image").forEach(function (i) {
         i.classList.add("ag-labs-open");
         i.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); a[0].click(); }, true);
