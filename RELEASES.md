@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | js/icons-swap.js (site HEAD, ICONS block) | 691675c761b7ce7a9271c4e1abcb6cf379b5ecda | LIVE for everyone (Albert's ask): more air before the arrow of About's "View resume" (5 to 8px). Was 27aeff26. |
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 691675c761b7ce7a9271c4e1abcb6cf379b5ecda | TEST only (?lab=1): the same air before the arrows of its links. Was 337fff84. |
 | 2026-12-26 | dist/labs.min.css (site HEAD) | 6815b186a6f6d1247286e6629186e78aa61b2902 | /lab: project titles at 28/34 on tablets and desktop too, they were 24/30 (Albert's OK on a card). Was 2d07348c. |
 | 2026-12-26 | dist/labs.min.css (site HEAD) | 2d07348c4e5ec4ecf656106c85874fe507567b55 | /lab: project titles at 28/34 (title-3) on phones, they were 20/28 (Albert's pick). Was 38715020. |
 | 2026-12-26 | dist/labs.min.js (site BODY) | 0a17b4413de9516f53aee0047e2ccd915859c36e | /lab: "Play in 3D" with the brick of the About board, lit for a white button, instead of the play triangle (Albert's pick on a card). Was 38715020. |

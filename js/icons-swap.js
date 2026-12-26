@@ -53,7 +53,7 @@
     n.data = m[1] + "\u00a0"; // only the text changes: React keeps its node
     i = document.createElement("span"); i.setAttribute("aria-hidden", "true");
     i.className = "ag-i ag-i--arrow-" + (m[2] === "\u2192" ? "forward" : "outward");
-    i.style.margin = m[2] === "\u2192" ? "0 -2px" : "0 -3px"; // the air of the drawing, so that the line ends with the arrow
+    i.style.margin = m[2] === "\u2192" ? "0 -2px 0 1px" : "0 -3px 0 0"; // 7-8px drawn from the text, as in the LinkedIn button; on the right the air of the drawing goes, so that the line ends with the arrow
     a.insertBefore(i, n.nextSibling);
   }
   var raf = 0;
