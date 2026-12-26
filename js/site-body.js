@@ -794,6 +794,39 @@ try {
     extras.append(restart, timer);
     frame.append(extras);
     updateTimer();
+    addProgressRing(video, frame);
+  }
+
+  // Ring inside the play/pause button that fills with the video. Touch only (css/site-components.css):
+  // with a mouse the timer already shows on hover. Only on videos long enough that you wonder how much is left.
+  const RING_MIN_SECONDS = 30;
+
+  function addProgressRing(video, frame) {
+    const button = frame.querySelector(".video-playback-toggle");
+    if (!button || button.querySelector(".video-ring")) return;
+
+    button.insertAdjacentHTML("beforeend", '<svg class="video-ring" aria-hidden="true" focusable="false" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/><circle cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>');
+
+    const progress = button.querySelector(".video-ring").lastElementChild;
+    let frameId = 0;
+
+    function draw() {
+      const long = video.duration >= RING_MIN_SECONDS && Number.isFinite(video.duration);
+      button.classList.toggle("has-ring", long);
+      if (long) progress.setAttribute("stroke-dashoffset", (100 - 100 * video.currentTime / video.duration).toFixed(2));
+    }
+
+    function loop() {
+      draw();
+      frameId = video.paused || !video.isConnected ? 0 : requestAnimationFrame(loop);
+    }
+
+    ["loadedmetadata", "durationchange", "seeked", "pause"].forEach(function (type) {
+      video.addEventListener(type, draw);
+    });
+    video.addEventListener("play", function () { if (!frameId) loop(); });
+
+    draw();
   }
 
   function setupCustomVideo(video) {

@@ -416,3 +416,26 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
     margin-top: 11px !important;
   }
 }
+
+/* Case videos: progress ring inside the play/pause button (js/site-body.js, videos of 30s or more).
+   Touch screens only: with a mouse the timer shows on hover. Round caps would show a dot at zero, so butt. */
+.portfolio-video-frame .video-ring {
+  display: none;
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .portfolio-video-frame .video-playback-toggle.has-ring .video-ring {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 44px;
+    height: 44px;
+    fill: none;
+    stroke: var(--on-dark, #fff);
+    stroke-width: 2;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .portfolio-video-frame .video-ring circle:first-child {
+    stroke: var(--line-on-dark, rgba(255,255,255,.16));
+  }
+}
