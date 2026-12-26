@@ -137,7 +137,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
     & h1.notion-heading{margin-bottom:var(--space-7,48px)!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;white-space:normal;text-wrap:balance}
     & h1.notion-heading strong{display:table;margin:0 0 var(--space-2,8px) -4px;font-size:72px!important;line-height:72px!important}
     & .notion-image figcaption{left:var(--space-4,16px);top:var(--space-4,16px)}
-    & h2.notion-heading{padding:var(--space-5,24px) 0 0!important;font-size:var(--type-title-4,20px)!important;line-height:var(--type-title-4-lh,28px)!important;letter-spacing:var(--type-title-4-ls,-.02em)!important}
+    & h2.notion-heading{padding:var(--space-5,24px) 0 0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important}
     & .notion-callout .notion-text{padding:0!important}
     & .ag-labs-switch{bottom:14px}
     & .ag-labs-place{top:14px}

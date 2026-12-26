@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/labs.min.css (site HEAD) | 2d07348c4e5ec4ecf656106c85874fe507567b55 | /lab: project titles at 28/34 (title-3) on phones, they were 20/28 (Albert's pick). Was 38715020. |
 | 2026-12-26 | dist/labs.min.js (site BODY) | 0a17b4413de9516f53aee0047e2ccd915859c36e | /lab: "Play in 3D" with the brick of the About board, lit for a white button, instead of the play triangle (Albert's pick on a card). Was 38715020. |
 | 2026-12-26 | dist/labs.min.css (site HEAD), dist/labs.min.js, footer-lego.min.js + .min.css, site-body.min.js (site BODY), site-components.min.css (site HEAD) | 387150201613c54e340265180f2fa8223e3bb519 | /lab built from the design system (Albert's OK on a card): the shared footer strip instead of its own copy, type/space/colour/radius on tokens, row buttons with the size, press and fade of the closing's, room for a second one. New tokens --type-title-row and --line-on-dark. Other pages unchanged. Were labs 3510add1, footer-lego 664a74e5, site-body c3c93eea, site-components 4fa41247. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 337fff84209753e98910b357b73f297f2d4befcf | TEST only (?lab=1): a Lab row may have two links in its paragraph (Panot's case study); the first is used. Was 5fffc3f7. |
