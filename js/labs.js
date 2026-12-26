@@ -3,7 +3,7 @@
    - moving leaves a trail of about a second; a click or tap sends a ring; a pixel twinkles now and then
    - pixels keep away from the copy, each one by a different distance, so the dark area has a ragged edge
    - still with reduced motion, and stopped while it is off screen
-   Also draws Panot's picture (lines, then stone), lights the resume modal's buttons over the black page, adds the strip (© year name · Back to top) and opens the résumé card on its "For agents" side.
+   Also draws Panot's picture (lines, then stone), lights the resume modal's buttons over the black page, and opens the résumé card on its "For agents" side.
    Text and links come from the Notion page "Lab"; the look is css/labs.css. */
 (function () {
   "use strict";
@@ -18,12 +18,14 @@
     canvas.className = "ag-labs-px";
     canvas.setAttribute("aria-hidden", "true");
     band.insertBefore(canvas, band.firstChild);
-    var cells = [], waves = [], W = 0, H = 0, last = null, raf = 0, prev = 0, nextTwinkle = 0, visible = false;
+    var foot = null, tries = 0, cells = [], waves = [], W = 0, H = 0, last = null, raf = 0, prev = 0, nextTwinkle = 0, visible = false;
 
     /* one box per line of copy, so the dark area follows the words and not a rectangle */
     function copyBoxes(box) {
       var out = [];
-      band.querySelectorAll("h2,.notion-text,.ag-labs-strip>*").forEach(function (el) {
+      var copy = Array.prototype.slice.call(band.querySelectorAll("h2,.notion-text"));
+      if (foot) copy = copy.concat(Array.prototype.slice.call(foot.querySelectorAll(".site-footer__content,.ag-btt-btn")));
+      copy.forEach(function (el) {
         var links = el.querySelectorAll("a"), rects;
         if (links.length) rects = Array.prototype.map.call(links, function (a) { return a.getBoundingClientRect(); });
         else { var r = document.createRange(); r.selectNodeContents(el); rects = Array.prototype.slice.call(r.getClientRects()); }
@@ -109,22 +111,12 @@
     var io = new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; start(); });
     var ro = new ResizeObserver(layout);
     io.observe(band); ro.observe(band);
+    (function strip() { // the site's footer strip lies over the pixels: they keep away from it too, once it is there
+      foot = document.querySelector(".site-footer.ag-strip");
+      if (foot) ro.observe(foot); else if (canvas.isConnected && tries++ < 50) setTimeout(strip, 200);
+    })();
     if (document.fonts) document.fonts.ready.then(layout);
     function stop() { io.disconnect(); ro.disconnect(); still.removeEventListener("change", onStill); }
-  }
-
-  function strip(band) {
-    var s = document.createElement("div"), name = document.createElement("span"), up = document.createElement("button");
-    var brand = document.querySelector(".super-navbar__logo-text");
-    s.className = "ag-labs-strip";
-    name.textContent = "\u00a9 " + new Date().getFullYear() + " " + ((brand && brand.textContent.trim()) || "Albert Garcia");
-    up.type = "button"; up.textContent = "Back to top \u2191"; up.setAttribute("aria-label", "Back to top");
-    up.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
-      var first = document.querySelector(".super-navbar a[href]"); // keyboard users continue from the top too
-      if (first) first.focus({ preventScroll: true });
-    });
-    s.appendChild(name); s.appendChild(up); band.appendChild(s);
   }
 
   /* The résumé opens in the site's modal, always on "For humans": from this card, switch it to the agents file.
@@ -210,8 +202,11 @@
     });
   }
 
+  // the brick of the same button on the About board (js/footer-lego.js)
+  var BRICK = '<svg width="24" height="24" aria-hidden="true" viewBox="-1.85 -1.6 3.7 3.7" fill="currentColor"><path d="M0.00 -1.20L1.73 -0.20L0.00 0.80L-1.73 -0.20Z" opacity=".95"/><path d="M-1.73 -0.20L0.00 0.80L0.00 2.00L-1.73 1.00Z" opacity=".62"/><path d="M1.73 -0.20L0.00 0.80L0.00 2.00L1.73 1.00Z" opacity=".38"/><path d="M-0.36 -0.7v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="-0.96" rx="0.36" ry="0.21" fill="#fff"/><path d="M0.51 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-1.23 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="-0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-0.36 0.3v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="0.04" rx="0.36" ry="0.21" fill="#fff"/></svg>';
+
   /* A paragraph that is only links is the experiment's buttons: the first in the light style, any other (the case study) in the
-     tonal one, the same pair as in the closing. "Play ..." gets the play icon, and a press on the row's image does the same. */
+     tonal one, the same pair as in the closing. "Play in 3D" gets its brick, and a press on the row's image does the same. */
   function buttons(root) {
     root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-text").forEach(function (p) {
       var a = p.querySelectorAll("a"), words = "";
@@ -224,7 +219,7 @@
         i.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); a[0].click(); }, true);
       });
       if (/(^|\.)albertglosada\.com$/.test(a[0].hostname)) a[0].removeAttribute("target"); // Super opens the subdomains in a new tab; they have their own way back to Labs
-      if (/^Play\b/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg>');
+      if (/^Play in 3D/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", BRICK);
     });
   }
 
@@ -296,11 +291,6 @@
     root.setAttribute("data-ag-labs", "");
     root.querySelectorAll('.notion-image img[alt="Phone"]').forEach(function (i) { i.setAttribute("aria-hidden", "true"); }); // the alt only marks it for css/labs.css
     root.querySelectorAll('.notion-image img[alt="image"]').forEach(function (i) { i.alt = ""; }); // the title next to it says what it is
-    root.querySelectorAll("h2 a").forEach(function (a) { // "Name ↗": the arrow gets its own smaller, grey span
-      var t = a.lastChild, m = t && t.nodeType === 3 && /^(.*?)\s*\u2197$/.exec(t.data), s;
-      if (!m) return;
-      t.data = m[1]; s = document.createElement("span"); s.className = "ag-labs-go"; s.textContent = "\u2197"; a.appendChild(s);
-    });
     var name = root.querySelector("h1 strong"), end = name && name.lastChild; // "Labs.": the full stop gets a span, to blink
     if (end && end.nodeType === 3 && /\.$/.test(end.data)) {
       var dot = document.createElement("span");
@@ -313,7 +303,7 @@
     drawn(root);
     overDark();
     var band = root.querySelector(".notion-callout.bg-gray-light");
-    if (band) { strip(band); pixels(band); }
+    if (band) pixels(band);
   }
   /* only a change of page fades to black: the first paint is already dark */
   addEventListener("load", function () { setTimeout(function () { document.documentElement.classList.add("ag-lab-fade"); }, 300); });

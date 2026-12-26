@@ -288,7 +288,7 @@ try {
 
   function shouldShowFooter() {
     const path = currentPath();
-    return path === "/" || path === "/about" || projectPaths.has(path);
+    return path === "/" || path === "/about" || path === "/lab" || path === "/labs" || projectPaths.has(path);
   }
 
   function hideLegacyProjectFooter() {
