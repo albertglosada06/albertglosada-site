@@ -63,7 +63,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
   .ag-gal .ag-gal-item.is-on .ag-gal-cap,.ag-gal:has(.ag-gal-btn:focus-visible) .ag-gal-cap{opacity:1}
 }
 @media (max-width:768px){
-  main.page__about .notion-root > .ag-gal{--h:176px;--v:240px;--gap:var(--space-2,8px);margin-top:var(--space-7,48px)!important}
+  main.page__about .notion-root > .ag-gal{--h:200px;--v:272px;--gap:var(--space-2,8px);margin-top:var(--space-7,48px)!important}
 }
 @media (prefers-reduced-motion:reduce){.ag-gal .ag-gal-cap{transition:none}}`;
 
