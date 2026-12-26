@@ -11,7 +11,7 @@ Anything new (a component, a page block, a test, a fix) uses the site's design s
   - Shadows: `--shadow-rest`, `--shadow-float` (and `--shadow-float-drop` for `filter`), `--shadow-sheet`, `--shadow-paper` (the resume sheet only).
   - Radius: `--radius-sm` 4, `--radius-btn` 8, `--radius-card` 12, `--radius-tray` 16, `--radius-full`.
   - Motion: `--ease-out`, `--ease-in`, `--ease-in-out`. Press scale is .96.
-  - Type: `--type-*`, each with `-lh` and `-ls` (`--type-title-row` 24/30 is the title of a row in the Lab). Weights are 400 for text, 450 for display at 28px and up, and 500 for small headings and UI.
+  - Type: `--type-*`, each with `-lh` and `-ls` (`--type-title-row` 24/30 is the Lab's opening line on phones and its names on the home). Weights are 400 for text, 450 for display at 28px and up, and 500 for small headings and UI.
   - Focus: `--focus-width`, `--focus-offset`, `--focus-color`.
   - Spacing: `--space-1`…`--space-8` (4, 8, 12, 16, 24, 32, 48, 64). Case sections have 96px before H4 eyebrows and 64px before H2.
 - **Reuse the components before making a new one.** Buttons use `.ag-btn-dark`, `.ag-btn-light` or `.ag-btn-tonal` from `css/site-buttons.css`; carousel dots use `js/case-stepper.js`; case blocks use `css/case-system.css`.
