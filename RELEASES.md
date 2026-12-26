@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 5fffc3f7b50fdc6d7cc8f2051cd40953b6a78f7f | TEST only (?lab=1): link arrows as the site's rounded icons; the Lab project links with the site's link line. Was 5f058859. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 5f05885927d5790d0a143c7dc088e091ce6fa37a | TEST only (?lab=1): the How I work link with the line and hover of the site's text links. Was 47700c9b. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 47700c9bc30b7fc0f67dad4dfe0ac367a47f2366 | TEST only (?lab=1): the link under the How I work lines as close as the title over them. Was ebd6eccd. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | ebd6eccdc6315b905d3df56a9b9346b7a1e87f31 | TEST only (?lab=1): "How I work" in grey and regular, as the home's sublines. Was 6ef25e91. |
