@@ -136,7 +136,7 @@
      reading order, the names one by one. It starts once a block is well inside the screen, the picture with a quarter of it
      showing: started at the edge, as the cases do, it was over before it could be seen (Albert, 25 Dec).
      What is already on screen, or above, stays as it is. */
-  function reveal(s) {
+  function reveal(s, one) {
     if (still.matches) return;
     var last = 0, seen = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -149,7 +149,7 @@
         }, at - now);
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: [0, .25] });
-    s.querySelectorAll("h2,.ag-hl-head p,.ag-hl-btn,.ag-hl-stage,.ag-hl-names li").forEach(function (b) {
+    (one ? [one] : s.querySelectorAll("h2,.ag-hl-head p,.ag-hl-btn,.ag-hl-stage,.ag-hl-names li")).forEach(function (b) {
       if (b.getBoundingClientRect().top < innerHeight) return;
       b.classList.add("reveal-blur"); seen.observe(b);
     });
@@ -251,6 +251,28 @@
     fit(); new ResizeObserver(fit).observe(band); new ResizeObserver(fit).observe(art);
   }
 
+  /* TEST only (Albert, 26 Dec): the home without "What I bring", which would move to About. The big closing lines get a small title,
+     so that they answer something, and a link to the detail. If it stays, the two texts go to Notion and this to js/home-body.js. */
+  function how(main, band) {
+    var h1 = main.querySelector("h1.portfolio-has-make-lines"), lines = h1 && h1.querySelector(".portfolio-make-lines"), old = main.querySelector(".ht-rb");
+    if (!lines || !old) { if (Date.now() - born < 15000) setTimeout(function () { how(main, band); }, 120); return; }
+    var e = band, box = el("div", "ag-how"), title = el("h2", "", box, "How I work"), more = el("a", "ag-how-more", null, "More about how I work\u00a0");
+    while ((e = e.nextElementSibling) && e !== h1) if (!e.matches(".portfolio-dark-lead-in")) e.classList.add("ag-how-off");
+    more.href = "/about?how=1"; el("span", "", more, "\u2192").setAttribute("aria-hidden", "true"); // ?how=1: the cards are a test there too
+    band.after(box); lines.appendChild(more);
+    /* js/home-head.js keeps the first line at a fixed distance from whatever comes before it: the padding under the lines.
+       Same sum here, so that nothing moves when it does it again; the title comes down over that distance. */
+    function flat(x) { return (window.__htFlat || function (n) { return n.getBoundingClientRect(); })(x); }
+    function fit() {
+      var air = parseFloat(getComputedStyle(lines).paddingBottom) || 0, gap = flat(lines.querySelector("span")).top - flat(box).bottom;
+      box.style.setProperty("--how-air", air + "px");
+      if (Math.abs(gap - air) >= 1) h1.style.setProperty("margin-top", (parseFloat(getComputedStyle(h1).marginTop) || 0) - (gap - air) + "px", "important");
+    }
+    fit(); requestAnimationFrame(fit); new ResizeObserver(fit).observe(band);
+    dispatchEvent(new Event("resize")); // the dark band and the sky measure again; all of it is below the screen
+    if (!still.matches) reveal(box, title), reveal(lines, more);
+  }
+
   /* TEST only: rows still being tried, not in Notion (dist/lab-draft.html), read as if they closed the Lab page */
   function drafts() {
     var folder = here.replace(/js\/home-lab\.js.*$/, "dist/").replace(/[^/]*$/, "");
@@ -267,7 +289,7 @@
     while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
     var ui = build(data);
     at.parentNode.insertBefore(ui.el, at);
-    dock(ui.el); reveal(ui.el); run(ui);
+    dock(ui.el); reveal(ui.el); run(ui); how(main, ui.el);
   }
   function begin() {
     if (!document.querySelector("main.page__index")) return;
