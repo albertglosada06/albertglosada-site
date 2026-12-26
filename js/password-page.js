@@ -101,19 +101,32 @@
     var w = f.closest(".super-password-protection__wrapper"), e = w && w.querySelector(".super-password-protection__error");
     return e ? e.textContent.trim() : "";
   }
+  /* One password for every case: Super remembers each page on its own, so once a case opens, the same password opens the others
+     (the pages in NAMES). One after another, because Super rewrites its cookie on every answer. A page with another password stays locked */
+  function openRest(password, path) {
+    var pages = Object.keys(NAMES).map(function (s) { return "/work/" + s; }).filter(function (p) { return p !== path; });
+    (function next() {
+      var page = pages.shift();
+      if (page) fetch("/api/password", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: password, page: page }) }).then(next, next);
+    })();
+  }
+
   function wire(field, input, mine) {
-    var busy = 0, poll;
+    var busy = 0, poll, tried, path;
     function finish() {
       clearInterval(poll); busy = 0;
       field.classList.remove("is-loading");
       field.setAttribute("aria-busy", "false");
-      if (!document.contains(field)) return;
+      if (!document.contains(field)) {
+        if (location.pathname === path && !document.querySelector(".super-password-protection")) openRest(tried, path);
+        return;
+      }
       if (errText(field)) { field.classList.remove("is-error"); void field.offsetWidth; field.classList.add("is-error"); input.focus(); }
     }
     function start(viaSuper) {
       if (busy) return;
       if (!input.value) { input.focus(); return; }
-      busy = Date.now();
+      busy = Date.now(); tried = input.value; path = location.pathname;
       field.classList.remove("is-error");
       field.classList.add("is-loading");
       field.setAttribute("aria-busy", "true");
