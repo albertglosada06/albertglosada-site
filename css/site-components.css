@@ -416,3 +416,36 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
     margin-top: 11px !important;
   }
 }
+
+/* Case videos: progress ring inside the play/pause button (js/site-body.js, videos of 30s or more).
+   Touch screens only: with a mouse the timer shows on hover. 2px ring, 2.5px from the edge; the icon keeps its size
+   (Albert, 27 Dec 2026). Only while it plays: paused, the timer says it. Butt caps: round ones would show a dot at zero. */
+.portfolio-video-frame .video-ring {
+  display: none;
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .portfolio-video-frame .has-ring .video-ring {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 44px;
+    height: 44px;
+    fill: none;
+    stroke: var(--on-dark, #fff);
+    stroke-width: 2;
+    transform: rotate(-90deg);
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+  .portfolio-video-frame .has-ring.is-paused .video-ring {
+    opacity: 0;
+  }
+  .portfolio-video-frame .video-ring circle:first-child {
+    stroke-opacity: .3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-video-frame .has-ring .video-ring {
+    transition: none;
+  }
+}
