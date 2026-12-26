@@ -797,7 +797,7 @@ try {
     addProgressRing(video, frame);
   }
 
-  // Ring inside the play/pause button that fills with the video. Touch only (css/site-components.css):
+  // Ring around the play/pause button that fills with the video. Touch only (css/site-components.css):
   // with a mouse the timer already shows on hover. Only on videos long enough that you wonder how much is left.
   const RING_MIN_SECONDS = 30;
 
@@ -805,7 +805,7 @@ try {
     const button = frame.querySelector(".video-playback-toggle");
     if (!button || button.querySelector(".video-ring")) return;
 
-    button.insertAdjacentHTML("beforeend", '<svg class="video-ring" aria-hidden="true" focusable="false" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/><circle cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>');
+    button.insertAdjacentHTML("beforeend", '<svg class="video-ring" aria-hidden="true" focusable="false" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21"/><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>');
 
     const progress = button.querySelector(".video-ring").lastElementChild;
     let frameId = 0;
