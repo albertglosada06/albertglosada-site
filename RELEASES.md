@@ -5,6 +5,7 @@ What the live site loads. Newest first.
 | Date | File | Commit | Notes |
 |---|---|---|---|
 | 2026-12-26 | js/cabify-carousel.js (home BODY) | a306e5a77e21519250e309b535e4a147e050e1b5 | LIVE FOR EVERYONE (Albert's go): from 1181px the three Cabify cards are a row of three, photo on top, title 28/32; colours, radius, icon rows and hover unchanged. Phones and tablets keep the carousel. ?ccrow=0 = carousel at every width. Was e4039aca. The test line home-cards-stage (?hcs=, ?hm=) is removed from the home BODY and from the repo (last pin b61ebb6a). |
+| 2026-12-26 | dist/labs.min.css (site HEAD) | b69090ace37aeb8d4130e17a088356db638390a1 | /lab closing (Albert's OK on a card): 16px over the line (was 24), so the gaps over and under it look equal. Was 76087f69. |
 | 2026-12-26 | js/snippets-thumbs.js (home BODY) | 64cbfb06fd1abb2d64b3c0c18a1f93e333ec32af | LIVE FOR EVERYONE (Albert's OK on a card): in the Snippets, pause and play fade into each other (.3s) instead of being swapped; at rest nothing changes, and with reduced motion the change is instant. Was e4039aca. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 64cbfb06fd1abb2d64b3c0c18a1f93e333ec32af | TEST only (?lab=1): the Snippets fade is no longer done from here. Was c8a280c0. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | c8a280c0011b2b671b8a68c23ae4b3a92709fc34 | TEST only (?lab=1): pause and play fade into each other (.3s, scale .25, blur 4px) in the Lab band and, tried from here, in the Snippets button; the live Snippets button is unchanged. Was 092dbba8. |
