@@ -101,14 +101,10 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   }
   @media (prefers-reduced-motion:reduce){& *{animation:none!important;transition:none!important}}
 }
-/* pause and play fade into each other, here and (TEST) in the Snippets, whose button is the same one (fade() in js/home-lab.js) */
+/* pause and play fade into each other, as in the Snippets (js/snippets-thumbs.js), whose button is the same one: keep them equal */
 main.page__index:not(#a):not(#b):not(#c){
-  & :is(.ag-hl-pp,.ag-pp2)>:is(.pause,.play){transition:opacity .3s var(--ease-out,ease-out),scale .3s var(--ease-out,ease-out),filter .3s var(--ease-out,ease-out)}
-  & :is(.ag-hl-pp,.ag-pp2):not(.is-paused)>.play,& :is(.ag-hl-pp,.ag-pp2).is-paused>.pause{opacity:0;scale:.25;filter:blur(4px)}
-  & .ag-pp2{position:relative}
-  & .ag-pp2>:is(.pause,.play){position:absolute;inset:0;display:grid;place-items:center}
-  & .ag-pp2>.ag-i{display:none}
-  @media (prefers-reduced-motion:reduce){& :is(.ag-hl-pp,.ag-pp2)>*{transition:none!important}}
+  & .ag-hl-pp>svg{transition:opacity .3s var(--ease-out,ease-out),scale .3s var(--ease-out,ease-out),filter .3s var(--ease-out,ease-out)}
+  & .ag-hl-pp:not(.is-paused)>.play,& .ag-hl-pp.is-paused>.pause{opacity:0;scale:.25;filter:blur(4px)}
 }
 /* TEST: "How I work" over the closing lines, in place of "What I bring" (how() in js/home-lab.js) */
 main.page__index:not(#a):not(#b):not(#c){
