@@ -42,7 +42,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & .ag-hl-pp.is-leaving{pointer-events:none;animation:ag-hl-pp .2s var(--ease-in,ease-in) reverse both}
   & .ag-hl-pp::after{content:"";position:absolute;inset:-4px} /* 40px: more would take clicks from the name above */
   & .ag-hl-pp:active{scale:.96}
-  & .ag-hl-pp svg{width:20px;height:20px;fill:currentColor}
+  & .ag-hl-pp svg{grid-area:1/1;width:20px;height:20px;fill:currentColor}
   & :is(.ag-hl-row,.ag-hl-pp,.ag-hl-btn,.ag-hl-go):focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff)!important;outline-offset:var(--focus-offset,2px)!important}
   & .ag-hl-row:focus-visible{outline-offset:-2px!important;border-radius:var(--radius-sm,4px)}
   @media (hover:hover){& .ag-hl-row:hover .ag-hl-name{color:inherit;transition-duration:.15s} & .ag-hl-pp:hover{background:rgba(255,255,255,.1);color:inherit} & .ag-hl-go:hover{--ag-line:rgba(255,255,255,.85)}}
@@ -100,6 +100,15 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .has-phone .ag-hl-frame{aspect-ratio:1;max-width:472px}
   }
   @media (prefers-reduced-motion:reduce){& *{animation:none!important;transition:none!important}}
+}
+/* pause and play fade into each other, here and (TEST) in the Snippets, whose button is the same one (fade() in js/home-lab.js) */
+main.page__index:not(#a):not(#b):not(#c){
+  & :is(.ag-hl-pp,.ag-pp2)>:is(.pause,.play){transition:opacity .3s var(--ease-out,ease-out),scale .3s var(--ease-out,ease-out),filter .3s var(--ease-out,ease-out)}
+  & :is(.ag-hl-pp,.ag-pp2):not(.is-paused)>.play,& :is(.ag-hl-pp,.ag-pp2).is-paused>.pause{opacity:0;scale:.25;filter:blur(4px)}
+  & .ag-pp2{position:relative}
+  & .ag-pp2>:is(.pause,.play){position:absolute;inset:0;display:grid;place-items:center}
+  & .ag-pp2>.ag-i{display:none}
+  @media (prefers-reduced-motion:reduce){& :is(.ag-hl-pp,.ag-pp2)>*{transition:none!important}}
 }
 /* TEST: "How I work" over the closing lines, in place of "What I bring" (how() in js/home-lab.js) */
 main.page__index:not(#a):not(#b):not(#c){

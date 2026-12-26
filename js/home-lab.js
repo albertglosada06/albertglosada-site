@@ -110,7 +110,8 @@
       choose(); if (it.phone) TALL.addEventListener("change", choose);
       return r;
     });
-    var pp = el("button", "ag-hl-pp"); pp.type = "button";
+    var pp = el("button", "ag-hl-pp"); pp.type = "button"; // both icons are always there: one fades into the other
+    pp.innerHTML = ["pause", "play"].map(function (k) { return '<svg class="' + k + '" viewBox="0 -960 960 960" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>'; }).join("");
     el("a", "ag-btn-light ag-hl-btn", box, x["Lab button"] || "Visit the Lab").href = "/lab";
     pill(stage);
     return { el: s, rows: rows, stage: stage, pp: pp };
@@ -215,7 +216,7 @@
       raf = requestAnimationFrame(frame);
     }
     function sync() { // starts or stops everything after a change
-      pp.innerHTML = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="' + ICON[playing ? "pause" : "play"] + '"/></svg>';
+      pp.classList.toggle("is-paused", !playing);
       pp.setAttribute("aria-label", playing ? "Pause" : "Play");
       var r = rows[now];
       ui.el.classList.toggle("is-running", running()); // off screen the drawing waits; paused, it goes straight to the stone
@@ -283,6 +284,18 @@
     if (!still.matches) reveal(box, title), reveal(lines, more);
   }
 
+  /* TEST only (Albert, 26 Dec): the pause of the Snippets with the same fade between its icons. That button is live, so it is tried from here:
+     its own icon, swapped in one go, is hidden and two take its place. If it stays, this goes to js/snippets-thumbs.js. */
+  function fade(main) {
+    var pp = main.querySelector(".sn-d .pp");
+    if (!pp) { if (Date.now() - born < 15000) setTimeout(function () { fade(main); }, 120); return; }
+    if (pp.classList.contains("ag-pp2")) return;
+    function mark() { pp.classList.toggle("is-paused", /^play/i.test(pp.getAttribute("aria-label") || "")); }
+    ["pause", "play"].forEach(function (k) { el("span", "ag-i ag-i--" + k, el("span", k, pp)).setAttribute("aria-hidden", "true"); }); // in a box each: a mask would cut the blur
+    mark(); pp.classList.add("ag-pp2");
+    new MutationObserver(mark).observe(pp, { attributes: true, attributeFilter: ["aria-label"] });
+  }
+
   /* TEST only: rows still being tried, not in Notion (dist/lab-draft.html), read as if they closed the Lab page */
   function drafts() {
     var folder = here.replace(/js\/home-lab\.js.*$/, "dist/").replace(/[^/]*$/, "");
@@ -299,7 +312,7 @@
     while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
     var ui = build(data);
     at.parentNode.insertBefore(ui.el, at);
-    dock(ui.el); reveal(ui.el); run(ui); how(main, ui.el);
+    dock(ui.el); reveal(ui.el); run(ui); how(main, ui.el); fade(main);
   }
   function begin() {
     if (!document.querySelector("main.page__index")) return;
