@@ -107,6 +107,8 @@
       ".agr-full .agr-page .agr-sheet::before,.agr-full .agr-page .agr-sheet::after{display:none!important}}",
     /* lighter veil so more of the page shows through, plus a soft vignette at the edges (?rbg=old = the earlier .72 veil) */
     ".agr-bg{position:fixed;inset:0;background:rgba(245,245,243,.45);box-shadow:inset 0 0 40px 28px rgba(245,245,243,.95);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}",
+    /* with a dark closing in sight the light veil turned into a muddy grey block: a denser one (26 Dec 2026). The Lab page is all black and has its own dark veil, in css/labs.css */
+    ".agr-dense .agr-bg{background:rgba(245,245,243,.92)}",
     ".agr-bgold .agr-bg{background:rgba(245,245,243,.72);box-shadow:none;-webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05)}",
     ".agr-scroll{position:absolute;inset:0;overflow-y:scroll;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
     /* room above the sheet for the close button */
@@ -680,12 +682,20 @@
     window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (!open) paintThumb(); }, 250); });
   }
 
+  /* a dark closing in the window, behind the modal, or the Lab band of the home (.ag-hl) */
+  function darkInSight() {
+    return [].some.call(document.querySelectorAll(".portfolio-dark-backdrop,.ag-skyband,.ag-hl"), function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.top < innerHeight && r.bottom > 0;
+    });
+  }
   function openModal(fromMini, fromRect, viaMenu) {
     if (open || busy) return;
     load().then(function () {
       build();
       open = busy = true;
       lastFocus = document.activeElement;
+      dlg.classList.toggle("agr-dense", darkInSight());
       sheet.classList.remove("agr-landed");
       var de = document.documentElement;
       de.classList.add("agr-lock");
