@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 94d347988351d677fc3543ae80857e90ec1731ea | LIVE FOR EVERYONE (Albert's OK on a card): up to 900px the Lab section has more air, 24px under the picture (was 16) and 32px from a piece's link to the next line (was about 21). Desktop unchanged. Was c5711181. |
 | 2026-12-27 | dist/site-head.min.js (site HEAD) | fcfb44f5ee801684a1fc42fe9d6753e3e9664627 | LIVE FOR EVERYONE (Albert's OK on a card): "Case studies" opened from another page, or by a direct #projects link, lands exactly under the navbar (it stopped 40 to 110px short). The scroll waits for the case band and holds it for 1.5s, unless the visitor scrolls. Was e65791ec. |
 | 2026-12-27 | Super navbar + Notion home (no code) | - | "Projects" is now "Case studies" in the menu, and the home's title "Selected work" too (Albert's OK on a card). Same block and same address (#projects); the cases stay under /work. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | c571118147bd169b921101bd0feaf4154e004f76 | LIVE FOR EVERYONE (Albert, 23:41): the Lab section on the home, a black band after Snippets with Panot and Bricks, read from /lab. Its button and Panot's line are in the Home texts callout of Notion. `?lab=1` now only adds what is still a test: Familia Nuri and "How I work". To take it down, remove the line. Was eb6c8a27 (test). |
