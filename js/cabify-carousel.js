@@ -4,7 +4,9 @@
      a  small vertical cards, ~2.5 visible, arrows
      b  same big card, one at a time, next one peeks, arrows + "1 of 3"
      c  b + autoplay (7 s, progress bar, Pause), like Snippets
-   Without ?cc= the script does nothing. Arrows loop like the Snippets carousel. */
+   Without ?cc= the script does nothing. Arrows loop like the Snippets carousel.
+   From 1181px (2026-12-26, Albert's go) the same track is shown as a row of three cards, photo on top: no scroll,
+   dots or drag. Phones and tablets keep the carousel. ?ccrow=0 = carousel at every width. */
 (function () {
   /* LIVE 2026-12-15 (Albert's pick): e is the default; ?cc=0 turns the carousel off, ?cc=a..d still compare. */
   var q = location.search, m = /[?&]cc=([abcde0])\b/.exec(q), V = m ? m[1] : "e";
@@ -15,6 +17,21 @@
      the column leaves at least PEEK px of the next card in view; narrower only where it doesn't (phones).
      ?cw=NN forces NN% of the column instead. */
   var CWm = /[?&]cw=(\d{2,3})/.exec(q), CW = CWm ? +CWm[1] / 100 : 0;
+  /* Row of three on desktop (variant e, the live one). Only the layout changes: colours, radius, hairline, text sizes,
+     icon rows and hover are the ones of the big cards; the title goes 40/44 -> 28/32 to fit the column. The :not(#ids)
+     beat the home card rules, which carry several classes and !important. */
+  var ROW = matchMedia("(min-width:1181px)"), ROWON = V === "e" && !/[?&]ccrow=0\b/.test(q);
+  function row() { return ROWON && ROW.matches; }
+  var RP = "html body main.page__index:not(#cc-r1):not(#cc-r2):not(#cc-r3):not(#cc-r4):not(#cc-r5) .cc-row", RC = RP + " .cc-track > .notion-collection-card";
+  var ROWCSS = "@media (min-width:1181px){" +
+    RP + " .cc-track{gap:16px!important;overflow:visible!important;scroll-snap-type:none!important}" +
+    RP + " .cc-ctl{display:none!important}" +
+    RC + "{flex:1 1 0!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}" +
+    RC + " .notion-collection-card__cover{order:0!important;flex:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3!important;border-radius:12px 12px 0 0!important}" +
+    RC + " .notion-collection-card__content{order:1!important;flex:1 1 auto!important;width:100%!important;height:auto!important;padding:32px!important;border-radius:0 0 12px 12px!important}" +
+    RC + " .notion-property__title," + RC + " .notion-property__title *{font-size:28px!important;line-height:32px!important;letter-spacing:-.05em!important}" +
+    /* room between the subtitle and the icon rows in the card whose text fills it */
+    RC + " .property-49655b40{margin-bottom:24px!important}}";
   var CSS =
     "main.page__index.page__index.page__index.page__index .cc{position:relative;--cc-l:calc(50vw - 600px);--cc-w:1200px}" +
     "main.page__index.page__index.page__index.page__index .cc-track{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;gap:24px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--cc-l);padding:2px var(--cc-l) 14px!important;margin:0!important;scrollbar-width:none;overscroll-behavior-x:contain;outline:0}" +
@@ -100,12 +117,18 @@
     var cards = [], n = h.nextElementSibling;
     while (n && n.classList.contains("notion-collection-card")) { cards.push(n); n = n.nextElementSibling; }
     if (cards.length < 2) return false;
-    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    var st = document.createElement("style"); st.textContent = CSS + (ROWON ? ROWCSS : ""); document.head.appendChild(st);
     var box = document.createElement("div");
-    box.className = "cc " + (V === "a" ? "cc-a" : V === "d" ? "cc-b cc-d" : V === "e" ? "cc-b cc-e" : "cc-b");
+    box.className = "cc " + (V === "a" ? "cc-a" : V === "d" ? "cc-b cc-d" : V === "e" ? "cc-b cc-e" + (ROWON ? " cc-row" : "") : "cc-b");
     var tr = document.createElement("div");
     tr.className = "notion-collection-gallery large cc-track";
-    tr.tabIndex = 0; tr.setAttribute("role", "region"); tr.setAttribute("aria-roledescription", "carousel"); tr.setAttribute("aria-label", "Cabify projects");
+    tr.setAttribute("role", "region"); tr.setAttribute("aria-label", "Cabify projects");
+    /* a row does not scroll: not a carousel for screen readers, nor a stop for the Tab key */
+    function kind() {
+      if (row()) { tr.removeAttribute("tabindex"); tr.removeAttribute("aria-roledescription"); }
+      else { tr.tabIndex = 0; tr.setAttribute("aria-roledescription", "carousel"); }
+    }
+    kind();
     h.parentNode.insertBefore(box, h.nextSibling);
     box.appendChild(tr);
     cards.forEach(function (c) { tr.appendChild(c); c.classList.remove("reveal-blur"); c.style.opacity = ""; c.style.filter = ""; c.style.transform = ""; });
@@ -176,7 +199,7 @@
     }
     function upd() {
       if (cnt) cnt.textContent = ix + 1 + " of " + N;
-      if (V !== "a") cards.forEach(function (c, i) { c.classList.toggle("cc-peek", i !== ix); });
+      if (V !== "a") cards.forEach(function (c, i) { c.classList.toggle("cc-peek", !row() && i !== ix); });
       if (V === "e") { eds.forEach(function (b, i) { b.setAttribute("aria-current", i === ix ? "true" : "false"); }); }
       if (V === "d" || V === "e") { box.querySelector(".cc-prev").disabled = ix === 0; box.querySelector(".cc-next").disabled = ix === N - 1; }
     }
@@ -193,6 +216,7 @@
         if (vp) vp.classList.remove("is-on");
       }, { passive: true });
     }
+    if (ROWON) ROW.addEventListener("change", function () { eJ = null; ix = 0; tr.scrollLeft = 0; kind(); upd(); });
     if (V === "a") { cnt.remove(); cnt = null; }
     upd();
     if (V === "e") { var g20 = function () { gap20(ctl, cards[ix] || cards[0], eds[0] && eds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); }); }
@@ -223,6 +247,7 @@
     box.querySelector(".cc-prev").onclick = function () { stop(); to(ix - 1); };
     box.querySelector(".cc-next").onclick = function () { stop(); to(ix + 1); };
     tr.addEventListener("keydown", function (e) {
+      if (row()) return;
       if (e.key === "ArrowRight") { e.preventDefault(); stop(); to(ix + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); stop(); to(ix - 1); }
     });
@@ -235,7 +260,7 @@
       var dg = null, eat = 0;
       tr.addEventListener("dragstart", function (e) { e.preventDefault(); });
       tr.addEventListener("pointerdown", function (e) {
-        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        if (row() || e.pointerType !== "mouse" || e.button !== 0) return;
         dg = { x: e.clientX, l: tr.scrollLeft, m: false };
       });
       addEventListener("pointermove", function (e) {
