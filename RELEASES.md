@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | c571118147bd169b921101bd0feaf4154e004f76 | LIVE FOR EVERYONE (Albert, 23:41): the Lab section on the home, a black band after Snippets with Panot and Bricks, read from /lab. Its button and Panot's line are in the Home texts callout of Notion. `?lab=1` now only adds what is still a test: Familia Nuri and "How I work". To take it down, remove the line. Was eb6c8a27 (test). |
+| 2026-12-26 | Super navbar (no code) | - | "Lab" back in the menu, between Projects and About, linking to /lab (Albert, 23:41). |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | eb6c8a27b56126501a1536471df994c39c536e66 | TEST only (?lab=1): on desktop the names and their bars are 420px wide, as the line under the title (were 580), and the piece takes the rest: Panot up to 876x600 (was 684x600) with a picture of its own (dist/lab-home-panot.webp), videos up to 1070 (were 986). Was 64cbfb06. |
 | 2026-12-26 | dist/labs.min.css (site HEAD) | 7686deb8e80fef520f06818aae03e2a504fee849 | /lab closing (Albert's OK on a card): 32px seen over and under the line, the rhythm of the other closings (12px margin, phones keep 16). Was b69090ac. |
 | 2026-12-26 | js/cabify-carousel.js (home BODY) | a306e5a77e21519250e309b535e4a147e050e1b5 | LIVE FOR EVERYONE (Albert's go): from 1181px the three Cabify cards are a row of three, photo on top, title 28/32; colours, radius, icon rows and hover unchanged. Phones and tablets keep the carousel. ?ccrow=0 = carousel at every width. Was e4039aca. The test line home-cards-stage (?hcs=, ?hm=) is removed from the home BODY and from the repo (last pin b61ebb6a). |
