@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/labs.min.css (site HEAD, block "LAB") + dist/labs.min.js (site BODY, block "LABS") | 3510add162fd1d23164222cd1cb9692f8fc46d91 | /lab is black for everyone (Albert's OK on a card): page, navbar, phone menu and resume modal over it, and Panot draws itself (dist/home-lab-panot.json). The HEAD block "LAB DARK TEST" (?dark=1, @06ab4a42) is removed. Lab stays out of the menu, and Familia Nuri out of the page. Were a7b860e0 (css) and ace6c79b (js): repin both to go back to white. |
 | 2026-12-25 | dist/labs.min.css (site HEAD, block "LABS") | a7b860e05d21e0f7d2a884f355b349ea9faf4612 | /lab from 1025px up (Albert's OK on a card): no lines between the pieces, 64px of air between them as on tablets. The script stays at ace6c79b. Was 2efc394d. |
 | 2026-12-25 | dist/labs.min.css (site HEAD, block "LABS") | 2efc394d899a3fbafe7c1918f947245d25e4ea23 | /lab from 1025px up (Albert's OK on a card, seen on his iPad on its side): the text column next to the piece is 336px (was 22vw, 208 to 304) and the piece keeps 16:9. The script stays at ace6c79b. Was 2c7c8b00. |
 | 2026-12-25 | dist/password-page.min.js (site BODY) | 19e9d2908d3408b2404830451f820c58bae1d4b4 | One password opens every case (Albert's OK on a card): once a case unlocks, the same password is tried on the others, one after another. Super still checks each one. Was 8ebefbf2. |
