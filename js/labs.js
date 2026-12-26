@@ -202,11 +202,10 @@
     });
   }
 
-  // the brick of the same button on the About board (js/footer-lego.js)
-  var BRICK = '<svg width="24" height="24" aria-hidden="true" viewBox="-1.85 -1.6 3.7 3.7" fill="currentColor"><path d="M0.00 -1.20L1.73 -0.20L0.00 0.80L-1.73 -0.20Z" opacity=".95"/><path d="M-1.73 -0.20L0.00 0.80L0.00 2.00L-1.73 1.00Z" opacity=".62"/><path d="M1.73 -0.20L0.00 0.80L0.00 2.00L1.73 1.00Z" opacity=".38"/><path d="M-0.36 -0.7v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="-0.96" rx="0.36" ry="0.21" fill="#fff"/><path d="M0.51 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-1.23 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="-0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-0.36 0.3v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="0.04" rx="0.36" ry="0.21" fill="#fff"/></svg>';
+  var PLAY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.2 1.9A.8.8 0 0 0 4 2.6z"/></svg>';
 
   /* A paragraph that is only links is the experiment's buttons: the first in the light style, any other (the case study) in the
-     tonal one, the same pair as in the closing. "Play in 3D" gets its brick, and a press on the row's image does the same. */
+     tonal one, the same pair as in the closing. "Play in 3D" gets the play icon, and a press on the row's image does the same. */
   function buttons(root) {
     root.querySelectorAll(".notion-callout:not(.bg-gray-light) .notion-text").forEach(function (p) {
       var a = p.querySelectorAll("a"), words = "";
@@ -219,7 +218,7 @@
         i.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); a[0].click(); }, true);
       });
       if (/(^|\.)albertglosada\.com$/.test(a[0].hostname)) a[0].removeAttribute("target"); // Super opens the subdomains in a new tab; they have their own way back to Labs
-      if (/^Play in 3D/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", BRICK);
+      if (/^Play in 3D/.test(a[0].textContent.trim())) a[0].insertAdjacentHTML("afterbegin", PLAY);
     });
   }
 
