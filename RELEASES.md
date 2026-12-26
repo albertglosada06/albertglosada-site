@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 47700c9bc30b7fc0f67dad4dfe0ac367a47f2366 | TEST only (?lab=1): the link under the How I work lines as close as the title over them. Was ebd6eccd. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | ebd6eccdc6315b905d3df56a9b9346b7a1e87f31 | TEST only (?lab=1): "How I work" in grey and regular, as the home's sublines. Was 6ef25e91. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 6ef25e91dfb987bcab96fcf41a21f2514f96f3c9 | TEST only (?lab=1): "How I work" and its link in the home's text sizes; the Lab band with the home's side margin on phones. Was 7227d67a. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 7227d67af6ca23c7601968cb09b8dc63138b2a79 | TEST only (?lab=1): the home without "What I bring"; "How I work" over the closing lines and a link to About. Was b3a78763. |
