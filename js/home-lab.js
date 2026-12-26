@@ -82,7 +82,7 @@
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
       r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, it.text);
-      if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label + "\u00a0"); out(go, it.href); el("span", "", go, "\u2197").setAttribute("aria-hidden", "true"); }
+      if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label + "\u00a0"); out(go, it.href); el("span", "ag-i ag-i--arrow-outward", go).setAttribute("aria-hidden", "true"); }
       var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
       if (it.video) {
         r.piece.classList.add("ag-hl-loose");
@@ -261,7 +261,7 @@
     if (!lines || !old) { if (Date.now() - born < 15000) setTimeout(function () { how(main, band); }, 120); return; }
     var e = band, box = el("div", "ag-how"), title = el("h2", "", box, "How I work"), more = el("a", "ag-how-more", null, "More about how I work\u00a0");
     while ((e = e.nextElementSibling) && e !== h1) if (!e.matches(".portfolio-dark-lead-in")) e.classList.add("ag-how-off");
-    more.href = "/about?how=1"; el("span", "", more, "\u2192").setAttribute("aria-hidden", "true"); // ?how=1: the cards are a test there too
+    more.href = "/about?how=1"; el("span", "ag-i ag-i--arrow-forward", more).setAttribute("aria-hidden", "true"); // ?how=1: the cards are a test there too
     band.after(box); lines.appendChild(more);
     /* js/home-head.js keeps the first line at a fixed distance from whatever comes before it: the padding under the lines.
        Same sum here, so that nothing moves when it does it again; the title comes down over that distance. */
