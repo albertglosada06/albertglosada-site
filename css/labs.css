@@ -219,6 +219,8 @@ html:root:has(main:is(.page__lab,.page__labs)){
     & .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c){color:var(--on-dark-text,rgba(255,255,255,.72))}
     @media (hover:hover){& .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c):hover{color:var(--on-dark,#fff)}}
     & .agr :is(.ag-rv-a,.agr-x):not(#a):not(#b):not(#c):focus-visible{outline-color:var(--on-dark,#fff)!important}
+    /* scrolled, the toolbar's ground is the room's black, not the white of the other pages: "For agents" was lost on it */
+    & .agr .ag-rv-row:not(#a)::before{background:var(--surface-ink,#111);box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax var(--line-on-dark,rgba(255,255,255,.16))}
     & .agr .ag-rv-md:not(#a):not(#b):not(#c){box-shadow:0 0 0 1px var(--line-on-dark,rgba(255,255,255,.16))}
   }
 }
