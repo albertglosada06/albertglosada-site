@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/labs.min.css (site HEAD) | 76087f697a5a80a86cfb68d892c226830bccb81d | /lab, resume modal scrolled (Albert's OK on a card): its toolbar stays black, it turned white and "For agents" was lost on it. Phones and the other pages unchanged. Was ca20f030. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 092dbba88457abb9fec54057ef9471d5e5a2be5d | TEST only (?lab=1), after an interface polish review: the project link answers in 40px on desktop (was 34), the pause no longer takes clicks from the name above (40px, was 44), names light up in .15s under the mouse (was .3), names and bars on --type-title-row and --line-on-dark. Nothing moves. Was e95b704a. |
 | 2026-12-26 | dist/labs.min.css (site HEAD) | ca20f03032255b49f2ad1e519d36304739b4b73a | /lab header (Albert's OK on a card): 64px above the title (was 112) and 96 before the first project (was 64); phones 48 and 64 (were 72 and 48). Was 6815b186. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | e95b704a7e26ee3f0c16ead6e73584f01d77b620 | TEST only (?lab=1): the home has its own line for each Lab piece (dist/lab-draft.html for now, the Home texts of Notion when it ships). Was aa42a5d4. |
