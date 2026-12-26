@@ -244,7 +244,10 @@
   function dock(s) {
     var band = document.querySelector("main.page__index .ht-caseband"), art = s.closest("article");
     if (!band) return;
+    var name = document.querySelector("main.page__index .ht-sw"); // its side margin is the one the rest of the home has (16px on phones)
     function fit() {
+      var edge = name && innerWidth <= 768 ? Math.round(name.getBoundingClientRect().left) : 0;
+      if (edge > 0) s.style.setProperty("--hl-edge", edge + "px"); else s.style.removeProperty("--hl-edge");
       var gap = band.offsetTop + band.offsetHeight - s.offsetTop;
       if (Math.abs(gap) >= 1) s.style.setProperty("margin-top", (parseFloat(getComputedStyle(s).marginTop) || 0) + gap + "px", "important");
     }
