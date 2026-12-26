@@ -48,7 +48,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   & .notion-image figcaption,& .notion-image figcaption *{color:var(--on-dark,#fff)!important;font:400 var(--type-caption,13px)/var(--type-caption-lh,20px) "Geist Mono",monospace!important;letter-spacing:0!important;text-align:left!important}
   & .notion-image figcaption{position:absolute;left:var(--space-5,24px);top:var(--space-5,24px);margin:0!important;padding:0!important}
 
-  & h2.notion-heading{margin:0!important;padding:0 var(--space-6,32px) 0 0!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;font-weight:450!important}
+  & h2.notion-heading{margin:0!important;padding:0 var(--space-6,32px) 0 0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important;font-weight:450!important}
   & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:var(--space-2,8px) 0 0!important;padding:0 var(--space-6,32px) 0 0!important;min-height:0!important;font-size:var(--type-body,16px)!important;line-height:var(--type-body-lh,26px)!important;letter-spacing:0!important}
   & .notion-callout .notion-text strong{font-weight:400!important;color:inherit!important}
   /* the date line: right under the title it belongs to it, and the text goes on to the button */
@@ -137,7 +137,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
     & h1.notion-heading{margin-bottom:var(--space-7,48px)!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;white-space:normal;text-wrap:balance}
     & h1.notion-heading strong{display:table;margin:0 0 var(--space-2,8px) -4px;font-size:72px!important;line-height:72px!important}
     & .notion-image figcaption{left:var(--space-4,16px);top:var(--space-4,16px)}
-    & h2.notion-heading{padding:var(--space-5,24px) 0 0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important}
+    & h2.notion-heading{padding:var(--space-5,24px) 0 0!important}
     & .notion-callout .notion-text{padding:0!important}
     & .ag-labs-switch{bottom:14px}
     & .ag-labs-place{top:14px}
