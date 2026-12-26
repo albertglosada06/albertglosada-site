@@ -72,6 +72,12 @@
       P + " .sn-d .pp .ag-i{--ag-i-play:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z'/%3E%3C/svg%3E\");--ag-i-pause:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z'/%3E%3C/svg%3E\")}" +
       P + " .sn-d .pp .ag-i{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--ag-i) center/contain no-repeat;mask:var(--ag-i) center/contain no-repeat}" +
       P + " .sn-d .pp .ag-i--pause{--ag-i:var(--ag-i-pause)}" + P + " .sn-d .pp .ag-i--play{--ag-i:var(--ag-i-play)}" +
+      /* both icons are always there and one fades into the other, as in the Lab band (css/home-lab.css): keep them equal.
+         Each in a box of its own, because the mask would cut the blur */
+      P + " .sn-d .pp{position:relative}" +
+      P + " .sn-d .pp>span{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .3s var(--ease-out,ease-out),scale .3s var(--ease-out,ease-out),filter .3s var(--ease-out,ease-out)}" +
+      P + " .sn-d .pp:not(.is-paused)>.play," + P + " .sn-d .pp.is-paused>.pause{opacity:0;scale:.25;filter:blur(4px)}" +
+      "@media (prefers-reduced-motion:reduce){" + P + " .sn-d .pp>span{transition:none}}" +
       "";
     function build() {
       var s = document.querySelector("main.page__index .ht-snips"), tr = s && s.querySelector(".ht-sn-track"), ctl = s && s.querySelector(".ht-ctl");
@@ -92,11 +98,11 @@
         };
         row.appendChild(b); return b;
       });
-      var pp = document.createElement("button"); pp.type = "button"; pp.className = "pp"; pp.innerHTML = '<span class="ag-i" aria-hidden="true"></span>';
+      var pp = document.createElement("button"); pp.type = "button"; pp.className = "pp"; pp.innerHTML = '<span class="pause" aria-hidden="true"><span class="ag-i ag-i--pause"></span></span><span class="play" aria-hidden="true"><span class="ag-i ag-i--play"></span></span>';
       pp.onclick = function () { if (pause) pause.click(); };
       row.appendChild(pp);
       ctl.insertBefore(row, ctl.firstChild);
-      var cur = -1, ic = pp.firstChild;
+      var cur = -1;
       function near() {
         var tc = tr.getBoundingClientRect(), mid = tc.left + tr.clientWidth / 2, k = 0, d = 1e9;
         cards.forEach(function (c, i) { var r = c.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; k = i; } });
@@ -121,12 +127,12 @@
       };
       function stp() { return (cards[1].offsetLeft - cards[0].offsetLeft) || 1; }
       function pos() { var tc = tr.getBoundingClientRect(), r0 = cards[0].getBoundingClientRect(); return (tc.left + tr.clientWidth / 2 - (r0.left + r0.width / 2)) / stp(); }
-      var g20 = function () { gap20(ctl, cards[0], ds[0].firstChild); }; setTimeout(g20, 300); setTimeout(g20, 1500); addEventListener("resize", function () { setTimeout(g20, 100); });
+      var g20 = function () { gap20(ctl, cards[0], ds[0].firstChild); }; g20(); setTimeout(g20, 300); setTimeout(g20, 1500); /* first pass right away: the page is still behind the loader */ addEventListener("resize", function () { setTimeout(g20, 100); });
       var was = null;
       (function loop() {
         requestAnimationFrame(loop);
         var playing = !!(pause && /pause/i.test(pause.textContent)) && !ctl.classList.contains("is-stopped");
-        if (playing !== was) { was = playing; ic.className = "ag-i ag-i--" + (playing ? "pause" : "play"); pp.setAttribute("aria-label", playing ? "Pause autoplay" : "Play autoplay"); }
+        if (playing !== was) { was = playing; pp.classList.toggle("is-paused", !playing); pp.setAttribute("aria-label", playing ? "Pause autoplay" : "Play autoplay"); }
         var f = pos(), J = jump;
         if (J && (Math.abs(f - J.b) < .02 || Date.now() - J.t > 2500)) J = jump = null;
         var jp = J ? Math.max(0, Math.min(1, (f - J.f0) / (J.b - J.f0))) : 0;
@@ -195,9 +201,19 @@
     return true;
   }
   var k = 0, iv = setInterval(function () { if (go() || ++k > 200) clearInterval(iv); }, 100);
+  function flat(e) {
+    /* where e sits in the layout, without the transforms of the scroll reveals (transform or translate, 6-8px) or the hover shrink:
+       measuring mid-animation gave a gap a few px off and the page moved seconds later (22 Dec 2026) */
+    var r = e.getBoundingClientRect(), h = r.height, y = (r.top + r.bottom) / 2, p = e, c, m;
+    for (; p && p !== document.documentElement; p = p.parentElement) {
+      c = getComputedStyle(p); m = c.transform; y -= parseFloat(c.translate.split(" ")[1]) || 0; /* the closing lines move with "translate" */
+      if (m && m !== "none") { m = new DOMMatrixReadOnly(m); y -= m.m42; if (p === e && m.m22 !== 1) h = e.offsetHeight; }
+    }
+    return { top: y - h / 2, bottom: y + h / 2 };
+  }
   function gap20(ctl, card, dot) { /* every carousel on the site: 20px from the image's bottom edge to the top of the dots */
     if (!card || !dot || !card.offsetHeight) return;
-    var d = dot.getBoundingClientRect().top - card.getBoundingClientRect().bottom - 20;
+    var d = flat(dot).top - flat(card).bottom - 20;
     if (Math.abs(d) < .5) return;
     var mt = parseFloat(getComputedStyle(ctl).marginTop) || 0;
     ctl.style.setProperty("margin-top", (mt - d) + "px", "important");

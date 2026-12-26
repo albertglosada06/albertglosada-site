@@ -5,6 +5,18 @@
    These scripts were already minified when they moved here; this file is the terser-beautified version. */
 
 /* Home: metadata icons + NEW HOME polish (shipped 2 Dec 2026 from /home-test) */
+/* LAYOUT POSITION (22 Dec 2026) */
+window.__htFlat = function flat(e) {
+  /* where e sits in the layout, without the transforms of the scroll reveals (transform or translate, 6-8px) or the hover shrink:
+     measuring mid-animation gave a gap a few px off and the page moved seconds later (22 Dec 2026) */
+  var r = e.getBoundingClientRect(), h = r.height, y = (r.top + r.bottom) / 2, p = e, c, m;
+  for (; p && p !== document.documentElement; p = p.parentElement) {
+    c = getComputedStyle(p); m = c.transform; y -= parseFloat(c.translate.split(" ")[1]) || 0; /* the closing lines move with "translate" */
+    if (m && m !== "none") { m = new DOMMatrixReadOnly(m); y -= m.m42; if (p === e && m.m22 !== 1) h = e.offsetHeight; }
+  }
+  return { top: y - h / 2, bottom: y + h / 2 };
+};
+
 try {
   window.__NH = !0;
 
@@ -140,7 +152,7 @@ try {
         var g = function() {
           var t = i.querySelector("#block-3e80ae07b1dc8051a52ecdd235ab61a9 .portfolio-make-lines"), e = i.querySelector("#block-3e80ae07b1dc8051a52ecdd235ab61a9 > strong.portfolio-footer-text"), n = document.getElementById("block-2ef54b4fc1a74555b9e10a2a175461f3");
           if (t && e && n) {
-            var a = matchMedia("(max-width:768px)").matches, r = getComputedStyle(e), c = getComputedStyle(n), l = parseFloat(r.paddingTop) || 0, p = parseFloat(c.paddingBottom) || 0, s = t.getBoundingClientRect().bottom, d = e.getBoundingClientRect().top + l, m = n.getBoundingClientRect().bottom - p, h = d - l - s, f = document.querySelector(".super-navbar,header nav,nav"), u = f ? Math.min(f.getBoundingClientRect().height, 120) : 64, b = i.querySelector(".site-footer"), g = b ? b.getBoundingClientRect().height : 96, x = Math.min((a ? .7 : .85) * ((window.__htV || (window.__htV = function() {
+            var a = matchMedia("(max-width:768px)").matches, r = getComputedStyle(e), c = getComputedStyle(n), l = parseFloat(r.paddingTop) || 0, p = parseFloat(c.paddingBottom) || 0, s = __htFlat(t).bottom, d = __htFlat(e).top + l, m = __htFlat(n).bottom - p, h = d - l - s, f = document.querySelector(".super-navbar,header nav,nav"), u = f ? Math.min(f.getBoundingClientRect().height, 120) : 64, b = i.querySelector(".site-footer"), g = b ? b.getBoundingClientRect().height : 96, x = Math.min((a ? .7 : .85) * ((window.__htV || (window.__htV = function() {
               var d = document.createElement("div");
               d.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
               document.body.appendChild(d);
@@ -689,7 +701,7 @@ try {
         if (i) {
           for (var o = t.previousElementSibling; o && (!o.offsetHeight || !o.textContent.trim()); ) o = o.previousElementSibling;
           if (o) {
-            var a = parseFloat(getComputedStyle(e).paddingBottom) || 0, r = parseFloat(t.style.marginTop) || parseFloat(getComputedStyle(t).marginTop) || 0, p = i.getBoundingClientRect().top - o.getBoundingClientRect().bottom;
+            var a = parseFloat(getComputedStyle(e).paddingBottom) || 0, r = parseFloat(t.style.marginTop) || parseFloat(getComputedStyle(t).marginTop) || 0, p = __htFlat(i).top - __htFlat(o).bottom;
             t.style.setProperty("margin-top", Math.round(r - (p - a)) + "px", "important");
           }
         }
