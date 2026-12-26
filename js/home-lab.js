@@ -63,10 +63,13 @@
       var go = texts(c).map(only).filter(Boolean)[0];
       items.push({
         href: go && go.getAttribute("href"), label: words(go),
-        name: words(h).replace(/\s*\u2197$/, ""), text: first(c),
+        name: words(h).replace(/\s*\u2197$/, ""), text: first(c), // the home has a line of its own for each piece: see line()
         img: big(img), phone: phone && big(phone), alt: img.alt === "image" ? "" : img.alt,
         video: v && v.getAttribute("src")
       });
+    });
+    art.querySelectorAll("[data-ag-line]").forEach(function (p) { // TEST only: the home's lines, from dist/lab-draft.html
+      items.forEach(function (it) { if (it.name === p.getAttribute("data-ag-line")) it.line = words(p); });
     });
     return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
   }
@@ -85,7 +88,7 @@
       r.btn = el("button", "ag-hl-row", r.li); r.btn.type = "button";
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
-      r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, it.text);
+      r.text = el("div", "", el("div", "ag-hl-text", r.li)); el("p", "", r.text, x["Lab " + it.name] || it.line || it.text); // "Lab Panot: ..." in the Home texts of Notion; without it, the first sentence of /lab
       if (it.href) { var go = el("a", "ag-hl-go", r.text, it.label + "\u00a0"); out(go, it.href); el("span", "ag-i ag-i--arrow-outward", go).setAttribute("aria-hidden", "true"); }
       var host = it.video ? r.piece : el("div", "ag-hl-frame", r.piece);
       if (it.video) {
