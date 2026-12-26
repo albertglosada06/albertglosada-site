@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/labs.min.css (site HEAD) | ca20f03032255b49f2ad1e519d36304739b4b73a | /lab header (Albert's OK on a card): 64px above the title (was 112) and 96 before the first project (was 64); phones 48 and 64 (were 72 and 48). Was 6815b186. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | e95b704a7e26ee3f0c16ead6e73584f01d77b620 | TEST only (?lab=1): the home has its own line for each Lab piece (dist/lab-draft.html for now, the Home texts of Notion when it ships). Was aa42a5d4. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | aa42a5d455845e536adef17ca58b477283c8010b | TEST only (?lab=1): the "View" pill shows only over the picture or the models, not over the empty ink and the names; no halo round the videos. Was 691675c7. |
 | 2026-12-26 | js/icons-swap.js (site HEAD, ICONS block) | 691675c761b7ce7a9271c4e1abcb6cf379b5ecda | LIVE for everyone (Albert's ask): more air before the arrow of About's "View resume" (5 to 8px). Was 27aeff26. |

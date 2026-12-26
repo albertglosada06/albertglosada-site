@@ -14,10 +14,10 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   position:relative;
   & :is(.notion-header,.notion-heading__anchor,.notion-callout__icon,.notion-callout__content>.notion-semantic-string:empty,.notion-root>.notion-text:empty){display:none!important}
 
-  & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;--labs-text:336px;--labs-h:clamp(340px,calc((100vw - 48px - var(--labs-text))*.5625),594px);box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:calc(var(--space-8,64px) + var(--space-7,48px)) var(--space-5,24px) 0!important}
+  & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;--labs-text:336px;--labs-h:clamp(340px,calc((100vw - 48px - var(--labs-text))*.5625),594px);box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:var(--space-8,64px) var(--space-5,24px) 0!important}
 
   /* hero. Two choices of Albert's that the scale does not have: Geist Pixel for the name (and the closing), and 350 for the line */
-  & h1.notion-heading{margin:0 0 var(--space-8,64px)!important;padding:0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important;font-weight:350!important;white-space:pre-line}
+  & h1.notion-heading{margin:0 0 calc(var(--space-8,64px) + var(--space-6,32px))!important;padding:0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important;font-weight:350!important;white-space:pre-line}
   & h1.notion-heading strong{display:inline-block;margin:0 0 var(--space-4,16px) -5px;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:96px!important;line-height:96px!important;font-weight:400!important;letter-spacing:-.02em!important}
 
   /* the title's full stop blinks like a terminal cursor (wrapped by js/labs.js) */
@@ -123,7 +123,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   }
 
   @media (max-width:768px){
-    & .notion-root{--labs-h:clamp(300px,58vw,440px);padding-top:calc(var(--space-8,64px) + var(--space-2,8px))!important}
+    & .notion-root{--labs-h:clamp(300px,58vw,440px);padding-top:var(--space-7,48px)!important}
     & .notion-callout:not(.bg-gray-light){border:0!important}
     & .notion-callout__content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;min-height:0}
     & .notion-callout__content>*{grid-column:1/-1}
@@ -134,7 +134,7 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
     & .notion-callout__content:has(img[alt="Phone"]) .notion-image{grid-area:1/1/2/-1}
     & .notion-callout__content:has(img[alt="Phone"]) .notion-image:has(img[alt="Phone"]){display:block!important}
     & .notion-callout__content:has(img[alt="Phone"]) .notion-image:not(:has(img[alt="Phone"])){display:none!important}
-    & h1.notion-heading{margin-bottom:var(--space-7,48px)!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;white-space:normal;text-wrap:balance}
+    & h1.notion-heading{margin-bottom:var(--space-8,64px)!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;white-space:normal;text-wrap:balance}
     & h1.notion-heading strong{display:table;margin:0 0 var(--space-2,8px) -4px;font-size:72px!important;line-height:72px!important}
     & .notion-image figcaption{left:var(--space-4,16px);top:var(--space-4,16px)}
     & h2.notion-heading{padding:var(--space-5,24px) 0 0!important}
