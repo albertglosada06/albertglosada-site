@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | js/snippets-thumbs.js (home BODY) | 64cbfb06fd1abb2d64b3c0c18a1f93e333ec32af | LIVE FOR EVERYONE (Albert's OK on a card): in the Snippets, pause and play fade into each other (.3s) instead of being swapped; at rest nothing changes, and with reduced motion the change is instant. Was e4039aca. |
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 64cbfb06fd1abb2d64b3c0c18a1f93e333ec32af | TEST only (?lab=1): the Snippets fade is no longer done from here. Was c8a280c0. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | c8a280c0011b2b671b8a68c23ae4b3a92709fc34 | TEST only (?lab=1): pause and play fade into each other (.3s, scale .25, blur 4px) in the Lab band and, tried from here, in the Snippets button; the live Snippets button is unchanged. Was 092dbba8. |
 | 2026-12-26 | dist/labs.min.css (site HEAD) | 76087f697a5a80a86cfb68d892c226830bccb81d | /lab, resume modal scrolled (Albert's OK on a card): its toolbar stays black, it turned white and "For agents" was lost on it. Phones and the other pages unchanged. Was ca20f030. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 092dbba88457abb9fec54057ef9471d5e5a2be5d | TEST only (?lab=1), after an interface polish review: the project link answers in 40px on desktop (was 34), the pause no longer takes clicks from the name above (40px, was 44), names light up in .15s under the mouse (was .3), names and bars on --type-title-row and --line-on-dark. Nothing moves. Was e95b704a. |
