@@ -417,23 +417,13 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
   }
 }
 
-/* Case videos: progress ring around the play/pause button (js/site-body.js, videos of 30s or more).
-   Touch screens only: with a mouse the timer shows on hover. The button keeps its 44px: a 34px disc, 3px of air, a 2px ring.
-   The ring is dark, not white, because most of these videos have a pale ground. No blur: it would fill the air.
-   Butt caps: round ones would show a dot at zero. */
+/* Case videos: progress ring inside the play/pause button (js/site-body.js, videos of 30s or more).
+   Touch screens only: with a mouse the timer shows on hover. 2px ring, 2.5px from the edge; the icon keeps its size
+   (Albert, 27 Dec 2026). Butt caps: round ones would show a dot at zero. */
 .portfolio-video-frame .video-ring {
   display: none;
 }
 @media not all and (hover: hover) and (pointer: fine) {
-  .portfolio-video-frame .video-playback-toggle.video-playback-toggle.has-ring {
-    background: radial-gradient(circle, var(--scrim, rgba(0,0,0,.4)) 16.75px, transparent 17.25px) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .portfolio-video-frame .video-playback-toggle.video-playback-toggle.has-ring::before {
-    width: 22px !important;
-    height: 22px !important;
-  }
   .portfolio-video-frame .has-ring .video-ring {
     display: block;
     position: absolute;
@@ -441,12 +431,12 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
     width: 44px;
     height: 44px;
     fill: none;
-    stroke: var(--scrim-strong, rgba(0,0,0,.62));
+    stroke: var(--on-dark, #fff);
     stroke-width: 2;
     transform: rotate(-90deg);
     pointer-events: none;
   }
   .portfolio-video-frame .video-ring circle:first-child {
-    stroke: var(--line-strong, rgba(0,0,0,.12));
+    stroke-opacity: .3;
   }
 }
