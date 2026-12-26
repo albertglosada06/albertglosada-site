@@ -41,7 +41,11 @@
 
   /* ---------- the Lab page, as data ---------- */
   function big(i) { return i.getAttribute("src").replace(/\?width=\d+$/, "?width=2400"); }
-  function only(p) { var a = p.querySelector("a[href]"); return a && words(a) === words(p) ? a : null; } // a paragraph that is only a link
+  function only(p) { // a paragraph made only of links ("Explore the tiles", "Case study"): the first one, which opens the piece
+    var a = p.querySelectorAll("a[href]"), rest = p.textContent;
+    a.forEach(function (x) { rest = rest.replace(x.textContent, ""); });
+    return a.length && !/[^\s\u00b7|]/.test(rest) ? a[0] : null;
+  }
   function texts(c) { return [].slice.call(c.querySelectorAll("p.notion-text:not(.color-gray)")); }
   function first(c) { // the first sentence of the description: neither the grey date line nor the link
     var p = texts(c).filter(function (p) { return words(p) && !only(p); })[0];

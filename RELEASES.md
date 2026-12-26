@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 337fff84209753e98910b357b73f297f2d4befcf | TEST only (?lab=1): a Lab row may have two links in its paragraph (Panot's case study); the first is used. Was 5fffc3f7. |
 | 2026-12-26 | js/icons-swap.js (site HEAD, ICONS block) | 27aeff266bb9ffa1391ca94f43f61cfd88a182d0 | LIVE for everyone (Albert's OK): About's "View resume" arrow as the site's rounded icon. Was 5f6c9e16. icons.js and icons.min.css stay. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 5fffc3f7b50fdc6d7cc8f2051cd40953b6a78f7f | TEST only (?lab=1): link arrows as the site's rounded icons; the Lab project links with the site's link line. Was 5f058859. |
 | 2026-12-26 | dist/home-lab.min.js (home BODY, last line) | 5f05885927d5790d0a143c7dc088e091ce6fa37a | TEST only (?lab=1): the How I work link with the line and hover of the site's text links. Was 47700c9b. |
