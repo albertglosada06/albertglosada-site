@@ -351,7 +351,27 @@ try{
     }
   }
   const projectsHeading = ".page__index #block-18b4d7c81f4947f89b58ae2380662954";
-  let projectsFrame;
+  let projectsFrame, stopHold;
+
+  /* 27 Dec 2026: from another page the scroll happened before the home had laid out its band, which then moved 40 to 110px away.
+     Now it waits for the band, and keeps it under the navbar while the page settles. Any gesture of the visitor ends that at once. */
+  function holdProjects(gap) {
+    if (stopHold) stopHold();
+    const until = performance.now() + 1500, events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    let frame;
+    stopHold = function () {
+      cancelAnimationFrame(frame);
+      events.forEach(function (type) { window.removeEventListener(type, stopHold, true); });
+      stopHold = null;
+    };
+    events.forEach(function (type) { window.addEventListener(type, stopHold, { capture: true, passive: true }); });
+    (function step() {
+      if (location.pathname !== "/" || performance.now() > until) return stopHold();
+      const by = gap();
+      if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
+      frame = requestAnimationFrame(step);
+    })();
+  }
 
   function scheduleProjectsScroll(fromMenu = false) {
     if (!fromMenu && !isProjectsHash(location.hash)) return;
@@ -363,17 +383,20 @@ try{
         ? document.querySelector(projectsHeading)
         : null;
       const mobileMenuOpen = phone.matches && document.querySelector(menuLink);
-      if (!heading || mobileMenuOpen) {
-        if (performance.now() < deadline) projectsFrame = requestAnimationFrame(scrollWhenReady);
+      // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
+      const band = document.querySelector(".page__index .ht-caseband");
+      const late = performance.now() >= deadline;
+      if (!heading || mobileMenuOpen || !band && !late) {
+        if (!late) projectsFrame = requestAnimationFrame(scrollWhenReady);
         return;
       }
 
       const navbar = document.querySelector(".super-navbar");
-      // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
-      const band = document.querySelector(".page__index .ht-caseband");
-      const navH = navbar ? navbar.getBoundingClientRect().height : 0;
-      const top = band ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
-      window.scrollBy({ top: top, behavior: "instant" });
+      holdProjects(function () {
+        const navH = navbar ? navbar.getBoundingClientRect().height : 0;
+        const now = document.querySelector(".page__index .ht-caseband");
+        return now ? now.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
+      });
       tidyProjectsHash();
     }
     projectsFrame = requestAnimationFrame(function () {
