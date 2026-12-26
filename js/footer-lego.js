@@ -1,5 +1,5 @@
 /* Footer Lego · albertglosada.com (live for everyone since 15 Dec 2026)
-   1. Every page with the dark closing ends with a strip: "© <year> <name> · Made with ♥" on the left, "Back to top ↑" on
+   1. Every page with the dark closing, and the Lab, ends with a strip: "© <year> <name> · Made with ♥" on the left, "Back to top ↑" on
       the right (since 18 Dec 2026; phones: on its own line), spanning the navbar's content on wider screens. The year comes
       from the visitor's clock and the name from the navbar, so neither is typed here.
    2. About gets a baseplate: the whole dark band is studs (from 740px) with a smooth tile under the copy, and loose bricks
@@ -93,9 +93,11 @@
   }
 
   /* ---------- strip ---------- */
+  // the dark closing the strip belongs to; the Lab has its own (pixels)
+  var DARK = ".portfolio-dark-backdrop,main:is(.page__lab,.page__labs) .bg-gray-light";
   function strip() {
     var f = document.querySelector(".super-content .site-footer");
-    if (!f || !document.querySelector(".portfolio-dark-backdrop")) return null;
+    if (!f || !document.querySelector(DARK)) return null;
     if (!f.classList.contains("ag-strip")) f.classList.add("ag-strip");
     var y = f.querySelector(".ag-year");
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
@@ -104,7 +106,7 @@
     backToTop(f, y);
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
-    var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
+    var bd = document.querySelector(DARK), pad = "";
     if (bd && matchMedia("(max-width:768px)").matches && !wallWanted()) {
       var top = bd.getBoundingClientRect().top, F = f.getBoundingClientRect(), rg = document.createRange(), x = 0;
       [].some.call(document.querySelectorAll(".super-content h1, .super-content h2, .super-content h3"), function (h) {

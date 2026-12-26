@@ -4,7 +4,7 @@
    Grid unit 24px: studs, bricks and the board height all snap to it. */
 
 /* ---------- strip ---------- */
-html.ag-lego-on .super-content:has(.portfolio-dark-backdrop) .site-footer.ag-strip {
+html.ag-lego-on .super-content:is(:has(.portfolio-dark-backdrop),.page__lab,.page__labs) .site-footer.ag-strip {
   justify-content: space-between !important;
   min-height: 56px;
   padding: 16px max(var(--mobile-gutter, 16px), calc((100% - var(--content-width, 700px)) / 2)) calc(16px + env(safe-area-inset-bottom)) !important;
