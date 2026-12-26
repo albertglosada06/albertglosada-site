@@ -40,15 +40,15 @@ try {
     const CSS = `
 main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
   position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:calc(var(--space-7,48px) + var(--space-6,32px)) 0 0 calc(50% - 50vw)!important;padding:0!important}
-.ag-gal-view{overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ag-gal-view{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ag-gal-view.is-drag{cursor:grabbing}
-.ag-gal-track{display:flex;width:max-content;will-change:transform}
+.ag-gal-track{display:flex;width:max-content}
 .ag-gal-set{display:flex;flex:none;align-items:flex-start;margin:0;padding:0;list-style:none}
-.ag-gal-item{flex:none;margin:0 var(--gap) 0 0!important;padding:0!important;pointer-events:none}
+.ag-gal-item{flex:none;will-change:transform;margin:0 var(--gap) 0 0!important;padding:0!important;pointer-events:none}
 .ag-gal-fig{display:block;margin:0!important;padding:0!important}
 .ag-gal-box{display:flex;align-items:flex-end;height:var(--v)}
-.ag-gal .ag-gal-pic{position:relative;display:block;height:var(--h);aspect-ratio:var(--r);border-radius:var(--radius-card,12px);overflow:hidden;background:var(--surface-sunken,#f0f0f0);pointer-events:auto}
-.ag-gal .is-v .ag-gal-pic{height:var(--v)}
+.ag-gal .ag-gal-pic{position:relative;display:block;height:var(--h);width:calc(var(--h) * var(--r));border-radius:var(--radius-card,12px);overflow:hidden;background:var(--surface-sunken,#f0f0f0);pointer-events:auto}
+.ag-gal .is-v .ag-gal-pic{height:var(--v);width:calc(var(--v) * var(--r))}
 .ag-gal .ag-gal-pic.is-empty{background:var(--line,rgba(0,0,0,.1))}
 .ag-gal .ag-gal-pic img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;-webkit-user-drag:none}
 .ag-gal .ag-gal-pic:not(.is-empty)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}
@@ -118,13 +118,14 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
 
     function run(sec, view, track, first, btn) {
       const still = matchMedia("(prefers-reduced-motion:reduce)");
-      let x = 0, width = 0, speed = 0, throwV = 0, last = 0, raf = 0;
+      let x = 0, width = 0, span = 0, cells = [], speed = 0, throwV = 0, last = 0, raf = 0;
       let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0, close = false;
 
       const measure = () => {
         width = first.getBoundingClientRect().width;
         if (!width) return;
-        const need = Math.ceil(view.clientWidth / width) + 1;
+        const widest = Math.max(...[...first.children].map(i => i.offsetWidth));
+        const need = Math.ceil((view.clientWidth + widest) / width);
         while (track.children.length > need) track.lastChild.remove();
         while (track.children.length < need) {
           const c = first.cloneNode(true);
@@ -132,6 +133,14 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
           c.querySelectorAll(".is-on").forEach(n => n.classList.remove("is-on"));
           track.append(c);
         }
+        // Each photo moves by itself. One layer as long as the whole row left most of it unpainted on iPhone.
+        const from = track.getBoundingClientRect().left;
+        span = width * need;
+        cells = [...track.querySelectorAll(".ag-gal-item")].map(n => {
+          n.style.transform = "none";
+          const b = n.getBoundingClientRect();
+          return { n, at: b.left - from, w: b.width, off: null };
+        });
         if (close) load();
         draw();
       };
@@ -140,8 +149,16 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         i.removeAttribute("data-src");
       });
       const draw = () => {
-        if (width) x = ((x % width) + width) % width;
-        track.style.transform = `translate3d(${-x}px,0,0)`;
+        if (!span) return;
+        x = ((x % span) + span) % span;
+        const edge = view.clientWidth;
+        for (const c of cells) {
+          let left = c.at - x;
+          if (left + c.w < 0) left += span; // gone on the left: comes back on the right
+          const off = left > edge;
+          if (off !== c.off) c.n.style.visibility = (c.off = off) ? "hidden" : "";
+          if (!off) c.n.style.transform = `translate3d(${left - c.at}px,0,0)`;
+        }
       };
       const label = () => {
         btn.textContent = paused ? "Play" : "Pause";
