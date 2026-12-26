@@ -103,7 +103,8 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   & .notion-callout.bg-gray-light{width:100vw!important;margin:var(--space-8,64px) calc(50% - 50vw) 0!important;padding:0!important;height:760px;overflow:hidden;background:var(--surface-ink,#111)!important;color:var(--on-dark,#fff)}
   & .bg-gray-light .notion-callout__content{position:relative;z-index:1;height:100%;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:56px!important;pointer-events:none} /* 56 = the strip */
   & .bg-gray-light h2.notion-heading{padding:0!important;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:72px!important;line-height:76px!important;font-weight:400!important;letter-spacing:-.02em!important;white-space:pre-line;text-align:inherit!important}
-  & .bg-gray-light .notion-text{max-width:none!important;margin:var(--space-5,24px) 0 0!important;padding:0!important;font-size:var(--type-lead,18px)!important;line-height:var(--type-lead-lh,28px)!important;color:var(--on-dark-text,rgba(255,255,255,.72))!important;text-align:inherit!important}
+  /* 16 over the line and 24 under it look the same: the big title's own line box adds the rest */
+  & .bg-gray-light .notion-text{max-width:none!important;margin:var(--space-4,16px) 0 0!important;padding:0!important;font-size:var(--type-lead,18px)!important;line-height:var(--type-lead-lh,28px)!important;color:var(--on-dark-text,rgba(255,255,255,.72))!important;text-align:inherit!important}
   /* its two links are the site's shared buttons (js/closings.js adds .ag-cl-p); without that script they stay plain links */
   & .bg-gray-light .notion-text.ag-cl-p{margin:0!important}
   & .bg-gray-light .notion-text:not(.ag-cl-p) a{pointer-events:auto;color:inherit!important}
