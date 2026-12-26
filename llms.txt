@@ -4,7 +4,7 @@
 
 This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It is built automatically from the Resume page of albertglosada.com, so it says the same as the site.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-26
 
 ## Contact
 
@@ -15,7 +15,7 @@ Last updated: 2026-12-18
 
 ## Profile
 
-15 years in design, 6 in product. I lead design on **AI products for doctors** at Docplanner, from first concept to handover, and shape how product, engineering, legal and clinical safety make decisions around them. My roots are in branding and industrial design.
+15 years in design. I lead design on **AI products for doctors** at Docplanner, from first concept to handover, and shape how product, engineering, legal and clinical safety make decisions around them. My roots are in branding and industrial design.
 
 ## What I'm looking for
 
