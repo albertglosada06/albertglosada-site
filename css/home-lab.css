@@ -90,9 +90,9 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-text>div{padding-bottom:var(--space-5,24px)}
     & .ag-hl-go{padding:9px 0;background-position:left calc(100% - 10px)!important}
     & .ag-hl-btn{height:44px;margin-top:20px}
-    & .ag-hl-pp{width:44px;height:44px;right:-18px;top:-21px}
+    & .ag-hl-pp{width:44px;height:44px;right:-10px;top:-21px} /* its drawing stands 8px in from the picture's edge: flush with it, it looked stuck to the side (Albert, 27 Dec) */
     & .ag-hl-pp svg{width:16px;height:16px}
-    --hl-pp:var(--space-5,24px);
+    --hl-pp:var(--space-6,32px);
     & .ag-hl-pp::after{display:none}
   }
   /* a piece with its own picture for phones shows it whole, across the column */
