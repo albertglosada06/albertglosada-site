@@ -8,7 +8,7 @@
    - Panot comes in as its own site loads: the drawings trace themselves and the stone appears under them (8 s). The lines are
      dist/home-lab-panot.json, laid over the pictures of the Lab page by scripts/home-lab; with another picture there is no drawing.
      Where the frame is wide it takes a copy of the picture with its stones further apart (dist/panot-phone-wide.webp, by spread.py)
-   - the piece opens its project, with the same "View" pill by the pointer as the case cards; the link in the text is the
+   - the piece opens its project, with the pill by the pointer of the case cards, here "Explore" or "Play"; the link in the text is the
      row's own link on the Lab page (its button there), label included
    - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
    Styles in css/home-lab.css, loaded from here. LIVE since 26 Dec 2026.
@@ -93,7 +93,7 @@
     var stage = el("div", "ag-hl-stage", box), wrap = el("div", "ag-hl-names", box), list = el("ul", "", wrap);
     var rows = d.items.map(function (it) {
       var r = { item: it, li: el("li", "", list), piece: el(it.href ? "a" : "div", "ag-hl-piece", stage) };
-      if (it.href) { out(r.piece, it.href); r.piece.tabIndex = -1; r.piece.setAttribute("aria-hidden", "true"); } // the link in the text is the one for keyboards and screen readers
+      if (it.href) { out(r.piece, it.href); r.piece.tabIndex = -1; r.piece.setAttribute("aria-hidden", "true"); r.piece.setAttribute("data-verb", it.label.trim().split(/\s/)[0]); } // the link in the text is the one for keyboards and screen readers
       r.btn = el("button", "ag-hl-row", r.li); r.btn.type = "button";
       r.fill = el("i", "", el("span", "ag-hl-bar", r.btn));
       el("span", "ag-hl-name", r.btn, it.name);
@@ -129,12 +129,22 @@
 
   function out(a, href) { a.href = href; a.target = "_blank"; a.rel = "noopener"; } // the projects are sites of their own: another tab, and the arrow says so
 
-  /* the "View" pill of the case cards (js/home-head.js makes it and moves it with the pointer): here it is only shown */
+  /* the "View" pill of the case cards (js/home-head.js makes it and moves it with the pointer): here it is only shown, with
+     the first word of the project's link ("Explore", "Play"), as on /lab; the cases get their own word back */
   function pill(stage) {
-    function show(on) { var v = document.querySelector(".ht-vp"); if (v) v.classList.toggle("is-lab", !!on); }
+    var word, timer = 0;
+    function show(a) {
+      var v = document.querySelector(".ht-vp"), on = !!a;
+      if (!v || !on && !v.classList.contains("is-lab")) return;
+      if (word === undefined) word = v.textContent;
+      clearTimeout(timer);
+      if (on) v.textContent = a.getAttribute("data-verb") || word;
+      else timer = setTimeout(function () { v.textContent = word; }, 150); // once it has faded out
+      v.classList.toggle("is-lab", on);
+    }
     stage.addEventListener("mousemove", function (e) { show(e.target.closest("a")); }, { passive: true });
-    stage.addEventListener("mouseleave", function () { show(false); });
-    window.addEventListener("scroll", function () { if (!stage.matches(":hover")) show(false); }, { passive: true });
+    stage.addEventListener("mouseleave", function () { show(); });
+    window.addEventListener("scroll", function () { if (!stage.matches(":hover")) show(); }, { passive: true });
   }
 
   /* the drawing of a picture, as large as the picture: one SVG over it, so the lines are sharp on any screen */

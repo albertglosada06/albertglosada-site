@@ -278,6 +278,7 @@
       clearTimeout(timer);
       box.classList.remove("is-drawing");
       if (!seen || still.matches || !box.isConnected) return;
+      if (!document.documentElement.classList.contains("ag-lab-in")) return; // behind the mark; it starts with the content
       void box.offsetWidth;
       box.classList.add("is-drawing");
       timer = setTimeout(turn, TURN);
@@ -287,6 +288,7 @@
       if (on !== seen) { seen = on; turn(); }
     }, { threshold: .4 }).observe(box);
     still.addEventListener("change", turn);
+    document.addEventListener("ag-lab-in", turn);
   }
   function drawn(root) {
     if (!here) return;
@@ -342,9 +344,38 @@
     overDark();
     var band = root.querySelector(".notion-callout.bg-gray-light");
     if (band) pixels(band);
+    enter();
   }
   /* only a change of page fades to black: the first paint is already dark */
   addEventListener("load", function () { setTimeout(function () { document.documentElement.classList.add("ag-lab-fade"); }, 300); });
+  /* the way in (css/labs.css): the lights go down on a click towards the Lab, then the mark, then the content.
+     The browser freezes the old page as soon as the new one answers, in the middle of the fade: so the page is fetched
+     during the fade and opened when it ends */
+  var LEAVE = 300, HOLD = 900, html = document.documentElement; // ms of the fade, and of the mark: long enough to be seen
+  function enter() {
+    var nav = performance.getEntriesByType("navigation")[0], paint = performance.getEntriesByType("paint")[0];
+    var back = nav && nav.type === "back_forward"; // going back is not an entrance
+    var wait = back || still.matches ? 0 : Math.max(0, HOLD - (performance.now() - (paint ? paint.startTime : 0)));
+    var after = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    html.classList.remove("ag-lab-leave");
+    // Panot's lines too, or its picture showed for a moment before drawing itself
+    Promise.all([after(wait), still.matches ? 0 : Promise.race([drawings, after(1500)])]).then(function () {
+      html.classList.add("ag-lab-in"); document.dispatchEvent(new Event("ag-lab-in"));
+    });
+  }
+  addEventListener("click", function (e) { // on window, capturing: the navbar's own script stops the click there
+    var a = e.target.closest && e.target.closest("a[href]"), lab = /^\/labs?\/?$/;
+    if (!a || still.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+    if (a.origin !== location.origin || !lab.test(a.pathname) || lab.test(location.pathname)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (html.classList.contains("ag-lab-leave")) return;
+    var next = document.createElement("link");
+    next.rel = "prefetch"; next.href = a.href; document.head.appendChild(next);
+    html.classList.add("ag-lab-leave");
+    setTimeout(function () { location.assign(a.href); }, LEAVE);
+    setTimeout(function () { html.classList.remove("ag-lab-leave"); }, 8000); // the page never came
+  }, true);
+  addEventListener("pageshow", function () { html.classList.remove("ag-lab-leave"); }); // back from the Lab
   var born = Date.now();
   function again() { born = Date.now(); requestAnimationFrame(mount); }
   mount();
