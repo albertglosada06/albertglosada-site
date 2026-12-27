@@ -4,6 +4,8 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | dist/home-head.min.js (home HEAD) | 48a6076e00a9deb72d89ad97db44b6d31142926f | LIVE FOR EVERYONE (reported by Albert, iPhone): the first company row (Docplanner) came in with the page and faded out again, in sight under Safari's floating bar. What the entrance shows, up to 200px below the window, now stays. Was e4039aca. |
+| 2026-12-27 | dist/home-air.min.js (home HEAD, before home-head) | 307e2ee6cad1fb573f731d6f9c1f272d260289cb | LIVE FOR EVERYONE (Albert's OK on a card): the spaces over the avatar and under the headline follow the height of the window, so its edge cuts the "Case studies" title in half. Very short windows only show the grey band. `?air=0` turns it off. To take it down, remove the line. |
 | 2026-12-27 | dist/labs.min.js (site BODY) + dist/labs.min.css (site HEAD) | 417baa31f4714f7b63ced9d4c809ab76cade8856 | LIVE FOR EVERYONE (Albert's OK on a card): the way into /lab. On a click towards it one black sheet covers the page (300 ms), the Lab opens with the site's loader on black (900 ms at least) and its header and content fade in. Not on going back, nor with reduced motion. Were js 07423995, css a0fa233f. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY) | 417baa31f4714f7b63ced9d4c809ab76cade8856 | LIVE FOR EVERYONE (same OK): the pill by the pointer over the home's Lab says Explore or Play, the first word of the project's link; cases keep View. Was e12d634f. |
 | 2026-12-27 | dist/site-menu.min.css (site HEAD) | 417baa31f4714f7b63ced9d4c809ab76cade8856 | LIVE FOR EVERYONE (same OK): phone menu, the grey box of the current page reaches 8px into both margins; the texts do not move. Was de5f4c27. |
