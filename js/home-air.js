@@ -5,7 +5,7 @@
 
    - What is left of the window after the navbar, the opening itself (--hero-h) and the peek (--hero-peek) is shared between the two
      spaces. Each gets the same extra over its old size, so the one below stays the larger one.
-   - Short windows: the spaces stop at 48 and 96px (64 on phones). Very tall ones: at 320px over the avatar, so no hole opens up.
+   - Short windows: the spaces stop at 48 and 96px (64 on phones). Very tall ones: at 384px over the avatar (a full-height window on a 27" monitor still gets the cut), so no hole opens up.
    - 100svh is the window with the phone's browser bars showing: it does not change while they hide, so nothing moves on scroll.
    - --hero-h is the only measured value (the headline takes 3 to 6 lines, and its text comes from Notion). The observer runs before
      the browser paints, and the page is still hidden the first time (html.ht-in), so there is no jump.
@@ -28,8 +28,8 @@
     root + "{--hero-nav:52px;--hero-h:378px;--air-0:72px;--air-1:155px;--air-1-min:calc(var(--space-7,48px)*2);--hero-under:121px;" +
       "--hero-peek:calc(80px + var(--type-title-2-lh,50px)/2);" +
       "--air-x:calc((100vh - var(--hero-nav) - var(--hero-h) - var(--hero-peek) - var(--air-0) - var(--air-1))/2);" +
-      "--air-top:clamp(var(--space-7,48px),calc(var(--air-0) + var(--air-x)),calc(var(--space-8,64px)*5));" +
-      "--air-bottom:clamp(var(--air-1-min),calc(var(--air-1) + var(--air-x)),calc(var(--space-8,64px)*5 + var(--air-1) - var(--air-0)))}" +
+      "--air-top:clamp(var(--space-7,48px),calc(var(--air-0) + var(--air-x)),calc(var(--space-8,64px)*6));" +
+      "--air-bottom:clamp(var(--air-1-min),calc(var(--air-1) + var(--air-x)),calc(var(--space-8,64px)*6 + var(--air-1) - var(--air-0)))}" +
     "@supports (height:100svh){" + root + "{--air-x:calc((100svh - var(--hero-nav) - var(--hero-h) - var(--hero-peek) - var(--air-0) - var(--air-1))/2)}}" +
     "@media (max-width:768px){" + root + "{--hero-nav:48px;--air-1:107px;--air-1-min:var(--space-8,64px);--hero-under:73px;" +
       "--hero-peek:calc(48px + 38px/2)}}" +
