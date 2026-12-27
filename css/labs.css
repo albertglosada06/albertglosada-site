@@ -231,8 +231,23 @@ html:root:has(main:is(.page__lab,.page__labs)){
     & .agr .ag-rv-md:not(#a):not(#b):not(#c){box-shadow:0 0 0 1px var(--line-on-dark,rgba(255,255,255,.16))}
   }
 }
-/* the lights go down on the way in (from another page of the site); reduced motion: at once */
+/* The way in (Albert, 27 Dec: the jump from a white page to the black room was abrupt, and his loader did not show).
+   1. On the page left behind, the lights go down while the Lab loads: html.ag-lab-leave, set by js/labs.js on the click.
+   2. The Lab starts black with the site's loader, the mark, and its header and content fade in once html.ag-lab-in is set (js/labs.js),
+      or after 4s without the script. */
+/* one black sheet over everything, header, open menu and its X included: fading each part on its own, the header went dark first
+   and showed two tones (Albert, 27 Dec) */
+html:root.ag-lab-leave::after{content:"";position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;margin:0;background:var(--surface-ink,#111);animation:ag-labs-stone .3s var(--ease-in-out,cubic-bezier(.65,0,.35,1)) both}
+/* black from the first paint: the address is in the head, the page itself is read a moment later */
+html:root:has(head link[rel="canonical"]:is([href$="/lab"],[href$="/labs"])):not(#a){&,& body{background:var(--surface-ink,#111)!important}}
+html:root:has(main:is(.page__lab,.page__labs)):not(#a){
+  &:not(.ag-lab-fade,.ag-lab-in) :is(body,.super-navbar){transition:none!important}
+  &:not(.ag-lab-in) :is(article.notion-root,.super-navbar){opacity:0;animation:ag-labs-stone .5s 4s forwards}
+  &::after{content:"";position:fixed;z-index:60;left:50%;top:50%;--agl-size:clamp(32px,3vw,44px);width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size)/-2) 0 0 calc(var(--agl-size)/-2);background:var(--agl-wave) center/contain no-repeat;filter:invert(1);pointer-events:none;animation:ag-labs-stone .2s var(--ease-out,ease-out) backwards,ag-labs-gone .2s 4s forwards}
+  &.ag-lab-in::after{animation:ag-labs-gone .2s var(--ease-out,ease-out) forwards}
+}
 @media (prefers-reduced-motion:no-preference){
+  html:root.ag-lab-in:has(main:is(.page__lab,.page__labs)):not(#a) :is(article.notion-root,.super-navbar){transition:opacity .5s var(--ease-out,ease-out),background-color .5s var(--ease-in-out,cubic-bezier(.65,0,.35,1))}
   html:root.ag-lab-fade:has(main:is(.page__lab,.page__labs)),html:root.ag-lab-fade:has(main:is(.page__lab,.page__labs)) :is(body,.super-navbar){transition:background-color .5s var(--ease-in-out,cubic-bezier(.65,0,.35,1))}
 }
 @keyframes ag-labs-draw{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
