@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | dist/site-menu.min.css (site HEAD) | 1f1d02fa42db63c0619c83f6c9206abb2e85a555 | LIVE FOR EVERYONE (reported by Albert, iPhone; his OK on a card): on phones the menu's sheet starts 12px up, over the foot of the navbar, so the page no longer shows through the strip between them while the menu opens. Was 417baa31. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 5ca9e0b116b4aaf2289e57cf6cba70e3447b2390 | LIVE FOR EVERYONE (Albert's OK on a card): the Lab band is as tall as the window under the navbar, so nothing of the sections around it is seen (it stopped at 880px). Never shorter than its content plus 64px of air on computers; phones unchanged. Was 417baa31. |
 | 2026-12-27 | dist/home-head.min.js (home HEAD) | 48a6076e00a9deb72d89ad97db44b6d31142926f | LIVE FOR EVERYONE (reported by Albert, iPhone): the first company row (Docplanner) came in with the page and faded out again, in sight under Safari's floating bar. What the entrance shows, up to 200px below the window, now stays. Was e4039aca. |
 | 2026-12-27 | dist/home-air.min.js (home HEAD, before home-head) | 307e2ee6cad1fb573f731d6f9c1f272d260289cb | LIVE FOR EVERYONE (Albert's OK on a card): the spaces over the avatar and under the headline follow the height of the window, so its edge cuts the "Case studies" title in half. Very short windows only show the grey band. `?air=0` turns it off. To take it down, remove the line. |
