@@ -179,6 +179,21 @@
     s.src = here.replace(/labs(\.min)?\.js/, "labs-play$1.js"); s.onload = put; document.head.appendChild(s);
   }
 
+  /* A caption with several names, "Sagrada Família / Barcelona taxi / Duck", goes with a video that shows one after another, the same
+     time each: the name changes with them. SWAP = the seconds in which each one leaves; the next goes up after that. */
+  var SWAP = 3.4;
+  function builds(v, name) {
+    var all = name.textContent.split(/\s+\/\s+/), now = 0;
+    if (all.length < 2) return;
+    name.textContent = all[0];
+    v.addEventListener("timeupdate", function () {
+      var each = v.duration / all.length, i = each && Math.floor((v.currentTime - SWAP) / each + 1) % all.length;
+      if (i === now || !(i >= 0)) return;
+      now = i; name.classList.add("is-off");
+      setTimeout(function () { name.textContent = all[now]; name.classList.remove("is-off"); }, 200);
+    });
+  }
+
   /* A Notion video in an experiment becomes a silent loop that fills the piece. It plays while it is on screen; the image next
      to it in Notion is its first frame, and all there is with reduced motion. A press on it does what the row's button does. */
   function films(root) {
@@ -193,6 +208,7 @@
       v.src = src; from.removeAttribute("src"); from.textContent = ""; from.load(); // the hidden original must not download the file too
       host.appendChild(v);
       if (cap && cap.textContent.trim()) { name = document.createElement("span"); name.className = "ag-labs-name"; name.textContent = cap.textContent.trim(); host.appendChild(name); } // what it shows: the image's caption in Notion
+      if (name) builds(v, name);
       c.insertBefore(host, c.firstChild); c.classList.add("ag-labs-live");
       host.addEventListener("click", function () { var a = c.querySelector(".ag-labs-btn"); if (a) a.click(); });
       var seen = false;
@@ -283,6 +299,27 @@
     }).catch(function () { drawings = null; }); // without the lines, the still picture
   }
 
+  /* the pill beside the pointer of the home's cards (js/home-head.js), over a picture that opens its project; mouse only.
+     There it says "View"; here, the first word of the row's own button in Notion: "Explore" the tiles, "Play" in 3D */
+  function view(root) {
+    if (!matchMedia("(hover:hover) and (pointer:fine)").matches || document.querySelector(".ag-labs-view")) return;
+    var v = document.createElement("div");
+    v.className = "ag-labs-view"; v.setAttribute("aria-hidden", "true");
+    root.appendChild(v);
+    var S = ".ag-labs-open,.ag-labs-film";
+    function on(e) {
+      var a = e && e.closest(".notion-callout__content").querySelector(".ag-labs-btn");
+      if (a) v.textContent = a.textContent.trim().split(/\s/)[0];
+      v.classList.toggle("is-on", !!a);
+    }
+    root.addEventListener("mousemove", function (e) {
+      v.style.transform = "translate(" + (e.clientX + 14) + "px," + (e.clientY + 18) + "px)";
+      on(e.target.closest(S));
+    }, { passive: true });
+    root.addEventListener("mouseleave", function () { on(false); });
+    addEventListener("scroll", function () { if (!root.querySelector(":is(" + S + "):hover")) on(false); }, { passive: true });
+  }
+
   function mount() {
     var root = document.querySelector("main:is(.page__lab,.page__labs) article.notion-root");
     if (!root || root.hasAttribute("data-ag-labs")) return;
@@ -298,6 +335,7 @@
     }
     buttons(root);
     films(root);
+    view(root);
     agents(root);
     play(root);
     drawn(root);
