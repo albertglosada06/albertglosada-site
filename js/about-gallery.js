@@ -1,10 +1,10 @@
 /*
  * ABOUT GALLERY: a row of photos that drifts on its own, right before "Experience" on /about.
- * TEST: does nothing without ?gal=1 (kept for the tab in sessionStorage agGal; ?gal=0 turns it off).
+ * ?gal=0 turns it off (kept for the tab in sessionStorage agGal; ?gal=1 clears it).
  *
  * Content lives in Notion, in the page Components > About photos (/components/about-photos): every image
  * there joins the row in page order, and its Notion caption is its caption. Same idea as closings.js.
- * While there are none, the test shows grey placeholders in the rhythm of Albert's sketch.
+ * Without images there is no row. Its space is kept while they arrive, so Experience never jumps.
  *
  * - Horizontal photos are lower, vertical ones taller; all share the same bottom edge, so captions share one line.
  * - Mouse: the photo under the pointer stops the row and shows its caption. Touch: captions always show.
@@ -21,26 +21,15 @@ try {
       if (on) sessionStorage.setItem(KEY, on);
       else on = sessionStorage.getItem(KEY);
     } catch (e) {}
-    if (on !== "1") return;
+    if (on === "0") return;
 
     const SPEED = 40; // px per second
     const DRAG = 6; // px before a press counts as a drag
 
-    // Placeholders for the test only: [shape, caption]. Subjects come from the page's own text.
-    const SAMPLE = [
-      ["h", "Building with LEGO"],
-      ["v", "Teaching in Barcelona"],
-      ["h", "Dinner with friends"],
-      ["h", "Cycling in l'Empordà"],
-      ["v", "On the padel court"],
-      ["h", "Miniatures"],
-      ["v", "Packaging days"]
-    ];
-
     const CSS = `
 main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
   position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:calc(var(--space-7,48px) + var(--space-6,32px)) 0 0 calc(50% - 50vw)!important;padding:0!important}
-.ag-gal-view{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ag-gal-view{min-height:calc(var(--v) + var(--cap));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ag-gal-view.is-drag{cursor:grabbing}
 .ag-gal-track{display:flex;width:max-content}
 .ag-gal-set{display:flex;flex:none;align-items:flex-start;margin:0;padding:0;list-style:none}
@@ -49,9 +38,8 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
 .ag-gal-box{display:flex;align-items:flex-end;height:var(--v)}
 .ag-gal .ag-gal-pic{position:relative;display:block;height:var(--h);width:calc(var(--h) * var(--r));border-radius:var(--radius-card,12px);overflow:hidden;background:var(--surface-sunken,#f0f0f0);pointer-events:auto}
 .ag-gal .is-v .ag-gal-pic{height:var(--v);width:calc(var(--v) * var(--r))}
-.ag-gal .ag-gal-pic.is-empty{background:var(--line,rgba(0,0,0,.1))}
 .ag-gal .ag-gal-pic img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;-webkit-user-drag:none}
-.ag-gal .ag-gal-pic:not(.is-empty)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}
+.ag-gal .ag-gal-pic::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,rgba(0,0,0,.1));pointer-events:none}
 .ag-gal .ag-gal-cap{width:0;min-width:100%;box-sizing:border-box;margin:0!important;padding:var(--space-3,12px) 0 0!important;min-height:var(--cap);font-size:var(--type-label,14px)!important;line-height:var(--type-label-lh,20px)!important;font-weight:400!important;color:var(--muted,#6b6b6b)!important;text-align:left!important;text-wrap:pretty}
 .ag-gal-btn{position:absolute!important;right:var(--space-5,24px);bottom:100%;margin-bottom:var(--space-3,12px);height:44px;padding:0 var(--space-4,16px);border:0;border-radius:var(--radius-btn,8px);font-family:inherit;font-size:var(--type-label,14px);font-weight:500;line-height:1;cursor:pointer}
 .ag-gal-btn:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
@@ -105,16 +93,14 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         li.classList.toggle("is-v", r < 1);
       };
       shape(d.r || 1.5);
-      if (d.src) {
-        const img = el("img");
-        // 1080px wide covers the biggest photo at 2x, and at 3x on phones
-        img.dataset.src = sized(d.src, 1080);
-        img.alt = d.alt !== "image" && d.alt !== d.cap ? d.alt : "";
-        img.decoding = "async";
-        img.draggable = false;
-        if (!d.r) img.addEventListener("load", () => shape(img.naturalWidth / img.naturalHeight));
-        pic.append(img);
-      } else pic.classList.add("is-empty");
+      const img = el("img");
+      // 1080px wide covers the biggest photo at 2x, and at 3x on phones
+      img.dataset.src = sized(d.src, 1080);
+      img.alt = d.alt !== "image" && d.alt !== d.cap ? d.alt : "";
+      img.decoding = "async";
+      img.draggable = false;
+      if (!d.r) img.addEventListener("load", () => shape(img.naturalWidth / img.naturalHeight));
+      pic.append(img);
       box.append(pic);
       fig.append(box);
       if (d.cap) {
@@ -303,13 +289,11 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
     }
 
     async function build() {
-      let data = await photos;
       const main = document.querySelector("main.page__about.at-ready");
       const root = main && main.querySelector(".notion-root");
       if (!root || root.querySelector(":scope > .ag-gal")) return;
       const title = root.querySelector(":scope > .at-h"); // "Experience", built by about-body.js
       if (!title) return;
-      if (!data.length) data = SAMPLE.map(([s, cap]) => ({ cap, r: s === "v" ? .73 : 1.46 }));
       if (!document.getElementById("ag-gal-css")) {
         const st = el("style");
         st.id = "ag-gal-css";
@@ -319,11 +303,14 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       const sec = el("section", "ag-gal"), view = el("div", "ag-gal-view"), track = el("div", "ag-gal-track"), set = el("ul", "ag-gal-set"), btn = el("button", "ag-gal-btn ag-btn-light");
       sec.setAttribute("aria-label", "Photos");
       btn.type = "button";
-      data.forEach(d => set.append(item(d)));
       track.append(set);
       view.append(track);
       sec.append(btn, view);
       root.insertBefore(sec, title);
+      const data = await photos;
+      if (!data.length) return sec.remove();
+      if (!sec.isConnected) return;
+      data.forEach(d => set.append(item(d)));
       run(sec, view, track, set, btn);
     }
 
