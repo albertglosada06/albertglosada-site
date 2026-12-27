@@ -216,6 +216,9 @@ try {
                     transition: "opacity 300ms ease-out " + dl + "ms",
                     opacity: "1"
                   }), setTimeout(function() {
+                    // What the entrance has shown stays shown. It reaches 200px below the window, where the scroll reveal had already hidden things
+                    // (.reveal-blur): without this they faded out again, in sight under the floating bar of Safari on iPhone.
+                    w.classList.contains("reveal-blur") && w.classList.add("is-visible");
                     [ "opacity", "transition" ].forEach(function(p) {
                       w.style.removeProperty(p);
                     });
@@ -228,6 +231,7 @@ try {
                     filter: "blur(0)",
                     transform: "translateY(0)"
                   }), setTimeout(function() {
+                    t.classList.contains("reveal-blur") && t.classList.add("is-visible");
                     [ "opacity", "filter", "transform", "transition" ].forEach(function(e) {
                       t.style.removeProperty(e);
                     });
