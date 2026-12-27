@@ -24,6 +24,7 @@ try {
     if (on === "0") return;
 
     const SPEED = 40; // px per second
+    const AHEAD = 600; // px beyond the right edge that get their animation early
     const DRAG = 6; // px before a press counts as a drag
 
     const CSS = `
@@ -117,7 +118,44 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       let x = 0, width = 0, span = 0, cells = [], speed = 0, throwV = 0, last = 0, raf = 0;
       let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0, close = false;
 
+      // The steady drift is an animation of the browser itself, not a script moving photos frame by frame:
+      // iPhones in Low Power Mode run scripts at 30 frames a second, and the photos seemed to vibrate.
+      // The script only takes over to ease in and out, and while the row is moved by hand.
+      let auto = null;
+      const drift = () => {
+        const now = document.timeline.currentTime, at = auto ? auto.x + SPEED * (now - auto.t) / 1000 : x;
+        if (!auto) auto = { x, t: now, runs: new Map() };
+        for (const c of cells) {
+          let left = c.at - (at % span);
+          if (left + c.w < 0) left += span;
+          const run = auto.runs.get(c);
+          if (run && run.playState !== "finished") continue;
+          const near = left < view.clientWidth + AHEAD;
+          c.off = null;
+          c.n.style.visibility = near ? "" : "hidden";
+          if (run) run.cancel(), auto.runs.delete(c);
+          if (!near) continue;
+          const a = c.n.animate(
+            [{ transform: `translate3d(${left - c.at}px,0,0)` }, { transform: `translate3d(${-c.w - c.at}px,0,0)` }],
+            { duration: (left + c.w) / SPEED * 1000, fill: "forwards" }
+          );
+          a.startTime = now; // all on one clock, so the gaps never change
+          auto.runs.set(c, a);
+        }
+        auto.timer = setTimeout(drift, 4000);
+      };
+      const halt = () => {
+        if (!auto) return;
+        clearTimeout(auto.timer);
+        x = auto.x + SPEED * (document.timeline.currentTime - auto.t) / 1000;
+        const runs = auto.runs;
+        auto = null;
+        draw();
+        runs.forEach(a => a.cancel());
+      };
+
       const measure = () => {
+        halt();
         width = first.getBoundingClientRect().width;
         if (!width) return;
         const widest = Math.max(...[...first.children].map(i => i.offsetWidth));
@@ -174,12 +212,17 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
           x += (speed + throwV) * dt;
           draw();
         }
+        if (goal && !throwV && SPEED - speed < .3 && span && first.animate) {
+          speed = SPEED;
+          return drift();
+        }
         if (goal || speed || throwV || now - wheelAt < 600) go();
       };
       const go = () => {
         if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick);
       };
       const wake = () => {
+        halt();
         if (!raf) last = 0;
         go();
       };
@@ -199,6 +242,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       });
       view.addEventListener("pointerdown", e => {
         if (e.button) return;
+        halt();
         drag = { id: e.pointerId, from: e.clientX, at: x, px: e.clientX, t: e.timeStamp, v: 0, moved: false, touch: e.pointerType !== "mouse" };
         throwV = 0;
       });
@@ -242,6 +286,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       view.addEventListener("wheel", e => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         e.preventDefault(); // no "back" gesture while moving the row
+        halt();
         x += e.deltaX;
         throwV = 0;
         wheelAt = performance.now();
