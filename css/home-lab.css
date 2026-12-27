@@ -80,19 +80,19 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-in{display:block;min-height:0;padding:56px 0}
     & h2{font-size:56px!important;line-height:56px!important}
     & .ag-hl-head p{font-size:18px;line-height:26px}
-    & .ag-hl-stage{height:min(76vw,480px);margin:8px calc(-1*var(--hl-edge,24px)) 0}
+    & .ag-hl-stage{height:min(76vw,480px);margin:var(--space-5,24px) calc(-1*var(--hl-edge,24px)) 0} /* with the stage's own 8px: 32 under the line (Albert, 27 Dec) */
     & .ag-hl-loose :is(video,img){width:min(125%,860px)}
     & .ag-hl-loose::before{width:min(80%,548px)}
     & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;margin:0 auto;max-width:720px;max-height:none;aspect-ratio:16/9}
-    & .ag-hl-names{margin:8px 0 0}
+    & .ag-hl-names{margin:var(--space-4,16px) 0 0} /* with the stage's own 8px: 24 under the picture, and 32 from the link to the next line (Albert, 27 Dec: they were too close) */
     & .ag-hl-name{padding:12px 0;font-size:20px;line-height:28px}
     & .is-on .ag-hl-text{margin-top:-8px}
-    & .ag-hl-text>div{padding-bottom:12px}
+    & .ag-hl-text>div{padding-bottom:var(--space-5,24px)}
     & .ag-hl-go{padding:9px 0;background-position:left calc(100% - 10px)!important}
     & .ag-hl-btn{height:44px;margin-top:20px}
-    & .ag-hl-pp{width:44px;height:44px;right:-18px;top:-21px}
+    & .ag-hl-pp{width:44px;height:44px;right:-10px;top:-21px} /* its drawing stands 8px in from the picture's edge: flush with it, it looked stuck to the side (Albert, 27 Dec) */
     & .ag-hl-pp svg{width:16px;height:16px}
-    --hl-pp:var(--space-5,24px);
+    --hl-pp:var(--space-6,32px);
     & .ag-hl-pp::after{display:none}
   }
   /* a piece with its own picture for phones shows it whole, across the column */

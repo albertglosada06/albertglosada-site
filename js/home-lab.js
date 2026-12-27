@@ -2,23 +2,27 @@
    A black band between Snippets and "What I bring": the names on the left, one piece on the right. The line above each
    name is a progress bar; when it fills, the next piece comes in. A name can be picked, and the pause button stops it all.
    Nothing is typed here: title, line, names, texts, images and videos come from the Notion page "Lab" (read from /lab), so
-   a new experiment there is a new row here. The button's label is the line "Lab button: ..." of the Home texts callout.
+   a new experiment there is a new row here. The Home texts callout of the home has the rest: "Lab button: ..." is the button's
+   label, and "Lab Panot: ..." the home's own line for a piece (without it, the first sentence of its text on /lab).
    - an experiment with a video: its bar follows the video (it lasts what the video lasts, 10 s at most); the rest, 7 s
    - Panot comes in as its own site loads: the drawings trace themselves and the stone appears under them (8 s). The lines are
-     dist/home-lab-panot.json, laid over the pictures of the Lab page by scripts/home-lab; with another picture there is no drawing
+     dist/home-lab-panot.json, laid over the pictures of the Lab page by scripts/home-lab; with another picture there is no drawing.
+     Where the frame is wide it takes a copy of the picture with its stones further apart (dist/panot-phone-wide.webp, by spread.py)
    - the piece opens its project, with the same "View" pill by the pointer as the case cards; the link in the text is the
      row's own link on the Lab page (its button there), label included
    - it sleeps off screen; with reduced motion nothing moves by itself and each piece shows finished
-   Styles in css/home-lab.css, loaded from here. TEST: only with ?lab=1 (kept in the tab, ?lab=0 off). */
+   Styles in css/home-lab.css, loaded from here. LIVE since 26 Dec 2026.
+   TEST: ?lab=1 (kept in the tab, ?lab=0 off) adds what is still being tried: the rows of dist/lab-draft.html and "How I work". */
 (function () {
   "use strict";
   if (window.__agHomeLab) return;
   window.__agHomeLab = true;
+  var TEST = false;
   try {
     var q = /[?&]lab=([01])/.exec(location.search);
     if (q) q[1] === "1" ? sessionStorage.setItem("agLab", "1") : sessionStorage.removeItem("agLab");
-    if (sessionStorage.getItem("agLab") !== "1") return;
-  } catch (e) { return; }
+    TEST = sessionStorage.getItem("agLab") === "1";
+  } catch (e) {}
 
   var SVG = "http://www.w3.org/2000/svg", here = document.currentScript.src, TIME = 7000, DRAWN = 8000, LONGEST = 10, WAIT = 2500;
   /* where a loop starts here, in seconds: the bricks loop opens on the finished building and takes it apart first */
@@ -72,11 +76,11 @@
     art.querySelectorAll("[data-ag-line]").forEach(function (p) { // TEST only: the home's lines, from dist/lab-draft.html
       items.forEach(function (it) { if (it.name === p.getAttribute("data-ag-line")) it.line = words(p); });
     });
-    art.querySelectorAll("[data-ag-home]").forEach(function (i) { // TEST only: a picture made for the wide frame of the home, same file
-      items.forEach(function (it) { if (it.name === i.getAttribute("data-ag-home")) it.home = i.getAttribute("data-src"); });
-    });
     return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
   }
+
+  function file(url) { return (/([^/]+)\.\w+(\?|$)/.exec(url || "") || [])[1]; } // its name, without folder or extension
+  function folder() { return here.replace(/js\/home-lab\.js.*$/, "dist/").replace(/[^/]*$/, ""); }
 
   /* ---------- the section ---------- */
   function build(d) {
@@ -103,15 +107,16 @@
         r.from = START[(/([^/]+)\.\w+$/.exec(it.video) || [])[1]] || 0;
       }
       var img = el("img", "", host); img.loading = "lazy"; img.decoding = "async"; img.alt = it.alt;
+      var open = it.phone && file(it.phone) + "-wide", wide = open && drawings[open] && folder() + open + ".webp"; // named after the picture: a new one in Notion does without it
       /* the picture and its drawing are chosen together, here and not by a <picture>: Safari kept the wide stone under the drawing of the tall one */
-      var views = [it.img, it.phone, it.home].map(function (u) { return u && { url: u, svg: !it.video && draw(r, host, u) }; });
+      var views = [it.img, it.phone, wide].map(function (u) { return u && { url: u, svg: !it.video && draw(r, host, u) }; });
       if (it.phone) r.piece.classList.add("has-phone");
       function choose() {
-        var on = views[it.home && WIDE.matches ? 2 : it.phone && TALL.matches ? 1 : 0];
+        var on = views[wide && WIDE.matches ? 2 : it.phone && TALL.matches ? 1 : 0];
         views.forEach(function (v) { if (v && v.svg) v.svg.style.display = v === on ? "block" : "none"; });
         img.src = on.url;
       }
-      choose(); if (it.phone) TALL.addEventListener("change", choose); if (it.home) WIDE.addEventListener("change", choose);
+      choose(); if (it.phone) TALL.addEventListener("change", choose); if (wide) WIDE.addEventListener("change", choose);
       return r;
     });
     var pp = el("button", "ag-hl-pp"); pp.type = "button"; // both icons are always there: one fades into the other
@@ -133,7 +138,7 @@
 
   /* the drawing of a picture, as large as the picture: one SVG over it, so the lines are sharp on any screen */
   function draw(r, host, url) {
-    var name = (/([^/]+)\.\w+(\?|$)/.exec(url || "") || [])[1], d = drawings[name];
+    var d = drawings[file(url)];
     if (!d) return;
     var svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("class", "ag-hl-lines"); svg.setAttribute("aria-hidden", "true");
@@ -260,7 +265,7 @@
     function fit() {
       var edge = name && innerWidth <= 768 ? Math.round(name.getBoundingClientRect().left) : 0;
       if (edge > 0) s.style.setProperty("--hl-edge", edge + "px"); else s.style.removeProperty("--hl-edge");
-      var gap = band.offsetTop + band.offsetHeight - s.offsetTop;
+      var gap = band.offsetTop + band.offsetHeight - s.offsetTop - 1; // one pixel over it: these are whole numbers and the real edges are not, so a white line showed between them on iPhone
       if (Math.abs(gap) >= 1) s.style.setProperty("margin-top", (parseFloat(getComputedStyle(s).marginTop) || 0) + gap + "px", "important");
     }
     fit(); new ResizeObserver(fit).observe(band); new ResizeObserver(fit).observe(art);
@@ -290,8 +295,7 @@
 
   /* TEST only: rows still being tried, not in Notion (dist/lab-draft.html), read as if they closed the Lab page */
   function drafts() {
-    var folder = here.replace(/js\/home-lab\.js.*$/, "dist/").replace(/[^/]*$/, "");
-    return fetch(folder + "lab-draft.html").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return t.split("{here}").join(folder); }).catch(function () { return ""; });
+    return fetch(folder() + "lab-draft.html").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return t.split("{here}").join(folder()); }).catch(function () { return ""; });
   }
 
   var born = 0;
@@ -304,7 +308,7 @@
     while ((prev = at.previousElementSibling) && !prev.textContent.trim() && !prev.querySelector("img,video") && !prev.matches(".ht-bandbg,.notion-collection")) at = prev;
     var ui = build(data);
     at.parentNode.insertBefore(ui.el, at);
-    dock(ui.el); reveal(ui.el); run(ui); how(main, ui.el);
+    dock(ui.el); reveal(ui.el); run(ui); if (TEST) how(main, ui.el);
   }
   function begin() {
     if (!document.querySelector("main.page__index")) return;
@@ -315,8 +319,8 @@
     Promise.all([
       new Promise(function (ok, no) { css.onload = ok; css.onerror = no; document.head.appendChild(css); }),
       fetch("/lab").then(function (r) { if (!r.ok) throw r.status; return r.text(); }),
-      fetch(here.replace(/home-lab(\.min)?\.js.*$/, "home-lab-panot.json")).then(function (r) { return r.json(); }).then(function (d) { drawings = d; }).catch(function () {}), // without them, the still
-      drafts()
+      fetch(folder() + "home-lab-panot.json").then(function (r) { return r.json(); }).then(function (d) { drawings = d; }).catch(function () {}), // without them, the still
+      TEST ? drafts() : ""
     ]).then(function (r) { data = read(r[1].replace(/<\/article>(?![\s\S]*<\/article>)/, function (end) { return r[3] + end; })); }).catch(function () { begin.asked = false; }); // without the page there is no section
   }
   begin();
