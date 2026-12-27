@@ -265,7 +265,7 @@
     function fit() {
       var edge = name && innerWidth <= 768 ? Math.round(name.getBoundingClientRect().left) : 0;
       if (edge > 0) s.style.setProperty("--hl-edge", edge + "px"); else s.style.removeProperty("--hl-edge");
-      var gap = band.offsetTop + band.offsetHeight - s.offsetTop;
+      var gap = band.offsetTop + band.offsetHeight - s.offsetTop - 1; // one pixel over it: these are whole numbers and the real edges are not, so a white line showed between them on iPhone
       if (Math.abs(gap) >= 1) s.style.setProperty("margin-top", (parseFloat(getComputedStyle(s).marginTop) || 0) + gap + "px", "important");
     }
     fit(); new ResizeObserver(fit).observe(band); new ResizeObserver(fit).observe(art);

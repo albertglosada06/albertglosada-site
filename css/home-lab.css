@@ -80,7 +80,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-in{display:block;min-height:0;padding:56px 0}
     & h2{font-size:56px!important;line-height:56px!important}
     & .ag-hl-head p{font-size:18px;line-height:26px}
-    & .ag-hl-stage{height:min(76vw,480px);margin:8px calc(-1*var(--hl-edge,24px)) 0}
+    & .ag-hl-stage{height:min(76vw,480px);margin:var(--space-5,24px) calc(-1*var(--hl-edge,24px)) 0} /* with the stage's own 8px: 32 under the line (Albert, 27 Dec) */
     & .ag-hl-loose :is(video,img){width:min(125%,860px)}
     & .ag-hl-loose::before{width:min(80%,548px)}
     & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;margin:0 auto;max-width:720px;max-height:none;aspect-ratio:16/9}
