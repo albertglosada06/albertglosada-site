@@ -47,7 +47,8 @@
     var size = new ResizeObserver(function () {
       if (!h.offsetHeight) return;
       var tall = Math.round(h.offsetTop + h.offsetHeight - (parseFloat(getComputedStyle(h).paddingBottom) || 0) - a.offsetTop);
-      if (tall !== last) opening.style.setProperty("--hero-h", (last = tall) + "px");
+      // offset* are whole numbers: one pixel is rounding, and following it would move the spaces back and forth
+      if (Math.abs(tall - last) > 1) opening.style.setProperty("--hero-h", (last = tall) + "px");
     });
     // The article too: the portrait and the margins between them can settle after the headline has its final size.
     [a, h, opening].forEach(function (e) { size.observe(e); });
