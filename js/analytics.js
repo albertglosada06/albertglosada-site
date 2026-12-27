@@ -2,7 +2,8 @@
    One Umami website for every address, so a visit can be followed from a subdomain to the portfolio. No cookies for visitors.
    The same file lives in albertglosada-labs as shared/analytics.js: change both together.
    - Only runs on the public addresses (albertgl.com is the planned new domain), never on previews.
-   - Every home is "/", so a subdomain reports as /lab/<name>, and its #views as /lab/<name>/<view>.
+   - Every home is "/", so a subdomain reports as /lab/<name>, and its views as /lab/<name>/<view>.
+   - In Panot people draw, sign and publish: their drawings, names, phrases and ids are never sent, not even as the words of a button.
    - From the address only the utm_* labels are kept: test flags and click ids are dropped.
    - Every button, link and carousel is counted by name (see click). What people type is never sent.
    - ?stats=off stops counting this browser on every address (Albert's own visits); ?stats=on counts it again. */
@@ -21,14 +22,23 @@
 
   var parts = host.split("."), sub = parts.length > 2 && parts[0] !== "www" ? parts[0] : "", last;
 
+  // The view of a subdomain: "#gaudi", or in Panot "/gaudi/street". Of "/tenth/<drawing>" and "/acera/<id>" only the first word is kept,
+  // and that there is a tile: /lab/panot/acera is the pavement, /lab/panot/acera/tile one of its tiles, opened there or from a shared link
+  function view(url) {
+    var path = "/lab/" + sub, panot = sub === "panot", steps = (url.hash.slice(1) || panot && url.pathname.slice(1) || "").replace(/\/$/, "").split("/");
+    if (!panot && url.pathname !== "/") path += url.pathname.replace(/\/$/, "");
+    if (/^[a-z0-9-]{1,30}$/.test(steps[0])) path += "/" + steps[0] + (steps.length < 2 ? "" : steps[steps.length - 1] === "street" ? "/street" : steps[0] === "acera" ? "/tile" : "");
+    return path;
+  }
+
   window.agVisit = function (type, payload) {
     if (!payload || !payload.url) return payload;
     var url = new URL(payload.url, location.href), path = url.pathname, labels = new URLSearchParams();
     if (sub) {
-      if (payload.name) url.hash = location.hash; // Umami does not notice a change of #view, so an action would keep the previous one
-      var view = url.hash.slice(1).split("/"); // "#tenth/<drawing>/street": what a visitor draws is never sent
-      path = "/lab/" + sub + (path === "/" ? "" : path.replace(/\/$/, ""));
-      if (/^[a-z0-9-]{1,30}$/.test(view[0])) path += "/" + view[0] + (view.length > 1 && view[view.length - 1] === "street" ? "/street" : "");
+      if (payload.name) url = new URL(location.href); // Umami does not notice a change of view, so an action would keep the previous one
+      path = view(url);
+      if (/^\/lab\/panot\/keeper/.test(path)) return false; // Albert's own page
+      if (sub === "panot") payload.title = "Panot"; // the page's title holds the name a visitor gave to their tile
     }
     url.searchParams.forEach(function (value, key) { if (/^utm_/.test(key)) labels.set(key, value); });
     if (!payload.name) { // a page view: the same page twice in a row is one
@@ -36,7 +46,7 @@
       last = path;
       gate();
     }
-    if (payload.referrer) payload.referrer = payload.referrer.split("#")[0];
+    if (payload.referrer) payload.referrer = payload.referrer.split("#")[0].replace(/^((?:https?:\/\/panot\.[^/]+)?\/(?:tenth|acera|keeper))\/.*/, "$1"); // the drawing and the id again
     var query = labels.toString();
     payload.url = path + (query ? "?" + query : "");
     return payload;
@@ -70,6 +80,7 @@
   function carousel(el) {
     if (el.closest(".cc")) return "Cabify projects";
     if (el.closest(".ht-snips")) return "Snippets";
+    if (el.closest(".ag-gal-view")) return "About photos";
     var box = el.closest(".notion-callout");
     if (el.closest(".ag-st") || (box && box.querySelector(".portfolio-carousel-btn"))) return section(el) || "Case images"; // .ag-st: its dots
   }
@@ -77,18 +88,21 @@
   // Playing with something counts once per page, not once per press
   var done = {};
   function once(name, detail) {
-    var key = location.pathname + (sub ? location.hash : "") + name + JSON.stringify(detail || "");
+    var key = (sub ? view(location) : location.pathname) + name + JSON.stringify(detail || "");
     if (window.umami && !done[key]) { done[key] = true; track(name, detail); }
   }
 
   // Lab subdomains: "Bricks: Undo", "Panot: View on street". Buttons whose words change with the language, or with each piece, have a fixed name here
   var IDS = { lay: "View on street", back: "Back", backTo: "Back", fold: "Resize the tile", more: "About this project", more2: "About this project", prev: "Previous tile",
-    next: "Next tile", rain: "Rain", reset: "Reset", shut: "Close", slidesShut: "Close", write: "Email", lamp: "Hour of the day", when: "Time of day" };
+    next: "Next tile", rain: "Rain", reset: "Reset", shut: "Close", slidesShut: "Close", write: "Email", lamp: "Hour of the day", when: "Time of day",
+    publish: "Publish", "hand-in": "Send to the pavement", unsign: "Cancel publishing", others: "See the pavement", draw: "Draw yours", slot: "Draw yours", draft: "Draw yours", send: "Share", tell: "Share",
+    ok: "Delete my tile", yes: "Confirm deleting", no: "Cancel deleting", home: "Back", again: "Try again",
+    kitDraw: "What to draw", kitTile: "Colour and shape", full: "Filled", undo: "Undo", wipe: "Clear", solid: "Turn it in 3D", flat: "Back to drawing" };
   var DATA = { open: "Open restaurant", place: "Open restaurant", pin: "Map pin", go: "Carousel dots", step: "Carousel arrows", view: "View", v: "View", mode: "See as", k: "Change colour" };
   function lab(what) { return sub.charAt(0).toUpperCase() + sub.slice(1) + ": " + what; }
   function labClick(el) {
     var href = el.getAttribute("href") || "", key, words;
-    if (el.closest(".lang")) return [lab("Language"), { to: el.lang || text(el) }];
+    if (el.closest(".lang, #lang")) return [lab("Language"), { to: el.lang || text(el) }];
     if (/^(tel|mailto):/i.test(href)) return [lab(sub === "restaurants" ? "Contact restaurant" : "Email"), sub === "restaurants" ? { by: /^tel/i.test(href) ? "phone" : "email" } : undefined];
     if (href.charAt(0) === "#") return null; // a view of the page, counted as a visit to it
     if (href) {
@@ -102,6 +116,9 @@
     if (sub === "panot" && el.closest("#step")) return [lab("Photo arrows")];
     if (sub === "panot" && el.closest("figure")) return [lab("Open photo")];
     if (sub === "panot" && el.closest("#swatches")) return [lab("Change colour")];
+    if (sub === "panot" && el.closest("#figures") && !IDS[el.id]) return [lab("Choose a figure")];
+    if (sub === "panot" && el.closest("#shapes")) return [lab("Change shape")];
+    if (sub === "panot" && !IDS[el.id]) return [lab(el.closest("#row, #acera") ? "Open somebody's tile" : "Button")]; // their words are the names people gave
     if (sub === "bricks" && el.matches(".pc")) return [lab("Add a brick")];
     if (sub === "bricks" && el.closest("#ideas")) return [lab("Open idea"), { idea: el.dataset.i || text(el) }];
     for (key in DATA) if (el.dataset[key]) return [lab(DATA[key]), { to: el.dataset[key] }];
@@ -113,6 +130,7 @@
   var CARDS = ".notion-collection-card__anchor[href^='/work/']";
   function card(el) { return [].indexOf.call(document.querySelectorAll(CARDS), el) + 1 + " " + project(el.getAttribute("href")); }
 
+  var CLOSINGS = { "/": "Home", "/about": "About", "/lab": "Lab" };
   function click(el) {
     if (sub) return labClick(el);
     var href = el.getAttribute("href") || "", label = el.getAttribute("aria-label") || "", data = el.dataset, slides;
@@ -137,13 +155,16 @@
     if (menu && href) return ["Menu", { to: el.matches(".super-navbar__logo") ? "Home" : text(el) }];
     if (el.matches(".ag-skytoggle")) return ["Sky switch", { to: el.matches(".is-day") ? "night" : "day" }];
     if (el.matches(".agl-word")) return ["LEGO word"];
+    if (el.matches(".ag-hl-row")) return ["Pick experiment", { name: text(el) }]; // the Lab section of the home
+    if (el.matches(".ag-hl-pp")) return [label + " the Lab section"];
+    if (el.matches(".ag-gal-btn")) return [label]; // "Pause the photo row"
     if (/^(play|pause|restart) video$/i.test(label)) return [label, { section: carousel(el) || section(el) }];
     if (el.matches("button") && !/autoplay/i.test(label) && (slides = carousel(el))) return void once("Use carousel", { carousel: slides });
 
     if (/^(blob|data|javascript):/.test(href)) return null;
     if (href) {
       var to = new URL(href, location.href), lab = /^(\w+)\.albert(glosada|gl)\.com$/.exec(to.hostname);
-      if (lab && lab[1] !== "www") return ["Open experiment", { name: lab[1] }];
+      if (lab && lab[1] !== "www") return ["Open experiment", { name: lab[1], from: el.closest(".ag-hl") ? "Home" : CLOSINGS[location.pathname.replace(/(.)\/$/, "$1")] || "Page" }];
       if (to.hostname !== host) return ["Open link", { to: to.hostname.replace(/^www\./, "") + to.pathname.replace(/\/$/, "") }];
       if (/^\/work\/./.test(to.pathname)) return ["Open project", el.matches(CARDS) ? { project: project(to.pathname), card: card(el) } : { project: project(to.pathname) }];
       return ["Open page", { to: to.pathname + (to.pathname === location.pathname ? to.hash : "") }];
@@ -151,13 +172,35 @@
     return ["Button", { button: label || text(el) }]; // any other button, new ones included
   }
   var hover;
-  addEventListener("click", function (e) { // on window and capturing, so it runs before the page's own handlers
+  function clicked(e) { // on window and capturing, so it runs before the page's own handlers
     var at = e.composedPath()[0], el = at.closest && at.closest("a[href], button, .super-navbar__menu-open"), what = el && click(el);
     // Clicks made by scripts don't count, except the picture of an experiment, which presses its button
     if (!what || (!e.isTrusted && what[0] !== "Open experiment")) return;
     if (what[0] === "Open case index") clearTimeout(hover); // not again as a hover
     track(what[0], what[1]);
-  }, true);
+  }
+  addEventListener("click", clicked, true);
+
+  // Panot: the pavement of everyone is a page inside the page, and whether a tile was published shows only afterwards
+  if (sub === "panot") {
+    document.addEventListener("load", function (e) { // on the document: a window never hears its images and frames load
+      if (e.target.id === "acera") try { e.target.contentWindow.addEventListener("click", clicked, true); } catch (err) {}
+    }, true);
+    var sending;
+    var sent = function () {
+      var form = document.getElementById("sign"), pavement = document.getElementById("acera"), tries = 0;
+      if (sending || !form) return;
+      sending = setInterval(function () {
+        var busy = form.querySelector("#hand-in[aria-busy='true']"), failed = !busy && tries > 1 && text(document.getElementById("wrong"));
+        var done = form.matches(".gone") || !pavement.hidden; // the stone leaves the form, or with reduced motion the pavement is simply there
+        if (done) track(lab("Published"));
+        else if (failed) track(lab("Could not publish"));
+        if (done || failed || ++tries > 100) sending = clearInterval(sending);
+      }, 200);
+    };
+    addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#hand-in")) sent(); }, true);
+    addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches && e.target.matches("#sign input, #sign textarea")) sent(); }, true);
+  }
 
   // With a mouse the case index and the word notes open on hover: count them once they have stayed open, not when the pointer just passes over
   addEventListener("pointerover", function (e) {
@@ -177,7 +220,7 @@
   // Swiping or dragging a carousel or the scene of an experiment, and picking up a LEGO brick
   var press;
   function start(e) {
-    var at = e.touches ? e.touches[0] : e, slides = e.target.closest && (sub ? e.target.closest("canvas, #gap") && lab("Drag the scene") : carousel(e.target));
+    var at = e.touches ? e.touches[0] : e, slides = e.target.closest && (sub ? e.target.closest("canvas, #gap") && lab(sub === "panot" && /^\/tenth/.test(location.pathname) ? "Draw or turn their own" : "Drag the scene") : carousel(e.target));
     press = slides && { x: at.clientX, y: at.clientY, slides: slides };
     if (e.target.closest && e.target.closest(".ag-bricks > *")) once("Play with bricks");
   }
@@ -227,7 +270,7 @@
 
   // How far people get. A section of a case counts after two seconds on screen, so the ones passed by on a fast scroll or a jump
   // from the index don't. The home, About and Lab count who reaches their closing, where the sky, the bricks and the pixels are
-  var CLOSINGS = { "/": "Home", "/about": "About", "/lab": "Lab" }, place = "", since = 0;
+  var place = "", since = 0;
   if (!sub) setInterval(function () {
     var path = location.pathname.replace(/(.)\/$/, "$1"), work = /^\/work\/./.test(path), left = document.documentElement.scrollHeight - scrollY - innerHeight, seen = [], now, dark;
     if (document.hidden || !(work || CLOSINGS[path]) || (work && locked())) return void (since = 0);
@@ -246,6 +289,14 @@
     if (seen[0] !== "end") seen.forEach(function (name) { once("Read section", { section: name }); });
     else if (work) once("Finish case", { project: project() });
     else once("Reach the footer", { page: CLOSINGS[path] });
+  }, 500);
+
+  // Who gets to the Lab section of the home: half of it on screen for two seconds
+  var labSeen = 0;
+  if (!sub) setInterval(function () {
+    var band = location.pathname === "/" && !document.hidden && document.querySelector(".ag-hl"), box = band && band.getBoundingClientRect();
+    labSeen = box && Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) > innerHeight / 2 ? labSeen + 1 : 0;
+    if (labSeen > 3) once("See the Lab section");
   }, 500);
 
   // Which project cards draw people in: seen (half of it on screen for a second), looked at (in the middle of the screen for three)
