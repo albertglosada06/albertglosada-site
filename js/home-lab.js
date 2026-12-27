@@ -26,7 +26,7 @@
 
   var SVG = "http://www.w3.org/2000/svg", here = document.currentScript.src, TIME = 7000, DRAWN = 8000, LONGEST = 10, WAIT = 2500;
   /* where a loop starts here, in seconds: the bricks loop opens on the finished building and takes it apart first */
-  var START = { "bricks-loop": 4.2 };
+  var START = { "bricks-loop": 4.2, "bricks-builds": 21.4 }; // the second goes through several: here, the Sagrada Família going up, the last stretch
   var ICON = {
     pause: "M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z",
     play: "M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"
@@ -42,6 +42,7 @@
     if (parent) parent.appendChild(e);
     return e;
   }
+  function lines(e) { return e.textContent.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n"); } // keeps the line breaks typed in Notion
   function words(e) { return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }
 
   /* ---------- the Lab page, as data ---------- */
@@ -76,7 +77,7 @@
     art.querySelectorAll("[data-ag-line]").forEach(function (p) { // TEST only: the home's lines, from dist/lab-draft.html
       items.forEach(function (it) { if (it.name === p.getAttribute("data-ag-line")) it.line = words(p); });
     });
-    return items.length > 1 ? { title: title, line: words(h1).slice(title.length).trim(), items: items } : null;
+    return items.length > 1 ? { title: title, line: lines(h1).slice(title.length).trim(), items: items } : null;
   }
 
   function file(url) { return (/([^/]+)\.\w+(\?|$)/.exec(url || "") || [])[1]; } // its name, without folder or extension

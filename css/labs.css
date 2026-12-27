@@ -65,7 +65,9 @@ main:is(.page__lab,.page__labs):not(#a):not(#b){
   @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px;padding:0 22px!important}}
   & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
   & .ag-labs-film{cursor:pointer}
-  & .ag-labs-name{position:absolute;left:var(--space-5,24px);bottom:var(--space-5,24px);color:var(--on-dark-text,rgba(255,255,255,.72));font:400 var(--type-caption,13px)/var(--type-caption-lh,20px) "Geist Mono",monospace;pointer-events:none}
+  & .ag-labs-name{position:absolute;left:var(--space-5,24px);bottom:var(--space-5,24px);color:var(--on-dark-text,rgba(255,255,255,.72));font:400 var(--type-caption,13px)/var(--type-caption-lh,20px) "Geist Mono",monospace;pointer-events:none;transition:opacity .2s var(--ease-out,ease-out);&.is-off{opacity:0}}
+  /* = .ht-vp, the pill by the pointer of the home's cards ("View") */
+  & .ag-labs-view{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:6px 12px;border-radius:var(--radius-full,999px);background:var(--scrim-strong,rgba(0,0,0,.62));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--on-dark,#fff);font-size:14px;line-height:20px;font-weight:400;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform;&.is-on{opacity:1}}
   & .ag-labs-film video{display:block;width:100%;height:100%;object-fit:cover}
 
   /* the sky is used in its own row (js/labs-play.js). Its Notion images are the fallback: they only show if it has
@@ -221,8 +223,10 @@ html:root:has(main:is(.page__lab,.page__labs)){
     & .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c){color:var(--on-dark-text,rgba(255,255,255,.72))}
     @media (hover:hover){& .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c):hover{color:var(--on-dark,#fff)}}
     & .agr :is(.ag-rv-a,.agr-x):not(#a):not(#b):not(#c):focus-visible{outline-color:var(--on-dark,#fff)!important}
-    /* scrolled, the toolbar's ground is the room's black, not the white of the other pages: "For agents" was lost on it */
-    & .agr .ag-rv-row:not(#a)::before{background:var(--surface-ink,#111);box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax var(--line-on-dark,rgba(255,255,255,.16))}
+    /* the toolbar's ground is the room's black, not the white of the other pages, and it is there from the start: the paper goes
+       under a dark edge. Fading in once the paper was already under it, it went through grey (Albert, 27 Dec). Only its line waits */
+    & .agr .ag-rv-row:not(#a)::before{opacity:1;background:var(--surface-ink,#111);box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax transparent;transition:box-shadow .2s var(--ease-out,ease-out)}
+    & .agr .ag-rv-row.ag-rv-stuck:not(#a)::before{box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax var(--line-on-dark,rgba(255,255,255,.16))}
     & .agr .ag-rv-md:not(#a):not(#b):not(#c){box-shadow:0 0 0 1px var(--line-on-dark,rgba(255,255,255,.16))}
   }
 }
