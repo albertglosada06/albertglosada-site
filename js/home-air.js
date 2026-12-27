@@ -43,11 +43,14 @@
     if (!a || !h || h === seen || !a.closest("main.page__index")) return;
     seen = h;
     // offset*: the reveals move these blocks with transforms, which would spoil a getBoundingClientRect
-    new ResizeObserver(function () {
+    var opening = h.parentNode, last = 0;
+    var size = new ResizeObserver(function () {
       if (!h.offsetHeight) return;
-      var tall = h.offsetTop + h.offsetHeight - (parseFloat(getComputedStyle(h).paddingBottom) || 0) - a.offsetTop;
-      h.parentNode.style.setProperty("--hero-h", Math.round(tall) + "px");
-    }).observe(h);
+      var tall = Math.round(h.offsetTop + h.offsetHeight - (parseFloat(getComputedStyle(h).paddingBottom) || 0) - a.offsetTop);
+      if (tall !== last) opening.style.setProperty("--hero-h", (last = tall) + "px");
+    });
+    // The article too: the portrait and the margins between them can settle after the headline has its final size.
+    [a, h, opening].forEach(function (e) { size.observe(e); });
   }
   watch();
   new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true }); // also after coming back from another page
