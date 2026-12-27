@@ -11,13 +11,14 @@
      the browser paints, and the page is still hidden the first time (html.ht-in), so there is no jump.
    - The empty Notion lines around the opening are not shown: these two spaces replace them.
 
-   TEST: only with ?air=1 (kept for the tab, ?air=0 turns it off). */
+   Loaded from the HOME head slot, before js/home-head.js: its rules must be there before that file shows the page.
+   ?air=0 turns it off for the tab. */
 (function () {
   try {
     var q = new URLSearchParams(location.search).get("air");
     if (q !== null) sessionStorage.setItem("agAir", q);
-    if (sessionStorage.getItem("agAir") !== "1") return;
-  } catch (e) { return; }
+    if (sessionStorage.getItem("agAir") === "0") return;
+  } catch (e) {}
 
   var AVATAR = "block-078d72efc8224635bce3a9cdd47ac18a", HEADLINE = "block-3be53098a03d47b7bfe495605a39dfd5", CASES = "block-18b4d7c81f4947f89b58ae2380662954";
   var root = "main.page__index:not(#ag-a):not(#ag-b):not(#ag-c) .notion-root", line = " > .notion-text:empty";
