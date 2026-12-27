@@ -7,8 +7,9 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & *{box-sizing:border-box;min-width:0}
   /* the pause sits on the active row's line, centred on it: the bar gives way and ends just before it (Albert, 25 Dec).
      Same round button as in Snippets (32px, soft ground on hover), only grey, so the name leads; its drawing ends flush with the other lines */
+  /* the band is as tall as the window under the navbar (--hl-nav, measured in dock()), so that nothing of the sections around it is seen (Albert, 27 Dec) */
   /* the text column is as tall as the picture: the title starts at its top edge and the names end at its foot */
-  & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:clamp(64px,calc((100svh - 664px)/2),140px);position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / min(420px,41.7%) minmax(0,1fr)} /* the names are as wide as the line under the title, and the piece takes the rest (Albert, 26 Dec) */
+  & .ag-hl-in{max-width:1392px;margin:0 auto;--hl-air:max(var(--space-8,64px),calc((100svh - var(--hl-nav,52px) - 600px)/2));position:relative;padding:var(--hl-air) 0;min-height:calc(600px + 2*var(--hl-air));display:grid;grid-template:"head stage" auto "btn stage" auto "list stage" 1fr / min(420px,41.7%) minmax(0,1fr)} /* the names are as wide as the line under the title, and the piece takes the rest (Albert, 26 Dec) */
   & .ag-hl-head{grid-area:head}
   /* the home's scroll reveal, over the transitions these blocks have of their own */
   & .reveal-blur{transition:opacity .8s ease,filter .8s ease,transform .8s var(--ease-out,cubic-bezier(.22,1,.36,1))!important}
@@ -77,7 +78,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   &:not(.is-running) .is-drawing :is(path,img,svg){animation-play-state:paused}
 
   @media (max-width:900px){
-    & .ag-hl-in{display:block;min-height:0;padding:56px 0}
+    & .ag-hl-in{display:block;min-height:calc(100svh - var(--hl-nav,52px));align-content:center;padding:56px 0}
     & h2{font-size:56px!important;line-height:56px!important}
     & .ag-hl-head p{font-size:18px;line-height:26px}
     & .ag-hl-stage{height:min(76vw,480px);margin:var(--space-5,24px) calc(-1*var(--hl-edge,24px)) 0} /* with the stage's own 8px: 32 under the line (Albert, 27 Dec) */

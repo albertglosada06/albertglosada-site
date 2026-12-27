@@ -276,6 +276,8 @@
     function fit() {
       var edge = name && innerWidth <= 768 ? Math.round(name.getBoundingClientRect().left) : 0;
       if (edge > 0) s.style.setProperty("--hl-edge", edge + "px"); else s.style.removeProperty("--hl-edge");
+      var nav = document.querySelector(".super-navbar"); // it sticks to the top and covers that much of the window
+      if (nav && nav.offsetHeight) s.style.setProperty("--hl-nav", nav.offsetHeight + "px");
       var gap = band.offsetTop + band.offsetHeight - s.offsetTop - 1; // one pixel over it: these are whole numbers and the real edges are not, so a white line showed between them on iPhone
       if (Math.abs(gap) >= 1) s.style.setProperty("margin-top", (parseFloat(getComputedStyle(s).marginTop) || 0) + gap + "px", "important");
     }
