@@ -1,5 +1,6 @@
 """Lays the drawings of trace.js over the two pictures of Panot's row on /lab, tile by tile, and writes dist/home-lab-panot.json.
 Usage: python3 lines.py TRACEDIR panot.webp panot-phone.webp dist/home-lab-panot.json   (needs numpy and Pillow)
+Then run carry.py, which gives the phone picture the wide drawing, and spread.py.
 Run it again if the pictures on the Lab page change: until then the section shows the new picture without the drawing.
 TRACEDIR also gets check-*.png, the lines in red over each picture."""
 import json, sys
