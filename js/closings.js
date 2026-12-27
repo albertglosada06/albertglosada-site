@@ -51,6 +51,8 @@
     /* rhythm = home (Albert, 20 Dec 2026): 32px optical (--space-6) from the headline's last baseline to the line under it.
        The 64/68 headline box ends 19px under its baseline once the subtitle's cap offset is counted, so padding = 32 - 19. */
     W + " :is(" + ABOUT_H + "," + CASE_H + "){padding-bottom:calc(var(--space-6,32px) - 19px)!important}",
+    /* Super's theme (matte.css) adds 10.4px under About's headline, so it was 42px (Albert, 27 Dec 2026) */
+    W + " " + ABOUT_H + "{margin-bottom:0!important}",
     /* case module as tall as the home's: same air above the headline and under the buttons (home measured at 1440 and 390) */
     W + " " + CASE_H + "{padding-top:calc(var(--space-8,64px) + var(--space-4,16px))!important}",
     W + " " + CASE_P + "{padding-bottom:calc(var(--space-8,64px) + var(--space-7,48px))!important}",
