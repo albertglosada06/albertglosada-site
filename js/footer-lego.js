@@ -7,7 +7,8 @@
       Press a brick, drag it, release: it lands on the nearest free studs, stacking up to 4 high.
    3. On that board, "Play in 3D" (23 Dec 2026): a button at the right that opens bricks.albertglosada.com, as big as
       the closing's other buttons (phones: a brick and "3D" only, so it does not compete with them).
-      No brick starts on it or can be dropped on it.
+      No brick starts on it or can be dropped on it. Where it fits beside the tile it stands at the top right of the
+      band, in the fade where no brick can go, so the whole board is free (Albert 27 Dec 2026).
    Styles in css/footer-lego.css; the script adds their <link> itself, so the site loads only one line. */
 (function () {
   "use strict";
@@ -163,11 +164,11 @@
   }
   // "Play in 3D" stands at the page margin (24px from the right edge at every width), two rows high and one row above
   // the strip. c and end = the studs under it (set in build), w = its width in px; "air" = studs to keep around it
-  var PLAY = { gap: 24, w: 148, c: 0, end: 0, h: 2, r: 3 };
+  var PLAY = { gap: 24, w: 148, c: 0, end: 0, h: 2, r: 3, up: false };
   // a 2 x 2 brick seen from the corner
   var BRICK = '<svg width="24" height="24" aria-hidden="true" viewBox="-1.85 -1.6 3.7 3.7" fill="currentColor"><path d="M0.00 -1.20L1.73 -0.20L0.00 0.80L-1.73 -0.20Z" opacity=".95"/><path d="M-1.73 -0.20L0.00 0.80L0.00 2.00L-1.73 1.00Z" opacity=".62"/><path d="M1.73 -0.20L0.00 0.80L0.00 2.00L1.73 1.00Z" opacity=".38"/><path d="M-0.36 -0.7v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="-0.96" rx="0.36" ry="0.21" fill="#fff"/><path d="M0.51 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-1.23 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="-0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-0.36 0.3v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="0.04" rx="0.36" ry="0.21" fill="#fff"/></svg>';
   function onPlay(c, r, w, h, air) {
-    return c < PLAY.end + air && c + w > PLAY.c - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
+    return !PLAY.up && c < PLAY.end + air && c + w > PLAY.c - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
   }
   function okAt(b, c, r) {
     var z = levelAt(b, c, r);
@@ -272,17 +273,29 @@
     return out;
   }
 
-  function buildBricks() {
+  function measureBoard() {
     var W = board.clientWidth; H = board.clientHeight; cols = Math.floor(W / U); rows = Math.round(H / U); maxr = rows - 2;
     PLAY.w = matchMedia("(max-width:739px)").matches ? 68 : 148;
     PLAY.c = Math.floor((W - PLAY.gap - PLAY.w) / U); PLAY.end = Math.ceil((W - PLAY.gap) / U);
-    var key = cols + "x" + rows;
+  }
+  // Runs after wall(): up in the band when there is a stud of plate between the tile and the button, else on the board
+  function placePlay() {
+    var play = board.querySelector(".ag-play"), y = H - (PLAY.r - PLAY.h / 2) * U;
+    PLAY.up = !!tile && PLAY.c > tile.c1;
+    if (PLAY.up) {
+      var bd = document.querySelector(".portfolio-dark-backdrop").getBoundingClientRect();
+      // as far from the top as from the right edge, like the sun and moon switch of the other closings
+      y = Math.round(bd.top - board.getBoundingClientRect().top) + PLAY.gap + play.offsetHeight / 2;
+    }
+    play.style.right = PLAY.gap + "px"; play.style.top = y + "px";
+  }
+
+  function buildBricks() {
+    var key = cols + "x" + rows + (PLAY.up ? "u" : "");
     if (key === built) return;
     built = key;
     var layer = board.querySelector(".ag-bricks");
     layer.innerHTML = ""; bricks = []; held = null;
-    var play = board.querySelector(".ag-play");
-    play.style.right = PLAY.gap + "px"; play.style.top = H - (PLAY.r - PLAY.h / 2) * U + "px";
     layout().forEach(function (d) {
       var b = { w: d.w, h: d.h, col: d.col, c: d.c, r: d.r, z: 0, el: document.createElement("div"), sh: document.createElement("div") };
       b.el.className = "ag-br"; b.sh.className = "ag-sh";
@@ -388,8 +401,10 @@
     if (board.nextElementSibling !== f) f.parentNode.insertBefore(board, f);
     document.documentElement.classList.add("ag-has-board");
     fitGap();
-    buildBricks();
+    measureBoard();
     wall();
+    placePlay();
+    buildBricks();
   }
   // Desktop: the whole dark closing becomes baseplate (Albert 12-11). Studs are drawn inside the
   // site's dark backdrop (so they sit under the copy), on the same 24px grid as the board, fading
