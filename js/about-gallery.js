@@ -8,7 +8,7 @@
  *
  * - Horizontal photos are lower, vertical ones taller; all share the same bottom edge, so captions share one line.
  * - Mouse: the photo under the pointer stops the row and shows its caption. Touch: captions always show.
- * - Drag or trackpad moves it by hand. Tap stops and resumes. Keyboard: a Pause button appears on focus.
+ * - Drag, swipe or trackpad moves it by hand. Tap stops and resumes. Keyboard: a Pause button appears on focus.
  * - Reduced motion: it never moves on its own.
  */
 try {
@@ -24,13 +24,16 @@ try {
     if (on === "0") return;
 
     const SPEED = 40; // px per second
-    const AHEAD = 600; // px beyond the right edge that get their animation early
+    const LONG = 120; // seconds one animation lasts before the next takes over
+    const MIDDLE = 100000; // px of scroll kept on each side
+    const AROUND = 1000; // px at each side of the window where photos are ready to be seen
     const DRAG = 6; // px before a press counts as a drag
 
     const CSS = `
 main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
   position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:calc(var(--space-7,48px) + var(--space-6,32px)) 0 0 calc(50% - 50vw)!important;padding:0!important}
-.ag-gal-view{min-height:calc(var(--v) + var(--cap));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ag-gal-view{min-height:calc(var(--v) + var(--cap));overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ag-gal-view::-webkit-scrollbar{display:none}
 .ag-gal-view.is-drag{cursor:grabbing}
 .ag-gal-track{display:flex;width:max-content}
 .ag-gal-set{display:flex;flex:none;align-items:flex-start;margin:0;padding:0;list-style:none}
@@ -114,49 +117,89 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
     }
 
     function run(sec, view, track, first, btn) {
+      // Two movements add up, and the browser runs both, because iPhones in Low Power Mode run scripts at 30 frames
+      // a second and anything moved by a script looks jerky:
+      // - fingers and trackpads scroll the view natively, so its own momentum fades into the drift with no joint;
+      // - the drift is one animation per photo (one layer as long as the whole row was left unpainted on iPhone).
+      // Photos far from the window are hidden, and jump a whole lap to stay around it, so the row never ends.
       const still = matchMedia("(prefers-reduced-motion:reduce)");
-      let x = 0, width = 0, span = 0, cells = [], speed = 0, throwV = 0, last = 0, raf = 0;
-      let paused = still.matches, hover = null, focus = false, seen = false, drag = null, wheelAt = 0, close = false;
+      let x = 0, span = 0, cells = [], seg = null, timer = 0, raf = 0, scrolledAt = 0, loaded = false;
+      let paused = still.matches, hover = null, focus = false, seen = false, drag = null;
 
-      // The steady drift is an animation of the browser itself, not a script moving photos frame by frame:
-      // iPhones in Low Power Mode run scripts at 30 frames a second, and the photos seemed to vibrate.
-      // The script only takes over to ease in and out, and while the row is moved by hand.
-      let auto = null;
-      const drift = () => {
-        const now = document.timeline.currentTime, at = auto ? auto.x + SPEED * (now - auto.t) / 1000 : x;
-        if (!auto) auto = { x, t: now, runs: new Map() };
-        for (const c of cells) {
-          let left = c.at - (at % span);
-          if (left + c.w < 0) left += span;
-          const run = auto.runs.get(c);
-          if (run && run.playState !== "finished") continue;
-          const near = left < view.clientWidth + AHEAD;
-          c.off = null;
-          c.n.style.visibility = near ? "" : "hidden";
-          if (run) run.cancel(), auto.runs.delete(c);
-          if (!near) continue;
-          const a = c.n.animate(
-            [{ transform: `translate3d(${left - c.at}px,0,0)` }, { transform: `translate3d(${-c.w - c.at}px,0,0)` }],
-            { duration: (left + c.w) / SPEED * 1000, fill: "forwards" }
-          );
-          a.startTime = now; // all on one clock, so the gaps never change
-          auto.runs.set(c, a);
-        }
-        auto.timer = setTimeout(drift, 4000);
+      // A stretch of movement: starts at speed v and settles into the speed `goal`
+      const time = () => document.timeline.currentTime;
+      const path = (s, t) => s.goal * t + (s.v - s.goal) / s.rate * (1 - Math.exp(-s.rate * t));
+      const age = () => Math.min(LONG, (time() - seg.t) / 1000);
+      const where = () => seg ? seg.x + path(seg, age()) : x;
+      const speed = () => seg ? seg.goal + (seg.v - seg.goal) * Math.exp(-seg.rate * age()) : 0;
+
+      const play = (c, base) => {
+        const settle = 6 / seg.rate, frames = [];
+        for (let i = 0; i <= 48; i++) frames.push(settle * i / 48);
+        frames.push(LONG);
+        const a = c.n.animate(
+          frames.map(t => ({ offset: t / LONG, transform: `translate3d(${base - seg.x - path(seg, t)}px,0,0)` })),
+          { duration: LONG * 1000, fill: "both" }
+        );
+        a.startTime = seg.t; // all on one clock, so the gaps never change
+        return a;
       };
-      const halt = () => {
-        if (!auto) return;
-        clearTimeout(auto.timer);
-        x = auto.x + SPEED * (document.timeline.currentTime - auto.t) / 1000;
-        const runs = auto.runs;
-        auto = null;
-        draw();
-        runs.forEach(a => a.cancel());
+      // Puts every photo in the lap closest to the window. Without `all`, only those that change lap or come near
+      const place = all => {
+        if (!span) return;
+        const now = where(), edge = view.clientWidth, shift = MIDDLE - view.scrollLeft;
+        for (const c of cells) {
+          const from = c.at - now + shift;
+          const lap = -Math.round((from + c.w / 2 - edge / 2) / span);
+          const left = from + lap * span, near = left < edge + AROUND && left + c.w > -AROUND;
+          if (!all && lap === c.lap && near === c.near) continue;
+          c.lap = lap;
+          c.near = near;
+          const old = c.run, base = lap * span + MIDDLE;
+          c.run = null;
+          c.n.style.visibility = near ? "" : "hidden";
+          if (near) {
+            c.n.style.transform = `translate3d(${base - now}px,0,0)`;
+            if (seg) c.run = play(c, base);
+          }
+          if (old) old.cancel();
+        }
+      };
+      const freeze = () => {
+        if (!seg) return;
+        x = where();
+        seg = null;
+        place(true);
+      };
+      const watch = () => {
+        clearTimeout(timer);
+        if (!seg) return;
+        timer = setTimeout(() => {
+          if (!sec.isConnected || !seg) return;
+          if (!seg.goal) freeze(); // it has come to rest
+          else if (age() > LONG - 20) move(speed());
+          else place();
+          watch();
+        }, seg.goal ? 4000 : 6000 / seg.rate);
+      };
+      const move = (v, rate = 8) => {
+        const goal = paused || hover || focus ? 0 : SPEED;
+        x = where();
+        seg = goal || Math.abs(v) > 1 ? { x, v, goal, rate, t: time() } : null;
+        place(true);
+        watch();
+      };
+      const wake = () => {
+        if (drag && drag.moved) return;
+        if (!seen || document.hidden) return freeze();
+        const goal = paused || hover || focus ? 0 : SPEED;
+        if (seg ? seg.goal !== goal : goal) move(speed());
       };
 
       const measure = () => {
-        halt();
-        width = first.getBoundingClientRect().width;
+        x = where();
+        cells.forEach(c => c.run && c.run.cancel());
+        const width = first.getBoundingClientRect().width;
         if (!width) return;
         const widest = Math.max(...[...first.children].map(i => i.offsetWidth));
         const need = Math.ceil((view.clientWidth + widest) / width);
@@ -167,64 +210,26 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
           c.querySelectorAll(".is-on").forEach(n => n.classList.remove("is-on"));
           track.append(c);
         }
-        // Each photo moves by itself. One layer as long as the whole row left most of it unpainted on iPhone.
+        track.style.width = MIDDLE * 2 + "px";
         const from = track.getBoundingClientRect().left;
         span = width * need;
         cells = [...track.querySelectorAll(".ag-gal-item")].map(n => {
           n.style.transform = "none";
           const b = n.getBoundingClientRect();
-          return { n, at: b.left - from, w: b.width, off: null };
+          return { n, at: b.left - from, w: b.width, lap: null, near: null, run: null };
         });
-        if (close) load();
-        draw();
+        if (!view.scrollLeft) view.scrollLeft = MIDDLE;
+        if (seg) seg = { x, v: speed(), goal: seg.goal, rate: 8, t: time() };
+        if (loaded) load();
+        place(true);
       };
       const load = () => track.querySelectorAll("img[data-src]").forEach(i => {
         i.src = i.dataset.src;
         i.removeAttribute("data-src");
       });
-      const draw = () => {
-        if (!span) return;
-        x = ((x % span) + span) % span;
-        const edge = view.clientWidth;
-        for (const c of cells) {
-          let left = c.at - x;
-          if (left + c.w < 0) left += span; // gone on the left: comes back on the right
-          const off = left > edge;
-          if (off !== c.off) c.n.style.visibility = (c.off = off) ? "hidden" : "";
-          if (!off) c.n.style.transform = `translate3d(${left - c.at}px,0,0)`;
-        }
-      };
       const label = () => {
         btn.textContent = paused ? "Play" : "Pause";
         btn.setAttribute("aria-label", (paused ? "Play" : "Pause") + " the photo row");
-      };
-      const tick = now => {
-        raf = 0;
-        if (!sec.isConnected) return;
-        const dt = Math.min(64, now - (last || now)) / 1000;
-        last = now;
-        const goal = paused || hover || focus || drag || now - wheelAt < 600 ? 0 : SPEED;
-        speed += (goal - speed) * (1 - Math.exp(-dt * 8)); // eases to a stop and back
-        if (!goal && speed < .5) speed = 0;
-        throwV *= Math.exp(-dt * 4);
-        if (Math.abs(throwV) < 4) throwV = 0;
-        if (!drag && (speed || throwV)) {
-          x += (speed + throwV) * dt;
-          draw();
-        }
-        if (goal && !throwV && SPEED - speed < .3 && span && first.animate) {
-          speed = SPEED;
-          return drift();
-        }
-        if (goal || speed || throwV || now - wheelAt < 600) go();
-      };
-      const go = () => {
-        if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick);
-      };
-      const wake = () => {
-        halt();
-        if (!raf) last = 0;
-        go();
       };
       const point = it => {
         if (it === hover) return;
@@ -234,20 +239,30 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         wake();
       };
 
+      view.addEventListener("scroll", () => {
+        scrolledAt = performance.now();
+        if (!raf) raf = requestAnimationFrame(() => {
+          raf = 0;
+          place();
+        });
+      }, { passive: true });
+
       view.addEventListener("pointerover", e => {
         if (e.pointerType === "mouse" && !drag) point(e.target.closest(".ag-gal-item"));
       });
       view.addEventListener("pointerleave", e => {
         if (e.pointerType === "mouse" && !drag) point(null);
       });
+      // The mouse drags the row; a finger scrolls it, and only its taps matter here
       view.addEventListener("pointerdown", e => {
         if (e.button) return;
-        halt();
-        drag = { id: e.pointerId, from: e.clientX, at: x, px: e.clientX, t: e.timeStamp, v: 0, moved: false, touch: e.pointerType !== "mouse" };
-        throwV = 0;
+        const touch = e.pointerType !== "mouse";
+        drag = { id: e.pointerId, touch, from: e.clientX, at: 0, px: e.clientX, t: e.timeStamp, v: 0, moved: false, catches: performance.now() - scrolledAt < 150 };
+        if (!touch) freeze();
+        drag.at = x;
       });
-      const move = e => {
-        if (!drag || e.pointerId !== drag.id) return;
+      addEventListener("pointermove", e => {
+        if (!drag || drag.touch || e.pointerId !== drag.id) return;
         const d = e.clientX - drag.from;
         if (!drag.moved) {
           if (Math.abs(d) < DRAG) return;
@@ -259,40 +274,32 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         if (dt > 0) drag.v = .7 * (drag.px - e.clientX) / dt * 1000 + .3 * drag.v;
         drag.px = e.clientX;
         drag.t = e.timeStamp;
+        seg = null;
         x = drag.at - d;
-        draw();
-      };
+        place(true);
+      });
       const drop = e => {
         if (!drag || e.pointerId !== drag.id) return;
         const g = drag;
         drag = null;
         view.classList.remove("is-drag");
-        if (g.moved) {
-          if (!still.matches && e.type === "pointerup" && e.timeStamp - g.t < 80) throwV = Math.max(-2400, Math.min(2400, g.v));
-          if (!g.touch) {
-            const under = document.elementFromPoint(e.clientX, e.clientY);
-            point(under && view.contains(under) ? under.closest(".ag-gal-item") : null);
+        if (g.touch) {
+          // A tap that catches the row while it still glides only stops the glide
+          if (e.type === "pointerup" && !g.catches && Math.abs(e.clientX - g.from) < DRAG) {
+            paused = !paused;
+            label();
           }
-        } else if (g.touch && e.type === "pointerup") {
-          paused = !paused;
-          label();
+          return wake();
+        }
+        if (g.moved) {
+          const under = document.elementFromPoint(e.clientX, e.clientY);
+          point(under && view.contains(under) ? under.closest(".ag-gal-item") : null);
+          if (!still.matches && e.type === "pointerup" && e.timeStamp - g.t < 80) return move(Math.max(-2400, Math.min(2400, g.v)), 4);
         }
         wake();
       };
-      addEventListener("pointermove", move);
       addEventListener("pointerup", drop);
       addEventListener("pointercancel", drop);
-
-      view.addEventListener("wheel", e => {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        e.preventDefault(); // no "back" gesture while moving the row
-        halt();
-        x += e.deltaX;
-        throwV = 0;
-        wheelAt = performance.now();
-        draw();
-        wake();
-      }, { passive: false });
 
       btn.addEventListener("click", () => {
         paused = !paused;
@@ -317,12 +324,18 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       new IntersectionObserver(es => {
         seen = es[es.length - 1].isIntersecting;
         wake();
+        // Back to the middle of the scroll while nobody looks
+        if (!seen && Math.abs(view.scrollLeft - MIDDLE) > MIDDLE / 4) {
+          x += view.scrollLeft - MIDDLE;
+          view.scrollLeft = MIDDLE;
+          place(true);
+        }
       }).observe(view);
       // The photos load when the row is about a screen away
       const near = new IntersectionObserver(es => {
         if (!es[es.length - 1].isIntersecting) return;
         near.disconnect();
-        close = true;
+        loaded = true;
         load();
       }, { rootMargin: "800px 0px" });
       near.observe(view);
@@ -348,6 +361,7 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       const sec = el("section", "ag-gal"), view = el("div", "ag-gal-view"), track = el("div", "ag-gal-track"), set = el("ul", "ag-gal-set"), btn = el("button", "ag-gal-btn ag-btn-light");
       sec.setAttribute("aria-label", "Photos");
       btn.type = "button";
+      view.tabIndex = -1; // the Pause button is its only stop with the keyboard
       track.append(set);
       view.append(track);
       sec.append(btn, view);
