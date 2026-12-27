@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 8ae1240b2878ebb1f2a26597d5eefac14cedadeb | LIVE FOR EVERYONE (Albert's OK on a card): in Safari, Panot's picture kept to 684px and lost its sides; its height is now written out instead of left to aspect-ratio with a max-height, so it is 876px as in Chrome. Chrome unchanged. Was 5ca9e0b1. |
 | 2026-12-27 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | b157f52a8703e373cc6a04a3ee7b8bcb0abfe727 | Review after the week's changes (Albert asked for it): the home's Lab section (seen, experiment picked, paused, opened) and About's photo row now count. Same file ready for the Lab subdomains; in Panot no name, phrase, id or drawing is sent. Was 3209f1df. |
 | 2026-12-27 | dist/site-menu.min.css (site HEAD) | 1f1d02fa42db63c0619c83f6c9206abb2e85a555 | LIVE FOR EVERYONE (reported by Albert, iPhone; his OK on a card): on phones the menu's sheet starts 12px up, over the foot of the navbar, so the page no longer shows through the strip between them while the menu opens. Was 417baa31. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 5ca9e0b116b4aaf2289e57cf6cba70e3447b2390 | LIVE FOR EVERYONE (Albert's OK on a card): the Lab band is as tall as the window under the navbar, so nothing of the sections around it is seen (it stopped at 880px). Never shorter than its content plus 64px of air on computers; phones unchanged. Was 417baa31. |
