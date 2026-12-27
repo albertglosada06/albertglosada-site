@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | d476ff6abef340f7328a411b881249439293f14f | LIVE FOR EVERYONE (Albert's OK on a card): up to 900px, the Lab's pause and play stand 8px in from the picture's edge, and the bar ends 8px sooner. Desktop unchanged. Was f2a69869. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | f2a69869a560e81b6d99a4303b4faa9639b49ecd | LIVE FOR EVERYONE (Albert's OK on a card): up to 900px, 16px more between the Lab's text and its picture (32 on phones, was 16). The black band overlaps the grey one by 1px, so that no white line shows between them on iPhone. Was 94d34798. |
 | 2026-12-27 | dist/site-body.min.js (site BODY), dist/site-components.min.css (site HEAD) | 50facf5e34a45288d3c74f6c24e68fe5032eccd3 | LIVE FOR EVERYONE (Albert's OK on a card): on touch screens, case videos of 30 seconds or more draw their progress as a ring inside the pause button, only while they play (paused, the timer already says it). Shorter videos and screens with a mouse unchanged. Today: Noa Notes 1, Noa Evidence 2, Hubs 1, Super App 1. Both were 38715020. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 94d347988351d677fc3543ae80857e90ec1731ea | LIVE FOR EVERYONE (Albert's OK on a card): up to 900px the Lab section has more air, 24px under the picture (was 16) and 32px from a piece's link to the next line (was about 21). Desktop unchanged. Was c5711181. |
