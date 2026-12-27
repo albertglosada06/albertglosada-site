@@ -30,7 +30,7 @@ try {
     const DRAG = 6; // px before a press counts as a drag
 
     const CSS = `
-main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
+main.page__about .notion-root > .ag-gal{--h:clamp(240px,80px + 11.111vw,320px);--v:clamp(324px,108px + 15vw,432px);--gap:var(--space-6,32px);--cap:calc(var(--space-3,12px) + var(--type-label-lh,20px));
   position:relative;box-sizing:border-box;width:100vw!important;max-width:none!important;margin:calc(var(--space-7,48px) + var(--space-6,32px)) 0 0 calc(50% - 50vw)!important;padding:0!important}
 .ag-gal-view{min-height:calc(var(--v) + var(--cap));overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .ag-gal-view::-webkit-scrollbar{display:none}
