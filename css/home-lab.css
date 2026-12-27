@@ -49,7 +49,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   @media (hover:hover){& .ag-hl-row:hover .ag-hl-name{color:inherit;transition-duration:.15s} & .ag-hl-pp:hover{background:rgba(255,255,255,.1);color:inherit} & .ag-hl-go:hover{--ag-line:rgba(255,255,255,.85)}}
 
   /* the piece */
-  & .ag-hl-stage{grid-area:stage;position:relative;margin-right:calc(-1*var(--hl-edge,24px))}
+  & .ag-hl-stage{grid-area:stage;position:relative;container-type:inline-size;margin-right:calc(-1*var(--hl-edge,24px))}
   & .ag-hl-piece{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s var(--ease-out,ease-out),visibility 0s .5s}
   & .ag-hl-piece.is-on{opacity:1;visibility:visible;transition:opacity .5s var(--ease-out,ease-out),visibility 0s}
   /* only what is seen answers to the pointer: the picture, or the middle of a loose video, where the models are. The rest of the
@@ -68,7 +68,9 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
   & .ag-hl-frame{position:absolute;left:64px;right:var(--hl-edge,24px);top:50%;translate:0 -50%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-card,12px);container-type:inline-size;-webkit-user-select:none;user-select:none}
   /* Safari only: the platform trims every lazy image 0.6px a side (img[loading="lazy"]{clip-path:inset(.6px)}), which cuts the ends of the round corners */
   & .ag-hl-stage img{clip-path:none!important}
-  & .has-phone .ag-hl-frame{left:auto;width:calc(100% - var(--hl-edge,24px) - clamp(var(--space-8,64px),7vw,96px));max-width:876px;aspect-ratio:1368/1200;max-height:600px} /* 876x600 = the picture at 2x; narrower, it loses ground at the sides */
+  /* 876x600 = the picture at 2x; narrower, it loses ground at the sides, and under 684px it gets smaller whole. Its height is written out,
+     not left to aspect-ratio with a max-height: Safari took the width from that height too and the picture stayed at 684px (Albert, 27 Dec) */
+  & .has-phone .ag-hl-frame{--hl-w:calc(100cqw - var(--hl-edge,24px) - clamp(var(--space-8,64px),7vw,96px));left:auto;width:min(var(--hl-w),876px);height:min(600px,var(--hl-w)*.8772);aspect-ratio:auto}
   & .ag-hl-frame img{display:block;width:100%;height:100%!important;max-width:none!important;object-fit:cover}
   /* Panot: the drawing first, the stone after, as its own site loads */
   & .ag-hl-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted,#6b6b6b);opacity:0;pointer-events:none}
@@ -84,7 +86,7 @@ main.page__index:not(#a):not(#b):not(#c) .ag-hl{
     & .ag-hl-stage{height:min(76vw,480px);margin:var(--space-5,24px) calc(-1*var(--hl-edge,24px)) 0} /* with the stage's own 8px: 32 under the line (Albert, 27 Dec) */
     & .ag-hl-loose :is(video,img){width:min(125%,860px)}
     & .ag-hl-loose::before{width:min(80%,548px)}
-    & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;margin:0 auto;max-width:720px;max-height:none;aspect-ratio:16/9}
+    & .ag-hl-frame,& .has-phone .ag-hl-frame{left:var(--hl-edge,24px);right:var(--hl-edge,24px);width:auto;height:auto;margin:0 auto;max-width:720px;aspect-ratio:16/9}
     & .ag-hl-names{margin:var(--space-4,16px) 0 0} /* with the stage's own 8px: 24 under the picture, and 32 from the link to the next line (Albert, 27 Dec: they were too close) */
     & .ag-hl-name{padding:12px 0;font-size:20px;line-height:28px}
     & .is-on .ag-hl-text{margin-top:-8px}
