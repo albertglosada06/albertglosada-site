@@ -6,6 +6,7 @@
  * there joins the row in page order, and its Notion caption is its caption. Same idea as closings.js.
  * Without images there is no row. Its space is kept while they arrive, so Experience never jumps.
  *
+ * - The first photo starts second or third in the window, so there is time to see it before it leaves.
  * - Horizontal photos are lower, vertical ones taller; all share the same bottom edge, so captions share one line.
  * - Mouse: the photo under the pointer stops the row and shows its caption. Touch: captions always show.
  * - Drag, swipe or trackpad moves it by hand. Tap stops and resumes. Keyboard: a Pause button appears on focus.
@@ -123,7 +124,7 @@ main.page__about .notion-root > .ag-gal{--h:clamp(240px,80px + 11.111vw,320px);-
       // - the drift is one animation per photo (one layer as long as the whole row was left unpainted on iPhone).
       // Photos far from the window are hidden, and jump a whole lap to stay around it, so the row never ends.
       const still = matchMedia("(prefers-reduced-motion:reduce)");
-      let x = 0, span = 0, cells = [], seg = null, timer = 0, raf = 0, scrolledAt = 0, loaded = false;
+      let x = 0, span = 0, cells = [], seg = null, timer = 0, raf = 0, scrolledAt = 0, loaded = false, begun = false;
       let paused = still.matches, hover = null, focus = false, seen = false, drag = null;
 
       // A stretch of movement: starts at speed v and settles into the speed `goal`
@@ -196,6 +197,20 @@ main.page__about .notion-root > .ag-gal{--h:clamp(240px,80px + 11.111vw,320px);-
         if (seg ? seg.goal !== goal : goal) move(speed());
       };
 
+      // The first photo of Notion opens the row, but not at the edge it leaves by: up to two photos (the last ones
+      // of the page) go before it, as many as let it be seen whole. On phones none fits, so it starts at the right.
+      const begin = () => {
+        const count = first.children.length, opener = cells[0], total = cells[count] ? cells[count].at : span;
+        const gap = parseFloat(getComputedStyle(first.firstChild).marginRight) || 0;
+        const room = view.clientWidth - opener.w - gap;
+        let lead = 0;
+        for (let k = 1; k <= Math.min(2, count - 1); k++) {
+          const before = total - cells[count - k].at + gap;
+          if (before <= room) lead = before;
+        }
+        return -(lead || Math.max(0, room));
+      };
+
       const measure = () => {
         x = where();
         cells.forEach(c => c.run && c.run.cancel());
@@ -219,6 +234,10 @@ main.page__about .notion-root > .ag-gal{--h:clamp(240px,80px + 11.111vw,320px);-
           return { n, at: b.left - from, w: b.width, lap: null, near: null, run: null };
         });
         if (!view.scrollLeft) view.scrollLeft = MIDDLE;
+        if (!begun) {
+          begun = true;
+          x = begin();
+        }
         if (seg) seg = { x, v: speed(), goal: seg.goal, rate: 8, t: time() };
         if (loaded) load();
         place(true);
