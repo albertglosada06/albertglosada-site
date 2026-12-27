@@ -73,6 +73,9 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       return n;
     };
 
+    // Super resizes its own copies
+    const sized = (src, width) => /assets\.super\.so/.test(src) ? src.split("?")[0] + "?width=" + width : src;
+
     // The images of the Notion page, in order
     function parse(html) {
       const root = new DOMParser().parseFromString(html, "text/html").querySelector(".notion-root");
@@ -83,10 +86,17 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
         const own = full && full.getAttribute("data-full-size");
         const src = own && /assets\.super\.so/.test(own) ? own : (img && img.getAttribute("src")) || own;
         const w = img ? +img.getAttribute("width") : 0, h = img ? +img.getAttribute("height") : 0;
-        return { src, alt: (img && img.getAttribute("alt")) || "", r: w && h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" };
+        return { src, alt: (img && img.getAttribute("alt")) || "", r: w && h && w !== h ? w / h : 0, cap: cap ? cap.textContent.trim() : "" };
       }).filter(d => d.src);
     }
-    const photos = fetch(SRC, { credentials: "same-origin" }).then(r => r.ok ? r.text() : "").then(parse).catch(() => []);
+    // Super says 1000 x 1000 when Notion has not stored the size of an image, so ask a tiny copy for its shape
+    const measured = d => d.r ? d : new Promise(done => {
+      const tiny = new Image();
+      tiny.onload = () => { d.r = tiny.naturalWidth / tiny.naturalHeight; done(d); };
+      tiny.onerror = () => done(d);
+      tiny.src = sized(d.src, 64);
+    });
+    const photos = fetch(SRC, { credentials: "same-origin" }).then(r => r.ok ? r.text() : "").then(t => Promise.all(parse(t).map(measured))).catch(() => []);
 
     function item(d) {
       const li = el("li", "ag-gal-item"), fig = el("figure", "ag-gal-fig"), box = el("div", "ag-gal-box"), pic = el("div", "ag-gal-pic");
@@ -97,8 +107,8 @@ main.page__about .notion-root > .ag-gal{--h:240px;--v:324px;--gap:var(--space-6,
       shape(d.r || 1.5);
       if (d.src) {
         const img = el("img");
-        // 828px wide covers the biggest photo at 2x; Super resizes its own uploads
-        img.dataset.src = /assets\.super\.so/.test(d.src) ? d.src.split("?")[0] + "?width=828" : d.src;
+        // 1080px wide covers the biggest photo at 2x, and at 3x on phones
+        img.dataset.src = sized(d.src, 1080);
         img.alt = d.alt !== "image" && d.alt !== d.cap ? d.alt : "";
         img.decoding = "async";
         img.draggable = false;
