@@ -4,6 +4,7 @@ What the live site loads. Newest first.
 
 | Date | File | Commit | Notes |
 |---|---|---|---|
+| 2026-12-28 | llms.txt (read from main by the resume's "For agents" view) | a319f2389ea265651a03714a95c2f0f43f4c8435 | LIVE FOR EVERYONE (Albert's OK): new "Lab" section at the end with Panot and Bricks, one line and one link each, read from the home's Lab line in Notion and the /lab page. The résumé for humans and the PDF are unchanged. |
 | 2026-12-28 | dist/footer-sky.min.js (site BODY) | 6cfc4281c9457922b355e450fb1bd4e76e6e677b | LIVE FOR EVERYONE (reported by Albert, iPhone; his OK on a card): the red hearts of the footer strip no longer show a dark edge over the sky. The strip's text and hearts stand above the sky and its black band is drawn below it. About unchanged. Was 81a877b8. |
 | 2026-12-27 | dist/home-lab.min.js (home BODY, last line) | 8ae1240b2878ebb1f2a26597d5eefac14cedadeb | LIVE FOR EVERYONE (Albert's OK on a card): in Safari, Panot's picture kept to 684px and lost its sides; its height is now written out instead of left to aspect-ratio with a max-height, so it is 876px as in Chrome. Chrome unchanged. Was 5ca9e0b1. |
 | 2026-12-27 | dist/analytics.min.js (site BODY, block "VISITS", first in the slot) | b157f52a8703e373cc6a04a3ee7b8bcb0abfe727 | Review after the week's changes (Albert asked for it): the home's Lab section (seen, experiment picked, paused, opened) and About's photo row now count. Same file ready for the Lab subdomains; in Panot no name, phrase, id or drawing is sent. Was 3209f1df. |

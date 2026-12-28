@@ -3,14 +3,15 @@
 // Nothing here is written by hand. The text comes from the live site, which Super renders from Notion:
 //   - the Resume page (/about/resume): header, profile, experience, teaching, education, skills, PDF link;
 //   - the home "Selected work" cards: one line per case (title, excerpt, scope, result, link);
-//   - the home "What I bring" blocks, as "How I work".
+//   - the home "What I bring" blocks, as "How I work";
+//   - the Lab page (/lab): one line per experiment, the same one the home's Lab section shows (js/home-lab.js).
 // Edit the text in Notion, sync in Super, and the next run (daily, or by hand in the Actions tab) picks it up.
 //
 // Case studies are password-protected: only the public card text goes in, never anything from inside a case.
 //
 // Usage: node scripts/build-llms.mjs            -> writes llms.txt
 //        LLMS_DEBUG=1 node scripts/build-llms.mjs -> also saves the fetched HTML in .llms-debug/
-//        LLMS_HTML_DIR=dir node scripts/build-llms.mjs -> reads home.html and resume.html from dir (offline)
+//        LLMS_HTML_DIR=dir node scripts/build-llms.mjs -> reads home.html, resume.html and lab.html from dir (offline)
 
 import { load } from "cheerio";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -180,7 +181,37 @@ function parseCases(html) {
   return { cards, companies, bring };
 }
 
-function render({ header, sections, pdf, agentNotes }, cases) {
+// Lab page: one callout per experiment (the gray one is the page's closing), in the page's order.
+// Its line is "Lab <name>: ..." in the home's "Home texts" callout, or else the first sentence of its text on /lab.
+function parseLab(html, homeHtml) {
+  const $home = load(homeHtml);
+  const own = {};
+  $home("article.notion-root .notion-callout").each((_, c) => {
+    const text = $home(c).text();
+    if (!/Home texts/.test(text)) return;
+    for (const line of text.split("\n")) {
+      const m = line.trim().match(/^Lab ([^:]+): (.+)$/);
+      if (m) own[m[1].trim()] = m[2].trim();
+    }
+  });
+  const $ = load(html);
+  const lab = [];
+  $("article.notion-root .notion-callout").not(".bg-gray-light").each((_, c) => {
+    const name = clean($(c).find("h2.notion-heading").first().text());
+    const href = abs($(c).find("p.notion-text a[href]").last().attr("href"));
+    if (!name || !href) return;
+    const texts = $(c).find("p.notion-text").toArray();
+    const meta = texts.find((p) => isGray($, p));
+    const about = texts.find((p) => p !== meta && !$(p).find("a").length);
+    const first = about ? clean($(about).text()).match(/^[\s\S]*?[.!?](?=\s|$)|^[\s\S]+/)?.[0] : "";
+    const text = own[name] || first;
+    if (text) lab.push({ name, href, text, meta: meta ? clean($(meta).text()) : "" });
+  });
+  if (!lab.length) throw new Error("Lab: no experiments found");
+  return lab;
+}
+
+function render({ header, sections, pdf, agentNotes }, cases, lab) {
   const L = [];
   const profile = sections.find((s) => /profile/i.test(s.title));
   const role = header.lines[0] || "";
@@ -281,13 +312,21 @@ function render({ header, sections, pdf, agentNotes }, cases) {
     if (rest.length) L.push("");
   }
 
+  L.push("## Lab", "");
+  for (const e of lab) L.push(`- [${e.name}](${e.href}): ${e.text}${e.meta ? ` (${e.meta})` : ""}`);
+  L.push("");
+
   return L.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-const [resumeHtml, homeHtml] = await Promise.all([getHtml(RESUME_PATH, "resume.html"), getHtml("/", "home.html")]);
+const [resumeHtml, homeHtml, labHtml] = await Promise.all([
+  getHtml(RESUME_PATH, "resume.html"),
+  getHtml("/", "home.html"),
+  getHtml("/lab", "lab.html"),
+]);
 const resume = parseResume(resumeHtml);
 const cases = parseCases(homeHtml);
-const md = render(resume, cases);
+const md = render(resume, cases, parseLab(labHtml, homeHtml));
 
 // Safety net: never publish a password, whatever ends up in Notion.
 if (/pass(word)?\s*[:=]/i.test(md)) throw new Error("Output mentions a password: not written");
