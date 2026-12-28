@@ -30,6 +30,12 @@
   var css =
     "main.super-content>.ag-skyband{position:absolute;left:0;width:100%;z-index:6;pointer-events:none;mix-blend-mode:screen;overflow:hidden}" +
     "main.super-content>.ag-skyband>canvas{position:absolute;top:0;height:100%;display:block}" +
+    /* The strip's text and hearts stand over the sky, never under its blend: the red keeps its exact colour and a clean
+       edge however fast the hearts move. The strip's own black band is drawn below the sky instead (.ag-skyink). */
+    "main.super-content>.ag-skyink{position:absolute;left:50%;width:100vw;transform:translateX(-50%);z-index:5;pointer-events:none;background:var(--surface-ink,#111);box-shadow:-1px 0 var(--surface-ink,#111),1px 0 var(--surface-ink,#111)}" +
+    "html.ag-lego-on.ag-sky-ink .super-content .site-footer.ag-strip{z-index:7!important}" +
+    "html.ag-lego-on.ag-sky-ink .super-content .site-footer.ag-strip::after{display:none!important}" +
+    "html.ag-lego-on.ag-sky-day .site-footer.ag-strip .ag-year::after{color:var(--on-dark-muted,rgba(255,255,255,.55))}" +
     /* Day: the greys made for the ink are too faint on teal (strip #8a8a8a was 2.5:1, subtitle .72 about 3:1). White .9
        gives >= 4.5:1 from the subtitle down. The tonal LinkedIn button drops its white wash (white over teal turned it
        grey, "apagado"): its own fill is a dark teal that, under the sky's screen, reads as a brighter teal of the same hue
@@ -104,7 +110,7 @@
   /* Seeded random, so a resize keeps the same sky instead of reshuffling it. */
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 
-  var io, ro, main, band, anchor, probe, foot, cv, ctx, layer, lift, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
+  var io, ro, main, band, ink, anchor, probe, foot, cv, ctx, layer, lift, W = 0, H = 0, DPR = 1, btns = [], stars = [], twinkle = [], meteors = [], avoid = [];
   var tick = 0, running = false, visible = false, raf = 0, last = 0, nextMeteor = 0, t0 = performance.now();
   var still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -287,7 +293,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalAlpha = 1; ctx.drawImage(lift, 0, 0);
-    if (PH.day > 0.995) { drawDay(t); clearButtons(); return redHearts(); }
+    if (PH.day > 0.995) { drawDay(t); return clearButtons(); }
     ctx.globalAlpha = PH.night; ctx.drawImage(layer, 0, 0);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var i = 0; i < twinkle.length; i++) {
@@ -333,27 +339,7 @@
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 6.283); ctx.fill();
     }
     if (PH.day > 0.005) { drawDay(t); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-    clearButtons(); redHearts();
-  }
-  /* The hearts' red on hover must be the same red day and night (Albert 22 Dec). The sky's screen blend would turn it
-     coral on teal, so while they are red the canvas is cut out in their exact shape (the hole shows the red as is),
-     scaled by each heart's own opacity so the floating ones fade cleanly. */
-  var HEART = typeof Path2D === "function" ? new Path2D("M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z") : null;
-  function redHearts() {
-    if (!HEART || !foot) return;
-    var base = foot.querySelector(".site-footer__heart-base");
-    if (!base || getComputedStyle(base).color !== "rgb(240, 71, 60)") return;
-    var o = cv.getBoundingClientRect();
-    ctx.save(); ctx.globalCompositeOperation = "destination-out";
-    foot.querySelectorAll(".site-footer__heart-base svg, .site-footer__floating-heart svg").forEach(function (sv) {
-      var r = sv.getBoundingClientRect(); if (!r.width) return;
-      var op = 1, e = sv;
-      while (e && e !== foot) { op *= +getComputedStyle(e).opacity; e = e.parentElement; }
-      if (op < 0.01) return;
-      ctx.setTransform(DPR * r.width / 24, 0, 0, DPR * r.height / 24, (r.left - o.left) * DPR, (r.top - o.top) * DPR);
-      ctx.globalAlpha = Math.min(1, op); ctx.fill(HEART);
-    });
-    ctx.restore();
+    clearButtons();
   }
   function drawDay(t) {
     var mv = still.matches ? 0 : 1;
@@ -464,12 +450,14 @@
     var top = (probe ? hr.top + probe.getBoundingClientRect().height : hr.top) - mt.top, bottom = fr.bottom + 4 - mt.top;
     if (!(bottom - top > 40)) return false;
     band.style.top = Math.round(top) + "px"; band.style.height = Math.round(bottom - top) + "px";
+    ink.style.top = Math.round(fr.top - mt.top) + "px"; ink.style.height = Math.round(top) + Math.round(bottom - top) - Math.round(fr.top - mt.top) + "px";
+    root.classList.add("ag-sky-ink");
     toggle();
     return true;
   }
   function refresh() { if (band && build()) { measureAvoid(); update(); } }
 
-  function off() { root.classList.remove("ag-sky-on", "ag-sky-day"); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); if (clk && clk.parentNode) clk.parentNode.removeChild(clk); visible = false; update(); }
+  function off() { root.classList.remove("ag-sky-on", "ag-sky-day", "ag-sky-ink"); if (ink && ink.parentNode) ink.parentNode.removeChild(ink); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); if (clk && clk.parentNode) clk.parentNode.removeChild(clk); visible = false; update(); }
   function mount() {
     if (isAbout()) return off();
     var m = document.querySelector("main.super-content"), f = m && m.querySelector(".site-footer.ag-strip"), a = null, home = false;
@@ -478,6 +466,8 @@
     if (!a || !f) { if (!m || !m.querySelector(".ag-skyband")) off(); return; }
     if (band && band.parentNode === m && a === anchor) { refresh(); return; }
     if (band && band.parentNode) band.parentNode.removeChild(band);
+    if (ink && ink.parentNode) ink.parentNode.removeChild(ink);
+    root.classList.remove("ag-sky-ink");
     if (io) io.disconnect(); if (ro) ro.disconnect();
     main = m; anchor = a; foot = f; probe = null;
     if (home) {
@@ -487,6 +477,7 @@
       anchor.appendChild(probe);
     }
     band = document.createElement("div"); band.className = "ag-skyband"; band.setAttribute("aria-hidden", "true");
+    ink = document.createElement("div"); ink.className = "ag-skyink"; ink.setAttribute("aria-hidden", "true"); main.appendChild(ink);
     cv = document.createElement("canvas"); band.appendChild(cv); main.appendChild(band);
     ctx = cv.getContext("2d"); W = H = 0;
     if (mixPath !== location.pathname) { mixPath = location.pathname; var v0 = pick(); mixT = mixFrom = mixTo = v0; PH = phase(); }
