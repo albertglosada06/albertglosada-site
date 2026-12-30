@@ -4,18 +4,18 @@
 
 This file is a plain-text résumé of Albert Garcia for AI agents and LLMs. It is built automatically from the Resume page of albertglosada.com, so it says the same as the site.
 
-Last updated: 2026-12-15
+Last updated: 2026-12-28
 
 ## Contact
 
 - [Website](https://albertglosada.com): albertglosada.com
 - [Résumé](https://albertglosada.com/about/resume): albertglosada.com/about/resume
-- [Résumé PDF](https://super-site-assets.s3.eu-central-003.backblazeb2.com/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
+- [Résumé PDF](https://files.super.so/519845d4-c7ad-4331-a304-84fcd81f09b8/files/282624b7-7ec6-44c7-86e9-59d7551fb616/albert-garcia-losada-resume.pdf): Albert-Garcia-Losada-Resume.pdf
 - [LinkedIn](https://www.linkedin.com/in/albertglosada/): in/albertglosada
 
 ## Profile
 
-15 years in design, 6 in product. I lead design on **AI products for doctors** at Docplanner, from first concept to handover, and shape how product, engineering, legal and clinical safety make decisions around them. My roots are in branding and industrial design.
+Designing products and brands since 2012. I lead design on **AI products for doctors** at Docplanner, from first concept to handover, and shape how product, engineering, legal and clinical safety make decisions around them. My roots are in branding and industrial design.
 
 ## What I'm looking for
 
@@ -116,3 +116,8 @@ Senior Product Designer. 2021 – 2024.
 - [Super App: one home for every service](https://albertglosada.com/work/cabify-super-app): Bringing Cabify's rides, grocery and delivery together for its customers in one app, with a shared checkout. Result: +20% awareness of Cabify's services. Scope: Marketplace product architecture.
 - [Hubs: find your driver at airports and stations](https://albertglosada.com/work/cabify-hubs): Bringing pickup points and step-by-step walking directions into the app, before riders request a trip. Result: +6% ride completion. Scope: Discovery to delivery, with Ops & Data.
 - [Make your Offer: riders name their price](https://albertglosada.com/work/cabify-offer): Letting riders name their fare without pushing every offer down to the minimum price. Result: Over 30% of trips at the recommended price. Scope: 0→1 marketplace pricing · LATAM.
+
+## Lab
+
+- [Panot](https://panot.albertglosada.com/): Nine of Barcelona’s patterned paving tiles, rebuilt in 3D, each with its own story. (Dec 2026 · WebGL, Claude Code)
+- [Bricks](https://bricks.albertglosada.com/): Build in 3D with toy bricks, from the Sagrada Família to whatever comes to mind. (Dec 2026 · Three.js, Claude Code)

@@ -225,6 +225,9 @@ try {
     /* Only links to this site */
     if (url.origin !== location.origin) return;
 
+    /* Downloads (the resume's "Download .md" makes a blob: link) are the browser's job, not a page to open */
+    if (link.hasAttribute("download") || url.protocol === "blob:") return;
+
     /* =====================================
        PROJECTS / ANCHORS
        ===================================== */
@@ -285,7 +288,7 @@ try {
 
   function shouldShowFooter() {
     const path = currentPath();
-    return path === "/" || path === "/about" || projectPaths.has(path);
+    return path === "/" || path === "/about" || path === "/lab" || path === "/labs" || projectPaths.has(path);
   }
 
   function hideLegacyProjectFooter() {
@@ -791,6 +794,39 @@ try {
     extras.append(restart, timer);
     frame.append(extras);
     updateTimer();
+    addProgressRing(video, frame);
+  }
+
+  // Ring inside the play/pause button that fills with the video. Touch only (css/site-components.css):
+  // with a mouse the timer already shows on hover. Only on videos long enough that you wonder how much is left.
+  const RING_MIN_SECONDS = 30;
+
+  function addProgressRing(video, frame) {
+    const button = frame.querySelector(".video-playback-toggle");
+    if (!button || button.querySelector(".video-ring")) return;
+
+    button.insertAdjacentHTML("beforeend", '<svg class="video-ring" aria-hidden="true" focusable="false" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18.5"/><circle cx="22" cy="22" r="18.5" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>');
+
+    const progress = button.querySelector(".video-ring").lastElementChild;
+    let frameId = 0;
+
+    function draw() {
+      const long = video.duration >= RING_MIN_SECONDS && Number.isFinite(video.duration);
+      button.classList.toggle("has-ring", long);
+      if (long) progress.setAttribute("stroke-dashoffset", (100 - 100 * video.currentTime / video.duration).toFixed(2));
+    }
+
+    function loop() {
+      draw();
+      frameId = video.paused || !video.isConnected ? 0 : requestAnimationFrame(loop);
+    }
+
+    ["loadedmetadata", "durationchange", "seeked", "pause"].forEach(function (type) {
+      video.addEventListener(type, draw);
+    });
+    video.addEventListener("play", function () { if (!frameId) loop(); });
+
+    draw();
   }
 
   function setupCustomVideo(video) {
@@ -1363,6 +1399,28 @@ try {
       callout.appendChild(b);
     });
     track.addEventListener("scroll", function () { update(callout); }, { passive: true });
+    // A carousel the reader hasn't touched starts at its first slide. The case
+    // CSS arrives after the page is drawn; when it lands, Chrome re-snaps the
+    // track and lands on the second slide (17 Dec 2026, Noa Evidence "Explored").
+    // Any scroll of an untouched track while the carousel is off screen is undone.
+    var touched = false;
+    var touch = function (e) {
+      if (e.type === "wheel" && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      var t = e.target;
+      if (t && t.closest && (callout.contains(t) || (callout.nextElementSibling && callout.nextElementSibling.contains(t)))) touched = true;
+    };
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, touch, { passive: true, capture: true });
+    });
+    var home = function () {
+      if (touched || track.scrollLeft < 2) return;
+      var r = callout.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) return;
+      track.scrollTo({ left: 0, behavior: "instant" });
+    };
+    track.addEventListener("scroll", home, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(home).observe(track);
+    home();
     var imgs = track.querySelectorAll("img");
     imgs.forEach(function (img) {
       img.addEventListener("load", function () { update(callout); });

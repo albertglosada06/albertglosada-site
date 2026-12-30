@@ -1,0 +1,256 @@
+/* Labs · albertglosada.com/lab (22 Dec 2026)
+   All content lives in the Notion page "Labs". The gesture is one callout per experiment:
+     default callout = image(s), H2, one paragraph (question in bold, then what was learned), one grey line with date and tools.
+     A video next to the image plays as a silent loop, with the image as its first frame. A paragraph that is only a link is the row's button.
+     Each is a row: text on the left, piece on the right (phones: piece first). Two images share the space, captions on top.
+     The sky (told by where its link goes) is played with in the row itself: js/labs-play.js.
+     grey callout    = the closing: H2, one line, links. js/labs.js draws its pixels and adds the strip under it.
+   Linked from the site HEAD, so the page is never seen without it.
+   :not(#a):not(#b) only adds weight: the site style is full of !important rules on Notion classes. */
+@font-face{font-family:"Geist Pixel";src:url("https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");font-display:swap}
+
+main:is(.page__lab,.page__labs):not(#a):not(#b){
+  max-width:none!important;width:100%!important;padding:0!important;margin:0!important;overflow-x:clip;
+  position:relative;
+  & :is(.notion-header,.notion-heading__anchor,.notion-callout__icon,.notion-callout__content>.notion-semantic-string:empty,.notion-root>.notion-text:empty){display:none!important}
+
+  & .notion-root{display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;--labs-text:336px;--labs-h:clamp(340px,calc((100vw - 48px - var(--labs-text))*.5625),594px);box-sizing:border-box;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:var(--space-8,64px) var(--space-5,24px) 0!important}
+
+  /* hero. Two choices of Albert's that the scale does not have: Geist Pixel for the name (and the closing), and 350 for the line */
+  & h1.notion-heading{margin:0 0 calc(var(--space-8,64px) + var(--space-6,32px))!important;padding:0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important;font-weight:350!important;white-space:pre-line}
+  & h1.notion-heading strong{display:inline-block;margin:0 0 var(--space-4,16px) -5px;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:96px!important;line-height:96px!important;font-weight:400!important;letter-spacing:-.02em!important}
+
+  /* the title's full stop blinks like a terminal cursor (wrapped by js/labs.js) */
+  & .ag-labs-dot{margin-left:.03em;animation:ag-labs-blink 1.2s step-end infinite} /* .03em = the "s." kerning lost with the wrap */
+  @media (prefers-reduced-motion:reduce){& .ag-labs-dot{animation:none}}
+
+  /* experiment */
+  & .notion-callout{position:relative;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:0 0 calc(var(--space-8,64px) + var(--space-6,32px))!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+  /* a row: text on the left, the piece on the right (one image, or two sharing the space) */
+  & .notion-callout__content{display:grid!important;grid-template-columns:var(--labs-text) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);min-height:var(--labs-h);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  & .notion-callout__content>*{grid-column:1;box-sizing:border-box}
+  & :is(.notion-image,.ag-labs-play){grid-area:1/2/-1/-1}
+  & .notion-image:has(+.notion-image){grid-column:2}
+  & .notion-image+.notion-image{grid-column:3}
+  & .notion-image{position:relative;width:auto!important;max-width:none!important;min-width:0;height:var(--labs-h)!important;margin:0!important;padding:0!important;overflow:hidden;border-radius:0!important;background:none!important}
+  & .notion-image img{display:block;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:left top;clip-path:none!important;border:0!important;border-radius:0!important;margin:0!important;outline:0!important;box-shadow:none!important}
+  & .notion-image:nth-child(1 of .notion-image){border-top-left-radius:var(--radius-card,12px)!important;border-bottom-left-radius:var(--radius-card,12px)!important}
+  & .notion-image:nth-last-child(1 of .notion-image){border-top-right-radius:var(--radius-card,12px)!important;border-bottom-right-radius:var(--radius-card,12px)!important}
+  & .notion-image::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);pointer-events:none}
+  & .notion-callout__content:has(.notion-image+.notion-image) .notion-image::after{box-shadow:none}
+  /* a row can bring its own phone picture: a first image with the caption "Phone" in Notion (its alt). Only one of the two shows. */
+  & .notion-callout__content:has(img[alt="Phone"]) .notion-image{grid-area:1/2/-1/-1;border-radius:var(--radius-card,12px)!important}
+  & .notion-callout__content:has(img[alt="Phone"]) .notion-image::after{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+  & .notion-callout__content:has(img[alt="Phone"]) .notion-image img{object-position:center}
+  & .notion-image:has(img[alt="Phone"]){display:none!important}
+  & .notion-image:has(img[alt="Phone"]) figcaption{display:none!important}
+  & .ag-labs-open{cursor:pointer}
+  & .notion-image figcaption,& .notion-image figcaption *{color:var(--on-dark,#fff)!important;font:400 var(--type-caption,13px)/var(--type-caption-lh,20px) "Geist Mono",monospace!important;letter-spacing:0!important;text-align:left!important}
+  & .notion-image figcaption{position:absolute;left:var(--space-5,24px);top:var(--space-5,24px);margin:0!important;padding:0!important}
+
+  & h2.notion-heading{margin:0!important;padding:0 var(--space-6,32px) 0 0!important;font-size:var(--type-title-3,28px)!important;line-height:var(--type-title-3-lh,34px)!important;letter-spacing:var(--type-title-3-ls,-.03em)!important;font-weight:450!important}
+  & .notion-callout .notion-text{text-wrap:pretty;max-width:560px!important;margin:var(--space-2,8px) 0 0!important;padding:0 var(--space-6,32px) 0 0!important;min-height:0!important;font-size:var(--type-body,16px)!important;line-height:var(--type-body-lh,26px)!important;letter-spacing:0!important}
+  & .notion-callout .notion-text strong{font-weight:400!important;color:inherit!important}
+  /* the date line: right under the title it belongs to it, and the text goes on to the button */
+  & .notion-callout .notion-text.color-gray{padding-right:var(--space-5,24px)!important}
+  & .notion-callout h2.notion-heading+.notion-text.color-gray{margin-top:var(--space-1,4px)!important}
+  & .notion-callout h2.notion-heading+.notion-text.color-gray+.notion-text{margin-top:var(--space-3,12px)!important}
+
+  /* the row's button, and the video that fills a piece (both put in place by js/labs.js) */
+  & .notion-callout .notion-text.ag-labs-cta{margin-top:var(--space-5,24px)!important}
+  & .notion-callout .notion-text.ag-labs-cta:has(a+a){display:flex;flex-wrap:wrap;gap:var(--space-2,8px);padding-right:0!important}
+  & .ag-labs-cta a.ag-labs-btn{position:relative;z-index:3;display:inline-flex!important;align-items:center;gap:var(--space-2,8px);box-sizing:border-box;height:40px;padding:0 20px!important;border:0!important;border-radius:var(--radius-btn,8px)!important;font-size:var(--type-ui,16px)!important;line-height:var(--type-ui-lh,24px)!important;font-weight:500!important;text-decoration:none!important;opacity:1!important;transition:background-color .15s ease-out,scale .15s ease-out!important}
+  & .ag-labs-cta a.ag-labs-btn:active{scale:.96} /* size, press and fade of the closing's buttons */
+  & .ag-labs-cta a.ag-labs-btn:not(#ag){background-image:none!important} /* the site draws the underline of text links as a background: on the button it was a hard line at the foot */
+  @media (hover:none){& .ag-labs-cta a.ag-labs-btn{height:44px;padding:0 22px!important}}
+  & .notion-callout:not(.bg-gray-light) .notion-video{display:none!important}
+  & .ag-labs-film{cursor:pointer}
+  & .ag-labs-name{position:absolute;left:var(--space-5,24px);bottom:var(--space-5,24px);color:var(--on-dark-text,rgba(255,255,255,.72));font:400 var(--type-caption,13px)/var(--type-caption-lh,20px) "Geist Mono",monospace;pointer-events:none;transition:opacity .2s var(--ease-out,ease-out);&.is-off{opacity:0}}
+  /* = .ht-vp, the pill by the pointer of the home's cards ("View") */
+  & .ag-labs-view{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:6px 12px;border-radius:var(--radius-full,999px);background:var(--scrim-strong,rgba(0,0,0,.62));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--on-dark,#fff);font-size:14px;line-height:20px;font-weight:400;white-space:nowrap;opacity:0;transition:opacity 150ms ease-out;will-change:transform;&.is-on{opacity:1}}
+  & .ag-labs-film video{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* the sky is used in its own row (js/labs-play.js). Its Notion images are the fallback: they only show if it has
+     not started after 4s. */
+  & .notion-callout:has(a[href*="/#block"]) .notion-image{animation:ag-labs-late 0s 4s both}
+  & .ag-labs-live .notion-image{visibility:hidden!important;animation:none!important}
+  & .ag-labs-play{position:relative;z-index:3;height:var(--labs-h);overflow:hidden;border-radius:var(--radius-card,12px);background:var(--surface-ink,#111);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;animation:ag-labs-in .4s ease both}
+  & .ag-labs-sky{position:absolute;inset:0;display:block;width:100%;height:100%}
+  /* the hour fills the middle; the place and the switch face each other on its axis, top and bottom (Albert) */
+  & .ag-labs-play:has(>.ag-labs-clock){container-type:inline-size}
+  & .ag-labs-clock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;white-space:pre;pointer-events:none}
+  & .ag-labs-place{position:absolute;top:24px;left:0;right:0;font:400 12px/32px "Geist Mono",monospace;text-align:center}
+  & .ag-labs-time{font:400 clamp(104px,19cqw,208px)/1 "Geist Mono",monospace;font-weight:300;letter-spacing:-.06em;margin-right:.06em}
+  & .ag-labs-time i{position:relative;top:-.07em;margin:0 -.1em}
+  & .ag-labs-city{position:absolute;left:50%;bottom:0;display:block;width:max(100%,620px);height:auto;transform:translateX(-50%);pointer-events:none}
+  & .ag-labs-city path{transition:fill .9s,opacity .9s}
+  & .ag-labs-city .hills{fill:#0c1322}
+  & .ag-labs-city .town{fill:#070d18}
+  & .is-day .ag-labs-city .hills{fill:#0a566d}
+  & .is-day .ag-labs-city .town{fill:#074052}
+  & .ag-labs-city .lights{fill:#ffdcae;opacity:.55}
+  & .is-day .ag-labs-city .lights{opacity:0}
+  & .ag-labs-clock i{font-style:normal;animation:ag-labs-colon 1s linear infinite}
+  & .ag-labs-switch{position:absolute;left:calc(50% - 30px);bottom:24px;box-sizing:border-box;width:60px;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2);color:rgba(255,255,255,.65);cursor:pointer}
+  & .ag-labs-switch::after{content:"";position:absolute;inset:-6px}
+  & .ag-labs-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  & .ag-labs-switch :is(b,span){position:absolute;left:2px;top:2px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:color .3s}
+  & .ag-labs-switch span+span{left:30px}
+  & .ag-labs-switch b{border-radius:6px;background:rgba(255,255,255,.2);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3);transform:translateX(28px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  & .is-day .ag-labs-switch b{transform:none}
+  & :is(.is-day .ag-labs-switch b+span,.ag-labs-play:not(.is-day) .ag-labs-switch span+span){color:#fff}
+  @media (prefers-reduced-motion:reduce){& .ag-labs-play,& .ag-labs-play *{animation:none!important;transition:none!important}}
+
+  /* closing */
+  & .notion-callout.bg-gray-light{width:100vw!important;margin:var(--space-8,64px) calc(50% - 50vw) 0!important;padding:0!important;height:760px;overflow:hidden;background:var(--surface-ink,#111)!important;color:var(--on-dark,#fff)}
+  & .bg-gray-light .notion-callout__content{position:relative;z-index:1;height:100%;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:56px!important;pointer-events:none} /* 56 = the strip */
+  & .bg-gray-light h2.notion-heading{padding:0!important;font-family:"Geist Pixel","Geist Mono",monospace!important;font-size:72px!important;line-height:76px!important;font-weight:400!important;letter-spacing:-.02em!important;white-space:pre-line;text-align:inherit!important}
+  /* the site's rhythm for closings: 32px seen, from the headline's last baseline to the line and from the line to the buttons (js/closings.js) */
+  & .bg-gray-light .notion-text{max-width:none!important;margin:var(--space-3,12px) 0 0!important;padding:0!important;font-size:var(--type-lead,18px)!important;line-height:var(--type-lead-lh,28px)!important;color:var(--on-dark-text,rgba(255,255,255,.72))!important;text-align:inherit!important}
+  /* its two links are the site's shared buttons (js/closings.js adds .ag-cl-p); without that script they stay plain links */
+  & .bg-gray-light .notion-text.ag-cl-p{margin:0!important}
+  & .bg-gray-light .notion-text:not(.ag-cl-p) a{pointer-events:auto;color:inherit!important}
+  & .bg-gray-light .ag-cl-p :is(a,button){pointer-events:auto}
+  & .ag-labs-px{position:absolute;inset:0;width:100%;height:100%}
+  /* the site's own footer strip (js/footer-lego.js), laid over the pixels instead of on a band of its own */
+  & .site-footer{position:absolute!important;left:0;right:0;bottom:0;margin:0!important;pointer-events:none;&::after{display:none!important}& :is(button,.site-footer__heart){pointer-events:auto}}
+
+  /* tablets: the text column would be too narrow next to the piece, so the piece goes on top, whole, as on phones */
+  @media (min-width:769px) and (max-width:1024px){
+    & .notion-root{--labs-h:calc((100vw - 48px)*.5625)}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;min-height:0}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content>*{grid-column:1/-1}
+    & .notion-callout:not(.bg-gray-light) .notion-callout__content :is(.notion-image,.ag-labs-play){grid-area:1/1/2/-1!important}
+    & .notion-callout:not(.bg-gray-light) h2.notion-heading{padding-top:var(--space-5,24px)!important}
+    & .notion-callout:not(.bg-gray-light) .notion-text{padding-right:0!important}
+  }
+
+  @media (max-width:768px){
+    & .notion-callout:not(.bg-gray-light){padding-bottom:calc(var(--space-8,64px) + var(--space-4,16px))!important}
+    & .notion-root{--labs-h:clamp(300px,58vw,440px);padding-top:var(--space-7,48px)!important}
+    & .notion-callout:not(.bg-gray-light){border:0!important}
+    & .notion-callout__content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;min-height:0}
+    & .notion-callout__content>*{grid-column:1/-1}
+    & :is(.notion-image,.ag-labs-play){grid-area:1/1/2/-1}
+    & .notion-image:has(+.notion-image){grid-column:1}
+    & .notion-image+.notion-image{grid-column:2}
+    & .notion-callout__content:not(:has(.notion-image+.notion-image)) .notion-image img{height:145%!important}
+    & .notion-callout__content:has(img[alt="Phone"]) .notion-image{grid-area:1/1/2/-1}
+    & .notion-callout__content:has(img[alt="Phone"]) .notion-image:has(img[alt="Phone"]){display:block!important}
+    & .notion-callout__content:has(img[alt="Phone"]) .notion-image:not(:has(img[alt="Phone"])){display:none!important}
+    & h1.notion-heading{margin-bottom:var(--space-8,64px)!important;font-size:var(--type-title-row,24px)!important;line-height:var(--type-title-row-lh,30px)!important;letter-spacing:var(--type-title-row-ls,-.02em)!important;white-space:normal;text-wrap:balance}
+    & h1.notion-heading strong{display:table;margin:0 0 var(--space-2,8px) -4px;font-size:72px!important;line-height:72px!important}
+    & .notion-image figcaption{left:var(--space-4,16px);top:var(--space-4,16px)}
+    & h2.notion-heading{padding:var(--space-5,24px) 0 0!important}
+    & .notion-callout .notion-text{padding:0!important}
+    & .ag-labs-switch{bottom:14px}
+    & .ag-labs-place{top:14px}
+    & .ag-labs-name{left:var(--space-4,16px);bottom:var(--space-4,16px)}
+    & .notion-callout.bg-gray-light{height:640px;margin-top:var(--space-6,32px)!important}
+    & .bg-gray-light .notion-callout__content{align-items:flex-start;text-align:left;padding:0 var(--space-5,24px) calc(var(--space-8,64px) + var(--space-5,24px))!important}
+    & .bg-gray-light h2.notion-heading{font-size:clamp(36px,11.2vw,44px)!important;line-height:1.05!important}
+    & .bg-gray-light .notion-text:not(.ag-cl-p){margin-top:var(--space-4,16px)!important}
+  }
+}
+@keyframes ag-labs-blink{0%{opacity:1}60%{opacity:0}}
+@keyframes ag-labs-colon{0%,45%{opacity:1}55%,90%{opacity:.25}100%{opacity:1}}
+@keyframes ag-labs-late{from{visibility:hidden}to{visibility:visible}}
+@keyframes ag-labs-in{from{opacity:0}}
+
+/* The Lab is black (Albert, 25 Dec 2026): entering it is another state. The room is dark, and every project sits in its own
+   card, with its own background and a thin edge. Never count on a piece blending with the room.
+   Covers the page, the navbar and phone menu while on /lab, and the resume modal when it opens over it. */
+html:root:has(main:is(.page__lab,.page__labs)){
+  background:var(--surface-ink,#111)!important;
+
+  & body{background:var(--surface-ink,#111)!important}
+
+  /* page */
+  & main:is(.page__lab,.page__labs):not(#a):not(#b):not(#c){
+    background:none!important;
+    & h1.notion-heading{color:var(--on-dark-muted,rgba(255,255,255,.55))!important}
+    & h1.notion-heading strong,& h2.notion-heading{color:var(--on-dark,#fff)!important}
+    & .notion-callout:not(.bg-gray-light) .notion-text:not(.ag-labs-cta){color:var(--on-dark-text,rgba(255,255,255,.72))!important}
+    & .notion-callout:not(.bg-gray-light) .notion-text.color-gray{color:var(--on-dark-muted,rgba(255,255,255,.55))!important}
+    /* the card's edge, over whatever the piece paints */
+    & .notion-callout:not(.bg-gray-light) :is(.notion-image,.ag-labs-play,.ag-labs-film)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line-on-dark,rgba(255,255,255,.16))!important;pointer-events:none}
+    & .ag-labs-cta a.ag-labs-btn:focus-visible{outline-color:var(--on-dark,#fff)!important}
+  }
+
+  /* Panot's picture draws itself: the lines first, the stone after, as on its own site and on the home (js/labs.js) */
+  & main:is(.page__lab,.page__labs):not(#a):not(#b):not(#c){
+    & .notion-image img{clip-path:none!important}
+    & .ag-labs-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted,#6b6b6b);opacity:0;pointer-events:none}
+    & .is-drawing path{stroke-dasharray:1 2;animation:ag-labs-draw 1.3s var(--ease-in-out,ease-in-out) both}
+    & .is-drawing .ag-labs-lines{animation:ag-labs-lines .9s var(--ease-in-out,ease-in-out) 2.8s both}
+    & .is-drawing img{animation:ag-labs-stone 1s var(--ease-in-out,ease-in-out) 2.4s both,ag-labs-gone .5s ease-in-out 7.5s forwards} /* it fades before the next turn */
+    /* phones: the piece keeps the picture's own shape (684 x 600), so no tile is cut near the edge */
+    @media (max-width:500px){& .notion-root{--labs-h:calc((100vw - 48px)*.8772)}}
+    /* small tablets: the wide picture, whole; the tall one lost its first and last rows */
+    @media (min-width:501px) and (max-width:768px){
+      & .notion-root{--labs-h:calc((100vw - 48px)*.5625)}
+      & .notion-callout__content:has(img[alt="Phone"]) .notion-image:has(img[alt="Phone"]){display:none!important}
+      & .notion-callout__content:has(img[alt="Phone"]) .notion-image:not(:has(img[alt="Phone"])){display:block!important}
+    }
+  }
+
+  /* navbar */
+  & .super-navbar{--navbar-background-color:var(--surface-ink,#111);--navbar-text-color:var(--on-dark,#fff);--portfolio-nav-hover-bg:rgba(255,255,255,.12);--focus-color:var(--on-dark,#fff);background:var(--surface-ink,#111)!important;color:var(--on-dark,#fff)!important}
+  & .super-navbar :is(.super-navbar__logo,.super-navbar__logo-text,.super-navbar__item,.super-navbar__button){color:var(--on-dark,#fff)}
+  & .super-navbar .super-navbar__logo-text::before{filter:invert(1)}
+  & .super-navbar :is(a,button,.super-navbar__button):focus-visible{outline-color:var(--on-dark,#fff)!important}
+
+  /* phone and tablet menu */
+  @media (max-width:768px){
+    & .super-navbar .super-navbar__menu.super-navbar__menu{background:var(--surface-ink,#111)!important;box-shadow:0 -12px 0 var(--surface-ink,#111)!important}
+    & .super-navbar .super-navbar__menu::before{background:var(--surface-ink,#111)}
+    & .super-navbar .super-navbar__menu .super-navigation-menu__item{background:transparent!important}
+    & .super-navbar .super-navbar__menu .super-navigation-menu__item-title{color:var(--on-dark,#fff)!important}
+    & .ag-mc-row{border-top-color:var(--line-on-dark,rgba(255,255,255,.16))}
+    & .ag-mc-k{color:var(--on-dark-muted,rgba(255,255,255,.55))}
+    & body .ag-mc-box :is(a.ag-mc-v,a.ag-mc-v.ag-mc-mail[href],.ag-mc-copy):not(#a){color:var(--on-dark,#fff)!important}
+    & .ag-mc-copy:active{background:rgba(255,255,255,.12)}
+    & .ag-mc-box{--focus-color:var(--on-dark,#fff)}
+  }
+  /* the sheet unfolds over the page with its own animation: the panel itself stays clear, as in site-menu.css */
+  @media (max-width:768px) and (prefers-reduced-motion:no-preference){
+    & .super-navbar .super-navbar__menu.super-navbar__menu{background:transparent!important;box-shadow:none!important}
+  }
+
+  /* resume modal: the light veil turns muddy over black. Phones show the resume as a full white page, so nothing changes there */
+  @media (min-width:601px){
+    & .agr .agr-bg{background:rgba(17,17,17,.62);box-shadow:inset 0 0 40px 28px rgba(17,17,17,.9)}
+    & .agr .ag-rv-seg{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);--focus-color:var(--on-dark,#fff)}
+    & .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c){color:var(--on-dark-text,rgba(255,255,255,.72))}
+    @media (hover:hover){& .agr .ag-rv-seg button[aria-selected="false"]:not(#a):not(#b):not(#c):hover{color:var(--on-dark,#fff)}}
+    & .agr :is(.ag-rv-a,.agr-x):not(#a):not(#b):not(#c):focus-visible{outline-color:var(--on-dark,#fff)!important}
+    /* the toolbar's ground is the room's black, not the white of the other pages, and it is there from the start: the paper goes
+       under a dark edge. Fading in once the paper was already under it, it went through grey (Albert, 27 Dec). Only its line waits */
+    & .agr .ag-rv-row:not(#a)::before{opacity:1;background:var(--surface-ink,#111);box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax transparent;transition:box-shadow .2s var(--ease-out,ease-out)}
+    & .agr .ag-rv-row.ag-rv-stuck:not(#a)::before{box-shadow:0 0 0 100vmax var(--surface-ink,#111),0 1px 0 100vmax var(--line-on-dark,rgba(255,255,255,.16))}
+    & .agr .ag-rv-md:not(#a):not(#b):not(#c){box-shadow:0 0 0 1px var(--line-on-dark,rgba(255,255,255,.16))}
+  }
+}
+/* The way in (Albert, 27 Dec: the jump from a white page to the black room was abrupt, and his loader did not show).
+   1. On the page left behind, the lights go down while the Lab loads: html.ag-lab-leave, set by js/labs.js on the click.
+   2. The Lab starts black with the site's loader, the mark, and its header and content fade in once html.ag-lab-in is set (js/labs.js),
+      or after 4s without the script. */
+/* one black sheet over everything, header, open menu and its X included: fading each part on its own, the header went dark first
+   and showed two tones (Albert, 27 Dec) */
+html:root.ag-lab-leave::after{content:"";position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;margin:0;background:var(--surface-ink,#111);animation:ag-labs-stone .3s var(--ease-in-out,cubic-bezier(.65,0,.35,1)) both}
+/* black from the first paint: the address is in the head, the page itself is read a moment later */
+html:root:has(head link[rel="canonical"]:is([href$="/lab"],[href$="/labs"])):not(#a){&,& body{background:var(--surface-ink,#111)!important}}
+html:root:has(main:is(.page__lab,.page__labs)):not(#a){
+  &:not(.ag-lab-fade,.ag-lab-in) :is(body,.super-navbar){transition:none!important}
+  &:not(.ag-lab-in) :is(article.notion-root,.super-navbar){opacity:0;animation:ag-labs-stone .5s 4s forwards}
+  &::after{content:"";position:fixed;z-index:60;left:50%;top:50%;--agl-size:clamp(32px,3vw,44px);width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size)/-2) 0 0 calc(var(--agl-size)/-2);background:var(--agl-wave) center/contain no-repeat;filter:invert(1);pointer-events:none;animation:ag-labs-stone .2s var(--ease-out,ease-out) backwards,ag-labs-gone .2s 4s forwards}
+  &.ag-lab-in::after{animation:ag-labs-gone .2s var(--ease-out,ease-out) forwards}
+}
+@media (prefers-reduced-motion:no-preference){
+  html:root.ag-lab-in:has(main:is(.page__lab,.page__labs)):not(#a) :is(article.notion-root,.super-navbar){transition:opacity .5s var(--ease-out,ease-out),background-color .5s var(--ease-in-out,cubic-bezier(.65,0,.35,1))}
+  html:root.ag-lab-fade:has(main:is(.page__lab,.page__labs)),html:root.ag-lab-fade:has(main:is(.page__lab,.page__labs)) :is(body,.super-navbar){transition:background-color .5s var(--ease-in-out,cubic-bezier(.65,0,.35,1))}
+}
+@keyframes ag-labs-draw{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
+@keyframes ag-labs-lines{from{opacity:1}to{opacity:0}}
+@keyframes ag-labs-stone{from{opacity:0}to{opacity:1}}
+@keyframes ag-labs-gone{to{opacity:0}}

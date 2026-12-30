@@ -1,6 +1,21 @@
 /* Site components · rules that target only classes our own scripts add (footer, dark lead-in, carousel buttons).
    Moved out of the Super site style slot on 3 Dec 2026. Loaded by a <link> in the Super site head.
    Rules that touch Super or Notion classes stay inline in Super (see css/site-inline.css). */
+/* DESIGN TOKENS (16 Dec 2026) · step 3 of the design system plan. One ink for text, dark buttons and dark floating UI
+   (was #000, #0f0f0f and #171717 side by side). Always read with a fallback, var(--ink,#111), so a page that misses this
+   file still renders the same. More tokens (greys, radii, curves) join this block as they get unified. */
+/* Surfaces and shadows (17 Dec 2026): --surface page/cards, --surface-subtle bands and case panels, --surface-sunken light buttons and empty media,
+   --surface-ink dark bands, --glass navbar, --chip-light chips on media, --scrim / --scrim-strong controls on media.
+   Shadows by height: --shadow-rest cards on the page, --shadow-float floating controls (index pill, Next project, compare knob; -drop = filter form),
+   --shadow-sheet sheets over the page (open index, action trays), --shadow-paper the resume sheet and its thumbnail family (kept on purpose). Lego keeps its own light. */
+:root{--ink:#111;--ink-hover:#272727;--text:#4a4a4a;--muted:#6b6b6b;--soft:#8c8c8c;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.12);--line-soft:rgba(0,0,0,.06);--line-on-dark:rgba(255,255,255,.16);--radius-sm:4px;--radius-btn:8px;--radius-card:12px;--radius-tray:16px;--radius-full:999px;--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,1,.45);--ease-in-out:cubic-bezier(.65,0,.35,1);--type-display:64px;--type-display-lh:68px;--type-display-ls:-.04em;--type-title-1:48px;--type-title-1-lh:52px;--type-title-1-ls:-.04em;--type-title-2:44px;--type-title-2-lh:50px;--type-title-2-ls:-.03em;--type-card:40px;--type-card-lh:44px;--type-card-ls:-.05em;--type-title-3:28px;--type-title-3-lh:34px;--type-title-3-ls:-.03em;--type-title-row:24px;--type-title-row-lh:30px;--type-title-row-ls:-.02em;--type-title-4:20px;--type-title-4-lh:28px;--type-title-4-ls:-.02em;--type-lead:18px;--type-lead-lh:28px;--type-body:16px;--type-body-lh:26px;--type-ui:16px;--type-ui-lh:24px;--type-small:14px;--type-small-lh:22px;--type-label:14px;--type-label-lh:20px;--type-caption:13px;--type-caption-lh:20px;--focus-width:2px;--focus-offset:2px;--focus-color:var(--ink,#111);--on-dark:#fff;--on-dark-text:rgba(255,255,255,.72);--on-dark-muted:rgba(255,255,255,.55);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--surface:#fff;--surface-subtle:#f5f5f3;--surface-sunken:#f0f0f0;--surface-ink:var(--ink,#111);--glass:rgba(255,255,255,.8);--chip-light:rgba(255,255,255,.88);--scrim:rgba(0,0,0,.4);--scrim-strong:rgba(0,0,0,.62);--shadow-rest:0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04);--shadow-float:0 1px 2px rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.16);--shadow-float-drop:drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16));--shadow-sheet:0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04),0 4px 8px -2px rgba(0,0,0,.05),0 12px 24px -6px rgba(0,0,0,.08),0 32px 64px -16px rgba(0,0,0,.16);--shadow-paper:inset 0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.07),0 24px 48px -20px rgba(0,0,0,.14)}
+/* Type scale (17 Dec 2026), desktop sizes; phones keep their own steps. Weights: 450 display and titles (>=28px), 500 title-4, ui, label, caption; 400 text. */
+/* Radii (16 Dec 2026): 4 small tags, 8 buttons and tooltips, 12 cards, media, sheets and fields, 16 a tray holding 8px buttons with 8px padding (concentric), 999 pills, dots and round arrows.
+   Intentional exceptions: the resume sheet (2px, paper), its mini thumbnail (4px), the Lego pieces (3 and 6px). */
+/* Lines (16 Dec 2026): --line for dividers, table frames and image edges; --line-strong for the border of white buttons and controls;
+   --line-soft for the hairline ring of floating surfaces (resume sheet, action tray). Transparent, so they adapt to ivory and grey bands. */
+/* --text: paragraph text. --muted: secondary (dates, captions, metadata); passes 4.5:1 on white and on the #f5f5f5 case bands.
+   --soft: large text only (second tone of two-tone headlines), 3.4:1. */
 .site-footer {
   position: relative !important;
 
@@ -20,9 +35,9 @@
   align-items: center;
 
   font-family: var(--font-reading) !important;
-  font-size: 15px;
+  font-size: var(--type-label, 14px);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--type-label-lh, 20px);
 
   color: #77736B;
 }
@@ -287,8 +302,8 @@
   transform:translateY(-50%);
   z-index:2;
   width:44px;height:44px;
-  border-radius:999px;
-  border:1px solid #D3D6D7;
+  border-radius:var(--radius-full,999px);
+  border:1px solid var(--line-strong,rgba(0,0,0,.12));
   background:#fff;
   box-shadow:0 2px 6px -2px rgba(13,26,28,.08), 0 8px 24px -6px rgba(13,26,28,.12);
   display:flex;align-items:center;justify-content:center;
@@ -306,10 +321,10 @@
   .portfolio-carousel-btn{display:none;}
 }
 
-.portfolio-carousel-btn{background:rgba(1,1,1,.4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;border:0;box-shadow:none;transition:background-color 100ms ease, opacity .2s ease, transform 100ms ease;}
+.portfolio-carousel-btn{background:var(--scrim,rgba(0,0,0,.4));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;border:0;box-shadow:none;transition:background-color 100ms ease, opacity .2s ease, transform 100ms ease;}
 @media (hover:hover){.portfolio-carousel-btn:hover{background:rgba(1,1,1,.55);}}
-.portfolio-carousel-btn:active{transform:translateY(-50%) scale(.94);}
-.portfolio-carousel-btn:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+.portfolio-carousel-btn:active{transform:translateY(-50%) scale(.96);}
+.portfolio-carousel-btn:focus-visible{outline:var(--focus-width,2px) solid var(--on-dark,#fff);outline-offset:var(--focus-offset,2px);}
 .portfolio-carousel-btn--prev{left:calc((var(--pc-peek) - 44px) / 2 + 4px);}
 .portfolio-carousel-btn--next{right:calc((var(--pc-peek) - 44px) / 2 + 4px);}
 
@@ -334,3 +349,103 @@ font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+x
 }
 .site-footer__heart-base:not(:has(svg)){width:18px;height:18px;}
 .site-footer__floating-heart:not(:has(svg)){width:10px;height:10px;}
+
+/* Case closing headline = home closing size (Albert 19 Dec 2026): 64/68 450 -0.04em, phones 40/42 (was 44/50 -0.03em, phones 32/38,
+   from the case section-title rule). Only cases (.parent-page__work); the ids in :not() out-rank case-system and the case page styles. */
+:root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b),
+:root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b) * {
+  font-size: var(--type-display, 64px) !important;
+  line-height: var(--type-display-lh, 68px) !important;
+  letter-spacing: var(--type-display-ls, -.04em) !important;
+  font-weight: 450 !important;
+}
+@media (max-width: 768px) {
+  :root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b),
+  :root .super-content.parent-page__work .notion-root h1.notion-heading.portfolio-dark-copy:not(#ag-dc-a):not(#ag-dc-b) * {
+    font-size: 40px !important;
+    line-height: 42px !important;
+  }
+}
+
+/* Case dark closing uses the 700px case column even where the page's text column is narrower
+   (Make your Offer, Design Ops: 508px), so the 64px headline sits on 2 lines like the other cases (Albert 19 Dec 2026).
+   On a 700px column the margins compute to 0. Desktop only. */
+@media (min-width: 769px) {
+  :root .super-content.parent-page__work .notion-root > .portfolio-dark-copy:not(#ag-dc-a) {
+    margin-left: min(0px, calc((100% - 700px) / 2)) !important;
+    margin-right: min(0px, calc((100% - 700px) / 2)) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* Case dark closing "Let's chat!": the same light 44px button as the home and About closings on every case
+   (Make your Offer and Design Ops showed Notion's highlight boxes around it). Colour, light and rim come from site-buttons. */
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background:has(> a.notion-link):not(#ag-dc-a) {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background > a.notion-link:not(#ag-dc-a) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 0 22px !important;
+  border-radius: var(--radius-btn, 8px) !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  vertical-align: top !important;
+  opacity: 1 !important; /* the theme dims notion links to .7 */
+}
+:root .super-content.parent-page__work .notion-root .portfolio-dark-copy .highlighted-background > a.notion-link:not(#ag-dc-a) * {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  text-decoration: none !important;
+}
+
+/* Case closing headline -> button: 32px optical from the headline baseline to the button top, like home and About
+   (was ~41 on desktop with the site-inline 20px margin; phones already read ~32 with 16px). */
+@media (min-width: 769px) {
+  :root .super-content.parent-page__work .notion-root .portfolio-dark-copy.notion-text:has(.highlighted-background .notion-link):not(#ag-dc-a) {
+    margin-top: 11px !important;
+  }
+}
+
+/* Case videos: progress ring inside the play/pause button (js/site-body.js, videos of 30s or more).
+   Touch screens only: with a mouse the timer shows on hover. 2px ring, 2.5px from the edge; the icon keeps its size
+   (Albert, 27 Dec 2026). Only while it plays: paused, the timer says it. Butt caps: round ones would show a dot at zero. */
+.portfolio-video-frame .video-ring {
+  display: none;
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .portfolio-video-frame .has-ring .video-ring {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 44px;
+    height: 44px;
+    fill: none;
+    stroke: var(--on-dark, #fff);
+    stroke-width: 2;
+    transform: rotate(-90deg);
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+  .portfolio-video-frame .has-ring.is-paused .video-ring {
+    opacity: 0;
+  }
+  .portfolio-video-frame .video-ring circle:first-child {
+    stroke-opacity: .3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-video-frame .has-ring .video-ring {
+    transition: none;
+  }
+}

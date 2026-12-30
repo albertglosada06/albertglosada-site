@@ -22,6 +22,17 @@
     document.head.appendChild(s);
   }
 
+  function flat(e) {
+    /* where e sits in the layout, without the transforms of the scroll reveals (transform or translate, 6-8px) or the hover shrink:
+       measuring mid-animation gave a gap a few px off and the page moved seconds later (22 Dec 2026) */
+    var r = e.getBoundingClientRect(), h = r.height, y = (r.top + r.bottom) / 2, p = e, c, m;
+    for (; p && p !== document.documentElement; p = p.parentElement) {
+      c = getComputedStyle(p); m = c.transform; y -= parseFloat(c.translate.split(" ")[1]) || 0; /* the closing lines move with "translate" */
+      if (m && m !== "none") { m = new DOMMatrixReadOnly(m); y -= m.m42; if (p === e && m.m22 !== 1) h = e.offsetHeight; }
+    }
+    return { top: y - h / 2, bottom: y + h / 2 };
+  }
+
   function fit() {
     var s = document.querySelector("main.page__index .ht-snips");
     if (!s) return false;
@@ -32,7 +43,7 @@
     var nav = document.querySelector(".super-navbar");
     var col = gal.getBoundingClientRect(), colW = col.width;
     if (!colW) return false;
-    var cr = card.getBoundingClientRect(), kr = ctl.getBoundingClientRect();
+    var cr = flat(card), kr = flat(ctl);
     var navH = nav ? nav.getBoundingClientRect().height : 52;
     var head = rh.getBoundingClientRect().height + (parseFloat(getComputedStyle(rh).marginBottom) || 0) + 2;
     var below = Math.max(0, kr.bottom - cr.bottom);

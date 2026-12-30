@@ -1,9 +1,14 @@
 /* Footer Lego · albertglosada.com (live for everyone since 15 Dec 2026)
-   1. Every page with the dark closing ends with a strip: "Made with ♥ by Albert" on the left, "© <year>" on the right,
-      spanning the navbar's content on wider screens. The year comes from the visitor's clock, so it never needs updating.
+   1. Every page with the dark closing, and the Lab, ends with a strip: "© <year> <name> · Made with ♥" on the left, "Back to top ↑" on
+      the right (since 18 Dec 2026; phones: on its own line), spanning the navbar's content on wider screens. The year comes
+      from the visitor's clock and the name from the navbar, so neither is typed here.
    2. About gets a baseplate: the whole dark band is studs (from 740px) with a smooth tile under the copy, and loose bricks
       on the board below the buttons (8 pieces, 10 from 1200px, 12 from 1600px; phones 6), in small random groups.
       Press a brick, drag it, release: it lands on the nearest free studs, stacking up to 4 high.
+   3. On that board, "Play in 3D" (23 Dec 2026): a button at the right that opens bricks.albertglosada.com, as big as
+      the closing's other buttons (phones: a brick and "3D" only, so it does not compete with them).
+      No brick starts on it or can be dropped on it. Where it fits beside the tile it stands at the top right of the
+      band, in the fade where no brick can go, so the whole board is free (Albert 27 Dec 2026).
    Styles in css/footer-lego.css; the script adds their <link> itself, so the site loads only one line. */
 (function () {
   "use strict";
@@ -45,18 +50,64 @@
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  /* ---------- back to top (live for everyone since 18 Dec 2026, Albert's pick C) ----------
+     Strip reads "© <year> <name> · Made with ♥" on the left and "Back to top ↑" on the right (phones: on its own
+     line under it). ?btt=0 turns it off in the tab for comparison (sessionStorage agBttOff), ?btt=1 back on. */
+  var BTT = (function () {
+    try {
+      var m = location.search.match(/[?&]btt=([^&#]*)/);
+      if (m) { if (m[1] === "0") sessionStorage.setItem("agBttOff", "1"); else sessionStorage.removeItem("agBttOff"); }
+      return sessionStorage.getItem("agBttOff") ? "" : "c";
+    } catch (e) { return "c"; }
+  })();
+  var UP = '<svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M440.39-662.82v477.34q0 16.89 11.33 28.53Q463.04-145.3 480-145.3t28.28-11.65q11.33-11.64 11.33-28.53v-477.34l210.61 210.6q11.82 11.83 28.16 12.16 16.34.32 28.31-11.55 12.05-11.87 11.77-28.29-.29-16.42-12.11-28.45l-278-278q-6.23-6.08-13.5-9.23-7.28-3.16-14.91-3.16-7.64 0-14.87 3.16-7.23 3.15-13.42 9.23l-278 278.57q-12.39 12.67-12.39 28.49 0 15.81 12.52 27.64 11.87 11.82 27.74 11.82t27.7-11.82l211.17-211.17Z"/></svg>';
+  function toTop() {
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+    // keyboard and screen reader users continue from the top of the page, not from the footer
+    var first = document.querySelector(".super-navbar a[href], .super-navbar button");
+    if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function backToTop(f, y) {
+    if (!BTT) return;
+    document.documentElement.classList.add("ag-btt", "ag-btt-" + BTT);
+    var b = f.querySelector(".ag-btt-btn");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "ag-btt-btn";
+      b.setAttribute("aria-label", "Back to top");
+      b.innerHTML = '<span class="ag-btt-label">Back to top</span>' + UP;
+      b.addEventListener("click", toTop);
+      f.appendChild(b);
+    }
+    // c: "© <year> <name> · Made with ♥" on the left (copyright goes with the name, Albert 12-18),
+    // the link on the right. The name is the navbar's, so it is never typed in code.
+    var c = f.querySelector(".site-footer__content");
+    if (c) {
+      if (c.firstChild !== y) c.insertBefore(y, c.firstChild);
+      var nm = document.querySelector(".super-navbar__logo"), n = nm && nm.textContent.replace(/\s+/g, " ").trim();
+      var t = "© " + new Date().getFullYear() + (n ? " " + n : "");
+      if (y.textContent !== t) y.textContent = t;
+      [].forEach.call(c.children, function (el) { if (/^by\s/i.test(el.textContent.trim()) && !el.classList.contains("ag-by-off")) el.classList.add("ag-by-off"); });
+    }
+  }
+
   /* ---------- strip ---------- */
+  // the dark closing the strip belongs to; the Lab has its own (pixels)
+  var DARK = ".portfolio-dark-backdrop,main:is(.page__lab,.page__labs) .bg-gray-light";
   function strip() {
     var f = document.querySelector(".super-content .site-footer");
-    if (!f || !document.querySelector(".portfolio-dark-backdrop")) return null;
+    if (!f || !document.querySelector(DARK)) return null;
     if (!f.classList.contains("ag-strip")) f.classList.add("ag-strip");
     var y = f.querySelector(".ag-year");
     if (!y) { y = document.createElement("span"); y.className = "ag-year"; f.appendChild(y); }
     var t = "© " + new Date().getFullYear();
-    if (y.textContent !== t) y.textContent = t;
+    if (BTT !== "c" && y.textContent !== t) y.textContent = t;
+    backToTop(f, y);
     // phones: line the strip up with the closing's text (Albert 12-11: it sat further in).
     // Reference = where the headline's text starts inside the dark band; the right edge mirrors it.
-    var bd = document.querySelector(".portfolio-dark-backdrop"), pad = "";
+    var bd = document.querySelector(DARK), pad = "";
     if (bd && matchMedia("(max-width:768px)").matches && !wallWanted()) {
       var top = bd.getBoundingClientRect().top, F = f.getBoundingClientRect(), rg = document.createRange(), x = 0;
       [].some.call(document.querySelectorAll(".super-content h1, .super-content h2, .super-content h3"), function (h) {
@@ -111,9 +162,17 @@
   function onTile(b, c, r) {
     return !!tile && c < tile.c1 && c + b.w > tile.c0 && r - b.h + 1 <= tile.r1 && r >= tile.r0;
   }
+  // "Play in 3D" stands at the page margin (24px from the right edge at every width), two rows high and one row above
+  // the strip. c and end = the studs under it (set in build), w = its width in px; "air" = studs to keep around it
+  var PLAY = { gap: 24, w: 148, c: 0, end: 0, h: 2, r: 3, up: false };
+  // a 2 x 2 brick seen from the corner
+  var BRICK = '<svg width="24" height="24" aria-hidden="true" viewBox="-1.85 -1.6 3.7 3.7" fill="currentColor"><path d="M0.00 -1.20L1.73 -0.20L0.00 0.80L-1.73 -0.20Z" opacity=".95"/><path d="M-1.73 -0.20L0.00 0.80L0.00 2.00L-1.73 1.00Z" opacity=".62"/><path d="M1.73 -0.20L0.00 0.80L0.00 2.00L1.73 1.00Z" opacity=".38"/><path d="M-0.36 -0.7v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="-0.96" rx="0.36" ry="0.21" fill="#fff"/><path d="M0.51 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-1.23 -0.2v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="-0.87" cy="-0.46" rx="0.36" ry="0.21" fill="#fff"/><path d="M-0.36 0.3v-0.26h0.72v0.26a0.36 0.21 0 0 1 -0.72 0z" fill="#8d8d8d"/><ellipse cx="0" cy="0.04" rx="0.36" ry="0.21" fill="#fff"/></svg>';
+  function onPlay(c, r, w, h, air) {
+    return !PLAY.up && c < PLAY.end + air && c + w > PLAY.c - air && r - h < PLAY.r + air && r > PLAY.r - PLAY.h - air;
+  }
   function okAt(b, c, r) {
     var z = levelAt(b, c, r);
-    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= (wallTop || maxr) && c >= 0 && c + b.w <= cols && z <= MAXZ && !onTile(b, c, r) };
+    return { c: c, r: r, z: z, ok: r - b.h + 1 >= 1 && r <= (wallTop || maxr) && c >= 0 && c + b.w <= cols && z <= MAXZ && !onTile(b, c, r) && !onPlay(c, r, b.w, b.h, 0) };
   }
   /* A brick lands where it is projected; if that spot is not allowed it takes the nearest allowed one. */
   function target(b, x, y) {
@@ -182,10 +241,10 @@
       raw.forEach(function (p, i) { groups[i % k].push(p); });
       if (groups.every(function (gr) { return gr.every(function (p, i) { return gr.indexOf(gr.filter(function (q) { return q.col === p.col; })[0]) === i; }); })) break;
     }
-    var occ = {}, out = [], top = Math.min(maxr, narrow ? 7 : 6), slot = (cols - 2) / k, reach = narrow ? 4 : 7;
+    var occ = {}, out = [], top = Math.min(maxr, narrow ? 8 : 6), slot = (cols - 2) / k, reach = narrow ? 5 : 7;
     function fits(c, r, w, h) {
       // bottom row stays free on load so bricks never sit on the strip (Albert 12-11); people can still drop them there
-      if (r - h + 1 < 2 || r > top || c < 1 || c + w > cols - 1) return false;
+      if (r - h + 1 < 2 || r > top || c < 1 || c + w > cols - 1 || onPlay(c, r, w, h, 1)) return false;
       for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) if (occ[(c + i) + "," + (r - j)]) return false;
       return true;
     }
@@ -214,9 +273,25 @@
     return out;
   }
 
-  function buildBricks() {
+  function measureBoard() {
     var W = board.clientWidth; H = board.clientHeight; cols = Math.floor(W / U); rows = Math.round(H / U); maxr = rows - 2;
-    var key = cols + "x" + rows;
+    PLAY.w = matchMedia("(max-width:739px)").matches ? 68 : 148;
+    PLAY.c = Math.floor((W - PLAY.gap - PLAY.w) / U); PLAY.end = Math.ceil((W - PLAY.gap) / U);
+  }
+  // Runs after wall(): up in the band when there is a stud of plate between the tile and the button, else on the board
+  function placePlay() {
+    var play = board.querySelector(".ag-play"), y = H - (PLAY.r - PLAY.h / 2) * U;
+    PLAY.up = !!tile && PLAY.c > tile.c1;
+    if (PLAY.up) {
+      var bd = document.querySelector(".portfolio-dark-backdrop").getBoundingClientRect();
+      // as far from the top as from the right edge, like the sun and moon switch of the other closings
+      y = Math.round(bd.top - board.getBoundingClientRect().top) + PLAY.gap + play.offsetHeight / 2;
+    }
+    play.style.right = PLAY.gap + "px"; play.style.top = y + "px";
+  }
+
+  function buildBricks() {
+    var key = cols + "x" + rows + (PLAY.up ? "u" : "");
     if (key === built) return;
     built = key;
     var layer = board.querySelector(".ag-bricks");
@@ -268,8 +343,9 @@
   function makeBoard() {
     var b = document.createElement("div");
     b.className = "ag-board";
-    b.setAttribute("aria-hidden", "true");
-    b.innerHTML = '<div class="ag-plate"></div><div class="ag-bricks"></div><div class="ag-ghost"></div>';
+    // the bricks are a toy for the pointer; the link is for everyone
+    b.innerHTML = '<div class="ag-plate" aria-hidden="true"></div><div class="ag-bricks" aria-hidden="true"></div><div class="ag-ghost" aria-hidden="true"></div>' +
+      '<div class="ag-play"><a class="ag-btn-tonal" href="https://bricks.albertglosada.com/" aria-label="Play in 3D">' + BRICK + '<span><span class="ag-play-more">Play in </span>3D</span></a></div>';
     return b;
   }
 
@@ -325,8 +401,10 @@
     if (board.nextElementSibling !== f) f.parentNode.insertBefore(board, f);
     document.documentElement.classList.add("ag-has-board");
     fitGap();
-    buildBricks();
+    measureBoard();
     wall();
+    placePlay();
+    buildBricks();
   }
   // Desktop: the whole dark closing becomes baseplate (Albert 12-11). Studs are drawn inside the
   // site's dark backdrop (so they sit under the copy), on the same 24px grid as the board, fading

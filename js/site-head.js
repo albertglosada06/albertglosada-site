@@ -13,7 +13,45 @@ function agReady(retry) {
   return false;
 }
 
+/* ===== CASE HERO HOLD (16 Dec 2026) =====
+   Super's loader (the mark) leaves as soon as the case is drawn, but the hero image is lazy and only starts loading then,
+   so the case showed its text and an empty band, and the picture landed seconds later. Now, on /work pages, the case
+   stays hidden behind the same mark until the hero image has loaded and decoded (at most 2.5s), and that image is
+   requested first (eager, high priority). Works for the first load, after the password and on in-site navigation.
+   Only a <style> in the head is switched, so React's markup is never touched. When the hold ends, html gets
+    .ag-case-shown: the site style keeps the navbar hidden on a case until then (17 Dec 2026), so a first load no longer
+    shows navbar, then the loader, then the navbar again. */
+try{
+(function(){
+ var MAX=2500,st=null,root=null,timer=0;
+ /* First load of a case: mark html before the body is parsed (the navbar comes before main, so CSS can't key on the page
+    class in time). The site style hides the navbar while html.ag-case-load has neither .ag-case-shown nor .agpw-on. */
+ if(/^\/work\/[^/]+\/?$/.test(location.pathname))document.documentElement.classList.add("ag-case-load");
+ var CSS=":root body article.notion-root.notion-root.notion-root{visibility:hidden!important}"
+  +".super-navbar{opacity:0!important;visibility:hidden!important}"
+  +"body::after{--agl-size:clamp(32px,3vw,44px);content:'';position:fixed;z-index:60;left:50%;top:50%;width:var(--agl-size);height:var(--agl-size);margin:calc(var(--agl-size) / -2) 0 0 calc(var(--agl-size) / -2);background:var(--agl-wave) center/contain no-repeat;pointer-events:none;opacity:0;animation:ag-hold-in .2s ease .15s forwards}"
+  +"html.theme-dark body::after{filter:invert(1)}"
+  +"@keyframes ag-hold-in{to{opacity:1}}";
+ function hold(on){
+  if(on){if(!st){st=document.createElement("style");st.id="ag-hero-hold";st.textContent=CSS}if(!st.isConnected)document.head.appendChild(st)}
+  else{if(st&&st.isConnected)st.remove();document.documentElement.classList.add("ag-case-shown")}}
+ function release(r){if(r!==root)return;clearTimeout(timer);hold(false)}
+ function check(){
+  var a=document.querySelector("article.notion-root");if(!a||a===root)return;root=a;clearTimeout(timer);
+  if(!/^\/work\/[^/]+\/?$/.test(location.pathname)){hold(false);return}
+  var img=a.querySelector(".notion-callout.bg-green-light .notion-image img");if(!img){hold(false);return}
+  try{img.loading="eager";img.fetchPriority="high"}catch(e){}
+  var done=function(){(img.decode?img.decode():Promise.resolve()).catch(function(){}).then(function(){release(a)})};
+  if(img.complete&&img.naturalWidth){done();if(!st||!st.isConnected)return}
+  hold(true);timer=setTimeout(function(){release(a)},MAX);
+  if(!(img.complete&&img.naturalWidth)){img.addEventListener("load",done,{once:true});img.addEventListener("error",function(){release(a)},{once:true})}}
+ new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});
+ check();
+})();
+}catch(e){console.error("[site-head] CASE HERO HOLD",e)}
+
 /* ===== READ-ONLY TEAM TABLES ===== */
+
 try{
 /* Read-only team tables; preserve horizontal scrolling and text selection. */
 (function(){
@@ -164,6 +202,32 @@ try{
 /* PROJECT INITIAL SCROLL GUARD | END */
 }catch(e){console.error("[site-head] PROJECT INITIAL SCROLL GUARD",e)}
 
+/* ===== CASE UNLOCK SCROLL (16 Dec 2026) =====
+   On iPad Albert typed the case password and the case opened scrolled down, with the hero image cut under the navbar.
+   Typing (touch, keys) stops the scroll guard above, and Safari had scrolled the page to keep the field above the
+   keyboard, so the case was drawn at that offset. Now, when a password screen gives way to the case, the field loses
+   focus (the keyboard closes) and the page goes back to the top, and stays there for 1.5s while the keyboard and
+   the toolbar settle, unless the reader scrolls or touches the page first. Deep links (#section) are left alone. */
+try{
+(function(){
+ var gated=false,until=0,raf=0;
+ function top(){raf=0;if(Date.now()>until)return;if(window.scrollY>0||document.documentElement.scrollTop>0)window.scrollTo(0,0)}
+ function again(){if(Date.now()<=until&&!raf)raf=requestAnimationFrame(top)}
+ function cancel(){until=0}
+ function check(){
+  if(document.querySelector(".super-password-protection")){gated=true;return}
+  if(!gated||!document.querySelector("article.notion-root"))return;
+  gated=false;if(location.hash)return;
+  try{var f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur()}catch(e){}
+  until=Date.now()+1500;top();again()}
+ new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});check();
+ window.addEventListener("scroll",again,{passive:true});window.addEventListener("resize",again,{passive:true});
+ if(window.visualViewport){visualViewport.addEventListener("resize",again);visualViewport.addEventListener("scroll",again)}
+ ["wheel","touchstart","pointerdown"].forEach(function(t){window.addEventListener(t,function(){if(!gated)cancel()},{capture:true,passive:true})});
+ window.addEventListener("keydown",function(){if(!gated)cancel()},true);
+})();
+}catch(e){console.error("[site-head] CASE UNLOCK SCROLL",e)}
+
 /* ===== PROJECT TAB TITLES ===== */
 try{
 /* Project tab titles, including content revealed after a password unlock. */
@@ -287,7 +351,27 @@ try{
     }
   }
   const projectsHeading = ".page__index #block-18b4d7c81f4947f89b58ae2380662954";
-  let projectsFrame;
+  let projectsFrame, stopHold;
+
+  /* 27 Dec 2026: from another page the scroll happened before the home had laid out its band, which then moved 40 to 110px away.
+     Now it waits for the band, and keeps it under the navbar while the page settles. Any gesture of the visitor ends that at once. */
+  function holdProjects(gap) {
+    if (stopHold) stopHold();
+    const until = performance.now() + 1500, events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    let frame;
+    stopHold = function () {
+      cancelAnimationFrame(frame);
+      events.forEach(function (type) { window.removeEventListener(type, stopHold, true); });
+      stopHold = null;
+    };
+    events.forEach(function (type) { window.addEventListener(type, stopHold, { capture: true, passive: true }); });
+    (function step() {
+      if (location.pathname !== "/" || performance.now() > until) return stopHold();
+      const by = gap();
+      if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
+      frame = requestAnimationFrame(step);
+    })();
+  }
 
   function scheduleProjectsScroll(fromMenu = false) {
     if (!fromMenu && !isProjectsHash(location.hash)) return;
@@ -299,17 +383,20 @@ try{
         ? document.querySelector(projectsHeading)
         : null;
       const mobileMenuOpen = phone.matches && document.querySelector(menuLink);
-      if (!heading || mobileMenuOpen) {
-        if (performance.now() < deadline) projectsFrame = requestAnimationFrame(scrollWhenReady);
+      // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
+      const band = document.querySelector(".page__index .ht-caseband");
+      const late = performance.now() >= deadline;
+      if (!heading || mobileMenuOpen || !band && !late) {
+        if (!late) projectsFrame = requestAnimationFrame(scrollWhenReady);
         return;
       }
 
       const navbar = document.querySelector(".super-navbar");
-      // 3 Dec 2026: land with the section's coloured band (.ht-caseband) flush under the navbar, not the heading 16px below it
-      const band = document.querySelector(".page__index .ht-caseband");
-      const navH = navbar ? navbar.getBoundingClientRect().height : 0;
-      const top = band ? band.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
-      window.scrollBy({ top: top, behavior: "instant" });
+      holdProjects(function () {
+        const navH = navbar ? navbar.getBoundingClientRect().height : 0;
+        const now = document.querySelector(".page__index .ht-caseband");
+        return now ? now.getBoundingClientRect().top - navH : heading.getBoundingClientRect().top - navH - 16;
+      });
       tidyProjectsHash();
     }
     projectsFrame = requestAnimationFrame(function () {
@@ -448,7 +535,7 @@ function off(){if(!S)return;if(S.stop)S.stop();S.nodes.forEach(function(n){n.rem
 function list(items){var ol=document.createElement("ol");items.forEach(function(it,i){var li=document.createElement("li"),a=document.createElement("a");a.href="#"+it.id;
  a.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span class="t"></span>';a.querySelector(".t").textContent=it.text;li.appendChild(a);ol.appendChild(li)});return ol}
 var NX=(function(){
- var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="cubic-bezier(.32,.72,0,1)";
+ var Q=location.search,ss=window.sessionStorage,ls=window.localStorage,E="var(--ease-out,cubic-bezier(.22,1,.36,1))";
  // On for everyone since 12 Dec 2026. ?next=reset forgets the cases this browser has seen (for checks).
  try{if(/[?&]next=reset/.test(Q))ls.removeItem("agSeen")}catch(e){}
  var on=true;
@@ -486,11 +573,14 @@ var NX=(function(){
   if(me){var grp=list.filter(function(x){return x.g===me.g}),k=grp.indexOf(me);if(grp.length>1)return grp[(k+1)%grp.length]}
   return c[0]||null}
  // Card = a black shape (.agn-bg, clipped) with the content on top; the shadow is a drop-shadow on the link, so it follows the clip.
- var SH="drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16))";
- var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s;-webkit-tap-highlight-color:transparent}"
- +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s}"
- +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:none}"
- +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:#171717;-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
+ var SH="var(--shadow-float-drop,drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 8px 16px rgba(0,0,0,.16)))";
+ var CSS=".ag-next{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));width:var(--w,0);height:var(--h,0);color:#fff!important;text-decoration:none!important;border:0!important;background:none!important;filter:"+SH+";transform:translate(-50%,16px) scale(.92);transform-origin:50% 100%;opacity:0;visibility:hidden;transition:opacity .3s ease,transform .4s var(--ease-in-out,cubic-bezier(.65,0,.35,1)),visibility 0s linear .4s,filter .12s ease;-webkit-tap-highlight-color:transparent}"
+ +".ag-next.is-on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease .06s,transform .55s "+E+" .06s,filter .2s ease}"
+ +".ag-next.is-morph,.ag-next.is-morph.is-on{transform:translate(-50%,0);transition:filter .2s ease}"
+ // No shadow while the card and the pill morph: Chrome animates the clip-path on the compositor and drew the drop-shadow
+ // of the whole card around the shrinking pill (a white card that flickered, 16 Dec 2026). It fades back once the clip is done.
+ +".ag-next.agn-flat{filter:none}"
+ +".ag-next .agn-bg{position:absolute;inset:0;border-radius:16px;background:var(--ink,#111);-webkit-clip-path:var(--clip,inset(0 round 16px));clip-path:var(--clip,inset(0 round 16px));transition:-webkit-clip-path .4s "+E+",clip-path .4s "+E+",background-color .15s ease}"
  +".ag-next .agn-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:nowrap;gap:14px;padding:8px 18px 8px 8px;transition:opacity .22s ease}"
  +".ag-next.agn-off .agn-b{opacity:0;transition:opacity .12s ease}"
  +".ag-next .agn-th{flex:0 0 auto;align-self:stretch;width:96px;height:auto;min-height:73px;border-radius:8px;background:#2a2a2a;overflow:hidden;position:relative;transition:transform .5s "+E+"}"
@@ -503,8 +593,19 @@ var NX=(function(){
   +".ag-next,.ag-next *{letter-spacing:0!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
  +".ag-toc-pill.agn-fade>*{opacity:0;transition:opacity .12s ease}.ag-toc-pill>*{transition:opacity .18s ease}"
  +".ag-next.agn-snap,.ag-next.agn-snap *,.ag-toc-pill.agn-snap,.ag-toc-pill.agn-snap>*{transition:none!important}"
- +".ag-next:focus-visible{outline:2px solid #171717;outline-offset:3px}"
- +"@media (hover:hover){.ag-next:hover .agn-bg{background-color:#2a2a2a}.ag-next.is-on:not(.agn-off):hover .agn-ar{transform:translateX(2px)}}"
+ +".ag-next:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:var(--focus-offset,2px)}"
+ /* same fill, relief and hover as the index pill and the dark buttons (.ag-btn-dark in site-buttons.css), 16 Dec 2026: the pill morphs into this card */
+ +".ag-next .agn-bg{background-color:var(--ink,#111)}"
+ +".ag-next .agn-bg::before,.ag-next .agn-bg::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}"
+ +".ag-next .agn-bg::after{background:linear-gradient(rgba(255,255,255,.145),rgba(255,255,255,.133) 18%,rgba(255,255,255,.106) 36%,rgba(255,255,255,.063) 55%,rgba(255,255,255,.024) 73%,rgba(255,255,255,0) 100%)}"
+ +".ag-next .agn-bg::before{border:.5px solid transparent;box-sizing:border-box;background:linear-gradient(rgba(255,255,255,.14),transparent 35%,transparent 80%,rgba(0,0,0,.5)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box exclude,linear-gradient(#fff 0 0) border-box}"
+ +"@media (hover:hover){.ag-next:hover .agn-bg{background-color:#272727}.ag-next.is-on:not(.agn-off):hover .agn-ar{transform:translateX(2px)}}"
+ /* pointer light, same as the index pill and the dark buttons (site-buttons.css .ag-lt, 20 Dec 2026): a 100px white circle under the pointer,
+    blurred 32px, 20% on hover, 35% pressed. It lives inside .agn-bg so the card's clip (and the morph) clips it; mouse only. */
+ +".ag-next .ag-lt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}"
+ +".ag-next .ag-lt i{position:absolute;left:0;top:0;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;filter:blur(32px);opacity:0;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 50%,rgba(255,255,255,.15) 80%,rgba(255,255,255,0) 100%)}"
+ +"@media (prefers-reduced-motion:no-preference){.ag-next .ag-lt i{transition:opacity .3s,width .15s var(--ease-out,cubic-bezier(.22,1,.36,1)),height .15s var(--ease-out,cubic-bezier(.22,1,.36,1))}}"
+ +"@media (hover:hover){.ag-next.is-on:not(.agn-off):hover .ag-lt i{opacity:.2;width:100px;height:100px}.ag-next.is-on:not(.agn-off):active .ag-lt i{opacity:.35;transition-duration:40ms}}"
  +"@media (min-width:1240px){.ag-next{left:auto;right:24px;bottom:24px;transform:translateY(16px) scale(.92);transform-origin:100% 100%}.ag-next.is-on,.ag-next.is-morph,.ag-next.is-morph.is-on{transform:none}.ag-next .agn-b{left:auto;right:0;transform:none}}"
  +"@media (max-width:768px){.ag-next .agn-b{max-width:calc(100vw - 24px);gap:10px;padding:8px 14px 8px 8px}.ag-next .agn-th{width:72px;min-height:56px}.ag-next .agn-t{max-width:none}.ag-next .agn-ar{margin-left:0}}"
  +"@supports (-webkit-touch-callout:none){@media (max-width:1239px){.ag-next{filter:drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 4px 8px rgba(0,0,0,.14))}}}"
@@ -517,8 +618,12 @@ var NX=(function(){
  // Builds the card for one case page; returns {el, update(mode, pill), stop} or null.
  function make(root,last){if(!on)return null;var trig=trigger(root,last);if(!trig)return null;style();
   var cur=norm(location.pathname),el=document.createElement("a");el.className="ag-toc ag-next";el.setAttribute("aria-label","Next project");
-  el.innerHTML='<span class="agn-bg" aria-hidden="true"></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
+  el.innerHTML='<span class="agn-bg" aria-hidden="true"><span class="ag-lt"><i></i></span></span><span class="agn-b"><span class="agn-th"></span><span class="agn-tx"><span class="agn-k"></span><span class="agn-t"></span></span><i class="agn-ar" aria-hidden="true"></i></span>';
   var B=el.querySelector(".agn-b"),ready=false,mode="",tm=0,done=false;
+  // pointer light follows the cursor (mouse/trackpad only; touch screens never get it)
+  if(window.matchMedia&&matchMedia("(hover:hover)").matches){var LT=el.querySelector(".ag-lt i");
+   el.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true});
+   el.addEventListener("pointerenter",function(e){if(e.pointerType==="touch")return;var r=el.getBoundingClientRect();LT.style.left=(e.clientX-r.left)+"px";LT.style.top=(e.clientY-r.top)+"px"},{passive:true})}
   load(function(list){var n=choose(list,cur);if(!n)return;el.href=n.href;el.querySelector(".agn-k").textContent="Next project"+(n.co?" · "+n.co:"");
    el.querySelector(".agn-t").textContent=n.title;el.setAttribute("aria-label","Next project: "+n.title);
    // The thumbnail is an <img> fetched and decoded now, well before the reader reaches the credits, so the first
@@ -544,20 +649,43 @@ var NX=(function(){
    set:function(m,pill){if(m===mode)return;var p=mode;mode=m;clearTimeout(tm);
     if(m==="next"&&p==="index"){toB();pill.classList.add("agn-fade");
      later(function(){if(mode!=="next")return;
-      snap(function(){clip(pillClip(pill));el.classList.add("is-morph","agn-off","is-on");pill.classList.remove("is-on")},pill);
+      snap(function(){clip(pillClip(pill));el.classList.add("is-morph","agn-off","agn-flat","is-on");pill.classList.remove("is-on")},pill);
       requestAnimationFrame(function(){requestAnimationFrame(function(){if(mode!=="next")return;pill.classList.remove("agn-fade");clip();
-       later(function(){if(mode==="next")el.classList.remove("agn-off")},260)})})},120)}
-    else if(m==="index"&&p==="next"){el.classList.add("agn-off");
+       later(function(){if(mode!=="next")return;el.classList.remove("agn-off");later(function(){if(mode==="next")el.classList.remove("agn-flat")},200)},260)})})},120)}
+    else if(m==="index"&&p==="next"){el.classList.add("agn-off","agn-flat");
      later(function(){if(mode!=="index")return;clip(pillClip(pill));
       later(function(){if(mode!=="index")return;
        snap(function(){pill.classList.add("agn-fade","is-on");el.classList.remove("is-on","is-morph")},pill);
        requestAnimationFrame(function(){requestAnimationFrame(function(){pill.classList.remove("agn-fade")})})},400)},120)}
-    else if(m==="next"){toB();snap(function(){clip();el.classList.remove("is-morph","agn-off")});pill.classList.remove("is-on");pill.classList.remove("agn-fade");el.classList.add("is-on")}
-    else{pill.classList.remove("agn-fade");el.classList.remove("is-morph","agn-off","is-on");pill.classList.toggle("is-on",m==="index")}},
+    else if(m==="next"){toB();snap(function(){clip();el.classList.remove("is-morph","agn-off","agn-flat")});pill.classList.remove("is-on");pill.classList.remove("agn-fade");el.classList.add("is-on")}
+    else{pill.classList.remove("agn-fade");el.classList.remove("is-morph","agn-off","agn-flat","is-on");pill.classList.toggle("is-on",m==="index")}},
    resize:function(){if(mode==="next")snap(function(){toB();clip()})},
    stop:function(){clearTimeout(tm);el.remove()}};
   return api}
- return {make:make}
+ // NEXT PROJECT in the index sheet (20 Dec 2026, Albert): last row of the section list, after the last section, with the same
+ // next case and label as the card. It scrolls with the list, so it is only in view near the end (the sheet opens centred on the
+ // current section). Grey row 6px from the 12px sheet edge, radius 6 (concentric); thumbnail as in the card (96px, 8px inset, radius 4).
+ var UCSS=".ag-toc-sheet li.un-li{margin:12px 0 -2px}"
+ +".ag-toc-sheet li.un-li a.ag-un{display:flex;align-items:stretch;gap:12px;min-height:0;margin:0 -14px;padding:8px 14px 8px 8px;border:0!important;border-radius:6px;color:var(--toc-ink)!important;text-decoration:none!important;background:var(--surface-subtle,#f5f5f3);transition:background-color .15s ease}"
+ +".ag-toc-sheet a.ag-un .un-th{flex:0 0 auto;width:96px;min-height:72px;border-radius:4px;overflow:hidden;position:relative;background:#e8e8e6}"
+ +".ag-toc-sheet a.ag-un .un-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}"
+ +".ag-toc-sheet a.ag-un .un-th::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}"
+ +".ag-toc-sheet a.ag-un .un-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}"
+ +".ag-toc-sheet a.ag-un .un-k{font-size:14px;line-height:20px;color:var(--toc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+ +".ag-toc-sheet a.ag-un .un-t{font-size:var(--ag-toc-body-fs,16px);line-height:1.3;font-weight:500;color:var(--toc-ink);text-wrap:pretty}"
+ +".ag-toc-sheet a.ag-un .un-ar{flex:0 0 20px;align-self:center;width:20px;height:20px;background:var(--toc-muted);-webkit-mask:var(--agn-ar) center/20px no-repeat;mask:var(--agn-ar) center/20px no-repeat;transition:transform .2s ease,background-color .15s ease}"
+ +"@media (hover:hover){.ag-toc-sheet a.ag-un:hover{background:var(--surface-sunken,#f0f0f0)}.ag-toc-sheet a.ag-un:hover .un-ar{background:var(--toc-ink);transform:translateX(2px)}}"
+ +".ag-toc-sheet a.ag-un:focus-visible{outline:var(--focus-width,2px) solid var(--focus-color,#111);outline-offset:-2px}"
+ +"@media (prefers-reduced-motion:reduce){.ag-toc-sheet a.ag-un,.ag-toc-sheet a.ag-un *{transition:none!important}}";
+ function upNext(sheet){if(!on)return;style();
+  if(!document.getElementById("ag-un-css")){var st=document.createElement("style");st.id="ag-un-css";st.textContent=UCSS;document.head.appendChild(st)}
+  load(function(list){var n=choose(list,norm(location.pathname));if(!n||!sheet.isConnected||sheet.querySelector(".ag-un"))return;
+   var a=document.createElement("a");a.className="ag-un";a.href=n.href;a.setAttribute("aria-label","Next project: "+n.title);
+   a.innerHTML='<span class="un-th"></span><span class="un-tx"><span class="un-k"></span><span class="un-t"></span></span><i class="un-ar" aria-hidden="true"></i>';
+   a.querySelector(".un-k").textContent="Next project"+(n.co?" · "+n.co:"");a.querySelector(".un-t").textContent=n.title;
+   if(n.img){var im=new Image();im.alt="";im.decoding="async";im.src=n.img;a.querySelector(".un-th").appendChild(im)}else a.querySelector(".un-th").remove();
+   var li=document.createElement("li");li.className="un-li";li.appendChild(a);sheet.querySelector("ol").appendChild(li)})}
+ return {make:make,upNext:upNext}
 })();
 function mount(){
 if(!agReady(schedule))return;
@@ -567,15 +695,21 @@ if(!agReady(schedule))return;
  if(hs.length<3)hs=[].slice.call(root.querySelectorAll(":scope > h4.notion-heading"));if(hs.length<3)return;
  var items=hs.map(function(h,i){if(!h.id)h.id="s-"+(i+1);return{el:h,id:h.id,text:label(h.textContent)}});
  syncType(root);
- var pill=document.createElement("button");pill.type="button";pill.className="ag-toc ag-toc-pill";pill.setAttribute("aria-expanded","false");pill.setAttribute("aria-controls","ag-toc-sheet");
+ var pill=document.createElement("button");pill.type="button";pill.className="ag-toc ag-toc-pill ag-btn-dark";/* same fill, relief, hover and pointer light as the dark buttons (16 Dec 2026) */pill.setAttribute("aria-expanded","false");pill.setAttribute("aria-controls","ag-toc-sheet");
  pill.innerHTML='<span class="n">01</span><span class="t"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var sheet=document.createElement("nav");sheet.id="ag-toc-sheet";sheet.className="ag-toc ag-toc-sheet";sheet.setAttribute("aria-label","Sections");sheet.appendChild(list(items));
  document.body.appendChild(sheet);document.body.appendChild(pill);
- var N=NX.make(root,items[items.length-1].el);
+ // Thin scrollbar (16 Dec 2026, CSS in the site head): the thumb only shows while the pointer is over the sheet.
+ // Chrome does not repaint a scrollbar when :hover changes, so toggling overflow forces it.
+ // The list scrolls, not the sheet (16 Dec 2026): the sheet clips with its rounded corners, so the scrollbar gutter never runs past them.
+ var sc=sheet.firstElementChild;
+ function sbRepaint(){sc.style.overflowY="hidden";sc.offsetHeight;sc.style.overflowY=""}
+ sheet.addEventListener("mouseenter",sbRepaint);sheet.addEventListener("mouseleave",sbRepaint);
+ var N=NX.make(root,items[items.length-1].el);NX.upNext(sheet);
  var links=[].slice.call(sheet.querySelectorAll("a")),footer=null,active=-2,openY=0,target=null,ticking=false,ev=[];
  function on(t,e,f,o){t.addEventListener(e,f,o);ev.push([t,e,f,o])}
  // On open, centre the current section in the list so the ones before and after it are in view too.
- function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sheet.scrollTop=Math.max(0,li.offsetTop-(sheet.clientHeight-li.offsetHeight)/2)}
+ function centreActive(){var a=sheet.querySelector("a.is-active");if(!a)return;var li=a.parentElement;sc.scrollTop=Math.max(0,li.offsetTop-(sc.clientHeight-li.offsetHeight)/2)}
  function setOpen(v){var was=sheet.classList.contains("is-open");if(v&&!was)centreActive();sheet.classList.toggle("is-open",v);pill.setAttribute("aria-expanded",v?"true":"false");if(v&&!was)openY=window.pageYOffset}
  function ty(it){return it.el.getBoundingClientRect().top+window.pageYOffset-navH()-24}
  // Jump (7 Dec 2026): our own eased scroll that re-measures the heading on every frame. The native smooth scroll aimed at a
@@ -612,7 +746,7 @@ if(!agReady(schedule))return;
   if(idx!==active){active=idx;links.forEach(function(a,k){a.classList.toggle("is-active",k===idx)});var j=Math.max(idx,0);
    pill.querySelector(".n").textContent=String(j+1).padStart(2,"0");pill.querySelector(".t").textContent=items[j].text}}
  function scroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
- sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
+ sheet.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||links.indexOf(a)<0)return;e.preventDefault();var it=items[links.indexOf(a)];setOpen(false);history.replaceState(null,"","#"+it.id);jump(it)});
  // Mouse and trackpad: the sheet opens on hover and stays open while the pointer is on the pill or the sheet
  // (a short delay covers the gap between them). Touch keeps tap to open.
  var fine=matchMedia("(hover: hover) and (pointer: fine)"),hoverT=null;
